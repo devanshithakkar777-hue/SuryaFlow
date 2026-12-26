@@ -1,4 +1,4 @@
-import { ExtractionError, type ExtractionErrorCode } from "@/modules/document-intelligence/model";
+import type { ExtractionErrorCode } from "@/modules/document-intelligence/model";
 
 export type TextReply = { text: string; inputTokens: number; outputTokens: number };
 
@@ -29,16 +29,3 @@ export const NO_SUMMARY: Record<ModelFailure, string> = {
   internal: "The AI summary could not be made.",
   failed_check: "The AI summary did not match the records, so it is not shown.",
 };
-
-/** Turns anything a provider can throw into one of our codes. */
-export function modelFailure(error: unknown, signal: AbortSignal): ModelFailure {
-  if (error instanceof ExtractionError) return error.code;
-  if (signal.aborted) return "timeout";
-  const { status, body } = (error ?? {}) as { status?: unknown; body?: unknown };
-  if (status === 401 || status === 403) return "key_rejected";
-  if (status === 429) return "rate_limited";
-  // Gemini reports an invalid key as 400, and says so only in the response body.
-  if (status === 400 && /API_KEY_INVALID/.test(String(body))) return "key_rejected";
-  if (typeof status === "number" && status >= 400 && status < 500) return "request_refused";
-  return "unavailable";
-}

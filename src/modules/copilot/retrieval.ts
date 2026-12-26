@@ -29,14 +29,14 @@ export async function loadCase(client: MemberClient, id: string) {
          customers(full_name), owner:profiles!applications_org_id_owner_id_fkey(full_name),
          scheme_versions(
            scheme_stages(id, code, label, position, actor, is_official, is_skippable),
-           scheme_document_requirements(document_type, required_for_stage, basis, document_types(label, from_customer)))`,
+           scheme_document_requirements(document_type, required_for_stage, basis, note, document_types(label, from_customer)))`,
       )
       .eq("id", id)
       .order("position", { referencedTable: "scheme_versions.scheme_stages" })
       .maybeSingle(),
     client
       .from("documents")
-      .select("document_type, status, rejection_reason")
+      .select("document_type, status, rejection_reason, findings!findings_document_fkey(severity, status)")
       .eq("application_id", id)
       .neq("status", "superseded")
       .order("uploaded_at", { ascending: false })

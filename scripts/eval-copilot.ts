@@ -1,9 +1,9 @@
 /**
  * Measures the copilot on synthetic questions and cases. It reads no database and no document benchmark.
  *
- *   npx tsx scripts/eval-copilot.ts rules         without a key: fixed phrases and facts, a few seconds
- *   npx tsx --env-file=.env.local scripts/eval-copilot.ts       everything, with real Gemini calls, about 6 minutes
- *   npx tsx scripts/eval-copilot.ts score <file>  after a person marks each shown sentence "supported": true or false
+ *   npm run eval:copilot -- rules          without a key: fixed phrases and facts, a few seconds
+ *   npm run eval:copilot                   everything, with real Gemini calls, about 6 minutes
+ *   npm run eval:copilot -- score <file>   after a person marks each shown sentence "supported": true or false
  *
  * Calls are spaced out to stay under free-tier limits, which is most of the running time and is not
  * counted as latency. A failed call counts as wrong.

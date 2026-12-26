@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CASES, FACT_CASES, REFERENCE_DATE } from "../evaluation/copilot/cases";
 import { answerQuestion, wordSummary, type ModelCall } from "@/modules/copilot/answer";
 import { checkSummary, findProblem } from "@/modules/copilot/check-summary";
-import { applicationSummary, FactBook, type Fact } from "@/modules/copilot/facts";
+import { applicationSummary, FactBook, missingDocuments, type Fact } from "@/modules/copilot/facts";
 import { createGeminiTextModel } from "@/modules/copilot/gemini";
 import { createLimiter } from "@/modules/copilot/limit";
 import type { TextModel } from "@/modules/copilot/model";
@@ -116,6 +116,15 @@ describe("checking the summary", () => {
     ["markup", "<b>Unfinished tasks</b>: 3.", ["F4"]],
   ])("rejects %s: %s", (reason, text, cited) => {
     expect(problem(text, ...cited)).toBe(reason);
+  });
+
+  it("never turns a problem in our own record into a request to the customer", () => {
+    const book = missingDocuments(CASES.conflict);
+    const conflict = book.facts.find((fact) => fact.text.includes("was verified, but"))!;
+    const check = (text: string) => findProblem({ text, facts: [conflict.id] }, new Map([[conflict.id, conflict]]));
+    expect(check('"Bank proof" was verified, but a serious problem has been found since, so it does not count.')).toBeNull();
+    expect(check('The customer must not delay and has to resend "Bank proof".')).toBe("unsupported_state");
+    expect(check('"Bank proof" is missing.')).toBe("unsupported_state");
   });
 
   it("drops the whole summary for one bad sentence, or a reply of the wrong shape", () => {

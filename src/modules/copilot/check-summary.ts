@@ -20,7 +20,7 @@ const OUT_OF_BOUNDS =
 
 /** Words that change the meaning of a sentence, so a cited fact must contain them too. */
 const STATE_WORDS =
-  /\b(?:verified|unverified|missing|rejected|overdue|blocked|completed?|closed|withdrawn|hold|assigned|unassigned|waiting|review|uploaded|replacement|today|yesterday|tomorrow|soon|urgent\w*|delayed|stuck|all|every|only)\b/gi;
+  /\b(?:verified|unverified|missing|rejected|overdue|blocked|completed?|closed|withdrawn|hold|assigned|unassigned|waiting|review|uploaded|replacement|resend|send|sent|again|problems?|customer must|customer needs|today|yesterday|tomorrow|soon|urgent\w*|delayed|stuck|all|every|only)\b/gi;
 const NEGATIVE = /\b(?:no|not|none|never|without|nobody|cannot|only|missing|rejected|0)\b/i;
 
 const NUMBER_WORDS: Record<string, string> = {

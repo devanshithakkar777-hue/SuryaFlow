@@ -135,15 +135,15 @@ A synthetic set, separate from the document benchmark, with expected results wri
 Retrieval and the checks can be measured without a key. Recognition by the model, wording, response time and failure
 rate need a real run with the Gemini key. A stand-in model is used in tests only, and its results are not reported as performance.
 
-Results so far, without a key (`npx tsx scripts/eval-copilot.ts rules`, 27 December 2026):
+Results so far, without a key (`npm run eval:copilot -- rules`, 27 December 2026):
 
 - Fixed phrases recognised 11 of 44 questions, all 11 correctly. The other 33 go to the model.
-- 60 of 60 expected statements about the facts were right, across 10 cases. This checks how facts are built from
+- 67 of 67 expected statements about the facts were right, across 11 cases. This checks how facts are built from
   records. Reading the right records is covered by `tests/copilot-access.test.ts`, not by a score.
 
 The questions, expected facts and code have the same author, so these show the code does what was intended. They do
 not predict how staff will phrase things. Everything that needs the model is **not measured yet**. To measure it:
-`npx tsx --env-file=.env.local scripts/eval-copilot.ts`. It takes about 6 minutes and makes 54 Gemini requests.
+`npm run eval:copilot`. It takes about 6 minutes and makes 55 Gemini requests.
 
 ## Decisions for review
 

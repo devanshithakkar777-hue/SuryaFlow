@@ -1,5 +1,5 @@
 import { formatDate, formatReference } from "@/lib/format";
-import { STATUS_LABELS } from "@/modules/applications/labels";
+import { isLiveStatus, STATUS_LABELS } from "@/modules/applications/labels";
 import { documentChecklist } from "@/modules/applications/progress";
 import { isUnfinished, TASK_STATUS_LABELS } from "@/modules/tasks/labels";
 import type { CaseRecord, CustomerRecord, TaskPage, TaskRecord } from "./retrieval";
@@ -51,7 +51,6 @@ export class FactBook {
 const applicationHref = (id: string) => `/applications/${id}`;
 const customerHref = (id: string) => `/customers/${id}`;
 const lower = (label: string) => label.toLowerCase();
-const isLive = (status: CaseRecord["status"]) => status === "open" || status === "on_hold";
 const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
 const days = (count: number) => `${count} ${count === 1 ? "day" : "days"}`;
 
@@ -98,12 +97,11 @@ function addCaseHeading(book: FactBook, record: CaseRecord): void {
 
 function addDocuments(book: FactBook, record: CaseRecord): void {
   const href = `${applicationHref(record.id)}/documents`;
-  if (!isLive(record.status)) {
+  if (!isLiveStatus(record.status)) {
     book.add("confirmed", "This application is closed on our record, so no documents are being collected.", "document", href);
     return;
   }
-  // The checklist reads only the columns loaded here, but its type asks for a whole application page.
-  const needed = documentChecklist(record as unknown as Parameters<typeof documentChecklist>[0]).filter((item) => item.neededNow);
+  const needed = documentChecklist(record).filter((item) => item.neededNow);
   const count = (state: (typeof needed)[number]["state"]) => needed.filter((item) => item.state === state).length;
   if (needed.length === 0) {
     book.add("confirmed", "No documents are required at this stage.", "document", href);
@@ -112,7 +110,7 @@ function addDocuments(book: FactBook, record: CaseRecord): void {
   book.add(
     "confirmed",
     `Documents needed now: ${needed.length}. Verified: ${count("verified")}. Waiting for review: ${count("pending_review")}. ` +
-      `Rejected: ${count("rejected")}. Missing: ${count("missing")}.`,
+      `Rejected: ${count("rejected")}. Missing: ${count("missing")}. Verified, then found to have a problem: ${count("conflict")}.`,
     "document",
     href,
   );
@@ -120,6 +118,15 @@ function addDocuments(book: FactBook, record: CaseRecord): void {
     const name = `"${item.label}"`;
     const neededFor = `Needed for "${item.neededFor}".`;
     if (item.state === "missing") book.add("missing", `${name} is missing. No copy is held. ${neededFor}`, "document", href);
+    if (item.state === "conflict") {
+      book.add(
+        "missing",
+        `${name} was verified, but a serious problem has been found since, so it does not count. ${neededFor} ` +
+          "Our staff must resolve this in our own record. It is not a request to the customer.",
+        "document",
+        href,
+      );
+    }
     if (item.state === "pending_review") {
       book.add("confirmed", `${name} is uploaded and waiting for review. ${neededFor}`, "document", href);
     }
@@ -162,13 +169,13 @@ export function applicationSummary(record: CaseRecord, today: string): FactBook 
   book.add("confirmed", `Current stage: "${current.label}".${on}`, "stage", `${href}#stages`);
 
   const next = stages.find((stage) => stage.position > current.position && !stage.is_skippable);
-  if (isLive(record.status) && next) {
+  if (isLiveStatus(record.status) && next) {
     book.add("confirmed", `The next required stage is "${next.label}". It is done by: "${next.actor}".`, "stage", `${href}#stages`);
   }
   if (record.owner) {
     book.add("confirmed", `The responsible staff member is ${book.hide("PERSON", record.owner.full_name)}.`, "application", href);
   }
-  if (isLive(record.status)) {
+  if (isLiveStatus(record.status)) {
     book.add("confirmed", `The last recorded progress was on ${formatDate(record.last_progress_at)}.`, "application", href);
   }
   addDocuments(book, record);
@@ -202,7 +209,7 @@ export function customerSummary(customer: CustomerRecord, today: string): FactBo
   const book = new FactBook();
   const name = book.hide("CUSTOMER", customer.full_name);
   const { applications } = customer;
-  const live = applications.filter((application) => isLive(application.status));
+  const live = applications.filter((application) => isLiveStatus(application.status));
   book.add(
     "confirmed",
     `Customer ${name} has applications on record: ${applications.length}. Open or on hold: ${live.length}.`,

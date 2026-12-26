@@ -1,5 +1,6 @@
 import { formatReference, todayInIndia } from "@/lib/format";
 import { ExtractionError } from "@/modules/document-intelligence/model";
+import { classify } from "@/modules/document-intelligence/pipeline";
 import type { Member } from "@/modules/identity/session";
 import { checkSummary, type SummaryCheck } from "./check-summary";
 import {
@@ -13,7 +14,7 @@ import {
   type FactBook,
 } from "./facts";
 import { definitionOf, suggestedIntents, type Intent } from "./intents";
-import { modelFailure, NO_SUMMARY, type AskModel, type ModelFailure, type TextModel } from "./model";
+import { NO_SUMMARY, type AskModel, type ModelFailure, type TextModel } from "./model";
 import { WORDING_INSTRUCTION, WORDING_SCHEMA } from "./prompt";
 import * as records from "./retrieval";
 import type { CopilotRequest } from "./schemas";
@@ -86,7 +87,7 @@ async function attempt<T>(
       }
     });
   } catch (error) {
-    result = { ok: false, failure: modelFailure(error, signal) };
+    result = { ok: false, failure: classify(error, signal).code };
   }
   onModelCall?.({
     purpose,
