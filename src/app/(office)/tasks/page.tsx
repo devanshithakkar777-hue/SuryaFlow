@@ -20,8 +20,8 @@ import { listTasks, TASK_PAGE_SIZE } from "@/modules/tasks/queries";
 
 export const metadata: Metadata = { title: "Tasks" };
 
-const SHOW_LABELS = { unfinished: "Unfinished", overdue: "Overdue", done: "Done" } as const;
-const showFilter = z.enum(["unfinished", "overdue", "done"]).catch("unfinished");
+const SHOW_LABELS = { unfinished: "Unfinished", blocked: "Blocked", overdue: "Overdue", done: "Done" } as const;
+const showFilter = z.enum(["unfinished", "blocked", "overdue", "done"]).catch("unfinished");
 
 export default async function TasksPage({ searchParams }: { searchParams: SearchParams }) {
   await requireMember(OFFICE_ROLES);

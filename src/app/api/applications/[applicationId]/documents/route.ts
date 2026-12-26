@@ -73,6 +73,8 @@ export async function POST(
     if (removed.error) console.error("Orphan file", path, removed.error.message);
     if (error.code === "23505") return refuse(409, "This exact file is already on this application.");
     if (["42501", "P0002"].includes(error.code)) return refuse(403, "You cannot upload this here.");
+    // Rules written for staff, such as a closed application.
+    if (error.code === "P0001") return refuse(409, error.message);
     console.error("Register document failed", error.code, error.message);
     return refuse(500, "The document could not be saved. Try again.");
   }
