@@ -1,7 +1,8 @@
+import Link from "next/link";
 import { EmptyState } from "@/components/states";
-import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/format";
 import type { QueueItem } from "../queries";
+import { ReasonList } from "./reason-list";
 
 /** A dense table on wide screens; the same rows stack into blocks on a phone. */
 export function AttentionList({ items }: { items: QueueItem[] }) {
@@ -26,20 +27,15 @@ export function AttentionList({ items }: { items: QueueItem[] }) {
         {items.map((item) => (
           <tr key={item.id} className="block space-y-2 px-4 py-3 align-top md:table-row md:space-y-0">
             <td className="block md:table-cell md:w-52 md:px-4 md:py-2.5">
-              <span className="block font-medium">{item.customerName}</span>
+              <Link href={`/applications/${item.id}`} className="block font-medium underline-offset-2 hover:underline">
+                {item.customerName}
+              </Link>
               <span className="text-xs text-muted-foreground">
                 <span className="font-mono">{item.reference}</span>, {item.city}
               </span>
             </td>
             <td className="block md:table-cell md:px-3 md:py-2.5">
-              <ul className="space-y-1">
-                {item.reasons.map((reason) => (
-                  <li key={`${reason.label}-${reason.text}`} className="grid grid-cols-[8.5rem_minmax(0,1fr)] items-baseline gap-x-2">
-                    <Badge variant={reason.tone} className="justify-self-start">{reason.label}</Badge>
-                    <span className="min-w-0">{reason.text}</span>
-                  </li>
-                ))}
-              </ul>
+              <ReasonList reasons={item.reasons} />
             </td>
             <td className="block md:table-cell md:w-48 md:px-3 md:py-2.5">
               <span className="md:block">{item.stage}</span>
