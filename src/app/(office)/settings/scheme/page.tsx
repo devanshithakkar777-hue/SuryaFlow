@@ -1,32 +1,18 @@
 import type { Metadata } from "next";
+import { Disclosure } from "@/components/disclosure";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { formatDate } from "@/lib/format";
-import type { Database } from "@/lib/supabase/database.types";
+import { formatDate, todayInIndia } from "@/lib/format";
+import { ACTOR_LABELS } from "@/modules/applications/labels";
 import { OFFICE_ROLES } from "@/modules/identity/roles";
 import { requireMember } from "@/modules/identity/session";
+import { INTAKE_LABELS } from "@/modules/scheme/labels";
 import { getSchemeReference } from "@/modules/scheme/queries";
+import { IntakeForm } from "./intake-form";
 
 export const metadata: Metadata = { title: "Scheme reference" };
 
-type Enums = Database["public"]["Enums"];
-
-const ACTOR_LABELS: Record<Enums["stage_actor"], string> = {
-  installer: "Installer",
-  customer: "Customer",
-  discom: "DISCOM",
-  government: "Government",
-};
-
-const INTAKE_LABELS: Record<Enums["intake_status"], string> = {
-  paused: "New applications paused",
-  reopening_announced: "Reopening announced, not confirmed",
-  observed_open: "Seen open by staff",
-  observed_closed: "Seen closed by staff",
-  closed: "Closed",
-};
-
 export default async function SchemePage() {
-  await requireMember(OFFICE_ROLES);
+  const member = await requireMember(OFFICE_ROLES);
   const { version, intake } = await getSchemeReference("PMSG");
   if (!version) return <p>No published scheme version is loaded. Run the database migrations.</p>;
 
@@ -68,6 +54,13 @@ export default async function SchemePage() {
               </li>
             ))}
           </ul>
+        )}
+        {member.role !== "office_admin" && (
+          <div className="rounded-md border bg-card">
+            <Disclosure label="Record a new status">
+              <IntakeForm schemeCode="PMSG" today={todayInIndia()} />
+            </Disclosure>
+          </div>
         )}
       </section>
 
