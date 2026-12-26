@@ -1,0 +1,766 @@
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
+          Tables: {
+            "applications": {
+                  Row: {
+                    "capacity_kwp": number,"consumer_number": string,"created_at": string,"created_by": string | null,"current_stage_id": string,"customer_id": string,"financing": Database["public"]['Enums']["financing_type"],"id": string,"last_progress_at": string,"org_id": string,"owner_id": string,"portal_application_no": string | null,"reference_no": number,"scheme_version_id": string,"site_address": string,"site_city": string,"site_pincode": string,"status": Database["public"]['Enums']["application_status"],"updated_at": string,"utility_code": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "capacity_kwp": number,"consumer_number": string,"created_at"?: string,"created_by"?: string | null,"current_stage_id": string,"customer_id": string,"financing"?: Database["public"]['Enums']["financing_type"],"id"?: string,"last_progress_at"?: string,"org_id": string,"owner_id": string,"portal_application_no"?: string | null,"reference_no"?: never,"scheme_version_id": string,"site_address": string,"site_city": string,"site_pincode": string,"status"?: Database["public"]['Enums']["application_status"],"updated_at"?: string,"utility_code": string
+                  }
+                  Update: {
+                    "capacity_kwp"?: number,"consumer_number"?: string,"created_at"?: string,"created_by"?: string | null,"current_stage_id"?: string,"customer_id"?: string,"financing"?: Database["public"]['Enums']["financing_type"],"id"?: string,"last_progress_at"?: string,"org_id"?: string,"owner_id"?: string,"portal_application_no"?: string | null,"reference_no"?: never,"scheme_version_id"?: string,"site_address"?: string,"site_city"?: string,"site_pincode"?: string,"status"?: Database["public"]['Enums']["application_status"],"updated_at"?: string,"utility_code"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "applications_org_id_created_by_fkey"
+      columns: ["org_id","created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "applications_org_id_customer_id_fkey"
+      columns: ["org_id","customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "applications_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "applications_org_id_owner_id_fkey"
+      columns: ["org_id","owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "applications_scheme_version_id_current_stage_id_fkey"
+      columns: ["scheme_version_id","current_stage_id"]
+isOneToOne: false
+      referencedRelation: "scheme_stages"
+      referencedColumns: ["scheme_version_id","id"]
+    },{
+      foreignKeyName: "applications_scheme_version_id_fkey"
+      columns: ["scheme_version_id"]
+isOneToOne: false
+      referencedRelation: "scheme_versions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "applications_utility_code_fkey"
+      columns: ["utility_code"]
+isOneToOne: false
+      referencedRelation: "utilities"
+      referencedColumns: ["code"]
+    }
+                  ]
+                },"audit_log": {
+                  Row: {
+                    "action": string,"actor_id": string | null,"after": Json | null,"application_id": string | null,"at": string,"before": Json | null,"entity": string,"entity_id": string,"id": number,"org_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"actor_id"?: string | null,"after"?: Json | null,"application_id"?: string | null,"at"?: string,"before"?: Json | null,"entity": string,"entity_id": string,"id"?: never,"org_id": string
+                  }
+                  Update: {
+                    "action"?: string,"actor_id"?: string | null,"after"?: Json | null,"application_id"?: string | null,"at"?: string,"before"?: Json | null,"entity"?: string,"entity_id"?: string,"id"?: never,"org_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "audit_log_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"benchmark_trials": {
+                  Row: {
+                    "ai_ms": number,"case_code": string,"cost_usd": number | null,"dataset_version": string,"familiarity": string,"finished_at": string,"human_ms": number,"id": string,"method": Database["public"]['Enums']["benchmark_method"],"model": string | null,"org_id": string,"participant": string,"prompt_version": string | null,"recorded_by": string,"sequence_no": number,"started_at": string,"submitted": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ai_ms"?: number,"case_code": string,"cost_usd"?: number | null,"dataset_version": string,"familiarity": string,"finished_at": string,"human_ms": number,"id"?: string,"method": Database["public"]['Enums']["benchmark_method"],"model"?: string | null,"org_id": string,"participant": string,"prompt_version"?: string | null,"recorded_by": string,"sequence_no": number,"started_at": string,"submitted": NonNullable<Json>
+                  }
+                  Update: {
+                    "ai_ms"?: number,"case_code"?: string,"cost_usd"?: number | null,"dataset_version"?: string,"familiarity"?: string,"finished_at"?: string,"human_ms"?: number,"id"?: string,"method"?: Database["public"]['Enums']["benchmark_method"],"model"?: string | null,"org_id"?: string,"participant"?: string,"prompt_version"?: string | null,"recorded_by"?: string,"sequence_no"?: number,"started_at"?: string,"submitted"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "benchmark_trials_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "benchmark_trials_org_id_recorded_by_fkey"
+      columns: ["org_id","recorded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["org_id","id"]
+    }
+                  ]
+                },"customers": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"email": string | null,"full_name": string,"id": string,"org_id": string,"phone": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"email"?: string | null,"full_name": string,"id"?: string,"org_id": string,"phone": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"email"?: string | null,"full_name"?: string,"id"?: string,"org_id"?: string,"phone"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "customers_org_id_created_by_fkey"
+      columns: ["org_id","created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "customers_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"document_types": {
+                  Row: {
+                    "ai_extraction": boolean,"code": string,"field_can_upload": boolean,"label": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ai_extraction"?: boolean,"code": string,"field_can_upload"?: boolean,"label": string
+                  }
+                  Update: {
+                    "ai_extraction"?: boolean,"code"?: string,"field_can_upload"?: boolean,"label"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"documents": {
+                  Row: {
+                    "application_id": string,"document_type": string,"id": string,"mime_type": string,"org_id": string,"original_name": string,"rejection_reason": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"sha256": string,"size_bytes": number,"status": Database["public"]['Enums']["document_status"],"storage_path": string,"supersedes_id": string | null,"task_id": string | null,"uploaded_at": string,"uploaded_by": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "application_id": string,"document_type": string,"id"?: string,"mime_type": string,"org_id": string,"original_name": string,"rejection_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"sha256": string,"size_bytes": number,"status"?: Database["public"]['Enums']["document_status"],"storage_path": string,"supersedes_id"?: string | null,"task_id"?: string | null,"uploaded_at"?: string,"uploaded_by": string
+                  }
+                  Update: {
+                    "application_id"?: string,"document_type"?: string,"id"?: string,"mime_type"?: string,"org_id"?: string,"original_name"?: string,"rejection_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"sha256"?: string,"size_bytes"?: number,"status"?: Database["public"]['Enums']["document_status"],"storage_path"?: string,"supersedes_id"?: string | null,"task_id"?: string | null,"uploaded_at"?: string,"uploaded_by"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "documents_document_type_fkey"
+      columns: ["document_type"]
+isOneToOne: false
+      referencedRelation: "document_types"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "documents_org_id_application_id_fkey"
+      columns: ["org_id","application_id"]
+isOneToOne: false
+      referencedRelation: "applications"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "documents_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "documents_org_id_reviewed_by_fkey"
+      columns: ["org_id","reviewed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "documents_org_id_supersedes_id_fkey"
+      columns: ["org_id","supersedes_id"]
+isOneToOne: false
+      referencedRelation: "documents"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "documents_org_id_task_id_fkey"
+      columns: ["org_id","task_id"]
+isOneToOne: false
+      referencedRelation: "tasks"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "documents_org_id_uploaded_by_fkey"
+      columns: ["org_id","uploaded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["org_id","id"]
+    }
+                  ]
+                },"extracted_fields": {
+                  Row: {
+                    "ai_value": string | null,"confidence": Database["public"]['Enums']["confidence_level"],"document_id": string,"evidence": string | null,"field_key": string,"final_value": string | null,"id": string,"org_id": string,"page": number | null,"review": Database["public"]['Enums']["field_review"],"reviewed_at": string | null,"reviewed_by": string | null,"run_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ai_value"?: string | null,"confidence": Database["public"]['Enums']["confidence_level"],"document_id": string,"evidence"?: string | null,"field_key": string,"final_value"?: string | null,"id"?: string,"org_id": string,"page"?: number | null,"review"?: Database["public"]['Enums']["field_review"],"reviewed_at"?: string | null,"reviewed_by"?: string | null,"run_id": string
+                  }
+                  Update: {
+                    "ai_value"?: string | null,"confidence"?: Database["public"]['Enums']["confidence_level"],"document_id"?: string,"evidence"?: string | null,"field_key"?: string,"final_value"?: string | null,"id"?: string,"org_id"?: string,"page"?: number | null,"review"?: Database["public"]['Enums']["field_review"],"reviewed_at"?: string | null,"reviewed_by"?: string | null,"run_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "extracted_fields_org_id_document_id_fkey"
+      columns: ["org_id","document_id"]
+isOneToOne: false
+      referencedRelation: "documents"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "extracted_fields_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "extracted_fields_org_id_reviewed_by_fkey"
+      columns: ["org_id","reviewed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "extracted_fields_org_id_run_id_fkey"
+      columns: ["org_id","run_id"]
+isOneToOne: false
+      referencedRelation: "extraction_runs"
+      referencedColumns: ["org_id","id"]
+    }
+                  ]
+                },"extraction_runs": {
+                  Row: {
+                    "contract_version": string,"cost_usd": number | null,"detected_type": string | null,"document_id": string,"duration_ms": number | null,"error_code": string | null,"finished_at": string | null,"id": string,"input_tokens": number | null,"model": string,"org_id": string,"output_tokens": number | null,"prompt_version": string,"provider": string,"raw_output": Json | null,"requested_by": string | null,"started_at": string,"status": Database["public"]['Enums']["run_status"],"type_confidence": Database["public"]['Enums']["confidence_level"] | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "contract_version": string,"cost_usd"?: number | null,"detected_type"?: string | null,"document_id": string,"duration_ms"?: number | null,"error_code"?: string | null,"finished_at"?: string | null,"id"?: string,"input_tokens"?: number | null,"model": string,"org_id": string,"output_tokens"?: number | null,"prompt_version": string,"provider": string,"raw_output"?: Json | null,"requested_by"?: string | null,"started_at"?: string,"status"?: Database["public"]['Enums']["run_status"],"type_confidence"?: Database["public"]['Enums']["confidence_level"] | null
+                  }
+                  Update: {
+                    "contract_version"?: string,"cost_usd"?: number | null,"detected_type"?: string | null,"document_id"?: string,"duration_ms"?: number | null,"error_code"?: string | null,"finished_at"?: string | null,"id"?: string,"input_tokens"?: number | null,"model"?: string,"org_id"?: string,"output_tokens"?: number | null,"prompt_version"?: string,"provider"?: string,"raw_output"?: Json | null,"requested_by"?: string | null,"started_at"?: string,"status"?: Database["public"]['Enums']["run_status"],"type_confidence"?: Database["public"]['Enums']["confidence_level"] | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "extraction_runs_detected_type_fkey"
+      columns: ["detected_type"]
+isOneToOne: false
+      referencedRelation: "document_types"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "extraction_runs_org_id_document_id_fkey"
+      columns: ["org_id","document_id"]
+isOneToOne: false
+      referencedRelation: "documents"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "extraction_runs_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "extraction_runs_org_id_requested_by_fkey"
+      columns: ["org_id","requested_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["org_id","id"]
+    }
+                  ]
+                },"findings": {
+                  Row: {
+                    "application_id": string,"code": string,"created_at": string,"details": NonNullable<Json>,"document_id": string,"id": string,"message": string,"org_id": string,"related_document_id": string | null,"resolution_note": string | null,"resolved_at": string | null,"resolved_by": string | null,"run_id": string | null,"severity": Database["public"]['Enums']["finding_severity"],"source": Database["public"]['Enums']["finding_source"],"status": Database["public"]['Enums']["finding_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "application_id": string,"code": string,"created_at"?: string,"details"?: NonNullable<Json>,"document_id": string,"id"?: string,"message": string,"org_id": string,"related_document_id"?: string | null,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"run_id"?: string | null,"severity": Database["public"]['Enums']["finding_severity"],"source": Database["public"]['Enums']["finding_source"],"status"?: Database["public"]['Enums']["finding_status"]
+                  }
+                  Update: {
+                    "application_id"?: string,"code"?: string,"created_at"?: string,"details"?: NonNullable<Json>,"document_id"?: string,"id"?: string,"message"?: string,"org_id"?: string,"related_document_id"?: string | null,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"run_id"?: string | null,"severity"?: Database["public"]['Enums']["finding_severity"],"source"?: Database["public"]['Enums']["finding_source"],"status"?: Database["public"]['Enums']["finding_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "findings_org_id_application_id_fkey"
+      columns: ["org_id","application_id"]
+isOneToOne: false
+      referencedRelation: "applications"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "findings_org_id_document_id_fkey"
+      columns: ["org_id","document_id"]
+isOneToOne: false
+      referencedRelation: "documents"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "findings_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "findings_org_id_related_document_id_fkey"
+      columns: ["org_id","related_document_id"]
+isOneToOne: false
+      referencedRelation: "documents"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "findings_org_id_resolved_by_fkey"
+      columns: ["org_id","resolved_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "findings_org_id_run_id_fkey"
+      columns: ["org_id","run_id"]
+isOneToOne: false
+      referencedRelation: "extraction_runs"
+      referencedColumns: ["org_id","id"]
+    }
+                  ]
+                },"organisations": {
+                  Row: {
+                    "created_at": string,"id": string,"inactivity_threshold_days": number,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"inactivity_threshold_days"?: number,"name": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"inactivity_threshold_days"?: number,"name"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"profiles": {
+                  Row: {
+                    "created_at": string,"email": string,"full_name": string,"id": string,"is_active": boolean,"org_id": string,"role": Database["public"]['Enums']["staff_role"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"email": string,"full_name": string,"id": string,"is_active"?: boolean,"org_id": string,"role": Database["public"]['Enums']["staff_role"]
+                  }
+                  Update: {
+                    "created_at"?: string,"email"?: string,"full_name"?: string,"id"?: string,"is_active"?: boolean,"org_id"?: string,"role"?: Database["public"]['Enums']["staff_role"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "profiles_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"scheme_document_requirements": {
+                  Row: {
+                    "basis": Database["public"]['Enums']["requirement_basis"],"document_type": string,"id": string,"note": string | null,"required_for_stage": string,"rule_refs": (string)[],"scheme_version_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "basis": Database["public"]['Enums']["requirement_basis"],"document_type": string,"id"?: string,"note"?: string | null,"required_for_stage": string,"rule_refs"?: (string)[],"scheme_version_id": string
+                  }
+                  Update: {
+                    "basis"?: Database["public"]['Enums']["requirement_basis"],"document_type"?: string,"id"?: string,"note"?: string | null,"required_for_stage"?: string,"rule_refs"?: (string)[],"scheme_version_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "scheme_document_requirements_document_type_fkey"
+      columns: ["document_type"]
+isOneToOne: false
+      referencedRelation: "document_types"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "scheme_document_requirements_scheme_version_id_fkey"
+      columns: ["scheme_version_id"]
+isOneToOne: false
+      referencedRelation: "scheme_versions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "scheme_document_requirements_scheme_version_id_required_fo_fkey"
+      columns: ["scheme_version_id","required_for_stage"]
+isOneToOne: false
+      referencedRelation: "scheme_stages"
+      referencedColumns: ["scheme_version_id","code"]
+    }
+                  ]
+                },"scheme_intake_status": {
+                  Row: {
+                    "effective_on": string,"id": string,"is_primary_source": boolean,"note": string | null,"org_id": string,"recorded_at": string,"recorded_by": string | null,"scheme_code": string,"source_title": string,"source_url": string | null,"status": Database["public"]['Enums']["intake_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "effective_on": string,"id"?: string,"is_primary_source": boolean,"note"?: string | null,"org_id": string,"recorded_at"?: string,"recorded_by"?: string | null,"scheme_code": string,"source_title": string,"source_url"?: string | null,"status": Database["public"]['Enums']["intake_status"]
+                  }
+                  Update: {
+                    "effective_on"?: string,"id"?: string,"is_primary_source"?: boolean,"note"?: string | null,"org_id"?: string,"recorded_at"?: string,"recorded_by"?: string | null,"scheme_code"?: string,"source_title"?: string,"source_url"?: string | null,"status"?: Database["public"]['Enums']["intake_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "scheme_intake_status_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "scheme_intake_status_org_id_recorded_by_fkey"
+      columns: ["org_id","recorded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "scheme_intake_status_scheme_code_fkey"
+      columns: ["scheme_code"]
+isOneToOne: false
+      referencedRelation: "schemes"
+      referencedColumns: ["code"]
+    }
+                  ]
+                },"scheme_stages": {
+                  Row: {
+                    "actor": Database["public"]['Enums']["stage_actor"],"code": string,"deadline_note": string | null,"due_from_stage": string | null,"id": string,"internal_due_days": number | null,"is_official": boolean,"is_skippable": boolean,"label": string,"official_due_days": number | null,"official_due_non_loan_only": boolean,"position": number,"rule_refs": (string)[],"scheme_version_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor": Database["public"]['Enums']["stage_actor"],"code": string,"deadline_note"?: string | null,"due_from_stage"?: string | null,"id"?: string,"internal_due_days"?: number | null,"is_official": boolean,"is_skippable"?: boolean,"label": string,"official_due_days"?: number | null,"official_due_non_loan_only"?: boolean,"position": number,"rule_refs"?: (string)[],"scheme_version_id": string
+                  }
+                  Update: {
+                    "actor"?: Database["public"]['Enums']["stage_actor"],"code"?: string,"deadline_note"?: string | null,"due_from_stage"?: string | null,"id"?: string,"internal_due_days"?: number | null,"is_official"?: boolean,"is_skippable"?: boolean,"label"?: string,"official_due_days"?: number | null,"official_due_non_loan_only"?: boolean,"position"?: number,"rule_refs"?: (string)[],"scheme_version_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "scheme_stages_scheme_version_id_due_from_stage_fkey"
+      columns: ["scheme_version_id","due_from_stage"]
+isOneToOne: false
+      referencedRelation: "scheme_stages"
+      referencedColumns: ["scheme_version_id","code"]
+    },{
+      foreignKeyName: "scheme_stages_scheme_version_id_fkey"
+      columns: ["scheme_version_id"]
+isOneToOne: false
+      referencedRelation: "scheme_versions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"scheme_versions": {
+                  Row: {
+                    "effective_from": string,"id": string,"is_published": boolean,"scheme_code": string,"source_note": string,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "effective_from": string,"id"?: string,"is_published"?: boolean,"scheme_code": string,"source_note": string,"version": number
+                  }
+                  Update: {
+                    "effective_from"?: string,"id"?: string,"is_published"?: boolean,"scheme_code"?: string,"source_note"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "scheme_versions_scheme_code_fkey"
+      columns: ["scheme_code"]
+isOneToOne: false
+      referencedRelation: "schemes"
+      referencedColumns: ["code"]
+    }
+                  ]
+                },"schemes": {
+                  Row: {
+                    "code": string,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"name": string
+                  }
+                  Update: {
+                    "code"?: string,"name"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"stage_events": {
+                  Row: {
+                    "application_id": string,"evidence_document_id": string | null,"from_stage_id": string | null,"id": string,"kind": Database["public"]['Enums']["stage_event_kind"],"note": string | null,"occurred_on": string,"org_id": string,"recorded_at": string,"recorded_by": string,"source": Database["public"]['Enums']["stage_source"],"to_stage_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "application_id": string,"evidence_document_id"?: string | null,"from_stage_id"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["stage_event_kind"],"note"?: string | null,"occurred_on": string,"org_id": string,"recorded_at"?: string,"recorded_by": string,"source": Database["public"]['Enums']["stage_source"],"to_stage_id": string
+                  }
+                  Update: {
+                    "application_id"?: string,"evidence_document_id"?: string | null,"from_stage_id"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["stage_event_kind"],"note"?: string | null,"occurred_on"?: string,"org_id"?: string,"recorded_at"?: string,"recorded_by"?: string,"source"?: Database["public"]['Enums']["stage_source"],"to_stage_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "stage_events_from_stage_id_fkey"
+      columns: ["from_stage_id"]
+isOneToOne: false
+      referencedRelation: "scheme_stages"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "stage_events_org_id_application_id_fkey"
+      columns: ["org_id","application_id"]
+isOneToOne: false
+      referencedRelation: "applications"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "stage_events_org_id_evidence_document_id_fkey"
+      columns: ["org_id","evidence_document_id"]
+isOneToOne: false
+      referencedRelation: "documents"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "stage_events_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "stage_events_org_id_recorded_by_fkey"
+      columns: ["org_id","recorded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "stage_events_to_stage_id_fkey"
+      columns: ["to_stage_id"]
+isOneToOne: false
+      referencedRelation: "scheme_stages"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"tasks": {
+                  Row: {
+                    "application_id": string,"assignee_id": string | null,"completed_at": string | null,"completed_by": string | null,"completion_note": string | null,"created_at": string,"created_by": string | null,"due_on": string | null,"id": string,"instructions": string | null,"is_field_task": boolean,"org_id": string,"status": Database["public"]['Enums']["task_status"],"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "application_id": string,"assignee_id"?: string | null,"completed_at"?: string | null,"completed_by"?: string | null,"completion_note"?: string | null,"created_at"?: string,"created_by"?: string | null,"due_on"?: string | null,"id"?: string,"instructions"?: string | null,"is_field_task"?: boolean,"org_id": string,"status"?: Database["public"]['Enums']["task_status"],"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "application_id"?: string,"assignee_id"?: string | null,"completed_at"?: string | null,"completed_by"?: string | null,"completion_note"?: string | null,"created_at"?: string,"created_by"?: string | null,"due_on"?: string | null,"id"?: string,"instructions"?: string | null,"is_field_task"?: boolean,"org_id"?: string,"status"?: Database["public"]['Enums']["task_status"],"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tasks_org_id_application_id_fkey"
+      columns: ["org_id","application_id"]
+isOneToOne: false
+      referencedRelation: "applications"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "tasks_org_id_assignee_id_fkey"
+      columns: ["org_id","assignee_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "tasks_org_id_completed_by_fkey"
+      columns: ["org_id","completed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "tasks_org_id_created_by_fkey"
+      columns: ["org_id","created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "tasks_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"utilities": {
+                  Row: {
+                    "code": string,"name": string,"rule_refs": (string)[],"service_area": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"name": string,"rule_refs"?: (string)[],"service_area": string
+                  }
+                  Update: {
+                    "code"?: string,"name"?: string,"rule_refs"?: (string)[],"service_area"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                }
+          }
+          Views: {
+            "application_activity": {
+                  Row: {
+                    "actor_id": string | null,"application_id": string | null,"at": string | null,"detail": string | null,"kind": string | null,"org_id": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                },"application_attention": {
+                  Row: {
+                    "application_id": string | null,"detail": string | null,"due_on": string | null,"kind": string | null,"org_id": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                }
+          }
+          Functions: {
+            "add_team_member":
+{ Args: { "p_full_name": string,"p_role": Database["public"]['Enums']["staff_role"],"p_user_id": string }; Returns: undefined
+                           }
+          }
+          Enums: {
+            "application_status": "open"|"on_hold"|"completed"|"withdrawn"|"closed_by_authority","benchmark_method": "manual"|"assisted","confidence_level": "high"|"medium"|"low","document_status": "pending_review"|"verified"|"rejected"|"superseded","field_review": "pending"|"accepted"|"corrected"|"rejected","financing_type": "self"|"loan","finding_severity": "info"|"warning"|"blocker","finding_source": "rule"|"model","finding_status": "open"|"confirmed"|"dismissed","intake_status": "paused"|"reopening_announced"|"observed_open"|"observed_closed"|"closed","requirement_basis": "official"|"internal","run_status": "running"|"succeeded"|"failed","staff_role": "owner"|"office_admin"|"coordinator"|"field","stage_actor": "installer"|"customer"|"discom"|"government","stage_event_kind": "advance"|"move_back"|"import","stage_source": "portal_screenshot"|"discom_letter"|"customer_confirmation"|"phone_call"|"site_visit"|"internal","task_status": "open"|"in_progress"|"blocked"|"done"|"cancelled"
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
+          Enums: {
+            "application_status": ["open", "on_hold", "completed", "withdrawn", "closed_by_authority"],"benchmark_method": ["manual", "assisted"],"confidence_level": ["high", "medium", "low"],"document_status": ["pending_review", "verified", "rejected", "superseded"],"field_review": ["pending", "accepted", "corrected", "rejected"],"financing_type": ["self", "loan"],"finding_severity": ["info", "warning", "blocker"],"finding_source": ["rule", "model"],"finding_status": ["open", "confirmed", "dismissed"],"intake_status": ["paused", "reopening_announced", "observed_open", "observed_closed", "closed"],"requirement_basis": ["official", "internal"],"run_status": ["running", "succeeded", "failed"],"staff_role": ["owner", "office_admin", "coordinator", "field"],"stage_actor": ["installer", "customer", "discom", "government"],"stage_event_kind": ["advance", "move_back", "import"],"stage_source": ["portal_screenshot", "discom_letter", "customer_confirmation", "phone_call", "site_visit", "internal"],"task_status": ["open", "in_progress", "blocked", "done", "cancelled"]
+          }
+        }
+} as const

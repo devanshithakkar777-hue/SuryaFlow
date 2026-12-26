@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SuryaFlow
 
-## Getting Started
+Operations workspace for rooftop solar installers in Gujarat who manage PM Surya Ghar applications for
+many homeowners. It shows which applications need attention, keeps documents and stage evidence together,
+and gives field staff their own task view.
 
-First, run the development server:
+SuryaFlow is an installer's own record. It does not connect to the National Portal, does not store portal
+passwords or OTPs, and never decides eligibility or subsidy.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Architecture, data model and security rules: [docs/architecture.md](docs/architecture.md).
+Decisions: [docs/decisions.md](docs/decisions.md).
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Set up
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+You need Node.js 22 or later and a Supabase project.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Install packages: `npm ci`
+2. Create the database, one of:
+   - **SQL editor:** paste [supabase/setup.sql](supabase/setup.sql) and run it once, then run
+     [supabase/verify.sql](supabase/verify.sql). Every row should show `ok = true`.
+   - **CLI:** `npx supabase link --project-ref <ref>` then `npx supabase db push`
+3. In Supabase, turn off **Authentication > Sign In / Providers > Allow new users to sign up**. Owners add
+   staff from the Team page.
+4. Copy `.env.example` to `.env.local` and fill it in.
+5. Create the synthetic demo installer: `npm run seed:demo`
+6. Start the app: `npm run dev`
 
-## Learn More
+## Commands
 
-To learn more about Next.js, take a look at the following resources:
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run typecheck`, `npm run lint` | Static checks |
+| `npm test` | Unit and access-rule tests. Needs the local Supabase stack |
+| `npx supabase start` | Local Supabase in Docker |
+| `npm run db:reset` | Rebuild the local database from the migrations |
+| `npm run db:types` | Regenerate TypeScript types after a migration |
+| `npm run db:bundle` | Regenerate `supabase/setup.sql` after a migration |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The access-rule tests create accounts and rows, so they refuse to run against anything but localhost.
