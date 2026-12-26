@@ -27,6 +27,16 @@ their answers.
 | --- | --- | --- | --- |
 | None yet | | | |
 
+## Deviations in round 1
+
+Written on 27 December 2026, before any score was seen.
+
+- **Case 1 was timed on the earlier version of the screens.** The other 11 use the redesigned ones. The
+  documents, form, checklist and clock are the same. Case 1 stays in the results whatever its score. Beside the
+  average time saved, also report the average without its pair, so the effect of the change can be seen.
+- **Case 1 was saved on a later Submit,** because a database file was missing. The time recorded is from the
+  first Submit.
+
 ## The 12 timed cases
 
 1. Open **AI Evaluation**, then **Start a timed case**. The app picks the case and the method.
@@ -70,3 +80,5 @@ Copy these from the **AI Evaluation** page after case 12. Write only what was me
 | Failed AI readings | None | | |
 
 Average time saved per matched pair: not measured yet.
+
+The same without the pair of case 1: not measured yet.
