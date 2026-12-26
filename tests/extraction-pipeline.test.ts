@@ -21,7 +21,7 @@ function scripted(...steps: (ModelReply | Error)[]) {
   };
   return { model, calls: () => calls };
 }
-const httpError = (status: number, message = "failed") => Object.assign(new Error(message), { status });
+const httpError = (status: number, body = "") => Object.assign(new Error("failed"), { status, body });
 const fast = { retryDelaysMs: [1, 1] };
 
 describe("extractDocument", () => {
@@ -46,7 +46,7 @@ describe("extractDocument", () => {
   it("does not retry a rejected key or a refused file", async () => {
     for (const [error, code] of [
       [httpError(403), "key_rejected"],
-      [httpError(400, "API key not valid"), "key_rejected"],
+      [httpError(400, '{"reason": "API_KEY_INVALID"}'), "key_rejected"],
       [httpError(400), "request_refused"],
     ] as const) {
       const provider = scripted(error, reply(good));
