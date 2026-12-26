@@ -53,7 +53,7 @@ src/app/                    routes only: load data, compose components
   (office)/                 owner, office admin, coordinator
     overview                built
     customers, applications, applications/[applicationId], tasks   built
-    documents, evaluation   document intelligence work
+    applications/[applicationId]/documents, documents, evaluation   built
     settings/{team,scheme,account}   built
   field/                    technician: own tasks with site details, account
 src/modules/<name>/         queries, actions, schemas and components of one area
@@ -85,8 +85,8 @@ The two `NEXT_PUBLIC_` values are fixed when the app is built, so changing them 
 | 2 | Shell, overview, attention queue, demo data | 1 | Built |
 | 3 | Customers and applications: create, search, list | 1 | Built |
 | 4 | Application workspace: stage recording, tasks, history | 3 | Built |
-| 5 | Upload, extraction, review, benchmark | 1 | In progress separately |
-| 6 | Field tasks and site evidence | 4, upload from 5 | Tasks built, photos need 5 |
+| 5 | Upload, extraction, review, benchmark | 1 | Built. Real Gemini run and timed benchmark still to do |
+| 6 | Field tasks and site evidence | 4, upload from 5 | Built |
 | 7 | Customer status brief | 4 | Built |
 | 8 | Render deployment, one-page note, AI chat history | all | |
 
@@ -135,8 +135,8 @@ Defined in `src/modules/document-intelligence/extraction-contract.ts` and owned 
 | 3 | The overview explains why each application needs attention, and reasons clear | Tested |
 | 4 | Staff create a customer and application; a duplicate connection is refused | Tested |
 | 5 | An official stage needs a date, a source and evidence, and keeps its history | Tested |
-| 6 | A document is extracted, reviewed and verified by a person, and works manually if AI fails | Planned |
-| 7 | A technician completes a task with a photo on a phone | Task tested, photo needs upload |
+| 6 | A document is extracted, reviewed and verified by a person, and works manually if AI fails | Manual path tested; extraction tested with a stand-in model |
+| 7 | A technician completes a task with a photo on a phone | Tested |
 | 8 | A status brief uses recorded facts only and is copied by staff | Tested |
 | 9 | A real benchmark run reports time and accuracy with its limits | Planned |
 | 10 | The app runs on Render from a clean clone | Configuration written, not deployed |

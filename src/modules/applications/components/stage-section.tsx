@@ -69,8 +69,8 @@ export function StageSection({ application, canRecordOfficial, today }: Props) {
       </ol>
       <div className="divide-y border-t">
         {application.status === "open" && next.length > 0 && (
-          <Disclosure label="Record the next stage">
-            <StageForm key={current.id} kind="advance" stages={next.map(option)} {...form} />
+          <Disclosure key={`record-${current.id}`} label="Record the next stage">
+            <StageForm kind="advance" stages={next.map(option)} {...form} />
           </Disclosure>
         )}
         {application.status === "open" && next.length === 0 && reachable.length > 0 && (
@@ -79,17 +79,17 @@ export function StageSection({ application, canRecordOfficial, today }: Props) {
           </p>
         )}
         {application.status === "open" && canCatchUp && later.length > 0 && (
-          <Disclosure label="Catch up a case that was already under way">
+          <Disclosure key={`catch-${current.id}`} label="Catch up a case that was already under way">
             <p className="mb-4 max-w-2xl text-muted-foreground">
               For work done before this case was added to SuryaFlow. Record each past stage with its real date, oldest
               first, so that deadlines are counted correctly.
             </p>
-            <StageForm key={current.id} kind="import" stages={later.map(option)} {...form} />
+            <StageForm kind="import" stages={later.map(option)} {...form} />
           </Disclosure>
         )}
         {application.status === "open" && earlier.length > 0 && (canRecordOfficial || !current.is_official) && (
-          <Disclosure label="Move back to an earlier stage">
-            <StageForm key={current.id} kind="move_back" stages={earlier.map(option)} {...form} />
+          <Disclosure key={`move-${current.id}`} label="Move back to an earlier stage">
+            <StageForm kind="move_back" stages={earlier.map(option)} {...form} />
           </Disclosure>
         )}
         <Disclosure label={`All stage entries (${application.events.length})`}>
