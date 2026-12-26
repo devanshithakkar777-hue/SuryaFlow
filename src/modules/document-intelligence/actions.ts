@@ -14,6 +14,11 @@ import {
 } from "./extraction-contract";
 import { isExtractable, refreshFindings } from "./service";
 
+const reopenDocumentSchema = z.object({
+  documentId: z.uuid(),
+  reason: z.string().trim().min(3, "Give a reason").max(500, "Use at most 500 characters"),
+});
+
 /** null means it worked. */
 export type ReviewResult = { error: string } | null;
 
@@ -98,6 +103,21 @@ export async function reviewDocument(input: unknown): Promise<ReviewResult> {
   // A rejected document no longer counts when the others are compared.
   if (!error && decision === "rejected" && document) await refreshFindings(document.application_id);
   refreshPages();
+  return error ? explain(error) : null;
+}
+
+/** Puts a verified document back in review. The database checks the role and keeps the first decision. */
+export async function reopenDocument(input: unknown): Promise<ReviewResult> {
+  if (!(await officeMember())) return NOT_ALLOWED;
+  const parsed = reopenDocumentSchema.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("reopen_document_review", {
+    p_document_id: parsed.data.documentId,
+    p_reason: parsed.data.reason,
+  });
+  refreshPages();
+  if (error?.code === "P0001") return { error: error.message };
   return error ? explain(error) : null;
 }
 

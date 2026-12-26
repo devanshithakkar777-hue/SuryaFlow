@@ -11,13 +11,13 @@ export async function getReviewCase(applicationId: string) {
   const [application, documents, findings, types] = await Promise.all([
     supabase
       .from("applications")
-      .select("id, reference_no, consumer_number, site_pincode, customers(full_name), utilities(name)")
+      .select("id, reference_no, status, consumer_number, site_pincode, customers(full_name), utilities(name)")
       .eq("id", applicationId)
       .maybeSingle(),
     supabase
       .from("documents")
       .select(
-        "id, document_type, original_name, mime_type, storage_path, status, uploaded_at, reviewed_at, rejection_reason, document_types(label), extraction_runs(id, status, provider, model, detected_type, started_at, duration_ms, error_code, raw_output, extracted_fields(id, field_key, ai_value, confidence, evidence, page, review, final_value))",
+        "id, document_type, original_name, mime_type, storage_path, status, uploaded_at, reviewed_at, rejection_reason, reopen_reason, document_types(label), extraction_runs(id, status, provider, model, detected_type, started_at, duration_ms, error_code, raw_output, extracted_fields(id, field_key, ai_value, confidence, evidence, page, review, final_value))",
       )
       .eq("application_id", applicationId)
       .neq("status", "superseded")

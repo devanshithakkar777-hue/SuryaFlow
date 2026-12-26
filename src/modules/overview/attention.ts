@@ -4,6 +4,8 @@ import { formatDate } from "@/lib/format";
 export const attentionReasonSchema = z.object({
   kind: z.enum([
     "official_deadline",
+    "document_conflict",
+    "blocked_task",
     "overdue_task",
     "internal_target",
     "inactive",
@@ -35,6 +37,12 @@ export function describeReasons(reasons: AttentionReason[], today: string): Reas
         });
         break;
       }
+      case "document_conflict":
+        lines.push({ tone: "danger", label: "Document problem", text: reason.detail });
+        break;
+      case "blocked_task":
+        lines.push({ tone: "danger", label: "Task blocked", text: reason.detail });
+        break;
       case "overdue_task":
         lines.push({ tone: "danger", label: "Task overdue", text: `${reason.detail}, due ${day(reason.due_on)}` });
         break;

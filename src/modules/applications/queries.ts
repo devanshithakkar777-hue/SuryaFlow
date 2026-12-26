@@ -86,7 +86,7 @@ export async function getApplication(id: string) {
     supabase
       .from("applications")
       .select(
-        `id, reference_no, status, status_reason, utility_code, consumer_number, portal_application_no,
+        `id, reference_no, status, status_reason, status_evidence_id, utility_code, consumer_number, portal_application_no,
          site_address, site_city, site_pincode, capacity_kwp, financing, owner_id, current_stage_id, last_progress_at,
          created_at, customers(id, full_name, phone, email), utilities(name),
          scheme_versions(version, schemes(code, name),
@@ -98,7 +98,7 @@ export async function getApplication(id: string) {
       .maybeSingle(),
     supabase
       .from("documents")
-      .select("id, document_type, original_name, status, rejection_reason, uploaded_at, document_types(label)")
+      .select("id, document_type, original_name, status, rejection_reason, uploaded_at, document_types(label), findings!findings_document_fkey(severity, status)")
       .eq("application_id", id)
       .neq("status", "superseded")
       .order("uploaded_at", { ascending: false }),

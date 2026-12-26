@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/states";
 import { Badge } from "@/components/ui/badge";
 import { formatDate, formatReference } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { isLiveStatus } from "@/modules/applications/labels";
 import { DOCUMENT_LABELS } from "@/modules/document-intelligence/checks";
 import { DocumentDecision } from "@/modules/document-intelligence/components/document-decision";
 import { DocumentPreview } from "@/modules/document-intelligence/components/document-preview";
@@ -15,6 +16,7 @@ import { DocumentUpload } from "@/modules/document-intelligence/components/docum
 import { FieldReview } from "@/modules/document-intelligence/components/field-review";
 import { FindingReview } from "@/modules/document-intelligence/components/finding-review";
 import { ReadingActions } from "@/modules/document-intelligence/components/reading-actions";
+import { ReopenReview } from "@/modules/document-intelligence/components/reopen-review";
 import { EXTRACTABLE_TYPES, FIELDS_BY_TYPE, type FieldKey } from "@/modules/document-intelligence/extraction-contract";
 import { describeExtractionError } from "@/modules/document-intelligence/model";
 import { createFileLink, getReviewCase, type ReviewCase, type ReviewedDocument } from "@/modules/document-intelligence/queries";
@@ -31,7 +33,14 @@ const STATUS = {
   superseded: { label: "Replaced", variant: "neutral" },
 } as const;
 
-function DocumentReview({ document, findings }: { document: ReviewedDocument; findings: ReviewCase["findings"] }) {
+type ReviewProps = {
+  document: ReviewedDocument;
+  findings: ReviewCase["findings"];
+  /** Whether this member may put a verified document back in review. */
+  canReopen: boolean;
+};
+
+function DocumentReview({ document, findings, canReopen }: ReviewProps) {
   const extractable = isExtractable(document.document_type) ? document.document_type : null;
   const editable = document.status === "pending_review";
   const latest = document.extraction_runs[0];
@@ -58,10 +67,24 @@ function DocumentReview({ document, findings }: { document: ReviewedDocument; fi
   return (
     <div className="space-y-5">
       {!editable && (
-        <p className="surface px-5 py-4 font-medium">
-          {STATUS[document.status].label}
-          {document.reviewed_at && ` on ${formatDate(document.reviewed_at)}`}
-          {document.rejection_reason && `: ${document.rejection_reason}`}
+        <div className="surface space-y-3 px-5 py-4">
+          <p className="font-medium">
+            {STATUS[document.status].label}
+            {document.reviewed_at && ` on ${formatDate(document.reviewed_at)}`}
+            {document.rejection_reason && `: ${document.rejection_reason}`}
+          </p>
+          {document.status === "verified" && blocked && (
+            <p className="text-destructive">
+              A serious problem was found after this was verified, so it does not count for the next stage. Correct the
+              application, dismiss the problem with a reason, or replace the document.
+            </p>
+          )}
+          {document.status === "verified" && canReopen && <ReopenReview documentId={document.id} />}
+        </div>
+      )}
+      {editable && document.reopen_reason && (
+        <p className="surface px-5 py-4">
+          <span className="font-medium">Review reopened:</span> {document.reopen_reason}
         </p>
       )}
       {run && (
@@ -119,13 +142,14 @@ export default async function ReviewPage({
   params,
   searchParams,
 }: PageProps<"/applications/[applicationId]/documents">) {
-  await requireMember(OFFICE_ROLES);
+  const member = await requireMember(OFFICE_ROLES);
   const { applicationId } = await params;
   if (!z.uuid().safeParse(applicationId).success) notFound();
   const data = await getReviewCase(applicationId);
   if (!data) notFound();
 
   const { application, documents, findings, types } = data;
+  const isLive = isLiveStatus(application.status);
   const wanted = (await searchParams).document;
   const selected =
     documents.find((document) => document.id === wanted) ??
@@ -183,24 +207,27 @@ export default async function ReviewPage({
               key={selected.id}
               document={selected}
               findings={findings.filter((finding) => finding.document_id === selected.id)}
+              canReopen={isLive && member.role !== "office_admin"}
             />
           </div>
         ) : (
           <Section id="none" title="Documents">
-            <EmptyState title="No documents yet">Upload the first one below.</EmptyState>
+            <EmptyState title="No documents yet">{isLive ? "Upload the first one below." : "This application is closed."}</EmptyState>
           </Section>
         )}
-        <Section id="upload" title="Add or replace a document" note="A new bill, identity proof or bank proof replaces the current one">
-          <div className="p-5">
-            <DocumentUpload
-              applicationId={applicationId}
-              // Missing documents first, because they are the likely next upload.
-              documentTypes={[...types].sort(
-                (a, b) => Number(missing.some((type) => type === b.code)) - Number(missing.some((type) => type === a.code)),
-              )}
-            />
-          </div>
-        </Section>
+        {isLive && (
+          <Section id="upload" title="Add or replace a document" note="A new bill, identity proof or bank proof replaces the current one">
+            <div className="p-5">
+              <DocumentUpload
+                applicationId={applicationId}
+                // Missing documents first, because they are the likely next upload.
+                documentTypes={[...types].sort(
+                  (a, b) => Number(missing.some((type) => type === b.code)) - Number(missing.some((type) => type === a.code)),
+                )}
+              />
+            </div>
+          </Section>
+        )}
       </div>
     </>
   );

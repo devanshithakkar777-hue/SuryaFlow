@@ -88,6 +88,9 @@ export async function recordStage(_previous: FormState, form: FormData): Promise
   const input = recordStageSchema.safeParse(Object.fromEntries(form));
   if (!input.success) return invalidForm(input.error, values);
 
+  // Compares the documents with the record as it is now, so an earlier failed check is made good
+  // here. If this fails too, the database refuses the stage.
+  if (input.data.kind === "advance") await recheckDocuments([input.data.applicationId]);
   const supabase = await createClient();
   const { error } = await supabase.rpc("record_stage", {
     p_application_id: input.data.applicationId,
@@ -105,20 +108,23 @@ export async function recordStage(_previous: FormState, form: FormData): Promise
 }
 
 export async function changeStatus(_previous: FormState, form: FormData): Promise<FormState> {
-  const values = formText(form, ["status", "reason"]);
+  const values = formText(form, ["status", "reason", "evidenceDocumentId"]);
   const input = changeStatusSchema.safeParse(Object.fromEntries(form));
   if (!input.success) return invalidForm(input.error, values);
 
+  if (input.data.status === "completed") await recheckDocuments([input.data.applicationId]);
   const supabase = await createClient();
-  const { error } = await supabase.rpc("set_application_status", {
+  const { data: cancelled, error } = await supabase.rpc("set_application_status", {
     p_id: input.data.applicationId,
     p_status: input.data.status,
     p_reason: input.data.reason,
+    p_evidence_document_id: input.data.evidenceDocumentId || undefined,
   });
   if (error?.code === "23505") {
     return { status: "error", message: "Another live application already uses this connection.", values };
   }
   if (error) return failedForm("Change status", error, values);
   revalidatePath("/", "layout");
-  return { status: "success", message: "Status changed." };
+  const tasks = cancelled === 1 ? " 1 unfinished task was cancelled." : ` ${cancelled} unfinished tasks were cancelled.`;
+  return { status: "success", message: `Status changed.${cancelled > 0 ? tasks : ""}` };
 }
