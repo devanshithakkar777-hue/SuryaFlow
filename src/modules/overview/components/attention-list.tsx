@@ -18,7 +18,7 @@ export function AttentionList({ items }: { items: QueueItem[] }) {
     <DataTable columns={["Application", "Why it needs action"]}>
       {items.map((item) => (
         <DataRow key={item.id}>
-          <DataCell className="align-top md:w-60">
+          <DataCell className="align-top lg:w-60">
             <RowLink href={`/applications/${item.id}`}>{item.customerName}</RowLink>
             <span className="block text-xs text-muted-foreground">
               <span className="font-mono">{item.reference}</span>, {item.city}

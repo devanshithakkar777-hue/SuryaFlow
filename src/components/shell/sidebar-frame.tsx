@@ -24,7 +24,7 @@ export function SidebarFrame({
   return (
     <aside
       data-collapsed={collapsed}
-      className="group/sidebar sticky top-0 z-30 hidden h-dvh w-60 shrink-0 flex-col bg-sidebar text-sidebar-foreground transition-[width] duration-200 data-[collapsed=true]:w-[4.25rem] motion-reduce:transition-none md:flex"
+      className="group/sidebar sticky top-0 z-30 hidden h-dvh w-60 shrink-0 flex-col transition-[width] duration-200 data-[collapsed=true]:w-[4.25rem] motion-reduce:transition-none md:flex"
     >
       {children}
       <button
@@ -33,7 +33,7 @@ export function SidebarFrame({
         aria-expanded={!collapsed}
         aria-label={label}
         title={label}
-        className="absolute top-[1.125rem] -right-3 flex size-6 items-center justify-center rounded-full border border-border-strong bg-card text-muted-foreground shadow-card transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        className="absolute top-7 -right-3.5 flex size-6 items-center justify-center rounded-full border border-border-strong bg-card text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
       >
         <Icon className="size-3.5" aria-hidden />
       </button>

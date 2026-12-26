@@ -1,3 +1,4 @@
+import { MetricStrip } from "@/components/metric-strip";
 import { PageHeader } from "@/components/page-header";
 import { Skeleton, SkeletonRows } from "@/components/states";
 
@@ -6,15 +7,15 @@ export default function OverviewLoading() {
     <div aria-busy="true">
       <PageHeader title="Overview" description="Loading…" />
       <div className="space-y-6">
-        <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <MetricStrip>
           {["a", "b", "c", "d"].map((key) => (
-            <div key={key} className="surface space-y-3 p-5">
-              <Skeleton className="size-9" />
-              <Skeleton className="h-8 w-14" />
+            <div key={key} className="space-y-3 bg-card px-5 py-4">
               <Skeleton className="h-4 w-28" />
+              <Skeleton className="h-8 w-14" />
+              <Skeleton className="h-3 w-24" />
             </div>
           ))}
-        </div>
+        </MetricStrip>
         <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
           <div className="surface">
             <SkeletonRows rows={6} />

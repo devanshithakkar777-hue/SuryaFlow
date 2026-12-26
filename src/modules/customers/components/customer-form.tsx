@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { FormField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
+import { UnsavedChanges } from "@/components/unsaved-changes";
 import { Button } from "@/components/ui/button";
 import { idleForm } from "@/lib/form-state";
 import { saveCustomer, type CustomerFormState } from "../actions";
@@ -14,9 +15,11 @@ export function CustomerForm({ customer }: { customer?: Customer }) {
   const values = state.values;
   return (
     <form action={action} className="max-w-md space-y-4" noValidate>
+      <UnsavedChanges />
       <input type="hidden" name="customerId" value={customer?.id ?? ""} />
       <FormField
         name="fullName"
+        required
         label="Full name"
         hint="As it appears on the electricity bill."
         autoComplete="off"
@@ -25,6 +28,7 @@ export function CustomerForm({ customer }: { customer?: Customer }) {
       />
       <FormField
         name="phone"
+        required
         label="Mobile number"
         type="tel"
         autoComplete="off"
