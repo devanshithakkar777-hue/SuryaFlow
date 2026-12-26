@@ -27,8 +27,16 @@ export const hasConflict = (document: Pick<ApplicationDetail["documents"][number
   document.status === "verified" &&
   document.findings.some((finding) => finding.severity === "blocker" && finding.status !== "dismissed");
 
+/** Only what the checklist reads, so a narrower query can use it too. */
+type ChecklistSource = Pick<ApplicationDetail, "current_stage_id"> & {
+  scheme_versions: Pick<Version, "scheme_document_requirements"> & {
+    scheme_stages: Pick<Stage, "id" | "code" | "label" | "position" | "is_skippable">[];
+  };
+  documents: Pick<ApplicationDetail["documents"][number], "document_type" | "status" | "findings">[];
+};
+
 /** Each required document with the best copy we hold: verified, then with a problem, waiting, then rejected. */
-export function documentChecklist(application: ApplicationDetail): ChecklistItem[] {
+export function documentChecklist(application: ChecklistSource): ChecklistItem[] {
   const { scheme_stages: stages, scheme_document_requirements: requirements } = application.scheme_versions;
   const current = stages.find((stage) => stage.id === application.current_stage_id)!;
   const next = stages.find((stage) => stage.position > current.position && !stage.is_skippable) ?? current;

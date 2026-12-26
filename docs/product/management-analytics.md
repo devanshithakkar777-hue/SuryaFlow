@@ -128,7 +128,7 @@ W1 appears once there are four whole weeks of records. Past counts of overdue, b
 
 ## How it is built
 
-- `supabase/migrations/20261227013000_analytics.sql` adds six views with one row per record and the owner-only function `management_analytics()`. It changes no record.
+- `supabase/migrations/20261227130000_analytics.sql` adds six views with one row per record and the owner-only function `management_analytics()`. It changes no record.
 - `src/modules/metrics/queries.ts` gives any office page the same current counts.
 - `src/modules/analytics/` holds the filters, the rules for durations and “Where to look first”, and the tables.
 - The page is `/analytics`.

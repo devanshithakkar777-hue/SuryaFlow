@@ -64,7 +64,7 @@ export async function OfficeShell({ member, children }: { member: Member; childr
 
       <div className="min-w-0 flex-1">
         <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-background/95 px-2 backdrop-blur-sm md:gap-4 md:px-8">
-          <MobileNav brand={brand} footer={<SignedInAs member={member} />} isOwner={member.role === "owner"} />
+          <MobileNav isOwner={member.role === "owner"} brand={brand} footer={<SignedInAs member={member} />} />
           <form
             action="/applications"
             role="search"
