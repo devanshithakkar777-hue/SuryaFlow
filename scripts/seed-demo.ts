@@ -1,6 +1,7 @@
 /**
  * Creates the synthetic demo installer: one account per role, the recorded scheme status and
- * the applications in demo-data.ts. Safe to run again: it stops if the demo already exists.
+ * the applications in demo-data.ts. Safe to run again, and after creating the owner by hand:
+ * it reuses existing demo accounts and their company, and adds only what is missing.
  *
  *   npm run seed:demo
  */
@@ -185,18 +186,45 @@ type SeedContext = {
   stages: Map<string, { id: string; is_official: boolean }>;
 };
 
-async function main() {
-  const existing = await db.from("organisations").select("id").eq("name", ORGANISATION).limit(1);
+/** Finds a sign-in account by email. The demo project has few accounts, so paging is enough. */
+async function findAccount(email: string): Promise<string | undefined> {
+  for (let page = 1; ; page += 1) {
+    const { data, error } = await db.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) throw error;
+    const account = data.users.find((user) => user.email === email);
+    if (account) return account.id;
+    if (data.users.length < 1000) return undefined;
+  }
+}
+
+/**
+ * The installer to fill and its four staff members. Reuses what is already there: sign-in accounts
+ * keep their passwords, and an existing demo owner's company is used instead of a second one.
+ */
+async function prepareInstaller() {
+  const existing = await db.from("profiles").select("id, org_id, email, role").in("email", STAFF.map((p) => p.email));
   if (existing.error) throw existing.error;
-  if (existing.data.length > 0) {
-    console.log("The demo installer already exists. Nothing was changed.");
-    return;
+  const profileByEmail = new Map(existing.data.map((profile) => [profile.email, profile]));
+  const owner = profileByEmail.get(STAFF[0].email);
+  // Check everything before writing anything.
+  for (const person of STAFF) {
+    const profile = profileByEmail.get(person.email);
+    if (profile && (profile.role !== person.role || profile.org_id !== owner?.org_id)) {
+      throw new Error(`${person.email} already has another role or company. Nothing was changed.`);
+    }
   }
 
   // Accounts first: if one fails, no half-built installer is left to block a retry.
   const ids: string[] = [];
+  const created: string[] = [];
   try {
     for (const person of STAFF) {
+      const known = profileByEmail.get(person.email)?.id ?? (await findAccount(person.email));
+      if (known) {
+        console.log(`${person.email} already exists and keeps its password.`);
+        ids.push(known);
+        continue;
+      }
       const { data, error } = await db.auth.admin.createUser({
         email: person.email,
         password: env.SEED_PASSWORD,
@@ -204,26 +232,35 @@ async function main() {
       });
       if (error) throw error;
       ids.push(data.user.id);
+      created.push(data.user.id);
     }
   } catch (error) {
-    for (const id of ids) await db.auth.admin.deleteUser(id);
+    for (const id of created) await db.auth.admin.deleteUser(id);
     throw error;
   }
 
-  const organisation = await db.from("organisations").insert({ name: ORGANISATION, is_demo: true }).select("id").single();
+  const organisation = owner
+    ? await db.from("organisations").update({ is_demo: true }).eq("id", owner.org_id).select("id, name").single()
+    : await db.from("organisations").insert({ name: ORGANISATION, is_demo: true }).select("id, name").single();
   if (organisation.error) throw organisation.error;
   const orgId = organisation.data.id;
 
-  const profiles = await db.from("profiles").insert(
-    STAFF.map((person, index) => ({
-      id: ids[index],
-      org_id: orgId,
-      full_name: person.name,
-      email: person.email,
-      role: person.role,
-    })),
+  const missing = STAFF.flatMap((person, index) =>
+    profileByEmail.has(person.email)
+      ? []
+      : [{ id: ids[index], org_id: orgId, full_name: person.name, email: person.email, role: person.role }],
   );
-  if (profiles.error) throw profiles.error;
+  if (missing.length > 0) {
+    const profiles = await db.from("profiles").insert(missing);
+    if (profiles.error) throw profiles.error;
+  }
+  return { orgId, name: organisation.data.name, ids };
+}
+
+async function recordIntake(orgId: string) {
+  const recorded = await db.from("scheme_intake_status").select("id").eq("org_id", orgId).limit(1);
+  if (recorded.error) throw recorded.error;
+  if (recorded.data.length > 0) return;
 
   // From the project's regulatory library, rule PMSG-014, checked on 26-12-2026.
   const intake = await db.from("scheme_intake_status").insert([
@@ -247,6 +284,11 @@ async function main() {
     },
   ]);
   if (intake.error) throw intake.error;
+}
+
+async function main() {
+  const { orgId, name, ids } = await prepareInstaller();
+  await recordIntake(orgId);
 
   const version = await db
     .from("scheme_versions")
@@ -262,9 +304,14 @@ async function main() {
     stages: new Map(version.data.scheme_stages.map((stage) => [stage.code, stage])),
   };
   // One at a time, so reference numbers follow the order in demo-data.ts.
-  for (const demo of DEMO_APPLICATIONS) await seedApplication(demo, context);
+  const present = await db.from("applications").select("consumer_number").eq("org_id", orgId);
+  if (present.error) throw present.error;
+  const numbers = new Set(present.data.map((application) => application.consumer_number));
+  const missing = DEMO_APPLICATIONS.filter((demo) => !numbers.has(demo.consumerNumber));
+  for (const demo of missing) await seedApplication(demo, context);
 
-  console.log(`Created the demo installer with ${DEMO_APPLICATIONS.length} applications. Sign in with SEED_PASSWORD as:`);
+  console.log(`${name}: added ${missing.length} of ${DEMO_APPLICATIONS.length} demo applications.`);
+  console.log("New accounts sign in with SEED_PASSWORD:");
   for (const person of STAFF) console.log(`  ${person.role.padEnd(13)} ${person.email}`);
 }
 
