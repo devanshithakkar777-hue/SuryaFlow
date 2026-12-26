@@ -35,8 +35,3 @@ export const PROBLEM_CHECKLIST: { type: ExtractableType; label: string; problems
       label: LABELS[code],
     })),
   }));
-
-export function describeProblem(id: string): string {
-  const [code, type] = id.split(":") as [FindingCode, ExtractableType];
-  return `${DOCUMENT_LABELS[type] ?? type}: ${(LABELS[code] ?? code).toLowerCase()}`;
-}

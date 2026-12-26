@@ -12,10 +12,10 @@ import { DOCUMENT_LABELS, FIELD_LABELS } from "@/modules/document-intelligence/c
 import { postForResult } from "@/modules/document-intelligence/components/post";
 import { FIELDS_BY_TYPE, type ExtractableType } from "@/modules/document-intelligence/extraction-contract";
 import { submitTrial, type TrialInput } from "../actions";
-import { describeProblem, PROBLEM_CHECKLIST } from "../problems";
+import { PROBLEM_CHECKLIST } from "../problems";
 import type { CaseRun } from "../run-case";
 import { FAMILIARITY, ROUND_LENGTH, type Slot } from "../schedule";
-import type { CaseScore, Submission } from "../scoring";
+import type { Submission } from "../scoring";
 
 type Props = {
   slot: Slot;
@@ -39,7 +39,7 @@ export function TrialRunner(props: Props) {
   const [fields, setFields] = useState<Submission["fields"]>({});
   const [findings, setFindings] = useState<ReadonlySet<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<{ score: CaseScore; humanMs: number; aiMs: number } | null>(null);
+  const [result, setResult] = useState<{ humanMs: number; aiMs: number } | null>(null);
   const failedReads = ai?.documents.filter((document) => document.error) ?? [];
   // Set at Start, when review begins, and at the first Submit, so a failed save costs no time.
   const clock = useRef({ startedAt: "", clickedAt: 0, aiMs: 0, workFrom: 0, humanMs: null as number | null });
@@ -105,7 +105,7 @@ export function TrialRunner(props: Props) {
       setError(saved.error);
       return setPhase("working");
     }
-    setResult({ score: saved.score, humanMs, aiMs });
+    setResult({ humanMs, aiMs });
     setPhase("done");
   }
 
@@ -159,39 +159,30 @@ export function TrialRunner(props: Props) {
   }
 
   if (phase === "done" && result) {
-    const wrong = result.score.fields.filter((field) => !field.correct);
+    const roundDone = slot.sequenceNo % ROUND_LENGTH === 0;
     return (
-      <Section id="result" title="Saved">
+      <Section id="result" title="Saved" note={`Case ${((slot.sequenceNo - 1) % ROUND_LENGTH) + 1} of ${ROUND_LENGTH}`}>
         <div className="space-y-4 px-4 py-4">
           <p>
             {assisted
               ? `AI ${seconds(result.aiMs)}, your review ${seconds(result.humanMs)}, together ${seconds(result.aiMs + result.humanMs)}.`
-              : `Your time was ${seconds(result.humanMs)}.`}{" "}
-            {result.score.fields.length - wrong.length} of {result.score.fields.length} values were correct.
+              : `Your time was ${seconds(result.humanMs)}.`}
           </p>
-          {wrong.length > 0 && (
-            <ul className="list-disc pl-5">
-              {wrong.map((field) => (
-                <li key={`${field.document}.${field.field}`}>
-                  {FIELD_LABELS[field.field as keyof typeof FIELD_LABELS]}: “{field.actual ?? "empty"}”, but the document shows “
-                  {field.expected ?? "nothing"}”
-                </li>
-              ))}
-            </ul>
-          )}
-          {result.score.missed.length > 0 && <p>Problems missed: {result.score.missed.map(describeProblem).join("; ")}.</p>}
-          {result.score.incorrect.length > 0 && (
-            <p>Marked, but not a problem: {result.score.incorrect.map(describeProblem).join("; ")}.</p>
-          )}
-          <div className="flex gap-2">
-            {/* A full page load, so the next case starts from nothing. */}
+          <p className="text-muted-foreground">
+            {roundDone
+              ? "All cases are done. The scores are on the evaluation page."
+              : "Scores appear after the last case, so that they do not help with the ones still to come."}
+          </p>
+          {roundDone ? (
+            <Button asChild>
+              <Link href="/evaluation">See results</Link>
+            </Button>
+          ) : (
+            // A full page load, so the next case starts from nothing.
             <Button asChild>
               <a href="/evaluation/trial">Next case</a>
             </Button>
-            <Button asChild variant="outline">
-              <Link href="/evaluation">See results</Link>
-            </Button>
-          </div>
+          )}
         </div>
       </Section>
     );

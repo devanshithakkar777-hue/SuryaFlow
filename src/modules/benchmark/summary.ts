@@ -55,6 +55,13 @@ function summariseMethod(trials: Trial[], dataset: Dataset): MethodSummary | nul
   };
 }
 
+/** Trials of finished rounds. Scores of an unfinished round would hint at its remaining cases. */
+export function finishedRounds(trials: readonly Trial[]): Trial[] {
+  const key = (trial: Trial) => JSON.stringify([trial.participant, Math.ceil(trial.sequenceNo / ROUND_LENGTH)]);
+  const groups = Map.groupBy(trials, key);
+  return trials.filter((trial) => groups.get(key(trial))?.length === ROUND_LENGTH);
+}
+
 /** One summary per person and round. Rounds are never mixed, because later ones repeat cases. */
 export function summariseTrials(trials: readonly Trial[], dataset: Dataset): RoundSummary[] {
   const groups = Map.groupBy(trials, (trial) =>
