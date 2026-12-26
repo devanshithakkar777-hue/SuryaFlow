@@ -1,4 +1,6 @@
 import "server-only";
+import { isDocumentPath } from "@/lib/document-path";
+import { errorSummary } from "@/lib/error-summary";
 import { todayInIndia } from "@/lib/format";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -159,6 +161,7 @@ export async function runExtraction(documentId: string, memberId: string): Promi
   };
 
   try {
+    if (!isDocumentPath(document.storage_path)) throw new Error("Unexpected storage path");
     const file = await admin.storage.from("documents").download(document.storage_path);
     if (file.error) throw new Error("Could not download the document", { cause: file.error });
     const outcome = await extractDocument(model, {
@@ -173,7 +176,7 @@ export async function runExtraction(documentId: string, memberId: string): Promi
     };
     if (!outcome.ok) {
       const { code, cause } = outcome.error;
-      if (code !== "not_configured") console.error("Extraction failed", runId, code, cause ?? "");
+      if (code !== "not_configured") console.error("Extraction failed", runId, code, cause ? errorSummary(cause) : "");
       return await fail(code, usage);
     }
     const { error: saveError } = await admin.rpc("complete_extraction", {
@@ -188,7 +191,7 @@ export async function runExtraction(documentId: string, memberId: string): Promi
     });
     if (saveError) throw new Error("Could not save the result", { cause: saveError });
   } catch (cause) {
-    console.error("Extraction failed", runId, cause);
+    console.error("Extraction failed", runId, errorSummary(cause));
     return await fail(cause instanceof ExtractionError ? cause.code : "internal");
   }
   await refreshFindings(applicationId);

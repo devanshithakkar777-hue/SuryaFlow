@@ -14,6 +14,9 @@ const fieldsSchema = z.object({
   taskId: z.uuid().nullable(),
 });
 
+/** Room for the form around the largest file. Next.js cuts bodies off at 10 MB. */
+const MAX_BODY_BYTES = MAX_FILE_BYTES + 1024 * 1024;
+
 const refuse = (status: number, error: string) => Response.json({ error }, { status });
 
 /** Stores one document: multipart form with file, documentType and, for field work, taskId. */
@@ -24,6 +27,7 @@ export async function POST(
   const member = await getMember();
   if (!member) return refuse(401, "Sign in again to upload.");
 
+  if (Number(request.headers.get("content-length")) > MAX_BODY_BYTES) return refuse(413, "This file is larger than 8 MB.");
   const form = await request.formData().catch(() => null);
   const file = form?.get("file");
   const input = fieldsSchema.safeParse({
@@ -69,6 +73,7 @@ export async function POST(
     if (removed.error) console.error("Orphan file", path, removed.error.message);
     if (error.code === "23505") return refuse(409, "This exact file is already on this application.");
     if (["42501", "P0002"].includes(error.code)) return refuse(403, "You cannot upload this here.");
+    if (error.code === "22023") return refuse(400, "That kind of document cannot be uploaded.");
     console.error("Register document failed", error.code, error.message);
     return refuse(500, "The document could not be saved. Try again.");
   }

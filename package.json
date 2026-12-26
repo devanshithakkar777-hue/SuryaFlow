@@ -9,6 +9,8 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
+    "test:smoke": "tsx --env-file=.env.local scripts/smoke-test.ts",
+    "check": "npm run typecheck && npm run lint && npm test && npm run build",
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts",
     "seed:demo": "tsx --env-file=.env.local scripts/seed-demo.ts",
