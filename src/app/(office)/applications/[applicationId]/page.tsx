@@ -16,11 +16,10 @@ import { DocumentSection } from "@/modules/applications/components/document-sect
 import { StageSection } from "@/modules/applications/components/stage-section";
 import { StatusBadge } from "@/modules/applications/components/status-badge";
 import { StatusForm } from "@/modules/applications/components/status-form";
-import { StatusMessage } from "@/modules/applications/components/status-message";
 import { CLOSURE_EVIDENCE_TYPES, FINANCING_LABELS, isLiveStatus } from "@/modules/applications/labels";
 import { documentChecklist } from "@/modules/applications/progress";
 import { getApplication, listDocumentTypes } from "@/modules/applications/queries";
-import { buildStatusMessage } from "@/modules/applications/status-message";
+import { CustomerMessages } from "@/modules/communications/components/customer-messages";
 import { listTeam } from "@/modules/identity/queries";
 import { OFFICE_ROLES } from "@/modules/identity/roles";
 import { requireMember } from "@/modules/identity/session";
@@ -63,20 +62,6 @@ export default async function ApplicationPage({ params }: { params: Promise<{ ap
   const stages = application.scheme_versions.scheme_stages;
   const current = stages.find((stage) => stage.id === application.current_stage_id)!;
   const next = stages.find((stage) => stage.position > current.position && !stage.is_skippable);
-  const askFor = checklist.filter((item) => item.fromCustomer && item.neededNow);
-  const draft = buildStatusMessage({
-    customerName: customer.full_name,
-    reference,
-    installerName: member.organisationName,
-    city: application.site_city,
-    status: application.status,
-    stage: current.label,
-    stageReachedOn: application.events.find((event) => event.to_stage_id === current.id)?.occurred_on ?? null,
-    next: next ? { label: next.label, actor: next.actor } : null,
-    documentsNeeded: askFor.filter((item) => item.state === "missing").map((item) => item.label),
-    documentsToReplace: askFor.filter((item) => item.state === "rejected").map((item) => item.label),
-  });
-
   const facts: [label: string, value: React.ReactNode][] = [
     [
       "Consumer number",
@@ -232,10 +217,7 @@ export default async function ApplicationPage({ params }: { params: Promise<{ ap
               </Disclosure>
             </div>
           </Section>
-          <Section id="update" title="Update for the customer">
-            {/* A new draft replaces the text when the recorded facts change. */}
-            <StatusMessage key={draft} draft={draft} />
-          </Section>
+          <CustomerMessages customerId={customer.id} customerName={customer.full_name} applicationId={applicationId} />
           <Section id="history" title="History" note="Cannot be edited">
             <ActivityList items={activity} showApplication={false} />
           </Section>

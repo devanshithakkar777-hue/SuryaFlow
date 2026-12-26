@@ -1,56 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { containsPattern, listHref } from "@/lib/search-params";
 import { reachableStages } from "@/modules/applications/progress";
-import { buildStatusMessage, type StatusFacts } from "@/modules/applications/status-message";
 import { customerSchema } from "@/modules/customers/schemas";
 import { nextStatuses } from "@/modules/tasks/labels";
-
-const facts: StatusFacts = {
-  customerName: "Asha Demo Patel",
-  reference: "SF-0001",
-  installerName: "Demo Solar",
-  city: "Anand",
-  status: "open",
-  stage: "Customer onboarded",
-  stageReachedOn: "2026-12-24",
-  next: { label: "Documents ready", actor: "installer" },
-  documentsNeeded: ["Identity proof"],
-  documentsToReplace: [],
-};
-
-describe("customer status message", () => {
-  it("states only recorded facts and what is needed", () => {
-    expect(buildStatusMessage(facts)).toBe(
-      [
-        "Hello Asha Demo Patel,",
-        "",
-        "Here is an update on your rooftop solar application SF-0001 for your home in Anand.",
-        "",
-        "Latest step on our record: Customer onboarded, 24 Dec 2026.",
-        "Next step: Documents ready. Our team will do this.",
-        "",
-        "We still need these from you:",
-        "- Identity proof",
-        "",
-        "Demo Solar",
-      ].join("\n"),
-    );
-  });
-
-  it("never promises a date for a step someone else does", () => {
-    const text = buildStatusMessage({ ...facts, next: { label: "Central subsidy received", actor: "government" } });
-    expect(text).toContain("cannot promise a date");
-    expect(text).not.toMatch(/₹|Rs|\bdays\b/);
-  });
-
-  it("asks for nothing once the application is closed", () => {
-    for (const status of ["completed", "withdrawn", "closed_by_authority"] as const) {
-      const text = buildStatusMessage({ ...facts, status });
-      expect(text).not.toContain("We still need");
-      expect(text).not.toContain("Next step");
-    }
-  });
-});
 
 describe("rules shared with the database", () => {
   it("offers the next stage, plus the ones behind optional stages", () => {

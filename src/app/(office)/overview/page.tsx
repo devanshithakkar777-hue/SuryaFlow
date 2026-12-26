@@ -1,9 +1,9 @@
-import { CircleAlert, FileSearch, FolderOpen, ListTodo, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Metric, MetricStrip } from "@/components/metric-strip";
 import { PageHeader } from "@/components/page-header";
 import { Section } from "@/components/section";
-import { StatCard } from "@/components/stat-card";
 import { Button } from "@/components/ui/button";
 import { formatDate, todayInIndia } from "@/lib/format";
 import { ActivityList } from "@/modules/activity/components/activity-list";
@@ -39,38 +39,34 @@ export default async function OverviewPage() {
         }
       />
       <div className="space-y-6">
-        <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
-          <StatCard
-            icon={FolderOpen}
+        <MetricStrip>
+          <Metric
             label="Active applications"
             value={counts.activeApplications}
             note="Open or on hold"
             href="/applications"
           />
-          <StatCard
-            icon={CircleAlert}
-            tone="solar"
+          <Metric
+            tone={counts.needAttention > 0 ? "warning" : "neutral"}
             label="Need attention"
             value={counts.needAttention}
             note="Open, with a reason below"
             href="/applications?attention=1"
           />
-          <StatCard
-            icon={FileSearch}
+          <Metric
             label="Documents to review"
             value={counts.pendingReviews}
             note="Uploaded, not yet verified"
             href="/documents"
           />
-          <StatCard
-            icon={ListTodo}
+          <Metric
             tone={counts.overdueTasks > 0 ? "danger" : "neutral"}
             label="Overdue tasks"
             value={counts.overdueTasks}
             note="Past their due date"
             href="/tasks?show=overdue"
           />
-        </div>
+        </MetricStrip>
         <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
           <Section
             id="needs-action"
