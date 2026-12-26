@@ -7,56 +7,63 @@
 :root {
   color-scheme: light;
 
-  /* Surfaces: warm off-white page, white work areas. */
-  --background: #f8f6f1;
+  /* Surfaces, from the frame inwards: the work is the brightest thing on the page. */
+  --canvas: #efece4;
+  --background: #fbfaf7;
   --card: #ffffff;
   --popover: #ffffff;
-  --muted: #f5f2eb;
-  --secondary: #ece8de;
+  --muted: #f6f4ee;
+  --secondary: #ebe7dd;
   --accent: #e9f0ea;
 
   /* Text. Every pair below meets 4.5:1 on the surfaces above. */
-  --foreground: #1c211e;
-  --popover-foreground: #1c211e;
-  --secondary-foreground: #1c211e;
-  --muted-foreground: #5c635e;
+  --foreground: #1a1f1c;
+  --popover-foreground: #1a1f1c;
+  --secondary-foreground: #1a1f1c;
+  --muted-foreground: #59615b;
   --accent-foreground: #1b4433;
 
-  /* Forest green marks the current place and the main action. */
+  /* Forest green is the main action. */
   --primary: #1f4d3a;
   --primary-hover: #173b2c;
   --primary-foreground: #ffffff;
   --ring: #2c6e52;
 
-  /* Solar amber is an accent for marks and icons. It is never used for text. */
+  /* Solar amber marks where you are: the current page, the current stage. Never text. */
   --solar: #e3a12f;
   --solar-surface: #fdf3df;
 
-  /* The navigation rail. */
-  --sidebar: #12281e;
-  --sidebar-foreground: #f3f1e9;
-  --sidebar-muted: #a9bbb0;
-  --sidebar-active: #23412f;
-  --sidebar-border: #24402f;
+  /* The deep brand panel: sign-in and the technician header. */
+  --brand-deep: #12281e;
+  --brand-deep-foreground: #f3f1e9;
+  --brand-deep-muted: #a9bbb0;
+  --brand-deep-border: #24402f;
 
-  /* Status colours always appear with words, never alone. */
+  /* Status. Red: act now. Amber: check soon. Blue: waiting on someone outside. Always with words. */
   --destructive: #a1301f;
   --destructive-surface: #fbeeea;
   --warning: #7d4c00;
   --warning-surface: #fcf2dc;
+  --info: #1f4e79;
+  --info-surface: #e9f0f7;
   --success: #1f5c41;
   --success-surface: #e8f2ea;
+
+  /* Read or suggested by AI. The words "by AI" always stand beside it. */
+  --ai: #0f5c66;
+  --ai-surface: #e8f3f3;
 
   /* Chart pair, checked for colour-blind separation and 3:1 against white. */
   --chart-1: #1f8058;
   --chart-2: #c98210;
 
-  --border: #e6e1d6;
+  --border: #e7e2d7;
   --border-strong: #d3ccbd;
-  --input: #958f80;
+  --input: #8f897a;
 }
 
 @theme inline {
+  --color-canvas: var(--canvas);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -73,17 +80,20 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-solar: var(--solar);
   --color-solar-surface: var(--solar-surface);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-muted: var(--sidebar-muted);
-  --color-sidebar-active: var(--sidebar-active);
-  --color-sidebar-border: var(--sidebar-border);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-deep-foreground: var(--brand-deep-foreground);
+  --color-brand-deep-muted: var(--brand-deep-muted);
+  --color-brand-deep-border: var(--brand-deep-border);
   --color-destructive: var(--destructive);
   --color-destructive-surface: var(--destructive-surface);
   --color-warning: var(--warning);
   --color-warning-surface: var(--warning-surface);
+  --color-info: var(--info);
+  --color-info-surface: var(--info-surface);
   --color-success: var(--success);
   --color-success-surface: var(--success-surface);
+  --color-ai: var(--ai);
+  --color-ai-surface: var(--ai-surface);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-border: var(--border);
@@ -92,12 +102,12 @@
   --color-ring: var(--ring);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --radius-sm: 4px;
+  --radius-sm: 5px;
   --radius-md: 7px;
-  --radius-lg: 9px;
+  --radius-lg: 8px;
   --radius-xl: 12px;
-  --shadow-card: 0 1px 2px rgb(28 33 30 / 0.05);
-  --shadow-raised: 0 1px 2px rgb(28 33 30 / 0.06), 0 6px 16px -6px rgb(28 33 30 / 0.12);
+  --shadow-card: 0 1px 2px rgb(26 31 28 / 0.04);
+  --shadow-raised: 0 1px 2px rgb(26 31 28 / 0.06), 0 8px 24px -8px rgb(26 31 28 / 0.18);
 }
 
 @layer base {
@@ -105,10 +115,10 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-sans text-sm antialiased;
+    @apply bg-canvas text-foreground font-sans text-sm antialiased;
   }
   h1 {
-    @apply text-2xl leading-8 font-semibold tracking-tight text-balance;
+    @apply text-[1.625rem] leading-8 font-semibold tracking-[-0.02em] text-balance;
   }
   h2 {
     @apply text-[0.9375rem] leading-6 font-semibold tracking-tight;
@@ -124,11 +134,15 @@
 @layer components {
   /* A white work surface. Every card, table and form sits on one. */
   .surface {
-    @apply rounded-xl border bg-card shadow-card;
+    @apply rounded-xl border bg-card;
   }
   /* A text link inside content. */
   .link {
     @apply font-medium text-primary underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-primary;
+  }
+  /* Small heading above a group of links or values. */
+  .eyebrow {
+    @apply text-xs leading-4 font-medium text-muted-foreground;
   }
   .focus-ring {
     @apply outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1;
@@ -150,6 +164,7 @@
   [data-slot="sheet-content"] {
     animation: slide-in-left 180ms ease-out;
   }
+  [data-slot="dialog-content"],
   [data-slot="sheet-overlay"] {
     animation: fade-in 180ms ease-out;
   }
