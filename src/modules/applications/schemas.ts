@@ -45,8 +45,14 @@ export const recordStageSchema = z
     message: "Say why you are making this entry",
   });
 
-export const changeStatusSchema = z.object({
-  applicationId: z.uuid(),
-  status: z.enum(keysOf(STATUS_LABELS), "Choose a status"),
-  reason: z.string().trim().min(3, "Give a reason").max(500, "Use at most 500 characters"),
-});
+export const changeStatusSchema = z
+  .object({
+    applicationId: z.uuid(),
+    status: z.enum(keysOf(STATUS_LABELS), "Choose a status"),
+    reason: z.string().trim().min(3, "Give a reason").max(500, "Use at most 500 characters"),
+    evidenceDocumentId: z.union([z.uuid(), z.literal("")]).default(""),
+  })
+  .refine((value) => value.status !== "closed_by_authority" || value.evidenceDocumentId !== "", {
+    path: ["evidenceDocumentId"],
+    message: "Choose the document that proves it",
+  });

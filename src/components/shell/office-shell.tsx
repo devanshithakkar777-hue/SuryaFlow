@@ -5,6 +5,7 @@ import { BrandMark } from "@/components/brand";
 import { signOut } from "@/modules/identity/actions";
 import { ROLE_LABELS } from "@/modules/identity/roles";
 import type { Member } from "@/modules/identity/session";
+import { BlockedAlert } from "@/modules/tasks/components/blocked-alert";
 import { DemoNotice } from "./demo-notice";
 import { MobileNav } from "./mobile-nav";
 import { OfficeNav } from "./office-nav";
@@ -83,7 +84,10 @@ export async function OfficeShell({ member, children }: { member: Member; childr
               className="h-10 w-full rounded-lg border border-transparent bg-secondary/60 pr-3 pl-9 text-base transition-colors outline-none placeholder:text-muted-foreground hover:bg-secondary focus-visible:border-ring focus-visible:bg-card focus-visible:ring-[3px] focus-visible:ring-ring/25 md:h-9 md:text-sm"
             />
           </form>
-          {member.isDemo && <DemoNotice />}
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            <BlockedAlert />
+            {member.isDemo && <DemoNotice />}
+          </div>
         </header>
         <main id="content" className="mx-auto max-w-[84rem] px-4 py-6 md:px-8 md:py-8">
           {children}

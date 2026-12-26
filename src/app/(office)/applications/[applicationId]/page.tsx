@@ -17,7 +17,7 @@ import { StageSection } from "@/modules/applications/components/stage-section";
 import { StatusBadge } from "@/modules/applications/components/status-badge";
 import { StatusForm } from "@/modules/applications/components/status-form";
 import { StatusMessage } from "@/modules/applications/components/status-message";
-import { FINANCING_LABELS } from "@/modules/applications/labels";
+import { CLOSURE_EVIDENCE_TYPES, FINANCING_LABELS, isLiveStatus } from "@/modules/applications/labels";
 import { documentChecklist } from "@/modules/applications/progress";
 import { getApplication, listDocumentTypes } from "@/modules/applications/queries";
 import { buildStatusMessage } from "@/modules/applications/status-message";
@@ -26,6 +26,7 @@ import { OFFICE_ROLES } from "@/modules/identity/roles";
 import { requireMember } from "@/modules/identity/session";
 import { ReasonList } from "@/modules/overview/components/reason-list";
 import { TaskSection } from "@/modules/tasks/components/task-section";
+import { isUnfinished } from "@/modules/tasks/labels";
 
 export const metadata: Metadata = { title: "Application" };
 
@@ -42,7 +43,15 @@ export default async function ApplicationPage({ params }: { params: Promise<{ ap
   if (!application) notFound();
 
   const today = todayInIndia();
-  const isLive = application.status === "open" || application.status === "on_hold";
+  const isLive = isLiveStatus(application.status);
+  const canRecordOfficial = member.role !== "office_admin";
+  const closureProof = application.documents.find((document) => document.id === application.status_evidence_id);
+  const closureEvidence = application.documents
+    .filter((document) => CLOSURE_EVIDENCE_TYPES.includes(document.document_type) && document.status !== "rejected")
+    .map((document) => ({
+      value: document.id,
+      label: `${document.document_types.label}, ${document.original_name}, ${formatDate(document.uploaded_at)}`,
+    }));
   const reference = formatReference(application.reference_no);
   const customer = application.customers;
   const nameById = new Map(team.map((person) => [person.id, person.full_name]));
@@ -154,7 +163,7 @@ export default async function ApplicationPage({ params }: { params: Promise<{ ap
               <ReasonList reasons={application.reasons} />
             </section>
           )}
-          <StageSection application={application} canRecordOfficial={member.role !== "office_admin"} today={today} />
+          <StageSection application={application} canRecordOfficial={canRecordOfficial} today={today} />
           <DocumentSection
             applicationId={applicationId}
             documents={application.documents}
@@ -167,7 +176,7 @@ export default async function ApplicationPage({ params }: { params: Promise<{ ap
             tasks={application.tasks}
             people={people}
             nameById={nameById}
-            canAdd={isLive}
+            canChange={isLive}
             today={today}
           />
         </div>
@@ -199,9 +208,27 @@ export default async function ApplicationPage({ params }: { params: Promise<{ ap
                 {application.status_reason}
               </p>
             )}
+            {application.status === "closed_by_authority" && (
+              <p className="border-t px-5 py-3">
+                <span className="text-muted-foreground">Evidence: </span>
+                {closureProof ? (
+                  <Link href={`/applications/${applicationId}/documents?document=${closureProof.id}`} className="link">
+                    {closureProof.original_name}
+                  </Link>
+                ) : (
+                  "none attached. It was closed before evidence was required."
+                )}
+              </p>
+            )}
             <div className="border-t">
               <Disclosure label="Change status">
-                <StatusForm key={application.status} applicationId={applicationId} status={application.status} />
+                <StatusForm
+                  applicationId={applicationId}
+                  status={application.status}
+                  canRecordOfficial={canRecordOfficial}
+                  evidence={closureEvidence}
+                  unfinishedTasks={application.tasks.filter((task) => isUnfinished(task.status)).length}
+                />
               </Disclosure>
             </div>
           </Section>
