@@ -38,7 +38,20 @@ You need Node.js 22 or later and a Supabase project.
 | `npm test` | Unit and access-rule tests. Needs the local Supabase stack |
 | `npx supabase start` | Local Supabase in Docker |
 | `npm run db:reset` | Rebuild the local database from the migrations |
+| `npm run seed:documents` | Add two synthetic applications with documents, for trying the review screen |
+| `npm run eval:extraction` | Measure the AI alone on the 12 benchmark cases. Needs `GEMINI_API_KEY` |
+| `npm run benchmark:generate` | Redraw the synthetic documents after a change to `benchmark/cases.ts` |
 | `npm run db:types` | Regenerate TypeScript types after a migration |
 | `npm run db:bundle -- <version>` | Write an update file for the SQL editor, from that migration on |
 
 The access-rule tests create accounts and rows, so they refuse to run against anything but localhost.
+
+## Document intelligence and benchmark
+
+Design, limits and the evaluation protocol: [docs/document-intelligence.md](docs/document-intelligence.md).
+
+1. Run every `supabase/update-*.sql` file your database does not have yet, in number order.
+2. Run `npm run seed:documents`, open **Documents**, choose Jignesh Harilal Parmar and read each document.
+3. Run `npm run eval:extraction` and commit the file it writes to `benchmark/results`.
+4. Open **AI Evaluation**, choose **Start a timed case** and do all 12 cases with one account. Then use
+   **Download results** and commit that file too.

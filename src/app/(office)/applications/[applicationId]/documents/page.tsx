@@ -1,0 +1,206 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { z } from "zod";
+import { PageHeader } from "@/components/page-header";
+import { Section } from "@/components/section";
+import { EmptyState } from "@/components/states";
+import { Badge } from "@/components/ui/badge";
+import { formatDate, formatReference } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { DOCUMENT_LABELS } from "@/modules/document-intelligence/checks";
+import { DocumentDecision } from "@/modules/document-intelligence/components/document-decision";
+import { DocumentPreview } from "@/modules/document-intelligence/components/document-preview";
+import { DocumentUpload } from "@/modules/document-intelligence/components/document-upload";
+import { FieldReview } from "@/modules/document-intelligence/components/field-review";
+import { FindingReview } from "@/modules/document-intelligence/components/finding-review";
+import { ReadingActions } from "@/modules/document-intelligence/components/reading-actions";
+import { EXTRACTABLE_TYPES, FIELDS_BY_TYPE, type FieldKey } from "@/modules/document-intelligence/extraction-contract";
+import { describeExtractionError } from "@/modules/document-intelligence/model";
+import { createFileLink, getReviewCase, type ReviewCase, type ReviewedDocument } from "@/modules/document-intelligence/queries";
+import { isExtractable } from "@/modules/document-intelligence/service";
+import { OFFICE_ROLES } from "@/modules/identity/roles";
+import { requireMember } from "@/modules/identity/session";
+
+export const metadata: Metadata = { title: "Review documents" };
+
+const STATUS = {
+  pending_review: { label: "To review", variant: "warning" },
+  verified: { label: "Verified", variant: "neutral" },
+  rejected: { label: "Rejected", variant: "danger" },
+  superseded: { label: "Replaced", variant: "neutral" },
+} as const;
+
+function DocumentReview({ document, findings }: { document: ReviewedDocument; findings: ReviewCase["findings"] }) {
+  const extractable = isExtractable(document.document_type) ? document.document_type : null;
+  const editable = document.status === "pending_review";
+  const latest = document.extraction_runs[0];
+  const run = document.extraction_runs.find((candidate) => candidate.status === "succeeded");
+  const typed = run?.provider === "manual";
+  const wrongType = extractable !== null && run !== undefined && run.detected_type !== extractable;
+  const observations = (run?.raw_output as { observations?: { detail: string }[] } | null)?.observations ?? [];
+  const order: readonly FieldKey[] = extractable ? FIELDS_BY_TYPE[extractable] : [];
+  const fields = [...(run?.extracted_fields ?? [])].sort(
+    (a, b) => order.indexOf(a.field_key as FieldKey) - order.indexOf(b.field_key as FieldKey),
+  );
+  const unreviewed = fields.filter((field) => field.review === "pending").length;
+  const blocked = findings.some((finding) => finding.severity === "blocker" && finding.status !== "dismissed");
+  const waitingFor = !extractable
+    ? null
+    : !run
+      ? "To verify, first read the document or type its values."
+      : blocked
+        ? "To verify, resolve each serious problem: correct the value, or dismiss it with a reason."
+        : unreviewed > 0
+          ? `To verify, review ${unreviewed} more ${unreviewed === 1 ? "value" : "values"}.`
+          : null;
+
+  return (
+    <div className="space-y-5">
+      {!editable && (
+        <p className="rounded-md border bg-card px-4 py-3">
+          {STATUS[document.status].label}
+          {document.reviewed_at && ` on ${formatDate(document.reviewed_at)}`}
+          {document.rejection_reason && `: ${document.rejection_reason}`}
+        </p>
+      )}
+      {run && (
+        <Section id="problems" title="Problems found" note="From fixed checks, not from the AI">
+          <FindingReview findings={findings} />
+        </Section>
+      )}
+      {extractable && (
+        <Section
+          id="values"
+          title="Values on the document"
+          note={
+            run
+              ? typed
+                ? "Typed by hand"
+                : `Read by ${run.model} in ${((run.duration_ms ?? 0) / 1000).toFixed(1)} s`
+              : undefined
+          }
+        >
+          {latest?.status === "failed" && (
+            <p role="alert" className="border-b bg-warning-surface px-4 py-3 text-warning">
+              The last reading failed. {describeExtractionError(latest.error_code)}
+            </p>
+          )}
+          {latest?.status === "running" && <p className="border-b px-4 py-3">Reading now. Reload in a few seconds.</p>}
+          {observations.length > 0 && (
+            <p className="border-b px-4 py-3 text-muted-foreground">
+              Image quality: {observations.map((observation) => observation.detail).join(" ")}
+            </p>
+          )}
+          {wrongType ? (
+            <p className="px-4 py-3 text-muted-foreground">
+              No {DOCUMENT_LABELS[extractable].toLowerCase()} values were read. If this is the right document, type them by hand.
+            </p>
+          ) : (
+            run && <FieldReview key={run.id} fields={fields} typed={typed} editable={editable} />
+          )}
+          {editable && latest?.status !== "running" && (
+            <div className={cn(run && "border-t")}>
+              <ReadingActions documentId={document.id} again={run !== undefined} manual={!run || wrongType} />
+            </div>
+          )}
+        </Section>
+      )}
+      {editable && (
+        <Section id="decision" title="Decision">
+          <DocumentDecision documentId={document.id} waitingFor={waitingFor} />
+        </Section>
+      )}
+    </div>
+  );
+}
+
+export default async function ReviewPage({
+  params,
+  searchParams,
+}: PageProps<"/applications/[applicationId]/documents">) {
+  await requireMember(OFFICE_ROLES);
+  const { applicationId } = await params;
+  if (!z.uuid().safeParse(applicationId).success) notFound();
+  const data = await getReviewCase(applicationId);
+  if (!data) notFound();
+
+  const { application, documents, findings, types } = data;
+  const wanted = (await searchParams).document;
+  const selected =
+    documents.find((document) => document.id === wanted) ??
+    documents.find((document) => document.status === "pending_review") ??
+    documents[0];
+  const url = selected ? await createFileLink(selected.storage_path) : null;
+  const present = new Set(
+    documents.filter((document) => document.status !== "rejected").map((document) => document.document_type),
+  );
+  const missing = EXTRACTABLE_TYPES.filter((type) => !present.has(type));
+
+  return (
+    <>
+      <PageHeader
+        title={`Documents of ${application.customers.full_name}`}
+        description={`${formatReference(application.reference_no)} · Consumer number ${application.consumer_number} · ${application.utilities.name} · PIN ${application.site_pincode}`}
+      />
+      <nav aria-label="Documents" className="mb-5 flex flex-wrap gap-2">
+        {documents.map((document) => {
+          const open = findings.filter((finding) => finding.document_id === document.id && finding.status === "open");
+          return (
+            <Link
+              key={document.id}
+              href={`/applications/${applicationId}/documents?document=${document.id}`}
+              aria-current={document.id === selected?.id ? "page" : undefined}
+              className="flex items-center gap-2 rounded-md border bg-card px-3 py-2 aria-[current]:border-primary aria-[current]:bg-accent"
+            >
+              <span className="font-medium">{document.document_types.label}</span>
+              <Badge variant={STATUS[document.status].variant}>{STATUS[document.status].label}</Badge>
+              {open.length > 0 && (
+                <span className="text-xs text-destructive">
+                  {open.length} {open.length === 1 ? "problem" : "problems"}
+                </span>
+              )}
+            </Link>
+          );
+        })}
+        {missing.map((type) => (
+          <span key={type} className="flex items-center gap-2 rounded-md border border-dashed px-3 py-2 text-muted-foreground">
+            {DOCUMENT_LABELS[type]} <Badge variant="danger">Missing</Badge>
+          </span>
+        ))}
+      </nav>
+
+      <div className="space-y-5">
+        {selected ? (
+          <div className="grid items-start gap-5 xl:grid-cols-2">
+            <div className="xl:sticky xl:top-4">
+              <Section id="preview" title={selected.document_types.label} note={selected.original_name}>
+                <DocumentPreview url={url} mimeType={selected.mime_type} label={selected.document_types.label} />
+              </Section>
+            </div>
+            <DocumentReview
+              key={selected.id}
+              document={selected}
+              findings={findings.filter((finding) => finding.document_id === selected.id)}
+            />
+          </div>
+        ) : (
+          <Section id="none" title="Documents">
+            <EmptyState title="No documents yet">Upload the first one below.</EmptyState>
+          </Section>
+        )}
+        <Section id="upload" title="Add or replace a document" note="A new bill, identity proof or bank proof replaces the current one">
+          <div className="px-4 py-3">
+            <DocumentUpload
+              applicationId={applicationId}
+              // Missing documents first, because they are the likely next upload.
+              documentTypes={[...types].sort(
+                (a, b) => Number(missing.some((type) => type === b.code)) - Number(missing.some((type) => type === a.code)),
+              )}
+            />
+          </div>
+        </Section>
+      </div>
+    </>
+  );
+}

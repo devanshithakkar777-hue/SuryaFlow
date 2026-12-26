@@ -681,6 +681,33 @@ isOneToOne: false
           Functions: {
             "add_team_member":
 { Args: { "p_full_name": string,"p_role": Database["public"]['Enums']["staff_role"],"p_user_id": string }; Returns: undefined
+                           },
+"complete_extraction":
+{ Args: { "p_result": Json,"p_run_id": string }; Returns: undefined
+                           },
+"record_benchmark_trial":
+{ Args: { "p_trial": Json }; Returns: undefined
+                           },
+"register_document":
+{ Args: { "p_application_id": string,"p_document_type": string,"p_id": string,"p_mime_type": string,"p_original_name": string,"p_sha256": string,"p_size_bytes": number,"p_storage_path": string,"p_task_id"?: string }; Returns: undefined
+                           },
+"review_document":
+{ Args: { "p_decision": Database["public"]['Enums']["document_status"],"p_document_id": string,"p_reason"?: string }; Returns: undefined
+                           },
+"review_field":
+{ Args: { "p_decision": Database["public"]['Enums']["field_review"],"p_field_id": string,"p_final_value"?: string }; Returns: string
+                           },
+"review_finding":
+{ Args: { "p_decision": Database["public"]['Enums']["finding_status"],"p_finding_id": string,"p_note"?: string }; Returns: undefined
+                           },
+"start_extraction":
+{ Args: { "p_contract_version": string,"p_document_id": string,"p_model": string,"p_org_id": string,"p_prompt_version": string,"p_provider": string,"p_requested_by": string }; Returns: string
+                           },
+"start_manual_entry":
+{ Args: { "p_contract_version": string,"p_document_id": string,"p_field_keys": (string)[] }; Returns: undefined
+                           },
+"sync_rule_findings":
+{ Args: { "p_application_id": string,"p_findings": Json,"p_org_id": string }; Returns: undefined
                            }
           }
           Enums: {

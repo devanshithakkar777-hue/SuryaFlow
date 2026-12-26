@@ -9,7 +9,7 @@ import { z } from "zod";
  * Bump CONTRACT_VERSION on any change here: it is stored with every run, so evaluation
  * results always say which contract produced them.
  */
-export const CONTRACT_VERSION = "1";
+export const CONTRACT_VERSION = "2";
 
 export const EXTRACTABLE_TYPES = ["electricity_bill", "identity_proof", "bank_proof"] as const;
 export type ExtractableType = (typeof EXTRACTABLE_TYPES)[number];
@@ -48,11 +48,12 @@ export const modelExtractionSchema = z.object({
       confidence: confidenceSchema,
       // The text on the page that supports the value, so a reviewer can find it.
       evidence: z.string().nullable(),
+      page: z.int().min(1).nullable(),
     }),
   ),
   observations: z.array(
     z.object({
-      code: z.enum(["page_missing", "cropped", "blurred", "possible_alteration", "other"]),
+      code: z.enum(["page_missing", "cropped", "blurred", "other"]),
       detail: z.string(),
     }),
   ),
@@ -64,6 +65,7 @@ export type StoredField = {
   ai_value: string | null;
   confidence: z.infer<typeof confidenceSchema>;
   evidence: string | null;
+  page: number | null;
 };
 
 const LAST_FOUR_KEYS: ReadonlySet<FieldKey> = new Set(["id_last4", "account_last4"]);
@@ -112,22 +114,11 @@ export function toStoredExtraction(output: ModelExtraction): {
       ai_value: found?.value ?? null,
       confidence: found?.value ? found.confidence : "low",
       evidence: found?.evidence ?? null,
+      page: found?.page ?? null,
     };
   });
   return { detectedType: output.detected_type, fields, safeOutput };
 }
-
-/** Raised by code, never by the model. Implemented with the extraction module. */
-export const RULE_FINDING_CODES = [
-  "type_mismatch",
-  "missing_field",
-  "consumer_number_mismatch",
-  "utility_mismatch",
-  "name_mismatch",
-  "ifsc_format",
-  "low_confidence",
-] as const;
-export type RuleFindingCode = (typeof RULE_FINDING_CODES)[number];
 
 const reason = z.string().trim().min(3, "Give a short reason").max(500);
 
@@ -150,7 +141,7 @@ export const findingReviewSchema = z.discriminatedUnion("decision", [
 
 /**
  * A person's decision on the document. The database refuses "verified" while any field is
- * pending or any blocker finding is open.
+ * pending or any blocker finding has not been dismissed.
  */
 export const documentReviewSchema = z.discriminatedUnion("decision", [
   z.object({ documentId: z.uuid(), decision: z.literal("verified") }),
