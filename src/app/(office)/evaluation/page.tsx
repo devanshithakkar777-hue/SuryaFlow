@@ -1,4 +1,4 @@
-import { Download, Timer } from "lucide-react";
+import { Download, History, Timer } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
@@ -60,7 +60,13 @@ export default async function EvaluationPage() {
         title="AI Evaluation"
         description="How accurate the AI is and how much time it saves, measured on synthetic documents with known answers"
         actions={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline">
+              <Link href="/evaluation/history">
+                <History aria-hidden />
+                AI activity
+              </Link>
+            </Button>
             {visible.length > 0 && (
               <Button asChild variant="outline">
                 <a href="/api/benchmark/results">

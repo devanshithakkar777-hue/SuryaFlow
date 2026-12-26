@@ -1,7 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { isExtractable } from "./service";
+import { documentHistory } from "./history";
 
 const LINK_SECONDS = 15 * 60;
 
@@ -11,13 +11,13 @@ export async function getReviewCase(applicationId: string) {
   const [application, documents, findings, types] = await Promise.all([
     supabase
       .from("applications")
-      .select("id, reference_no, status, consumer_number, site_pincode, customers(full_name), utilities(name)")
+      .select("id, reference_no, status, consumer_number, site_pincode, utility_code, customers(full_name), utilities(name)")
       .eq("id", applicationId)
       .maybeSingle(),
     supabase
       .from("documents")
       .select(
-        "id, document_type, original_name, mime_type, storage_path, status, uploaded_at, reviewed_at, rejection_reason, reopen_reason, document_types(label), extraction_runs(id, status, provider, model, detected_type, started_at, duration_ms, error_code, raw_output, extracted_fields(id, field_key, ai_value, confidence, evidence, page, review, final_value))",
+        "id, document_type, original_name, mime_type, storage_path, status, uploaded_at, reviewed_at, reviewer:profiles!documents_org_id_reviewed_by_fkey(full_name), rejection_reason, reopen_reason, document_types(label), extraction_runs(id, status, provider, model, detected_type, started_at, duration_ms, error_code, raw_output, extracted_fields(id, field_key, ai_value, confidence, evidence, page, review, final_value))",
       )
       .eq("application_id", applicationId)
       .neq("status", "superseded")
@@ -50,33 +50,60 @@ export async function createFileLink(storagePath: string): Promise<string | null
   return data?.signedUrl ?? null;
 }
 
-/** Documents waiting for a person, oldest first. */
-export async function listDocumentsToReview() {
+/** Who did what to one document, and the earlier copies it replaced. */
+export async function getDocumentHistory(applicationId: string, documentId: string) {
   const supabase = await createClient();
-  const { data, error } = await supabase
+  const { data: document, error } = await supabase
     .from("documents")
-    .select(
-      "id, document_type, uploaded_at, application_id, document_types(label), applications!documents_org_id_application_id_fkey(reference_no, customers(full_name)), extraction_runs(status, started_at), findings!findings_document_fkey(severity, status)",
-    )
-    .eq("status", "pending_review")
-    .order("uploaded_at")
-    .order("started_at", { referencedTable: "extraction_runs", ascending: false })
-    .limit(200);
-  if (error) throw new Error("Could not load the review queue", { cause: error });
-  return data.map((document) => {
-    const run = document.extraction_runs[0]?.status;
-    const problems = document.findings.filter((finding) => finding.status !== "dismissed");
-    return {
-      id: document.id,
-      applicationId: document.application_id,
-      reference: document.applications.reference_no,
-      customer: document.applications.customers.full_name,
-      label: document.document_types.label,
-      uploadedAt: document.uploaded_at,
-      reading: isExtractable(document.document_type) ? (run ?? ("not_started" as const)) : ("not_needed" as const),
-      problems: problems.length,
-      blockers: problems.filter((finding) => finding.severity === "blocker").length,
-    };
-  });
+    .select("document_type, uploaded_at, uploaded_by")
+    .eq("application_id", applicationId)
+    .eq("id", documentId)
+    .maybeSingle();
+  if (error) throw new Error("Could not load the history", { cause: error });
+  if (!document) return null;
+  const [runs, changes, findings, earlier, people] = await Promise.all([
+    supabase
+      .from("extraction_runs")
+      .select(
+        "status, provider, model, started_at, error_code, requested_by, extracted_fields(field_key, ai_value, final_value, review, reviewed_by, reviewed_at)",
+      )
+      .eq("document_id", documentId),
+    supabase
+      .from("audit_log")
+      .select("at, actor_id, before, after")
+      .eq("application_id", applicationId)
+      .eq("entity", "documents")
+      .eq("entity_id", documentId)
+      .eq("action", "update"),
+    supabase
+      .from("findings")
+      .select("status, message, resolution_note, resolved_by, resolved_at")
+      .eq("document_id", documentId),
+    supabase
+      .from("documents")
+      .select("id, original_name, uploaded_at, storage_path")
+      .eq("application_id", applicationId)
+      .eq("document_type", document.document_type)
+      .eq("status", "superseded")
+      .lt("uploaded_at", document.uploaded_at)
+      .order("uploaded_at", { ascending: false })
+      .limit(5),
+    supabase.from("profiles").select("id, full_name"),
+  ]);
+  for (const result of [runs, changes, findings, earlier, people]) {
+    if (result.error) throw new Error("Could not load the history", { cause: result.error });
+  }
+  const names = new Map((people.data ?? []).map((person) => [person.id, person.full_name]));
+  return {
+    events: documentHistory({
+      ...document,
+      runs: runs.data ?? [],
+      changes: changes.data ?? [],
+      findings: findings.data ?? [],
+    }).map(({ actorId, ...event }) => ({ ...event, actor: actorId ? (names.get(actorId) ?? "A former member") : "SuryaFlow" })),
+    earlier: await Promise.all(
+      (earlier.data ?? []).map(async ({ storage_path, ...copy }) => ({ ...copy, url: await createFileLink(storage_path) })),
+    ),
+  };
 }
-
+export type DocumentHistory = NonNullable<Awaited<ReturnType<typeof getDocumentHistory>>>;

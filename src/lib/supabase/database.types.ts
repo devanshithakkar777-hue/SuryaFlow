@@ -23,7 +23,57 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "applications": {
+            "ai_runs": {
+                  Row: {
+                    "application_id": string | null,"cost_usd": number | null,"created_at": string,"duration_ms": number,"error_code": string | null,"feature": string,"id": string,"input_tokens": number | null,"model": string,"org_id": string,"outcome": Database["public"]['Enums']["ai_outcome"] | null,"outcome_at": string | null,"outcome_by": string | null,"output_tokens": number | null,"prompt_version": string,"provider": string,"requested_by": string,"status": Database["public"]['Enums']["run_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "application_id"?: string | null,"cost_usd"?: number | null,"created_at"?: string,"duration_ms": number,"error_code"?: string | null,"feature": string,"id"?: string,"input_tokens"?: number | null,"model": string,"org_id": string,"outcome"?: Database["public"]['Enums']["ai_outcome"] | null,"outcome_at"?: string | null,"outcome_by"?: string | null,"output_tokens"?: number | null,"prompt_version": string,"provider": string,"requested_by": string,"status": Database["public"]['Enums']["run_status"]
+                  }
+                  Update: {
+                    "application_id"?: string | null,"cost_usd"?: number | null,"created_at"?: string,"duration_ms"?: number,"error_code"?: string | null,"feature"?: string,"id"?: string,"input_tokens"?: number | null,"model"?: string,"org_id"?: string,"outcome"?: Database["public"]['Enums']["ai_outcome"] | null,"outcome_at"?: string | null,"outcome_by"?: string | null,"output_tokens"?: number | null,"prompt_version"?: string,"provider"?: string,"requested_by"?: string,"status"?: Database["public"]['Enums']["run_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_runs_org_id_application_id_fkey"
+      columns: ["org_id","application_id"]
+isOneToOne: false
+      referencedRelation: "application_list"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "ai_runs_org_id_application_id_fkey"
+      columns: ["org_id","application_id"]
+isOneToOne: false
+      referencedRelation: "applications"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "ai_runs_org_id_application_id_fkey"
+      columns: ["org_id","application_id"]
+isOneToOne: false
+      referencedRelation: "attention_queue"
+      referencedColumns: ["org_id","application_id"]
+    },{
+      foreignKeyName: "ai_runs_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_runs_org_id_outcome_by_fkey"
+      columns: ["org_id","outcome_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "ai_runs_org_id_requested_by_fkey"
+      columns: ["org_id","requested_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["org_id","id"]
+    }
+                  ]
+                },"applications": {
                   Row: {
                     "capacity_kwp": number,"consumer_number": string,"created_at": string,"created_by": string | null,"current_stage_id": string,"customer_id": string,"documents_recheck_since": string | null,"financing": Database["public"]['Enums']["financing_type"],"id": string,"last_progress_at": string,"org_id": string,"owner_id": string,"portal_application_no": string | null,"reference_no": number,"scheme_version_id": string,"site_address": string,"site_city": string,"site_pincode": string,"status": Database["public"]['Enums']["application_status"],"status_evidence_id": string | null,"status_reason": string | null,"updated_at": string,"utility_code": string
                   }
@@ -77,6 +127,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "scheme_versions"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "applications_status_evidence_fkey"
+      columns: ["org_id","id","status_evidence_id"]
+isOneToOne: false
+      referencedRelation: "document_list"
+      referencedColumns: ["org_id","application_id","id"]
     },{
       foreignKeyName: "applications_status_evidence_fkey"
       columns: ["org_id","id","status_evidence_id"]
@@ -712,7 +768,15 @@ isOneToOne: false
                 }
           }
           Views: {
-            "application_activity": {
+            "ai_history": {
+                  Row: {
+                    "application_id": string | null,"cost_usd": number | null,"created_at": string | null,"document_id": string | null,"duration_ms": number | null,"error_code": string | null,"feature": string | null,"id": string | null,"input_tokens": number | null,"model": string | null,"org_id": string | null,"outcome": Database["public"]['Enums']["ai_outcome"] | null,"output_tokens": number | null,"prompt_version": string | null,"provider": string | null,"reference_no": number | null,"requested_by": string | null,"requester_name": string | null,"status": Database["public"]['Enums']["run_status"] | null,"values_changed": number | null,"values_reviewed": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                },"application_activity": {
                   Row: {
                     "actor_id": string | null,"application_id": string | null,"at": string | null,"detail": string | null,"kind": string | null,"org_id": string | null
                   }
@@ -867,6 +931,9 @@ isOneToOne: false
               "capacity_kwp": number,"customer_name": string,"customer_phone": string,"reference_no": number,"site_address": string,"site_city": string,"site_pincode": string,"task_id": string
             }[]
                            },
+"record_ai_outcome":
+{ Args: { "p_outcome": Database["public"]['Enums']["ai_outcome"],"p_run_id": string }; Returns: undefined
+                           },
 "record_benchmark_trial":
 { Args: { "p_trial": Json }; Returns: undefined
                            },
@@ -917,7 +984,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "application_status": "open"|"on_hold"|"completed"|"withdrawn"|"closed_by_authority","benchmark_method": "manual"|"assisted","confidence_level": "high"|"medium"|"low","document_status": "pending_review"|"verified"|"rejected"|"superseded","field_review": "pending"|"accepted"|"corrected"|"rejected","financing_type": "self"|"loan","finding_severity": "info"|"warning"|"blocker","finding_source": "rule"|"model","finding_status": "open"|"confirmed"|"dismissed","intake_status": "paused"|"reopening_announced"|"observed_open"|"observed_closed"|"closed","requirement_basis": "official"|"internal","run_status": "running"|"succeeded"|"failed","staff_role": "owner"|"office_admin"|"coordinator"|"field","stage_actor": "installer"|"customer"|"discom"|"government","stage_event_kind": "advance"|"move_back"|"import","stage_source": "portal_screenshot"|"discom_letter"|"customer_confirmation"|"phone_call"|"site_visit"|"internal","task_status": "open"|"in_progress"|"blocked"|"done"|"cancelled"
+            "ai_outcome": "used"|"edited"|"discarded","application_status": "open"|"on_hold"|"completed"|"withdrawn"|"closed_by_authority","benchmark_method": "manual"|"assisted","confidence_level": "high"|"medium"|"low","document_status": "pending_review"|"verified"|"rejected"|"superseded","field_review": "pending"|"accepted"|"corrected"|"rejected","financing_type": "self"|"loan","finding_severity": "info"|"warning"|"blocker","finding_source": "rule"|"model","finding_status": "open"|"confirmed"|"dismissed","intake_status": "paused"|"reopening_announced"|"observed_open"|"observed_closed"|"closed","requirement_basis": "official"|"internal","run_status": "running"|"succeeded"|"failed","staff_role": "owner"|"office_admin"|"coordinator"|"field","stage_actor": "installer"|"customer"|"discom"|"government","stage_event_kind": "advance"|"move_back"|"import","stage_source": "portal_screenshot"|"discom_letter"|"customer_confirmation"|"phone_call"|"site_visit"|"internal","task_status": "open"|"in_progress"|"blocked"|"done"|"cancelled"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1037,7 +1104,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "application_status": ["open", "on_hold", "completed", "withdrawn", "closed_by_authority"],"benchmark_method": ["manual", "assisted"],"confidence_level": ["high", "medium", "low"],"document_status": ["pending_review", "verified", "rejected", "superseded"],"field_review": ["pending", "accepted", "corrected", "rejected"],"financing_type": ["self", "loan"],"finding_severity": ["info", "warning", "blocker"],"finding_source": ["rule", "model"],"finding_status": ["open", "confirmed", "dismissed"],"intake_status": ["paused", "reopening_announced", "observed_open", "observed_closed", "closed"],"requirement_basis": ["official", "internal"],"run_status": ["running", "succeeded", "failed"],"staff_role": ["owner", "office_admin", "coordinator", "field"],"stage_actor": ["installer", "customer", "discom", "government"],"stage_event_kind": ["advance", "move_back", "import"],"stage_source": ["portal_screenshot", "discom_letter", "customer_confirmation", "phone_call", "site_visit", "internal"],"task_status": ["open", "in_progress", "blocked", "done", "cancelled"]
+            "ai_outcome": ["used", "edited", "discarded"],"application_status": ["open", "on_hold", "completed", "withdrawn", "closed_by_authority"],"benchmark_method": ["manual", "assisted"],"confidence_level": ["high", "medium", "low"],"document_status": ["pending_review", "verified", "rejected", "superseded"],"field_review": ["pending", "accepted", "corrected", "rejected"],"financing_type": ["self", "loan"],"finding_severity": ["info", "warning", "blocker"],"finding_source": ["rule", "model"],"finding_status": ["open", "confirmed", "dismissed"],"intake_status": ["paused", "reopening_announced", "observed_open", "observed_closed", "closed"],"requirement_basis": ["official", "internal"],"run_status": ["running", "succeeded", "failed"],"staff_role": ["owner", "office_admin", "coordinator", "field"],"stage_actor": ["installer", "customer", "discom", "government"],"stage_event_kind": ["advance", "move_back", "import"],"stage_source": ["portal_screenshot", "discom_letter", "customer_confirmation", "phone_call", "site_visit", "internal"],"task_status": ["open", "in_progress", "blocked", "done", "cancelled"]
           }
         }
 } as const

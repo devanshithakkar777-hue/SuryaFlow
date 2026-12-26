@@ -61,3 +61,10 @@ export async function listDocuments(filters: DocumentFilters) {
   if (error && error.code !== "PGRST103") throw new Error("Could not load the documents", { cause: error });
   return { documents: z.array(rowSchema).parse(data ?? []), total: count ?? 0 };
 }
+
+export async function listDocumentTypes(): Promise<{ value: string; label: string }[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("document_types").select("value:code, label").order("label");
+  if (error) throw new Error("Could not load the document types", { cause: error });
+  return data;
+}

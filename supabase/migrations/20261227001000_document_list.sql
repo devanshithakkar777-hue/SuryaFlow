@@ -48,7 +48,7 @@ cross join lateral (
   where g.org_id = d.org_id and g.document_id = d.id and g.status <> 'dismissed') problems;
 
 revoke all on public.document_list from public, anon, authenticated;
-grant select on public.document_list to authenticated;
+grant select on public.document_list to authenticated, service_role;
 
 -- As before, but closes an abandoned reading first. An open one would block verification for good.
 -- A reading that is still going keeps its turn.

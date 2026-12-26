@@ -245,6 +245,46 @@ describe("typing values by hand", () => {
   });
 });
 
+describe("AI history", () => {
+  const run = (installer: Installer, extra: object = {}) => ({
+    org_id: installer.orgId, feature: "customer_draft", application_id: installer.applicationId, requested_by: installer.owner.id,
+    provider: "test", model: "test", prompt_version: "1", status: "succeeded" as const, duration_ms: 5, ...extra,
+  });
+  const record = async (installer: Installer, extra?: object) =>
+    must(await admin.from("ai_runs").insert(run(installer, extra)).select("id").single()).id;
+  const seen = async (client: Client, id: string) =>
+    (await client.from("ai_history").select("*").eq("id", id).maybeSingle().throwOnError()).data;
+
+  it("shows document readings with their corrections beside other AI use", async () => {
+    const document = await register(a.owner.client, a, "bank_proof");
+    const fieldId = await readWithOneField(a, document.id);
+    must(await a.owner.client.rpc("review_field", { p_field_id: fieldId, p_decision: "corrected", p_final_value: "Changed" }));
+    const { data } = await a.owner.client.from("ai_history").select("*").eq("document_id", document.id).single().throwOnError();
+    expect(data).toMatchObject({ feature: "document_reading", status: "succeeded", values_reviewed: 1, values_changed: 1 });
+    expect(await seen(a.owner.client, await record(a))).toMatchObject({ feature: "customer_draft", outcome: null, requester_name: "Test owner" });
+  });
+
+  it("is hidden from technicians and other installers, and nobody can write their own", async () => {
+    const id = await record(a);
+    expect(await seen(a.field.client, id)).toBeNull();
+    expect(await seen(b.owner.client, id)).toBeNull();
+    expect((await a.owner.client.from("ai_runs").insert(run(a))).error?.code).toBe("42501");
+    expect((await admin.from("ai_runs").insert(run(a, { application_id: b.applicationId }))).error?.code).toBe("23503");
+  });
+
+  it("keeps the first decision of an office member of the same installer", async () => {
+    const id = await record(a);
+    const decide = async (client: Client, p_outcome: "used" | "discarded", p_run_id = id) =>
+      (await client.rpc("record_ai_outcome", { p_run_id, p_outcome })).error?.code;
+    expect(await decide(a.field.client, "used")).toBe("42501");
+    expect(await decide(b.owner.client, "used")).toBe("P0002");
+    expect(await decide(a.owner.client, "used")).toBeUndefined();
+    expect(await decide(a.owner.client, "discarded")).toBe("P0002");
+    const failed = await record(a, { status: "failed", error_code: "timeout" });
+    expect(await decide(a.owner.client, "used", failed)).toBe("P0002");
+  });
+});
+
 describe("benchmark trials", () => {
   it("saves a trial once per position", async () => {
     const trial = {
