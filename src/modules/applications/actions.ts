@@ -6,6 +6,7 @@ import { failedForm } from "@/lib/db-error";
 import { formText, invalidForm, type FormState } from "@/lib/form-state";
 import { formatReference } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+import { recheckDocuments } from "@/modules/document-intelligence/recheck";
 import {
   changeStatusSchema,
   createApplicationSchema,
@@ -64,6 +65,7 @@ export async function updateApplication(_previous: FormState, form: FormData): P
     ...detailArguments(input.data),
   });
   if (error) return detailsError(error, values);
+  await recheckDocuments([input.data.applicationId]);
   revalidatePath("/", "layout");
   redirect(`/applications/${input.data.applicationId}`);
 }

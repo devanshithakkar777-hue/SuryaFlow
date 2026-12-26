@@ -61,3 +61,16 @@ export async function listMyFinishedTasks(memberId: string) {
   if (error) throw new Error("Could not load your finished tasks", { cause: error });
   return data;
 }
+
+/** What this technician has sent for one task. */
+export async function listMyTaskFiles(taskId: string, memberId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("documents")
+    .select("id, original_name, uploaded_at, document_types(label)")
+    .eq("task_id", taskId)
+    .eq("uploaded_by", memberId)
+    .order("uploaded_at", { ascending: false });
+  if (error) throw new Error("Could not load your files", { cause: error });
+  return data;
+}

@@ -69,6 +69,16 @@ export async function listUtilityOptions() {
   return data.map((utility) => ({ value: utility.code, label: `${utility.code}, ${utility.name}` }));
 }
 
+/** Document types that can be uploaded, for the office or for technicians. */
+export async function listDocumentTypes({ fieldOnly = false } = {}) {
+  const supabase = await createClient();
+  let query = supabase.from("document_types").select("code, label").order("label");
+  if (fieldOnly) query = query.eq("field_can_upload", true);
+  const { data, error } = await query;
+  if (error) throw new Error("Could not load the document types", { cause: error });
+  return data;
+}
+
 /** Everything the workspace shows about one application, or null when it does not exist here. */
 export async function getApplication(id: string) {
   const supabase = await createClient();

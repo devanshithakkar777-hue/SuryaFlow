@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { failedForm } from "@/lib/db-error";
 import { formText, invalidForm, type FormState } from "@/lib/form-state";
 import { createClient } from "@/lib/supabase/server";
+import { recheckDocuments } from "@/modules/document-intelligence/recheck";
 import { customerSchema } from "./schemas";
 
 export type CustomerFormState = FormState & { samePhone?: boolean };
@@ -36,7 +37,16 @@ export async function saveCustomer(_previous: CustomerFormState, form: FormData)
   });
   if (error) return failedForm("Save customer", error, values);
 
-  revalidatePath("/customers", "layout");
+  if (customerId) {
+    const live = await supabase
+      .from("applications")
+      .select("id")
+      .eq("customer_id", customerId)
+      .in("status", ["open", "on_hold"]);
+    if (live.error) console.error("Document check skipped", customerId, live.error.message);
+    else await recheckDocuments(live.data.map((application) => application.id));
+  }
+  revalidatePath("/", "layout");
   if (!customerId) redirect(`/customers/${id}`);
   return { status: "success", message: "Saved." };
 }

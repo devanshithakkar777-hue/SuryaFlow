@@ -5,12 +5,14 @@ import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/page-header";
 import { Section } from "@/components/section";
 import { Button } from "@/components/ui/button";
-import { formatReference, todayInIndia } from "@/lib/format";
+import { formatDateTime, formatReference, todayInIndia } from "@/lib/format";
+import { listDocumentTypes } from "@/modules/applications/queries";
+import { DocumentUpload } from "@/modules/document-intelligence/components/document-upload";
 import { requireMember } from "@/modules/identity/session";
 import { DueDate } from "@/modules/tasks/components/due-date";
 import { TaskBadge } from "@/modules/tasks/components/task-badge";
 import { TaskStatusForm } from "@/modules/tasks/components/task-status-form";
-import { listMyFieldTasks } from "@/modules/tasks/queries";
+import { listMyFieldTasks, listMyTaskFiles } from "@/modules/tasks/queries";
 
 export const metadata: Metadata = { title: "Task" };
 
@@ -21,6 +23,10 @@ export default async function FieldTaskPage({ params }: { params: Promise<{ task
   // Finished, reassigned or never theirs. After marking a task done this returns to the list.
   if (!task) redirect("/field");
 
+  const [documentTypes, files] = await Promise.all([
+    listDocumentTypes({ fieldOnly: true }),
+    listMyTaskFiles(task.id, member.id),
+  ]);
   const { site } = task;
   const address = `${site.site_address}, ${site.site_city} ${site.site_pincode}`;
   const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
@@ -71,6 +77,23 @@ export default async function FieldTaskPage({ params }: { params: Promise<{ task
                 </a>
               </Button>
             </div>
+          </div>
+        </Section>
+        <Section id="photos" title="Photos and files">
+          <div className="space-y-4 p-4">
+            {files.length > 0 && (
+              <ul className="space-y-1">
+                {files.map((file) => (
+                  <li key={file.id}>
+                    {file.document_types.label}
+                    <span className="block text-xs text-muted-foreground">
+                      {file.original_name}, sent {formatDateTime(file.uploaded_at)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <DocumentUpload applicationId={task.application_id} documentTypes={documentTypes} taskId={task.id} />
           </div>
         </Section>
         <Section id="update" title="Update this task">

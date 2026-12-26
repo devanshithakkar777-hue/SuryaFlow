@@ -16,7 +16,7 @@ import { StatusForm } from "@/modules/applications/components/status-form";
 import { StatusMessage } from "@/modules/applications/components/status-message";
 import { FINANCING_LABELS } from "@/modules/applications/labels";
 import { documentChecklist } from "@/modules/applications/progress";
-import { getApplication } from "@/modules/applications/queries";
+import { getApplication, listDocumentTypes } from "@/modules/applications/queries";
 import { buildStatusMessage } from "@/modules/applications/status-message";
 import { listTeam } from "@/modules/identity/queries";
 import { OFFICE_ROLES } from "@/modules/identity/roles";
@@ -30,10 +30,11 @@ export default async function ApplicationPage({ params }: { params: Promise<{ ap
   const member = await requireMember(OFFICE_ROLES);
   const { applicationId } = await params;
   if (!z.uuid().safeParse(applicationId).success) notFound();
-  const [application, activity, team] = await Promise.all([
+  const [application, activity, team, documentTypes] = await Promise.all([
     getApplication(applicationId),
     listActivity({ applicationId, limit: 50 }),
     listTeam(),
+    listDocumentTypes(),
   ]);
   if (!application) notFound();
 
@@ -103,7 +104,13 @@ export default async function ApplicationPage({ params }: { params: Promise<{ ap
             </Section>
           )}
           <StageSection application={application} canRecordOfficial={member.role !== "office_admin"} today={today} />
-          <DocumentSection documents={application.documents} checklist={checklist} />
+          <DocumentSection
+            applicationId={applicationId}
+            documents={application.documents}
+            checklist={checklist}
+            documentTypes={documentTypes}
+            canUpload={isLive}
+          />
           <TaskSection
             applicationId={applicationId}
             tasks={application.tasks}

@@ -1,0 +1,640 @@
+{
+  "version": "v1",
+  "referenceDate": "2026-12-26",
+  "cases": [
+    {
+      "code": "A1",
+      "pair": 1,
+      "quality": "clean",
+      "record": {
+        "customerName": "Harshad Maganlal Suthar",
+        "consumerNumber": "10482075316",
+        "utilityCode": "MGVCL",
+        "utilityName": "Madhya Gujarat Vij Company Ltd",
+        "sitePincode": "388001"
+      },
+      "documents": [
+        {
+          "type": "electricity_bill",
+          "file": "A1/electricity_bill.pdf",
+          "fields": {
+            "consumer_name": "Harshad Maganlal Suthar",
+            "consumer_number": "10482075316",
+            "service_address": "14 Shreeji Park Society, Vidyanagar Road, Anand 388001",
+            "utility_name": "Madhya Gujarat Vij Company Ltd",
+            "sanctioned_load_kw": "3.00",
+            "bill_date": "2026-12-04"
+          }
+        },
+        {
+          "type": "identity_proof",
+          "file": "A1/identity_proof.pdf",
+          "fields": {
+            "holder_name": "Harshad Maganlal Suthar",
+            "id_kind": "Synthetic Identity Card",
+            "id_last4": "8093",
+            "address": "14 Shreeji Park Society, Vidyanagar Road, Anand 388001"
+          }
+        },
+        {
+          "type": "bank_proof",
+          "file": "A1/bank_proof.pdf",
+          "fields": {
+            "account_holder_name": "Harshad Maganlal Suthar",
+            "account_last4": "6075",
+            "ifsc": "EXMP0000417",
+            "bank_name": "Example Sahakari Bank"
+          }
+        }
+      ],
+      "findings": []
+    },
+    {
+      "code": "B1",
+      "pair": 1,
+      "quality": "clean",
+      "record": {
+        "customerName": "Nilesh Jayantilal Vyas",
+        "consumerNumber": "30617294850",
+        "utilityCode": "PGVCL",
+        "utilityName": "Paschim Gujarat Vij Company Ltd",
+        "sitePincode": "360005"
+      },
+      "documents": [
+        {
+          "type": "electricity_bill",
+          "file": "B1/electricity_bill.pdf",
+          "fields": {
+            "consumer_name": "Nilesh Jayantilal Vyas",
+            "consumer_number": "30617294850",
+            "service_address": "7 Gokuldham Society, Kalavad Road, Rajkot 360005",
+            "utility_name": "Paschim Gujarat Vij Company Ltd",
+            "sanctioned_load_kw": "4.00",
+            "bill_date": "2026-12-09"
+          }
+        },
+        {
+          "type": "identity_proof",
+          "file": "B1/identity_proof.pdf",
+          "fields": {
+            "holder_name": "Nilesh Jayantilal Vyas",
+            "id_kind": "Synthetic Identity Card",
+            "id_last4": "5068",
+            "address": "7 Gokuldham Society, Kalavad Road, Rajkot 360005"
+          }
+        },
+        {
+          "type": "bank_proof",
+          "file": "B1/bank_proof.pdf",
+          "fields": {
+            "account_holder_name": "Nilesh Jayantilal Vyas",
+            "account_last4": "0264",
+            "ifsc": "EXMP0000932",
+            "bank_name": "Example Sahakari Bank"
+          }
+        }
+      ],
+      "findings": []
+    },
+    {
+      "code": "A2",
+      "pair": 2,
+      "quality": "photo",
+      "record": {
+        "customerName": "Bhavna Dineshbhai Rathod",
+        "consumerNumber": "21750948362",
+        "utilityCode": "DGVCL",
+        "utilityName": "Dakshin Gujarat Vij Company Ltd",
+        "sitePincode": "396445"
+      },
+      "documents": [
+        {
+          "type": "electricity_bill",
+          "file": "A2/electricity_bill.jpg",
+          "fields": {
+            "consumer_name": "Bhavnaben Dineshbhai Rathod",
+            "consumer_number": "21750948362",
+            "service_address": "22 Sagar Row House, Station Road, Navsari 396445",
+            "utility_name": "Dakshin Gujarat Vij Company Ltd",
+            "sanctioned_load_kw": "2.00",
+            "bill_date": null
+          }
+        },
+        {
+          "type": "identity_proof",
+          "file": "A2/identity_proof.jpg",
+          "fields": {
+            "holder_name": "Bhavna Dinesh Rathod",
+            "id_kind": "Synthetic Identity Card",
+            "id_last4": "9476",
+            "address": "22 Sagar Row House, Station Road, Navsari 396445"
+          }
+        }
+      ],
+      "findings": [
+        "missing_document:bank_proof",
+        "missing_field:electricity_bill"
+      ]
+    },
+    {
+      "code": "B2",
+      "pair": 2,
+      "quality": "photo",
+      "record": {
+        "customerName": "Kiritbhai Ramanlal Solanki",
+        "consumerNumber": "42906138757",
+        "utilityCode": "UGVCL",
+        "utilityName": "Uttar Gujarat Vij Company Ltd",
+        "sitePincode": "384002"
+      },
+      "documents": [
+        {
+          "type": "electricity_bill",
+          "file": "B2/electricity_bill.jpg",
+          "fields": {
+            "consumer_name": "Kiritbhai Ramanlal Solanki",
+            "consumer_number": "42906138757",
+            "service_address": "5 Ambika Nagar, Radhanpur Road, Mehsana 384002",
+            "utility_name": "Uttar Gujarat Vij Company Ltd",
+            "sanctioned_load_kw": "5.00",
+            "bill_date": null
+          }
+        },
+        {
+          "type": "identity_proof",
+          "file": "B2/identity_proof.jpg",
+          "fields": {
+            "holder_name": "Kirit Ramanlal Solanki",
+            "id_kind": "Synthetic Identity Card",
+            "id_last4": "3357",
+            "address": "5 Ambika Nagar, Radhanpur Road, Mehsana 384002"
+          }
+        }
+      ],
+      "findings": [
+        "missing_document:bank_proof",
+        "missing_field:electricity_bill"
+      ]
+    },
+    {
+      "code": "A3",
+      "pair": 3,
+      "quality": "scan",
+      "record": {
+        "customerName": "Rajesh Kantilal Patel",
+        "consumerNumber": "11839462057",
+        "utilityCode": "MGVCL",
+        "utilityName": "Madhya Gujarat Vij Company Ltd",
+        "sitePincode": "390019"
+      },
+      "documents": [
+        {
+          "type": "electricity_bill",
+          "file": "A3/electricity_bill.jpg",
+          "fields": {
+            "consumer_name": "Rajesh K Patel",
+            "consumer_number": "11839462057",
+            "service_address": "B-31 Sundaram Duplex, Waghodia Road, Vadodara 390019",
+            "utility_name": "Madhya Gujarat Vij Company Ltd",
+            "sanctioned_load_kw": "3.50",
+            "bill_date": "2026-11-21"
+          }
+        },
+        {
+          "type": "identity_proof",
+          "file": "A3/identity_proof.jpg",
+          "fields": {
+            "holder_name": "Rajesh Kantilal Patel",
+            "id_kind": "Synthetic Identity Card",
+            "id_last4": "7149",
+            "address": "B-31 Sundaram Duplex, Waghodia Road, Vadodara 390019"
+          }
+        },
+        {
+          "type": "bank_proof",
+          "file": "A3/bank_proof.jpg",
+          "fields": {
+            "account_holder_name": "Meena Rajesh Patel",
+            "account_last4": "7193",
+            "ifsc": "EXMP0000386",
+            "bank_name": "Example Sahakari Bank"
+          }
+        }
+      ],
+      "findings": [
+        "name_variant:electricity_bill",
+        "name_mismatch:bank_proof"
+      ]
+    },
+    {
+      "code": "B3",
+      "pair": 3,
+      "quality": "scan",
+      "record": {
+        "customerName": "Sanjay Vinodrai Joshi",
+        "consumerNumber": "33274051869",
+        "utilityCode": "PGVCL",
+        "utilityName": "Paschim Gujarat Vij Company Ltd",
+        "sitePincode": "364002"
+      },
+      "documents": [
+        {
+          "type": "electricity_bill",
+          "file": "B3/electricity_bill.jpg",
+          "fields": {
+            "consumer_name": "S V Joshi",
+            "consumer_number": "33274051869",
+            "service_address": "18 Hill Drive Lane, Waghawadi Road, Bhavnagar 364002",
+            "utility_name": "Paschim Gujarat Vij Company Ltd",
+            "sanctioned_load_kw": "2.50",
+            "bill_date": "2026-11-17"
+          }
+        },
+        {
+          "type": "identity_proof",
+          "file": "B3/identity_proof.jpg",
+          "fields": {
+            "holder_name": "Sanjay Vinodrai Joshi",
+            "id_kind": "Synthetic Identity Card",
+            "id_last4": "6620",
+            "address": "18 Hill Drive Lane, Waghawadi Road, Bhavnagar 364002"
+          }
+        },
+        {
+          "type": "bank_proof",
+          "file": "B3/bank_proof.jpg",
+          "fields": {
+            "account_holder_name": "Alpa Sanjay Joshi",
+            "account_last4": "3842",
+            "ifsc": "EXMP0000579",
+            "bank_name": "Example Sahakari Bank"
+          }
+        }
+      ],
+      "findings": [
+        "name_variant:electricity_bill",
+        "name_mismatch:bank_proof"
+      ]
+    },
+    {
+      "code": "A4",
+      "pair": 4,
+      "quality": "photo",
+      "record": {
+        "customerName": "Mukesh Chhaganlal Prajapati",
+        "consumerNumber": "20561837494",
+        "utilityCode": "DGVCL",
+        "utilityName": "Dakshin Gujarat Vij Company Ltd",
+        "sitePincode": "392001"
+      },
+      "documents": [
+        {
+          "type": "electricity_bill",
+          "file": "A4/electricity_bill.jpg",
+          "fields": {
+            "consumer_name": "Prajapati Mukeshbhai Chhaganlal",
+            "consumer_number": "20561873494",
+            "service_address": "9 Narmada Kunj, Link Road, Bharuch 392001",
+            "utility_name": "Dakshin Gujarat Vij Company Ltd",
+            "sanctioned_load_kw": "3.00",
+            "bill_date": "2026-12-01"
+          }
+        },
+        {
+          "type": "identity_proof",
+          "file": "A4/identity_proof.jpg",
+          "fields": {
+            "holder_name": "Mukesh Chhaganlal Prajapati",
+            "id_kind": "Synthetic Identity Card",
+            "id_last4": "2205",
+            "address": "9 Narmada Kunj, Link Road, Bharuch 392001"
+          }
+        },
+        {
+          "type": "bank_proof",
+          "file": "A4/bank_proof.jpg",
+          "fields": {
+            "account_holder_name": "Mr Mukesh Chhaganlal Prajapati",
+            "account_last4": "1638",
+            "ifsc": "EXMP0000713",
+            "bank_name": "Example Sahakari Bank"
+          }
+        }
+      ],
+      "findings": [
+        "consumer_number_mismatch:electricity_bill"
+      ]
+    },
+    {
+      "code": "B4",
+      "pair": 4,
+      "quality": "photo",
+      "record": {
+        "customerName": "Hansa Bharat Chaudhari",
+        "consumerNumber": "41085276390",
+        "utilityCode": "UGVCL",
+        "utilityName": "Uttar Gujarat Vij Company Ltd",
+        "sitePincode": "385001"
+      },
+      "documents": [
+        {
+          "type": "electricity_bill",
+          "file": "B4/electricity_bill.jpg",
+          "fields": {
+            "consumer_name": "Chaudhari Hansaben Bharatbhai",
+            "consumer_number": "41085726390",
+            "service_address": "33 Umiya Nagar, Abu Highway, Palanpur 385001",
+            "utility_name": "Uttar Gujarat Vij Company Ltd",
+            "sanctioned_load_kw": "4.50",
+            "bill_date": "2026-12-06"
+          }
+        },
+        {
+          "type": "identity_proof",
+          "file": "B4/identity_proof.jpg",
+          "fields": {
+            "holder_name": "Hansa Bharat Chaudhari",
+            "id_kind": "Synthetic Identity Card",
+            "id_last4": "9552",
+            "address": "33 Umiya Nagar, Abu Highway, Palanpur 385001"
+          }
+        },
+        {
+          "type": "bank_proof",
+          "file": "B4/bank_proof.jpg",
+          "fields": {
+            "account_holder_name": "Smt Hansa Bharat Chaudhari",
+            "account_last4": "8507",
+            "ifsc": "EXMP0000864",
+            "bank_name": "Example Sahakari Bank"
+          }
+        }
+      ],
+      "findings": [
+        "consumer_number_mismatch:electricity_bill"
+      ]
+    },
+    {
+      "code": "A5",
+      "pair": 5,
+      "quality": "scan",
+      "record": {
+        "customerName": "Pravin Ishwarlal Desai",
+        "consumerNumber": "22094715683",
+        "utilityCode": "DGVCL",
+        "utilityName": "Dakshin Gujarat Vij Company Ltd",
+        "sitePincode": "394210"
+      },
+      "documents": [
+        {
+          "type": "electricity_bill",
+          "file": "A5/electricity_bill.jpg",
+          "fields": {
+            "consumer_name": "Pravin Ishwarlal Desai",
+            "consumer_number": "22094715683",
+            "service_address": "41 Tapi Nagar, Udhna Main Road, Surat 394210",
+            "utility_name": "Dakshin Gujarat Vij Company Ltd",
+            "sanctioned_load_kw": "6.00",
+            "bill_date": "2026-08-12"
+          }
+        },
+        {
+          "type": "identity_proof",
+          "file": "A5/identity_proof.jpg",
+          "fields": {
+            "holder_name": "Pravin Ishwarlal Desai",
+            "id_kind": "Synthetic Identity Card",
+            "id_last4": "3021",
+            "address": "41 Tapi Nagar, Udhna Main Road, Surat 394210"
+          }
+        },
+        {
+          "type": "bank_proof",
+          "file": "A5/bank_proof.jpg",
+          "fields": null
+        }
+      ],
+      "findings": [
+        "stale_bill:electricity_bill",
+        "type_mismatch:bank_proof"
+      ]
+    },
+    {
+      "code": "B5",
+      "pair": 5,
+      "quality": "scan",
+      "record": {
+        "customerName": "Geeta Mansukhlal Thakor",
+        "consumerNumber": "12750386941",
+        "utilityCode": "MGVCL",
+        "utilityName": "Madhya Gujarat Vij Company Ltd",
+        "sitePincode": "387001"
+      },
+      "documents": [
+        {
+          "type": "electricity_bill",
+          "file": "B5/electricity_bill.jpg",
+          "fields": {
+            "consumer_name": "Geeta Mansukhlal Thakor",
+            "consumer_number": "12750386941",
+            "service_address": "6 Santram Society, College Road, Nadiad 387001",
+            "utility_name": "Madhya Gujarat Vij Company Ltd",
+            "sanctioned_load_kw": "2.00",
+            "bill_date": "2026-08-19"
+          }
+        },
+        {
+          "type": "identity_proof",
+          "file": "B5/identity_proof.jpg",
+          "fields": {
+            "holder_name": "Geeta Mansukhlal Thakor",
+            "id_kind": "Synthetic Identity Card",
+            "id_last4": "6690",
+            "address": "6 Santram Society, College Road, Nadiad 387001"
+          }
+        },
+        {
+          "type": "bank_proof",
+          "file": "B5/bank_proof.jpg",
+          "fields": null
+        }
+      ],
+      "findings": [
+        "stale_bill:electricity_bill",
+        "type_mismatch:bank_proof"
+      ]
+    },
+    {
+      "code": "A6",
+      "pair": 6,
+      "quality": "photo",
+      "record": {
+        "customerName": "Ashok Natvarlal Panchal",
+        "consumerNumber": "31468092575",
+        "utilityCode": "PGVCL",
+        "utilityName": "Paschim Gujarat Vij Company Ltd",
+        "sitePincode": "361008"
+      },
+      "documents": [
+        {
+          "type": "electricity_bill",
+          "file": "A6/electricity_bill.jpg",
+          "fields": {
+            "consumer_name": "Ashok Natvarlal Panchal",
+            "consumer_number": "31468092575",
+            "service_address": "12 Patel Colony, Pandit Nehru Marg, Jamnagar 361008",
+            "utility_name": "Paschim Gujarat Vij Company Ltd",
+            "sanctioned_load_kw": "3.00",
+            "bill_date": "2026-11-28"
+          }
+        },
+        {
+          "type": "bank_proof",
+          "file": "A6/bank_proof.jpg",
+          "fields": {
+            "account_holder_name": "Ashok Natvarlal Panchal",
+            "account_last4": "0216",
+            "ifsc": "EXMP000314",
+            "bank_name": "Example Sahakari Bank"
+          }
+        }
+      ],
+      "findings": [
+        "missing_document:identity_proof",
+        "invalid_format:bank_proof"
+      ]
+    },
+    {
+      "code": "B6",
+      "pair": 6,
+      "quality": "photo",
+      "record": {
+        "customerName": "Rekha Prabhudas Gohil",
+        "consumerNumber": "43517820964",
+        "utilityCode": "UGVCL",
+        "utilityName": "Uttar Gujarat Vij Company Ltd",
+        "sitePincode": "383001"
+      },
+      "documents": [
+        {
+          "type": "electricity_bill",
+          "file": "B6/electricity_bill.jpg",
+          "fields": {
+            "consumer_name": "Rekha Prabhudas Gohil",
+            "consumer_number": "43517820964",
+            "service_address": "27 Mahavir Nagar, Station Road, Himmatnagar 383001",
+            "utility_name": "Uttar Gujarat Vij Company Ltd",
+            "sanctioned_load_kw": "4.00",
+            "bill_date": "2026-11-24"
+          }
+        },
+        {
+          "type": "bank_proof",
+          "file": "B6/bank_proof.jpg",
+          "fields": {
+            "account_holder_name": "Rekha Prabhudas Gohil",
+            "account_last4": "2958",
+            "ifsc": "EXMP000435",
+            "bank_name": "Example Sahakari Bank"
+          }
+        }
+      ],
+      "findings": [
+        "missing_document:identity_proof",
+        "invalid_format:bank_proof"
+      ]
+    }
+  ],
+  "demo": [
+    {
+      "code": "D1",
+      "pair": 0,
+      "quality": "photo",
+      "record": {
+        "customerName": "Jignesh Harilal Parmar",
+        "consumerNumber": "10935728461",
+        "utilityCode": "MGVCL",
+        "utilityName": "Madhya Gujarat Vij Company Ltd",
+        "sitePincode": "388120"
+      },
+      "documents": [
+        {
+          "type": "electricity_bill",
+          "file": "D1/electricity_bill.jpg",
+          "fields": {
+            "consumer_name": "Parmar Jigneshbhai H",
+            "consumer_number": "10935728461",
+            "service_address": "3 Karamsad Greens, Vidyanagar 388120",
+            "utility_name": "Madhya Gujarat Vij Company Ltd",
+            "sanctioned_load_kw": "3.00",
+            "bill_date": "2026-12-02"
+          }
+        },
+        {
+          "type": "identity_proof",
+          "file": "D1/identity_proof.jpg",
+          "fields": {
+            "holder_name": "Jignesh Harilal Parmar",
+            "id_kind": "Synthetic Identity Card",
+            "id_last4": "4438",
+            "address": "3 Karamsad Greens, Vidyanagar 388120"
+          }
+        },
+        {
+          "type": "bank_proof",
+          "file": "D1/bank_proof.jpg",
+          "fields": {
+            "account_holder_name": "Harilal Somabhai Parmar",
+            "account_last4": "5604",
+            "ifsc": "EXMP0000605",
+            "bank_name": "Example Sahakari Bank"
+          }
+        }
+      ],
+      "findings": [
+        "name_variant:electricity_bill",
+        "name_mismatch:bank_proof"
+      ]
+    },
+    {
+      "code": "D2",
+      "pair": 0,
+      "quality": "clean",
+      "record": {
+        "customerName": "Varsha Kanubhai Modi",
+        "consumerNumber": "20387164925",
+        "utilityCode": "DGVCL",
+        "utilityName": "Dakshin Gujarat Vij Company Ltd",
+        "sitePincode": "395007"
+      },
+      "documents": [
+        {
+          "type": "electricity_bill",
+          "file": "D2/electricity_bill.pdf",
+          "fields": {
+            "consumer_name": "Varsha Kanubhai Modi",
+            "consumer_number": "20387169425",
+            "service_address": "Flat 402 Silver Heights, City Light, Surat 395007",
+            "utility_name": "Dakshin Gujarat Vij Company Ltd",
+            "sanctioned_load_kw": "4.00",
+            "bill_date": "2026-12-11"
+          }
+        },
+        {
+          "type": "identity_proof",
+          "file": "D2/identity_proof.pdf",
+          "fields": {
+            "holder_name": "Varsha Kanubhai Modi",
+            "id_kind": "Synthetic Identity Card",
+            "id_last4": "5092",
+            "address": "Flat 402 Silver Heights, City Light, Surat 395007"
+          }
+        }
+      ],
+      "findings": [
+        "consumer_number_mismatch:electricity_bill",
+        "missing_document:bank_proof"
+      ]
+    }
+  ]
+}

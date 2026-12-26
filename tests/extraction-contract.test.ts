@@ -21,8 +21,8 @@ describe("toStoredExtraction", () => {
     const result = toStoredExtraction(
       output({
         fields: [
-          { key: "id_last4", value: "1234 5678 9012", confidence: "high", evidence: "No. 1234 5678 9012" },
-          { key: "address", value: "ID 1234-5678-9012, Anand 388001", confidence: "high", evidence: null },
+          { key: "id_last4", value: "1234 5678 9012", confidence: "high", evidence: "No. 1234 5678 9012", page: 1 },
+          { key: "address", value: "ID 1234-5678-9012, Anand 388001", confidence: "high", evidence: null, page: 1 },
         ],
         observations: [{ code: "other", detail: "Number 123456789012 is visible" }],
       }),
@@ -36,7 +36,7 @@ describe("toStoredExtraction", () => {
     const result = toStoredExtraction(
       output({
         detected_type: "electricity_bill",
-        fields: [{ key: "consumer_number", value: "10203040506", confidence: "high", evidence: null }],
+        fields: [{ key: "consumer_number", value: "10203040506", confidence: "high", evidence: null, page: 1 }],
       }),
     );
     expect(result.fields.find((field) => field.field_key === "consumer_number")?.ai_value).toBe("10203040506");
@@ -47,8 +47,8 @@ describe("toStoredExtraction", () => {
       output({
         detected_type: "bank_proof",
         fields: [
-          { key: "ifsc", value: "SBIN0001234", confidence: "high", evidence: null },
-          { key: "bill_date", value: "2026-11-01", confidence: "high", evidence: null },
+          { key: "ifsc", value: "SBIN0001234", confidence: "high", evidence: null, page: 1 },
+          { key: "bill_date", value: "2026-11-01", confidence: "high", evidence: null, page: 1 },
         ],
       }),
     );

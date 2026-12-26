@@ -770,6 +770,9 @@ isOneToOne: false
             "add_team_member":
 { Args: { "p_full_name": string,"p_role": Database["public"]['Enums']["staff_role"],"p_user_id": string }; Returns: undefined
                            },
+"complete_extraction":
+{ Args: { "p_result": Json,"p_run_id": string }; Returns: undefined
+                           },
 "create_application":
 { Args: { "p_capacity_kwp": number,"p_consumer_number": string,"p_customer_id": string,"p_financing": Database["public"]['Enums']["financing_type"],"p_owner_id": string,"p_portal_application_no"?: string,"p_scheme_code": string,"p_site_address": string,"p_site_city": string,"p_site_pincode": string,"p_utility_code": string }; Returns: string
                            },
@@ -778,11 +781,26 @@ isOneToOne: false
               "capacity_kwp": number,"customer_name": string,"customer_phone": string,"reference_no": number,"site_address": string,"site_city": string,"site_pincode": string,"task_id": string
             }[]
                            },
+"record_benchmark_trial":
+{ Args: { "p_trial": Json }; Returns: undefined
+                           },
 "record_intake_status":
 { Args: { "p_effective_on": string,"p_is_primary_source": boolean,"p_note"?: string,"p_scheme_code": string,"p_source_title": string,"p_source_url"?: string,"p_status": Database["public"]['Enums']["intake_status"] }; Returns: undefined
                            },
 "record_stage":
 { Args: { "p_application_id": string,"p_evidence_document_id"?: string,"p_expected_stage_id": string,"p_kind": Database["public"]['Enums']["stage_event_kind"],"p_note"?: string,"p_occurred_on": string,"p_source": Database["public"]['Enums']["stage_source"],"p_to_stage_id": string }; Returns: undefined
+                           },
+"register_document":
+{ Args: { "p_application_id": string,"p_document_type": string,"p_id": string,"p_mime_type": string,"p_original_name": string,"p_sha256": string,"p_size_bytes": number,"p_storage_path": string,"p_task_id"?: string }; Returns: undefined
+                           },
+"review_document":
+{ Args: { "p_decision": Database["public"]['Enums']["document_status"],"p_document_id": string,"p_reason"?: string }; Returns: undefined
+                           },
+"review_field":
+{ Args: { "p_decision": Database["public"]['Enums']["field_review"],"p_field_id": string,"p_final_value"?: string }; Returns: string
+                           },
+"review_finding":
+{ Args: { "p_decision": Database["public"]['Enums']["finding_status"],"p_finding_id": string,"p_note"?: string }; Returns: undefined
                            },
 "save_customer":
 { Args: { "p_email"?: string,"p_full_name": string,"p_id"?: string,"p_phone": string }; Returns: string
@@ -795,6 +813,15 @@ isOneToOne: false
                            },
 "set_task_status":
 { Args: { "p_id": string,"p_note"?: string,"p_status": Database["public"]['Enums']["task_status"] }; Returns: undefined
+                           },
+"start_extraction":
+{ Args: { "p_contract_version": string,"p_document_id": string,"p_model": string,"p_org_id": string,"p_prompt_version": string,"p_provider": string,"p_requested_by": string }; Returns: string
+                           },
+"start_manual_entry":
+{ Args: { "p_contract_version": string,"p_document_id": string,"p_field_keys": (string)[] }; Returns: undefined
+                           },
+"sync_rule_findings":
+{ Args: { "p_application_id": string,"p_findings": Json,"p_org_id": string }; Returns: undefined
                            },
 "update_application":
 { Args: { "p_capacity_kwp": number,"p_consumer_number": string,"p_financing": Database["public"]['Enums']["financing_type"],"p_id": string,"p_owner_id": string,"p_portal_application_no"?: string,"p_site_address": string,"p_site_city": string,"p_site_pincode": string,"p_utility_code": string }; Returns: undefined

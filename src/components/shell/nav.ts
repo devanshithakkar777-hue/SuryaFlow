@@ -22,9 +22,9 @@ export const OFFICE_NAV: readonly NavItem[] = [
   { href: "/overview", label: "Overview", icon: LayoutList, ready: true },
   { href: "/customers", label: "Customers", icon: Users, ready: true },
   { href: "/applications", label: "Applications", icon: FolderOpen, ready: true },
-  { href: "/documents", label: "Documents", icon: FileText, ready: false },
+  { href: "/documents", label: "Documents", icon: FileText, ready: true },
   { href: "/tasks", label: "Tasks", icon: ListTodo, ready: true },
-  { href: "/evaluation", label: "AI Evaluation", icon: ChartNoAxesColumn, ready: false },
+  { href: "/evaluation", label: "AI Evaluation", icon: ChartNoAxesColumn, ready: true },
   { href: "/settings", label: "Settings", icon: Settings, ready: true },
 ];
 
