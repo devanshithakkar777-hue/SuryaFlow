@@ -10,7 +10,7 @@ import { loadDataset } from "@/modules/benchmark/dataset";
 import { latestExtractionReport, listTrials } from "@/modules/benchmark/queries";
 import { ROUND_LENGTH } from "@/modules/benchmark/schedule";
 import type { Detection } from "@/modules/benchmark/scoring";
-import { summariseTrials, type MethodSummary, type RoundSummary } from "@/modules/benchmark/summary";
+import { finishedRounds, summariseTrials, type MethodSummary, type RoundSummary } from "@/modules/benchmark/summary";
 import { OFFICE_ROLES } from "@/modules/identity/roles";
 import { requireMember } from "@/modules/identity/session";
 
@@ -56,7 +56,8 @@ function RoundResult({ summary }: { summary: RoundSummary }) {
           {row("Total time per case", (method) => seconds(method.averageTotalMs))}
           {row("Values correct at the end", (method) => share(method.fieldsCorrect, method.fieldsTotal))}
           {row("Problems found, out of all real problems (recall)", (method) => foundOf(method.findings))}
-          {row("Missing documents found", (method) => foundOf(method.missingDocuments))}
+          {row("Missing documents found (recall)", (method) => foundOf(method.missingDocuments))}
+          {row("Documents marked missing that were missing (precision)", (method) => correctOf(method.missingDocuments))}
           {row("Marked problems that were real (precision)", (method) => correctOf(method.findings))}
           {row("Marked by mistake (false positives)", (method) => String(method.findings.incorrect))}
           {row("Missed (false negatives)", (method) => String(method.findings.missed))}
@@ -88,7 +89,9 @@ function RoundResult({ summary }: { summary: RoundSummary }) {
 export default async function EvaluationPage() {
   await requireMember(OFFICE_ROLES);
   const [report, trials, dataset] = await Promise.all([latestExtractionReport(), listTrials(), loadDataset()]);
-  const rounds = summariseTrials(trials, dataset);
+  const finished = finishedRounds(trials);
+  const rounds = summariseTrials(finished, dataset);
+  const inProgress = trials.length - finished.length;
   return (
     <>
       <PageHeader
@@ -96,7 +99,7 @@ export default async function EvaluationPage() {
         description="Measured on synthetic documents with known answers"
         actions={
           <div className="flex gap-2">
-            {trials.length > 0 && (
+            {finished.length > 0 && (
               <Button asChild variant="outline">
                 <a href="/api/benchmark/results">Download results</a>
               </Button>
@@ -124,7 +127,8 @@ export default async function EvaluationPage() {
                   ["Reported problems that were real (precision)", correctOf(report.totals.findings)],
                   ["Reported by mistake (false positives)", String(report.totals.findings.incorrect)],
                   ["Missed (false negatives)", String(report.totals.findings.missed)],
-                  ["Missing documents found", foundOf(report.totals.missingDocuments)],
+                  ["Missing documents found (recall)", foundOf(report.totals.missingDocuments)],
+                  ["Documents reported missing that were missing (precision)", correctOf(report.totals.missingDocuments)],
                   ["AI time per case", seconds(report.averageCaseMs)],
                   ["Paid-tier cost of the whole run", cost(report.costUsd)],
                 ].map(([label, value]) => (
@@ -141,8 +145,8 @@ export default async function EvaluationPage() {
         </Section>
         {rounds.length === 0 ? (
           <Section id="comparison" title="By hand compared with AI help">
-            <EmptyState title="No timed cases yet">
-              A round is {ROUND_LENGTH} cases, half by hand and half with AI help. Results appear after the first one.
+            <EmptyState title={inProgress ? `${inProgress} timed cases saved` : "No timed cases yet"}>
+              A round is {ROUND_LENGTH} cases, half by hand and half with AI help. Results appear when a round is complete.
             </EmptyState>
           </Section>
         ) : (
@@ -150,6 +154,7 @@ export default async function EvaluationPage() {
         )}
         <Section id="limits" title="What these numbers do not show">
           <ul className="list-disc space-y-1 py-3 pr-4 pl-8 text-muted-foreground">
+            <li>This is a small matched-pair test. It is directional, not a statistically conclusive production study.</li>
             <li>The documents are synthetic, in English, and simpler than many real bills and passbooks.</li>
             <li>There are 12 cases, so one mistake moves a percentage noticeably.</li>
             <li>Each pair has the same kind of problem, but the two cases are not identical.</li>

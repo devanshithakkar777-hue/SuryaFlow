@@ -84,6 +84,8 @@ Files must be PDF, JPEG, PNG or WebP, up to 8 MB, judged by content and not by n
 
 ## Evaluation
 
+How to run it, and the results table: [benchmark.md](benchmark.md).
+
 **Data.** 12 synthetic cases in 6 matched pairs. The two cases in a pair have the same kind of problem and image
 quality but different people. Expected answers are written by hand in `benchmark/cases.ts`, before any model
 reads the documents.
@@ -99,6 +101,7 @@ records manual, AI and review time, time saved per pair, accuracy, corrections, 
 
 **Limits.**
 
+- A small matched-pair test: directional, not a statistically conclusive production study.
 - Synthetic documents in English, simpler than many real ones.
 - 12 cases, and probably one participant who built the product.
 - Matched pairs are similar, not identical.

@@ -6,10 +6,10 @@ import { createClient } from "@/lib/supabase/server";
 import { PROMPT_VERSION } from "@/modules/document-intelligence/prompt";
 import { OFFICE_ROLES } from "@/modules/identity/roles";
 import { getMember } from "@/modules/identity/session";
-import { DATASET_VERSION, loadDataset } from "./dataset";
+import { DATASET_VERSION } from "./dataset";
 import { nextSequenceNo } from "./queries";
 import { FAMILIARITY, slotFor } from "./schedule";
-import { scoreCase, submissionSchema, type CaseScore } from "./scoring";
+import { submissionSchema } from "./scoring";
 
 const trialSchema = z.object({
   sequenceNo: z.int().positive(),
@@ -28,9 +28,9 @@ const trialSchema = z.object({
     .nullable(),
 });
 export type TrialInput = z.infer<typeof trialSchema>;
-export type TrialResult = { score: CaseScore } | { error: string };
+export type TrialResult = { saved: true } | { error: string };
 
-/** Saves one timed case and only then tells the participant how it went. */
+/** Saves one timed case. The score is withheld until the round is complete, because matched cases follow. */
 export async function submitTrial(input: unknown): Promise<TrialResult> {
   const member = await getMember();
   if (!member || !OFFICE_ROLES.includes(member.role)) return { error: "Sign in again as an office member." };
@@ -43,8 +43,6 @@ export async function submitTrial(input: unknown): Promise<TrialResult> {
     return { error: "This case was already submitted. Go back to the evaluation page." };
   }
   if ((slot.method === "assisted") !== (trial.ai !== null)) return { error: "The result does not match its method." };
-  const item = (await loadDataset()).cases.find((candidate) => candidate.code === slot.caseCode);
-  if (!item) return { error: "Unknown case." };
 
   const supabase = await createClient();
   const { error } = await supabase.rpc("record_benchmark_trial", {
@@ -73,5 +71,5 @@ export async function submitTrial(input: unknown): Promise<TrialResult> {
     return { error: "The result could not be saved. Submit again; the recorded time does not change." };
   }
   revalidatePath("/evaluation");
-  return { score: scoreCase(item, trial.final) };
+  return { saved: true };
 }

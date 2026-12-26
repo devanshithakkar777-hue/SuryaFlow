@@ -52,6 +52,7 @@ Design, limits and the evaluation protocol: [docs/document-intelligence.md](docs
 
 1. Run every `supabase/update-*.sql` file your database does not have yet, in number order.
 2. Run `npm run seed:documents`, open **Documents**, choose Jignesh Harilal Parmar and read each document.
-3. Run `npm run eval:extraction` and commit the file it writes to `benchmark/results`.
+3. Run `npm run eval:extraction` and commit the files it writes to `benchmark/results`.
+   Do not open `answers-*.json` or `benchmark/cases.ts` before your timed cases.
 4. Open **AI Evaluation**, choose **Start a timed case** and do all 12 cases with one account. Then use
    **Download results** and commit that file too.

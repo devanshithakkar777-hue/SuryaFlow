@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { loadDataset } from "@/modules/benchmark/dataset";
 import { ROUND_LENGTH, slotFor } from "@/modules/benchmark/schedule";
 import { countCorrections, normaliseValue, scoreCase, totalScores, type Submission } from "@/modules/benchmark/scoring";
+import { finishedRounds, type Trial } from "@/modules/benchmark/summary";
 
 const perfect = (item: Awaited<ReturnType<typeof loadDataset>>["cases"][number]): Submission => ({
   fields: Object.fromEntries(item.documents.map((document) => [document.type, document.fields ?? {}])),
@@ -42,6 +43,26 @@ describe("scoring", () => {
     const ai: Submission = { fields: { bank_proof: { ifsc: "A", bank_name: "B" } }, findings: ["x:y"] };
     const final: Submission = { fields: { bank_proof: { ifsc: "a", bank_name: "C" } }, findings: ["z:y"] };
     expect(countCorrections(ai, final)).toEqual({ fields: 1, findings: 2 });
+  });
+});
+
+describe("finished rounds", () => {
+  it("withholds the scores of a round until its last case", () => {
+    const trial = (sequenceNo: number, participant = "Asha"): Trial => ({
+      ...slotFor(sequenceNo),
+      participant,
+      familiarity: "",
+      humanMs: 1,
+      aiMs: 0,
+      costUsd: null,
+      model: null,
+      final: { fields: {}, findings: [] },
+      ai: null,
+      failedDocuments: 0,
+    });
+    const round = Array.from({ length: ROUND_LENGTH }, (_, index) => trial(index + 1));
+    expect(finishedRounds(round.slice(0, -1))).toEqual([]);
+    expect(finishedRounds([...round, trial(ROUND_LENGTH + 1), trial(1, "Ravi")])).toEqual(round);
   });
 });
 
