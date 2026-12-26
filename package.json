@@ -15,6 +15,7 @@
     "db:bundle": "tsx scripts/bundle-sql.ts",
     "benchmark:generate": "tsx benchmark/generate.ts",
     "eval:extraction": "tsx --env-file-if-exists=.env.local scripts/eval-extraction.ts",
+    "eval:monitoring": "tsx --env-file=.env.local scripts/eval-monitoring.ts",
     "seed:documents": "tsx --env-file=.env.local scripts/seed-documents.ts"
   },
   "dependencies": {
