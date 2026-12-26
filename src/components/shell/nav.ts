@@ -5,6 +5,7 @@ import {
   FolderOpen,
   LayoutList,
   ListTodo,
+  MessageSquareText,
   Settings,
   UserRound,
   Users,
@@ -24,6 +25,7 @@ export const OFFICE_NAV: readonly NavItem[] = [
   { href: "/applications", label: "Applications", icon: FolderOpen, ready: true },
   { href: "/documents", label: "Documents", icon: FileText, ready: true },
   { href: "/tasks", label: "Tasks", icon: ListTodo, ready: true },
+  { href: "/communications", label: "Messages", icon: MessageSquareText, ready: true },
   { href: "/evaluation", label: "AI Evaluation", icon: ChartNoAxesColumn, ready: true },
   { href: "/settings", label: "Settings", icon: Settings, ready: true },
 ];
