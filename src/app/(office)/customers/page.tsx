@@ -7,7 +7,6 @@ import { PageHeader } from "@/components/page-header";
 import { Pager } from "@/components/pager";
 import { SearchForm } from "@/components/search-form";
 import { EmptyState } from "@/components/states";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { listHref, pageParam, param, type SearchParams } from "@/lib/search-params";
 import { CUSTOMER_PAGE_SIZE, listCustomers } from "@/modules/customers/queries";
@@ -54,15 +53,16 @@ export default async function CustomersPage({ searchParams }: { searchParams: Se
                 </DataCell>
                 <DataCell className="font-mono text-xs">{customer.phone}</DataCell>
                 <DataCell className="truncate text-muted-foreground">
-                  {customer.email ?? <span className="max-md:hidden">Not recorded</span>}
+                  {customer.email ?? <span className="max-lg:hidden">Not recorded</span>}
                 </DataCell>
                 <DataCell>
                   {customer.application_count === 0 ? (
                     <span className="text-muted-foreground">None yet</span>
                   ) : (
-                    <Badge variant={customer.live_count > 0 ? "success" : "neutral"}>
-                      {customer.live_count} live of {customer.application_count}
-                    </Badge>
+                    <>
+                      {customer.live_count} live{" "}
+                      <span className="text-muted-foreground">of {customer.application_count}</span>
+                    </>
                   )}
                 </DataCell>
                 <RowArrow />

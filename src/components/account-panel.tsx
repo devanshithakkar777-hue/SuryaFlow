@@ -26,6 +26,7 @@ function PasswordForm() {
     <form action={action} className="space-y-4" noValidate>
       <FormField
         name="currentPassword"
+        required
         label="Current password"
         type="password"
         autoComplete="current-password"
@@ -33,6 +34,7 @@ function PasswordForm() {
       />
       <FormField
         name="newPassword"
+        required
         label="New password"
         type="password"
         autoComplete="new-password"
@@ -41,6 +43,7 @@ function PasswordForm() {
       />
       <FormField
         name="confirmPassword"
+        required
         label="Repeat new password"
         type="password"
         autoComplete="new-password"

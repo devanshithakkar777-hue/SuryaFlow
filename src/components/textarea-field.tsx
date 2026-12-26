@@ -1,19 +1,22 @@
-import { Label } from "@/components/ui/label";
+import { FieldError, FieldLabel } from "@/components/field-parts";
 import { cn } from "@/lib/utils";
 
 type Props = React.ComponentProps<"textarea"> & { name: string; label: string; hint?: string; errors?: string[] };
 
 /** Labelled multi-line input with its hint and error linked for screen readers. */
-export function TextareaField({ id, name, label, hint, errors, className, ...textarea }: Props) {
+export function TextareaField({ id, name, label, hint, errors, required, className, ...textarea }: Props) {
   const fieldId = id ?? name;
   const described = [hint && `${fieldId}-hint`, errors && `${fieldId}-error`].filter(Boolean).join(" ");
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={fieldId}>{label}</Label>
+      <FieldLabel htmlFor={fieldId} required={required}>
+        {label}
+      </FieldLabel>
       <textarea
         id={fieldId}
         name={name}
         rows={2}
+        aria-required={required}
         aria-invalid={errors ? true : undefined}
         aria-describedby={described || undefined}
         className={cn(
@@ -27,11 +30,7 @@ export function TextareaField({ id, name, label, hint, errors, className, ...tex
           {hint}
         </p>
       )}
-      {errors && (
-        <p id={`${fieldId}-error`} className="text-xs text-destructive">
-          {errors[0]}
-        </p>
-      )}
+      {errors && <FieldError id={`${fieldId}-error`}>{errors[0]}</FieldError>}
     </div>
   );
 }
