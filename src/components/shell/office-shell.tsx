@@ -40,7 +40,7 @@ export async function OfficeShell({ member, children }: { member: Member; childr
       <SidebarFrame initiallyCollapsed={collapsed}>
         {brand}
         <div className="flex-1 overflow-y-auto px-3 pt-2 pb-4 group-data-[collapsed=true]/sidebar:overflow-visible">
-          <OfficeNav />
+          <OfficeNav isOwner={member.role === "owner"} />
         </div>
         <div className="p-3">{account}</div>
       </SidebarFrame>
@@ -48,7 +48,7 @@ export async function OfficeShell({ member, children }: { member: Member; childr
       {/* The work area: a lighter sheet lying on the frame. */}
       <div className="min-w-0 flex-1 bg-background md:my-2 md:mr-2 md:rounded-xl md:border">
         <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-background/95 px-2 backdrop-blur-sm md:gap-4 md:rounded-t-xl md:px-8">
-          <MobileNav brand={brand} footer={account} />
+          <MobileNav isOwner={member.role === "owner"} brand={brand} footer={account} />
           <form
             action="/applications"
             role="search"

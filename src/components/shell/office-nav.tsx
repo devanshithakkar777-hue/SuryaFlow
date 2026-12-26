@@ -3,14 +3,18 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { activeHref, OFFICE_NAV } from "./nav";
+import { activeHref, officeNav } from "./nav";
 
 /** In a collapsed sidebar only the icons show, with the label as a tooltip on hover and focus. */
-export function OfficeNav({ onNavigate }: { onNavigate?: () => void }) {
-  const active = activeHref(OFFICE_NAV.flatMap((group) => group.items), usePathname());
+export function OfficeNav({ isOwner, onNavigate }: { isOwner: boolean; onNavigate?: () => void }) {
+  const groups = officeNav(isOwner);
+  const active = activeHref(
+    groups.flatMap((group) => group.items),
+    usePathname(),
+  );
   return (
     <nav aria-label="Main" className="space-y-5 group-data-[collapsed=true]/sidebar:space-y-3">
-      {OFFICE_NAV.map((group) => (
+      {groups.map((group) => (
         <div key={group.label}>
           <p className="eyebrow mb-1 px-3 group-data-[collapsed=true]/sidebar:sr-only" aria-hidden>
             {group.label}
