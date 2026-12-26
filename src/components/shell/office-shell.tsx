@@ -3,6 +3,7 @@ import { BrandMark } from "@/components/brand";
 import { SearchInput } from "@/components/search-input";
 import { ROLE_LABELS } from "@/modules/identity/roles";
 import type { Member } from "@/modules/identity/session";
+import { BlockedAlert } from "@/modules/tasks/components/blocked-alert";
 import { AccountMenu } from "./account-menu";
 import { DemoNotice } from "./demo-notice";
 import { MobileNav } from "./mobile-nav";
@@ -62,7 +63,10 @@ export async function OfficeShell({ member, children }: { member: Member; childr
               className="h-10 border-transparent bg-secondary/60 hover:border-transparent hover:bg-secondary focus-visible:bg-card md:h-9"
             />
           </form>
-          <div className="ml-auto flex items-center gap-2">{member.isDemo && <DemoNotice />}</div>
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            <BlockedAlert />
+            {member.isDemo && <DemoNotice />}
+          </div>
         </header>
         <main id="content" className="mx-auto max-w-[84rem] px-4 py-6 md:px-8 md:py-8">
           {children}

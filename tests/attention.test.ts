@@ -14,6 +14,20 @@ describe("describeReasons", () => {
     expect(lines.map((line) => line.label)).toEqual(["Official limit passed", "Official limit near"]);
   });
 
+  it("shows a blocked task and a verified document with a problem as urgent", () => {
+    const lines = describeReasons(
+      [
+        { kind: "document_conflict", detail: "Electricity bill: Another number", due_on: null },
+        { kind: "blocked_task", detail: "Take photos: Roof is locked", due_on: null },
+      ],
+      "2026-12-26",
+    );
+    expect(lines).toEqual([
+      { tone: "danger", label: "Document problem", text: "Electricity bill: Another number" },
+      { tone: "danger", label: "Task blocked", text: "Take photos: Roof is locked" },
+    ]);
+  });
+
   it("groups documents into one line each", () => {
     const lines = describeReasons(
       [

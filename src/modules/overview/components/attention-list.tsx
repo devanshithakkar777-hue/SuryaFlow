@@ -9,8 +9,8 @@ export function AttentionList({ items }: { items: QueueItem[] }) {
   if (items.length === 0) {
     return (
       <EmptyState icon={CircleCheckBig} title="No application needs action">
-        Applications appear here when a document is missing, a task is overdue or nothing has been recorded for too
-        long.
+        Applications appear here when a document is missing or no longer matches, a task is blocked or overdue, or
+        nothing has been recorded for too long.
       </EmptyState>
     );
   }

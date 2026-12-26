@@ -19,7 +19,7 @@ You need Node.js 22 or later and a Supabase project.
    - **SQL editor:** paste [supabase/setup.sql](supabase/setup.sql) and run it once, then run
      [supabase/verify.sql](supabase/verify.sql). Every row should show `ok = true`. Then run each update
      file once, in this order: `update-20261226000006.sql`, `update-20261226000008.sql`,
-     `update-20261226001000.sql`.
+     `update-20261226001000.sql`, `update-20261226001500.sql`.
    - **CLI:** `npx supabase link --project-ref <ref>` then `npx supabase db push`
 3. In Supabase, turn off **Authentication > Sign In / Providers > Allow new users to sign up**. Owners add
    staff from the Team page.
