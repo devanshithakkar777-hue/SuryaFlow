@@ -18,14 +18,14 @@ export function MobileNav({ brand, footer }: Props) {
           <Menu aria-hidden />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="w-72 gap-0 border-0 bg-sidebar text-sidebar-foreground">
+      <SheetContent side="left" className="w-72 gap-0 border-0 bg-canvas">
         <SheetTitle className="sr-only">Menu</SheetTitle>
         <SheetDescription className="sr-only">Main navigation</SheetDescription>
         {brand}
         <div className="flex-1 overflow-y-auto px-3 py-4">
           <OfficeNav onNavigate={() => setOpen(false)} />
         </div>
-        <div className="border-t border-sidebar-border p-3">{footer}</div>
+        <div className="p-3">{footer}</div>
       </SheetContent>
     </Sheet>
   );

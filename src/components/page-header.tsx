@@ -1,27 +1,38 @@
-import { ArrowLeft } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 
+type Crumb = { href: string; label: string };
 type Props = {
   title: string;
   description?: React.ReactNode;
   actions?: React.ReactNode;
   /** The page this one belongs to. */
-  back?: { href: string; label: string };
+  back?: Crumb;
+  /** The pages above this one, outermost first, when there is more than one. */
+  trail?: Crumb[];
   /** Shown before the title, such as an avatar. */
   leading?: React.ReactNode;
 };
 
-export function PageHeader({ title, description, actions, back, leading }: Props) {
+export function PageHeader({ title, description, actions, back, trail = back ? [back] : [], leading }: Props) {
   return (
     <header className="mb-6">
-      {back && (
-        <Link
-          href={back.href}
-          className="focus-ring group -ml-1 mb-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-1 text-muted-foreground transition-colors hover:text-foreground md:min-h-7"
-        >
-          <ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" aria-hidden />
-          {back.label}
-        </Link>
+      {trail.length > 0 && (
+        <nav aria-label="Breadcrumb" className="mb-1.5">
+          <ol className="-ml-1 flex flex-wrap items-center text-[0.8125rem] text-muted-foreground">
+            {trail.map((crumb) => (
+              <li key={crumb.href} className="flex items-center">
+                <Link
+                  href={crumb.href}
+                  className="focus-ring inline-flex min-h-11 items-center rounded-sm px-1 underline-offset-4 transition-colors hover:text-foreground hover:underline md:min-h-7"
+                >
+                  {crumb.label}
+                </Link>
+                <ChevronRight className="size-3.5" aria-hidden />
+              </li>
+            ))}
+          </ol>
+        </nav>
       )}
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
         <div className="flex min-w-0 items-center gap-4">

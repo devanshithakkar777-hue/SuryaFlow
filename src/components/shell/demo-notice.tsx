@@ -3,7 +3,7 @@ export function DemoNotice() {
   return (
     <p
       title="No real customers, documents or applications"
-      className="ml-auto shrink-0 rounded-full border border-solar/40 bg-solar-surface px-2.5 py-1 text-xs font-medium text-warning"
+      className="shrink-0 rounded-sm border border-solar/40 bg-solar-surface px-2 py-0.5 text-xs font-medium text-warning"
     >
       Synthetic data
     </p>

@@ -6,14 +6,14 @@ import { SkipLink } from "./skip-link";
 
 export function FieldShell({ member, children }: { member: Member; children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh pb-24">
+    <div className="min-h-dvh bg-background pb-24">
       <SkipLink />
-      <header className="sticky top-0 z-10 bg-sidebar">
+      <header className="sticky top-0 z-10 bg-brand-deep">
         <div className="mx-auto flex h-14 max-w-xl items-center gap-2.5 px-4">
           <BrandMark className="size-8 shrink-0" />
           <div className="min-w-0 flex-1">
-            <p className="leading-5 font-semibold tracking-tight text-sidebar-foreground">SuryaFlow</p>
-            <p className="truncate text-xs text-sidebar-muted">{member.organisationName}</p>
+            <p className="leading-5 font-semibold tracking-tight text-brand-deep-foreground">SuryaFlow</p>
+            <p className="truncate text-xs text-brand-deep-muted">{member.organisationName}</p>
           </div>
           {member.isDemo && <DemoNotice />}
         </div>

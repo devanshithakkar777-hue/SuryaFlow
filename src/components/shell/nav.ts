@@ -14,23 +14,28 @@ export type NavItem = {
   href: string;
   label: string;
   icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
-  /** Set to true in the change that makes the page work. Items that are not ready are not shown. */
-  ready: boolean;
 };
+export type NavGroup = { label: string; items: readonly NavItem[] };
 
-export const OFFICE_NAV: readonly NavItem[] = [
-  { href: "/overview", label: "Overview", icon: LayoutList, ready: true },
-  { href: "/customers", label: "Customers", icon: Users, ready: true },
-  { href: "/applications", label: "Applications", icon: FolderOpen, ready: true },
-  { href: "/documents", label: "Documents", icon: FileText, ready: true },
-  { href: "/tasks", label: "Tasks", icon: ListTodo, ready: true },
-  { href: "/evaluation", label: "AI Evaluation", icon: ChartNoAxesColumn, ready: true },
-  { href: "/settings", label: "Settings", icon: Settings, ready: true },
+/** Grouped by the kind of work. Add an entry only in the change that makes its page work. */
+export const OFFICE_NAV: readonly NavGroup[] = [
+  { label: "Workspace", items: [{ href: "/overview", label: "Overview", icon: LayoutList }] },
+  {
+    label: "Operations",
+    items: [
+      { href: "/applications", label: "Applications", icon: FolderOpen },
+      { href: "/customers", label: "Customers", icon: Users },
+      { href: "/documents", label: "Documents", icon: FileText },
+      { href: "/tasks", label: "Tasks", icon: ListTodo },
+    ],
+  },
+  { label: "Intelligence", items: [{ href: "/evaluation", label: "AI Evaluation", icon: ChartNoAxesColumn }] },
+  { label: "Administration", items: [{ href: "/settings", label: "Settings", icon: Settings }] },
 ];
 
 export const FIELD_NAV: readonly NavItem[] = [
-  { href: "/field", label: "My tasks", icon: ClipboardList, ready: true },
-  { href: "/field/account", label: "Account", icon: UserRound, ready: true },
+  { href: "/field", label: "My tasks", icon: ClipboardList },
+  { href: "/field/account", label: "Account", icon: UserRound },
 ];
 
 /** The item for the current page: the longest matching path, so /field does not claim /field/account. */
