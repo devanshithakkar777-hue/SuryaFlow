@@ -1,4 +1,5 @@
 import { Check } from "lucide-react";
+import Link from "next/link";
 import { Disclosure } from "@/components/disclosure";
 import { Section } from "@/components/section";
 import { formatDate } from "@/lib/format";
@@ -124,8 +125,20 @@ export function StageSection({ application, canRecordOfficial, today }: Props) {
                 {event.note && <p>{event.note}</p>}
                 <p className="text-xs text-muted-foreground">
                   {SOURCE_LABELS[event.source]}
-                  {event.documents ? `, evidence ${event.documents.original_name}` : ", no evidence attached"}. Recorded
-                  by {event.profiles.full_name}, {formatDate(event.recorded_at)}.
+                  {event.documents ? (
+                    <>
+                      , evidence{" "}
+                      <Link
+                        href={`/applications/${application.id}/documents?document=${event.evidence_document_id}`}
+                        className="link"
+                      >
+                        {event.documents.original_name}
+                      </Link>
+                    </>
+                  ) : (
+                    ", no evidence attached"
+                  )}
+                  . Recorded by {event.profiles.full_name}, {formatDate(event.recorded_at)}.
                 </p>
               </li>
             ))}

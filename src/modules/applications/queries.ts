@@ -8,6 +8,21 @@ import { keysOf, STATUS_LABELS, type ApplicationStatus } from "./labels";
 
 export const APPLICATION_PAGE_SIZE = 25;
 
+export const SORT_LABELS = {
+  newest: "Newest first",
+  urgent: "Most urgent first",
+  quiet: "Longest without activity",
+  customer: "Customer name",
+} as const;
+export type ApplicationSort = keyof typeof SORT_LABELS;
+
+const SORTS: Record<ApplicationSort, { column: "reference_no" | "priority" | "last_activity_at" | "customer_name"; ascending: boolean }> = {
+  newest: { column: "reference_no", ascending: false },
+  urgent: { column: "priority", ascending: true },
+  quiet: { column: "last_activity_at", ascending: true },
+  customer: { column: "customer_name", ascending: true },
+};
+
 export type ApplicationFilters = {
   search: string;
   /** "live" means open or on hold. */
@@ -15,6 +30,9 @@ export type ApplicationFilters = {
   stage: string;
   ownerId: string;
   needsAttention: boolean;
+  /** Whether every document for the next stage is verified. */
+  documents: "any" | "complete" | "incomplete";
+  sort: ApplicationSort;
   page: number;
 };
 
@@ -27,20 +45,29 @@ const applicationRowSchema = z.object({
   utility_code: z.string(),
   stage_label: z.string(),
   owner_name: z.string(),
-  last_progress_at: z.string(),
-  needs_attention: z.boolean(),
+  portal_application_no: z.string().nullable(),
+  documents_needed: z.number(),
+  documents_ready: z.number(),
+  unfinished_tasks: z.number(),
+  blocked_tasks: z.number(),
+  overdue_tasks: z.number(),
+  last_activity_at: z.string().nullable(),
+  top_reason: attentionReasonSchema.nullable(),
 });
-export type ApplicationRow = z.infer<typeof applicationRowSchema>;
 
 export async function listApplications(filters: ApplicationFilters) {
   const supabase = await createClient();
+  const sort = SORTS[filters.sort];
   let query = supabase
-    .from("application_list")
+    .from("application_worklist")
     .select(
-      "id, reference_no, status, customer_name, site_city, utility_code, stage_label, owner_name, last_progress_at, needs_attention",
+      `id, reference_no, status, customer_name, site_city, utility_code, stage_label, owner_name, portal_application_no,
+       documents_needed, documents_ready, unfinished_tasks, blocked_tasks, overdue_tasks, last_activity_at, top_reason`,
       { count: "exact" },
     )
-    .order("reference_no", { ascending: false })
+    .order(sort.column, { ascending: sort.ascending, nullsFirst: false })
+    // Keeps pages stable when several rows sort the same.
+    .order("id")
     .range((filters.page - 1) * APPLICATION_PAGE_SIZE, filters.page * APPLICATION_PAGE_SIZE - 1);
   if (filters.search) query = query.like("search_text", containsPattern(filters.search));
   if (filters.status === "live") query = query.in("status", ["open", "on_hold"]);
@@ -48,10 +75,19 @@ export async function listApplications(filters: ApplicationFilters) {
   if (filters.stage) query = query.eq("stage_code", filters.stage);
   if (filters.ownerId) query = query.eq("owner_id", filters.ownerId);
   if (filters.needsAttention) query = query.is("needs_attention", true);
+  if (filters.documents !== "any") query = query.is("documents_complete", filters.documents === "complete");
   const { data, error, count } = await query;
   // PGRST103: the page is past the end, for example after a filter change.
   if (error && error.code !== "PGRST103") throw new Error("Could not load applications", { cause: error });
-  return { applications: z.array(applicationRowSchema).parse(data ?? []), total: count ?? 0 };
+  const today = todayInIndia();
+  const applications = z
+    .array(applicationRowSchema)
+    .parse(data ?? [])
+    .map(({ top_reason, ...row }) => ({
+      ...row,
+      topReason: top_reason ? describeReasons([top_reason], today)[0] : null,
+    }));
+  return { applications, total: count ?? 0 };
 }
 
 /** Stages of every published version, for the list filter. */
@@ -79,10 +115,20 @@ export async function listDocumentTypes({ fieldOnly = false } = {}) {
   return data;
 }
 
+const statusChangeSchema = z.object({
+  id: z.number(),
+  at: z.string(),
+  actor_id: z.string().nullable(),
+  from_status: z.enum(keysOf(STATUS_LABELS)),
+  to_status: z.enum(keysOf(STATUS_LABELS)),
+  reason: z.string().nullable(),
+  evidence_document_id: z.string().nullable(),
+});
+
 /** Everything the workspace shows about one application, or null when it does not exist here. */
 export async function getApplication(id: string) {
   const supabase = await createClient();
-  const [application, documents, events, tasks, attention] = await Promise.all([
+  const [application, documents, events, tasks, attention, notes, statusHistory] = await Promise.all([
     supabase
       .from("applications")
       .select(
@@ -116,18 +162,29 @@ export async function getApplication(id: string) {
       .order("due_on", { ascending: true, nullsFirst: false })
       .order("created_at"),
     supabase.from("attention_queue").select("reasons").eq("application_id", id).maybeSingle(),
+    supabase
+      .from("application_notes")
+      .select("id, body, created_at, profiles(full_name)")
+      .eq("application_id", id)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("application_status_history")
+      .select("id, at, actor_id, from_status, to_status, reason, evidence_document_id")
+      .eq("application_id", id)
+      .order("id", { ascending: false }),
   ]);
-  for (const { error } of [application, documents, events, tasks, attention]) {
+  for (const { error } of [application, documents, events, tasks, attention, notes, statusHistory]) {
     if (error) throw new Error("Could not load the application", { cause: error });
   }
   if (!application.data) return null;
-  const reasons = z.array(attentionReasonSchema).parse(attention.data?.reasons ?? []);
   return {
     ...application.data,
     documents: documents.data ?? [],
     events: events.data ?? [],
     tasks: tasks.data ?? [],
-    reasons: describeReasons(reasons, todayInIndia()),
+    attention: z.array(attentionReasonSchema).parse(attention.data?.reasons ?? []),
+    notes: notes.data ?? [],
+    statusHistory: z.array(statusChangeSchema).parse(statusHistory.data ?? []),
   };
 }
 export type ApplicationDetail = NonNullable<Awaited<ReturnType<typeof getApplication>>>;
