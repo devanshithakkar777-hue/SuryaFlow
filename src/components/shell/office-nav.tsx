@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 import { activeHref, OFFICE_NAV } from "./nav";
 
 /** In a collapsed sidebar only the icons show, with the label as a tooltip on hover and focus. */
-export function OfficeNav({ onNavigate }: { onNavigate?: () => void }) {
-  const items = OFFICE_NAV.filter((item) => item.ready);
+export function OfficeNav({ isOwner, onNavigate }: { isOwner: boolean; onNavigate?: () => void }) {
+  const items = OFFICE_NAV.filter((item) => item.ready && (isOwner || !item.ownerOnly));
   const active = activeHref(items, usePathname());
   return (
     <nav aria-label="Main">

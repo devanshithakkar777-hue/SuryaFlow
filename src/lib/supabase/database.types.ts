@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "applications": {
                   Row: {
-                    "capacity_kwp": number,"consumer_number": string,"created_at": string,"created_by": string | null,"current_stage_id": string,"customer_id": string,"financing": Database["public"]['Enums']["financing_type"],"id": string,"last_progress_at": string,"org_id": string,"owner_id": string,"portal_application_no": string | null,"reference_no": number,"scheme_version_id": string,"site_address": string,"site_city": string,"site_pincode": string,"status": Database["public"]['Enums']["application_status"],"status_reason": string | null,"updated_at": string,"utility_code": string
+                    "capacity_kwp": number,"consumer_number": string,"created_at": string,"created_by": string | null,"current_stage_id": string,"customer_id": string,"documents_recheck_since": string | null,"financing": Database["public"]['Enums']["financing_type"],"id": string,"last_progress_at": string,"org_id": string,"owner_id": string,"portal_application_no": string | null,"reference_no": number,"scheme_version_id": string,"site_address": string,"site_city": string,"site_pincode": string,"status": Database["public"]['Enums']["application_status"],"status_evidence_id": string | null,"status_reason": string | null,"updated_at": string,"utility_code": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "capacity_kwp": number,"consumer_number": string,"created_at"?: string,"created_by"?: string | null,"current_stage_id": string,"customer_id": string,"financing"?: Database["public"]['Enums']["financing_type"],"id"?: string,"last_progress_at"?: string,"org_id": string,"owner_id": string,"portal_application_no"?: string | null,"reference_no"?: never,"scheme_version_id": string,"site_address": string,"site_city": string,"site_pincode": string,"status"?: Database["public"]['Enums']["application_status"],"status_reason"?: string | null,"updated_at"?: string,"utility_code": string
+                    "capacity_kwp": number,"consumer_number": string,"created_at"?: string,"created_by"?: string | null,"current_stage_id": string,"customer_id": string,"documents_recheck_since"?: string | null,"financing"?: Database["public"]['Enums']["financing_type"],"id"?: string,"last_progress_at"?: string,"org_id": string,"owner_id": string,"portal_application_no"?: string | null,"reference_no"?: never,"scheme_version_id": string,"site_address": string,"site_city": string,"site_pincode": string,"status"?: Database["public"]['Enums']["application_status"],"status_evidence_id"?: string | null,"status_reason"?: string | null,"updated_at"?: string,"utility_code": string
                   }
                   Update: {
-                    "capacity_kwp"?: number,"consumer_number"?: string,"created_at"?: string,"created_by"?: string | null,"current_stage_id"?: string,"customer_id"?: string,"financing"?: Database["public"]['Enums']["financing_type"],"id"?: string,"last_progress_at"?: string,"org_id"?: string,"owner_id"?: string,"portal_application_no"?: string | null,"reference_no"?: never,"scheme_version_id"?: string,"site_address"?: string,"site_city"?: string,"site_pincode"?: string,"status"?: Database["public"]['Enums']["application_status"],"status_reason"?: string | null,"updated_at"?: string,"utility_code"?: string
+                    "capacity_kwp"?: number,"consumer_number"?: string,"created_at"?: string,"created_by"?: string | null,"current_stage_id"?: string,"customer_id"?: string,"documents_recheck_since"?: string | null,"financing"?: Database["public"]['Enums']["financing_type"],"id"?: string,"last_progress_at"?: string,"org_id"?: string,"owner_id"?: string,"portal_application_no"?: string | null,"reference_no"?: never,"scheme_version_id"?: string,"site_address"?: string,"site_city"?: string,"site_pincode"?: string,"status"?: Database["public"]['Enums']["application_status"],"status_evidence_id"?: string | null,"status_reason"?: string | null,"updated_at"?: string,"utility_code"?: string
                   }
                   Relationships: [
                     {
@@ -77,6 +77,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "scheme_versions"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "applications_status_evidence_fkey"
+      columns: ["org_id","id","status_evidence_id"]
+isOneToOne: false
+      referencedRelation: "documents"
+      referencedColumns: ["org_id","application_id","id"]
     },{
       foreignKeyName: "applications_utility_code_fkey"
       columns: ["utility_code"]
@@ -173,14 +179,14 @@ isOneToOne: false
                   ]
                 },"documents": {
                   Row: {
-                    "application_id": string,"document_type": string,"id": string,"mime_type": string,"org_id": string,"original_name": string,"rejection_reason": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"sha256": string,"size_bytes": number,"status": Database["public"]['Enums']["document_status"],"storage_path": string,"supersedes_id": string | null,"task_id": string | null,"uploaded_at": string,"uploaded_by": string
+                    "application_id": string,"document_type": string,"id": string,"mime_type": string,"org_id": string,"original_name": string,"rejection_reason": string | null,"reopen_reason": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"sha256": string,"size_bytes": number,"status": Database["public"]['Enums']["document_status"],"storage_path": string,"supersedes_id": string | null,"task_id": string | null,"uploaded_at": string,"uploaded_by": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "application_id": string,"document_type": string,"id"?: string,"mime_type": string,"org_id": string,"original_name": string,"rejection_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"sha256": string,"size_bytes": number,"status"?: Database["public"]['Enums']["document_status"],"storage_path": string,"supersedes_id"?: string | null,"task_id"?: string | null,"uploaded_at"?: string,"uploaded_by": string
+                    "application_id": string,"document_type": string,"id"?: string,"mime_type": string,"org_id": string,"original_name": string,"rejection_reason"?: string | null,"reopen_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"sha256": string,"size_bytes": number,"status"?: Database["public"]['Enums']["document_status"],"storage_path": string,"supersedes_id"?: string | null,"task_id"?: string | null,"uploaded_at"?: string,"uploaded_by": string
                   }
                   Update: {
-                    "application_id"?: string,"document_type"?: string,"id"?: string,"mime_type"?: string,"org_id"?: string,"original_name"?: string,"rejection_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"sha256"?: string,"size_bytes"?: number,"status"?: Database["public"]['Enums']["document_status"],"storage_path"?: string,"supersedes_id"?: string | null,"task_id"?: string | null,"uploaded_at"?: string,"uploaded_by"?: string
+                    "application_id"?: string,"document_type"?: string,"id"?: string,"mime_type"?: string,"org_id"?: string,"original_name"?: string,"rejection_reason"?: string | null,"reopen_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"sha256"?: string,"size_bytes"?: number,"status"?: Database["public"]['Enums']["document_status"],"storage_path"?: string,"supersedes_id"?: string | null,"task_id"?: string | null,"uploaded_at"?: string,"uploaded_by"?: string
                   }
                   Relationships: [
                     {
@@ -793,6 +799,9 @@ isOneToOne: false
 "register_document":
 { Args: { "p_application_id": string,"p_document_type": string,"p_id": string,"p_mime_type": string,"p_original_name": string,"p_sha256": string,"p_size_bytes": number,"p_storage_path": string,"p_task_id"?: string }; Returns: undefined
                            },
+"reopen_document_review":
+{ Args: { "p_document_id": string,"p_reason": string }; Returns: undefined
+                           },
 "review_document":
 { Args: { "p_decision": Database["public"]['Enums']["document_status"],"p_document_id": string,"p_reason"?: string }; Returns: undefined
                            },
@@ -809,7 +818,7 @@ isOneToOne: false
 { Args: { "p_application_id": string,"p_assignee_id"?: string,"p_due_on"?: string,"p_id"?: string,"p_instructions"?: string,"p_title": string }; Returns: string
                            },
 "set_application_status":
-{ Args: { "p_id": string,"p_reason": string,"p_status": Database["public"]['Enums']["application_status"] }; Returns: undefined
+{ Args: { "p_evidence_document_id"?: string,"p_id": string,"p_reason": string,"p_status": Database["public"]['Enums']["application_status"] }; Returns: number
                            },
 "set_task_status":
 { Args: { "p_id": string,"p_note"?: string,"p_status": Database["public"]['Enums']["task_status"] }; Returns: undefined

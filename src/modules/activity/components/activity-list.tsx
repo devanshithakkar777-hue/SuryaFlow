@@ -1,10 +1,12 @@
 import {
   ArrowRight,
+  Ban,
   CircleCheck,
   CircleX,
   FileUp,
   History,
   ListPlus,
+  OctagonAlert,
   PencilLine,
   RefreshCw,
   Undo2,
@@ -23,8 +25,14 @@ const ICONS = {
   document_uploaded: { icon: FileUp, tone: PLAIN },
   document_verified: { icon: CircleCheck, tone: "bg-success-surface text-success" },
   document_rejected: { icon: CircleX, tone: "bg-destructive-surface text-destructive" },
+  document_reopened: { icon: Undo2, tone: "bg-warning-surface text-warning" },
   task_created: { icon: ListPlus, tone: PLAIN },
   task_completed: { icon: CircleCheck, tone: "bg-success-surface text-success" },
+  task_started: { icon: ArrowRight, tone: PLAIN },
+  task_blocked: { icon: OctagonAlert, tone: "bg-destructive-surface text-destructive" },
+  task_noted: { icon: PencilLine, tone: PLAIN },
+  task_reopened: { icon: Undo2, tone: PLAIN },
+  task_cancelled: { icon: Ban, tone: PLAIN },
   status_changed: { icon: RefreshCw, tone: "bg-warning-surface text-warning" },
   details_updated: { icon: PencilLine, tone: PLAIN },
 } as const;
@@ -34,7 +42,7 @@ export function ActivityList({ items, showApplication }: { items: ActivityItem[]
   if (items.length === 0) {
     return (
       <EmptyState icon={History} title="Nothing recorded yet">
-        Stage updates, uploads, document reviews and completed tasks appear here.
+        Stage updates, uploads, document reviews and task updates appear here.
       </EmptyState>
     );
   }

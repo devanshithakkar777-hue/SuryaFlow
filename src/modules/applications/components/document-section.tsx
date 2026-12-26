@@ -6,10 +6,11 @@ import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/format";
 import { DocumentUpload } from "@/modules/document-intelligence/components/document-upload";
 import { DOCUMENT_STATUS_LABELS } from "../labels";
-import type { ChecklistItem } from "../progress";
+import { hasConflict, type ChecklistItem } from "../progress";
 import type { ApplicationDetail } from "../queries";
 
-const TONES = { verified: "success", pending_review: "warning", rejected: "danger" } as const;
+const TONES = { verified: "success", pending_review: "warning", rejected: "danger", conflict: "danger" } as const;
+const STATE_LABELS = { ...DOCUMENT_STATUS_LABELS, conflict: "Verified, but has a problem" };
 
 type Props = {
   applicationId: string;
@@ -48,7 +49,7 @@ export function DocumentSection({ applicationId, documents, checklist, documentT
                     {item.neededNow ? "Missing" : "Not needed yet"}
                   </Badge>
                 ) : (
-                  <Badge variant={TONES[item.state]}>{DOCUMENT_STATUS_LABELS[item.state]}</Badge>
+                  <Badge variant={TONES[item.state]}>{STATE_LABELS[item.state]}</Badge>
                 )}
               </div>
             </li>
@@ -61,7 +62,13 @@ export function DocumentSection({ applicationId, documents, checklist, documentT
               <FileLines applicationId={applicationId} files={[document]} />
             </div>
             <div>
-              <Badge variant={document.status === "verified" ? "success" : "neutral"}>{DOCUMENT_STATUS_LABELS[document.status]}</Badge>
+              {hasConflict(document) ? (
+                <Badge variant={TONES.conflict}>{STATE_LABELS.conflict}</Badge>
+              ) : (
+                <Badge variant={document.status === "verified" ? "success" : "neutral"}>
+                  {DOCUMENT_STATUS_LABELS[document.status]}
+                </Badge>
+              )}
             </div>
           </li>
         ))}

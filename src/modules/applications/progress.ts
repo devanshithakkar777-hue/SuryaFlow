@@ -18,11 +18,25 @@ export type ChecklistItem = {
   neededNow: boolean;
   fromCustomer: boolean;
   isOfficial: boolean;
-  state: "verified" | "pending_review" | "rejected" | "missing";
+  /** "conflict" is verified, but with a serious problem found since. */
+  state: "verified" | "pending_review" | "rejected" | "missing" | "conflict";
 };
 
-/** Each required document with the best copy we hold: verified, then waiting, then rejected. */
-export function documentChecklist(application: ApplicationDetail): ChecklistItem[] {
+/** Whether a document counts as verified. The database applies the same rule to stages. */
+export const hasConflict = (document: Pick<ApplicationDetail["documents"][number], "status" | "findings">) =>
+  document.status === "verified" &&
+  document.findings.some((finding) => finding.severity === "blocker" && finding.status !== "dismissed");
+
+/** Only what the checklist reads, so a narrower query can use it too. */
+type ChecklistSource = Pick<ApplicationDetail, "current_stage_id"> & {
+  scheme_versions: Pick<Version, "scheme_document_requirements"> & {
+    scheme_stages: Pick<Stage, "id" | "code" | "label" | "position" | "is_skippable">[];
+  };
+  documents: Pick<ApplicationDetail["documents"][number], "document_type" | "status" | "findings">[];
+};
+
+/** Each required document with the best copy we hold: verified, then with a problem, waiting, then rejected. */
+export function documentChecklist(application: ChecklistSource): ChecklistItem[] {
   const { scheme_stages: stages, scheme_document_requirements: requirements } = application.scheme_versions;
   const current = stages.find((stage) => stage.id === application.current_stage_id)!;
   const next = stages.find((stage) => stage.position > current.position && !stage.is_skippable) ?? current;
@@ -33,9 +47,9 @@ export function documentChecklist(application: ApplicationDetail): ChecklistItem
       const held = new Set(
         application.documents
           .filter((document) => document.document_type === requirement.document_type)
-          .map((document) => document.status),
+          .map((document) => (hasConflict(document) ? ("conflict" as const) : document.status)),
       );
-      const state = (["verified", "pending_review", "rejected"] as const).find((status) => held.has(status));
+      const state = (["verified", "conflict", "pending_review", "rejected"] as const).find((status) => held.has(status));
       return {
         position: stage.position,
         type: requirement.document_type,

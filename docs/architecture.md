@@ -92,16 +92,33 @@ The two `NEXT_PUBLIC_` values are fixed when the app is built, so changing them 
 
 ### Rules for recording a stage
 
-`record_stage` in migration 8 holds all of them, so no screen can get around them.
+`record_stage` holds all of them (newest version in `20261226001500_operational_correctness.sql`), so no screen can get around them.
 
 - Stages are recorded in order. Only optional stages can be passed over.
 - An official stage needs an outside source and a current document of the same application as evidence.
-- Every document required up to that stage must be verified by a person.
+- Every document required up to that stage must be verified by a person, and still match the application.
 - Only an owner or application coordinator records official stages. An office admin records internal ones.
 - The page sends the stage it was showing. If a colleague moved the case meanwhile, the entry is refused.
 - "Catch up" records past stages of a case that was already under way. It works only until the case first moves in
   SuryaFlow. Evidence is optional there, and the page says when none is attached.
 - Moving back needs a note. Nothing is deleted.
+
+### Rules for keeping records correct
+
+Also in `20261226001500_operational_correctness.sql`.
+
+- **Blocked tasks.** A blocked task needs attention at once, whatever its due date. Every office page checks for
+  blocked tasks every 10 seconds while it is open, except the evaluation pages. Nothing is sent outside the app.
+- **Verified documents.** A serious problem found after verification stops the next stage and completion until it is
+  dismissed with a reason or gone. Changing the consumer number, DISCOM, PIN code or customer name marks the case
+  for a new comparison. If that comparison fails, the case waits.
+- **Wrong verification.** An owner or coordinator can reopen it with a reason. The first decision stays in the
+  history. Recorded stages do not change.
+- **Closed by authority.** Only an owner or coordinator records or reverses it. It needs a current portal
+  screenshot, receipt or DISCOM letter of the same application.
+- **Closing.** Completing, withdrawing or closing an application cancels its unfinished tasks in the same
+  transaction, with one history entry each. A closed application takes no new documents, tasks or task updates.
+  Reopening it does not bring tasks back.
 
 ## 5. Security constraints
 
