@@ -10,6 +10,7 @@ import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { loadDataset, readCaseFile } from "../src/modules/benchmark/dataset";
 import type { Database } from "../src/lib/supabase/database.types";
+import { findMissingUpdates } from "../src/lib/supabase/required-updates";
 
 const env = z
   .object({ NEXT_PUBLIC_SUPABASE_URL: z.url(), SUPABASE_SECRET_KEY: z.string().min(20) })
@@ -25,6 +26,10 @@ function must<T>({ data, error }: { data: T; error: unknown }): NonNullable<T> {
 }
 
 async function main() {
+  const updates = await findMissingUpdates(db);
+  if (updates.length > 0) {
+    throw new Error(`Run ${updates.map((file) => `supabase/${file}`).join(", then ")} in the SQL editor first. Nothing was changed.`);
+  }
   const owner = must(
     await db.from("profiles").select("id, org_id").eq("email", "owner@demo.suryaflow.test").maybeSingle(),
   );

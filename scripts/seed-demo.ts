@@ -9,6 +9,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "../src/lib/supabase/database.types";
+import { findMissingUpdates } from "../src/lib/supabase/required-updates";
 import { DEMO_APPLICATIONS, type DemoApplication } from "./demo-data";
 
 const env = z
@@ -287,6 +288,10 @@ async function recordIntake(orgId: string) {
 }
 
 async function main() {
+  const updates = await findMissingUpdates(db);
+  if (updates.length > 0) {
+    throw new Error(`Run ${updates.map((file) => `supabase/${file}`).join(", then ")} in the SQL editor first. Nothing was changed.`);
+  }
   const { orgId, name, ids } = await prepareInstaller();
   await recordIntake(orgId);
 

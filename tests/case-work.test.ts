@@ -1,8 +1,10 @@
 /** Rules for working a case, checked with real sessions against the local Supabase stack. */
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { createHash, randomUUID } from "node:crypto";
+import { readdirSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { Database } from "@/lib/supabase/database.types";
+import { findMissingUpdates } from "@/lib/supabase/required-updates";
 import type { StaffRole } from "@/modules/identity/roles";
 
 type Client = SupabaseClient<Database>;
@@ -293,5 +295,15 @@ describe("tasks", () => {
     expect(await move("coordinator", id, "open")).toBeUndefined();
     const row = must(await admin.from("tasks").select("status, completed_at").eq("id", id).single());
     expect(row).toEqual({ status: "open", completed_at: null });
+  });
+});
+
+describe("database updates", () => {
+  it("covers every update file and finds none missing here", async () => {
+    const files = readdirSync("supabase").filter((name) => /^update-\d+\.sql$/.test(name)).sort();
+    expect(await findMissingUpdates(admin)).toEqual([]);
+    const absent = { error: { code: "PGRST205" } };
+    const empty = { from: () => ({ select: () => ({ limit: async () => absent }) }), rpc: async () => absent };
+    expect(await findMissingUpdates(empty as unknown as Client)).toEqual(files);
   });
 });
