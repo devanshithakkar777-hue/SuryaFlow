@@ -34,7 +34,7 @@ export default async function SchemePage() {
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <h1>{version.schemes.name}</h1>
+        <h2>{version.schemes.name}</h2>
         <p className="max-w-3xl text-muted-foreground">
           Version {version.version}, in effect from {formatDate(version.effective_from)}. {version.source_note} Stages are
           recorded by staff. SuryaFlow does not read the National Portal.
@@ -42,7 +42,7 @@ export default async function SchemePage() {
       </div>
 
       <section aria-labelledby="intake" className="space-y-2">
-        <h2 id="intake">New applications</h2>
+        <h3 id="intake">New applications</h3>
         {intake.length === 0 ? (
           <p className="text-muted-foreground">No status has been recorded.</p>
         ) : (
@@ -72,7 +72,7 @@ export default async function SchemePage() {
       </section>
 
       <section aria-labelledby="stages" className="space-y-2">
-        <h2 id="stages">Stages</h2>
+        <h3 id="stages">Stages</h3>
         <div className="rounded-md border bg-card">
           <Table>
             <TableHeader>
@@ -115,7 +115,7 @@ export default async function SchemePage() {
       </section>
 
       <section aria-labelledby="documents" className="space-y-2">
-        <h2 id="documents">Required documents</h2>
+        <h3 id="documents">Required documents</h3>
         <div className="rounded-md border bg-card">
           <Table>
             <TableHeader>

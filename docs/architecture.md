@@ -1,0 +1,137 @@
+# SuryaFlow architecture
+
+Status: 26 December 2026. The items marked "built" are on `main` and tested. Everything else is planned.
+
+One Next.js application on Render, with Supabase for PostgreSQL, sign-in and private file storage. There is no
+separate AI service: extraction runs in a server route. If long documents or queues ever need one, the boundary
+is already drawn at `src/modules/document-intelligence`, which takes a file and returns validated JSON.
+
+## 1. Database
+
+The full definition is in `supabase/migrations`.
+
+```mermaid
+erDiagram
+  organisations ||--o{ profiles : employs
+  organisations ||--o{ customers : serves
+  organisations ||--o{ scheme_intake_status : records
+  schemes ||--o{ scheme_versions : has
+  scheme_versions ||--o{ scheme_stages : defines
+  scheme_versions ||--o{ scheme_document_requirements : defines
+  customers ||--o{ applications : has
+  scheme_versions ||--o{ applications : "pinned by"
+  profiles ||--o{ applications : owns
+  applications ||--o{ stage_events : history
+  applications ||--o{ tasks : needs
+  applications ||--o{ documents : collects
+  tasks ||--o{ documents : "site evidence"
+  documents ||--o{ stage_events : evidences
+  documents ||--o{ extraction_runs : "read by AI"
+  extraction_runs ||--o{ extracted_fields : produces
+  documents ||--o{ findings : raises
+  applications ||--o{ audit_log : traces
+  organisations ||--o{ benchmark_trials : measures
+```
+
+- **Installer isolation.** Every business row carries `org_id`, and child rows reference `(org_id, id)`. A row
+  cannot point at another installer's record, even if server code has a bug.
+- **Scheme rules are data.** Stages, deadlines and required documents belong to a numbered scheme version. A
+  published version is frozen, and each application stays on the version it was opened with.
+- **AI output is separate from human decisions.** `extracted_fields.ai_value` is what the model said and
+  `final_value` is what a person decided. A document cannot be `verified` without a named reviewer.
+- **History cannot be edited.** `stage_events`, `audit_log` and `scheme_intake_status` reject updates and deletes
+  for every API role, including the server key. The project's `postgres` administrator can still remove the
+  triggers, so this protects against the application, not against whoever administers the database.
+- **Attention is calculated.** `application_attention` returns one row per reason and `attention_queue` one row
+  per application. Nothing is stored, so a reason disappears when its cause does.
+
+## 2. Repository and routes
+
+```
+src/app/                    routes only: load data, compose components
+  login, no-access
+  (office)/                 owner, office admin, coordinator
+    overview                built
+    customers, applications, applications/[id], tasks
+    documents, evaluation   document intelligence work
+    settings/{team,scheme,account}   built
+  field/                    technician: tasks (read-only so far), account
+src/modules/<name>/         queries, actions, schemas and components of one area
+src/components/             shell, states and shared form parts; ui/ is shadcn
+src/lib/                    environment, Supabase clients, formatting
+supabase/migrations/        the database, in order
+tests/                      unit tests and access-rule tests
+```
+
+A navigation item is shown only when its page works (`src/components/shell/nav.ts`).
+
+## 3. Environment variables
+
+| Name | Secret | Used for |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | No | All database access |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | No | Access as the signed-in person |
+| `SUPABASE_SECRET_KEY` | Yes | Creating accounts, signing file links, saving AI results |
+| `GEMINI_API_KEY` | Yes | Document extraction |
+| `SEED_PASSWORD` | Yes | Local demo seed only. Do not set it on Render |
+
+The two `NEXT_PUBLIC_` values are fixed when the app is built, so changing them on Render needs a new build.
+
+## 4. Implementation order
+
+| # | Module | Needs | Status |
+| --- | --- | --- | --- |
+| 1 | Schema, access rules, sign-in, roles, team | | Built |
+| 2 | Shell, overview, attention queue, demo data | 1 | Built |
+| 3 | Customers and applications: create, search, list | 1 | Next |
+| 4 | Application workspace: stage recording, tasks, history | 3 | |
+| 5 | Upload, extraction, review, benchmark | 1 | In progress separately |
+| 6 | Field tasks and site evidence | 4, upload from 5 | |
+| 7 | Customer status brief | 4 | |
+| 8 | Render deployment, one-page note, AI chat history | all | |
+
+## 5. Security constraints
+
+1. The database decides access. Pages and actions check roles too, but only for a clear message.
+2. Tables start read-only. A module adds a write only through a policy or a function that checks the caller's role.
+3. Technicians cannot read customers or applications. The field module will give them a function that returns only
+   the site details for their own tasks.
+4. Files have no member access rules at all. The server checks access, then issues a link that expires.
+5. `SUPABASE_SECRET_KEY` is read only in `src/lib/supabase/admin.ts`, which cannot be imported by browser code.
+6. Only the last four digits of identity and account numbers are stored as text. Demo files are synthetic.
+7. No portal password or OTP is requested or stored. Staff record every official status with its source.
+8. Turning off a member's access takes effect on their next request, even in an open session.
+
+## 6. Extraction and review contracts
+
+Defined in `src/modules/document-intelligence/extraction-contract.ts` and owned by that module.
+
+1. The model returns `modelExtractionSchema`: document type, legibility, and for each field a value or null, a
+   confidence level and the supporting text. Anything outside the schema fails the run.
+2. `toStoredExtraction` keeps exactly the expected fields and masks long identity and account numbers.
+3. Code, not the model, compares documents and raises findings.
+4. A person accepts, corrects or rejects each field and confirms or dismisses each finding. Dismissing or
+   rejecting needs a reason.
+
+## 7. Minimum acceptance criteria
+
+| # | Criterion | Status |
+| --- | --- | --- |
+| 1 | Another installer's data cannot be read or changed | Tested |
+| 2 | Each role sees only its own area | Tested |
+| 3 | The overview explains why each application needs attention, and reasons clear | Tested |
+| 4 | Staff create a customer and application; a duplicate connection is refused | Database rule tested, screen planned |
+| 5 | An official stage needs a date, a source and evidence, and keeps its history | Planned |
+| 6 | A document is extracted, reviewed and verified by a person, and works manually if AI fails | Planned |
+| 7 | A technician completes a task with a photo on a phone | Planned |
+| 8 | A status brief uses recorded facts only and is copied by staff | Planned |
+| 9 | A real benchmark run reports time and accuracy with its limits | Planned |
+| 10 | The app runs on Render from a clean clone | Configuration written, not deployed |
+
+## Assumptions to know about
+
+- Official day limits are counted as calendar days from the recorded date. The MNRE memorandum does not state the
+  day type, or how it treats applications that were already open on 22 December 2026.
+- Loan cases use a different installation limit that starts at loan disbursement. SuryaFlow does not record
+  disbursement yet, so it raises no official installation limit for them.
+- The seven-day inactivity limit and all "our target" values are SuryaFlow defaults, not rules.

@@ -12,9 +12,7 @@ export default async function TeamPage() {
   const member = await requireMember(["owner"]);
   const team = await listTeam();
   return (
-    <div className="space-y-5">
-      <h1>Team</h1>
-      <div className="grid items-start gap-6 xl:grid-cols-[1fr_20rem]">
+  <div className="grid items-start gap-6 xl:grid-cols-[1fr_20rem]">
         <div className="rounded-md border bg-card">
           <Table>
             <TableHeader>
@@ -51,6 +49,5 @@ export default async function TeamPage() {
           <AddMemberForm />
         </section>
       </div>
-    </div>
   );
 }

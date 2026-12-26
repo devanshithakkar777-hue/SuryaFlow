@@ -10,6 +10,7 @@ export type Member = {
   email: string;
   role: StaffRole;
   organisationName: string;
+  isDemo: boolean;
 };
 
 /** The signed-in, active member, or null. Read once per request. */
@@ -20,7 +21,7 @@ export const getMember = cache(async (): Promise<Member | null> => {
 
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, full_name, email, role, organisations(name)")
+    .select("id, full_name, email, role, organisations(name, is_demo)")
     .eq("id", auth.claims.sub)
     .maybeSingle();
   if (error) throw new Error("Could not load your profile", { cause: error });
@@ -33,6 +34,7 @@ export const getMember = cache(async (): Promise<Member | null> => {
     email: data.email,
     role: data.role,
     organisationName: data.organisations.name,
+    isDemo: data.organisations.is_demo,
   };
 });
 

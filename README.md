@@ -17,12 +17,16 @@ You need Node.js 22 or later and a Supabase project.
 1. Install packages: `npm ci`
 2. Create the database, one of:
    - **SQL editor:** paste [supabase/setup.sql](supabase/setup.sql) and run it once, then run
-     [supabase/verify.sql](supabase/verify.sql). Every row should show `ok = true`.
+     [supabase/verify.sql](supabase/verify.sql). Every row should show `ok = true`. Then run each
+     `supabase/update-*.sql` once, in name order.
    - **CLI:** `npx supabase link --project-ref <ref>` then `npx supabase db push`
 3. In Supabase, turn off **Authentication > Sign In / Providers > Allow new users to sign up**. Owners add
    staff from the Team page.
 4. Copy `.env.example` to `.env.local` and fill it in.
-5. Create the synthetic demo installer: `npm run seed:demo`
+5. Create the first owner, one of:
+   - **Demo:** `npm run seed:demo` creates a synthetic installer with 14 applications and four accounts. The
+     owner signs in as `owner@demo.suryaflow.test` with your `SEED_PASSWORD`.
+   - **Your own company:** follow the steps at the top of [supabase/create-owner.sql](supabase/create-owner.sql).
 6. Start the app: `npm run dev`
 
 ## Commands
@@ -35,6 +39,6 @@ You need Node.js 22 or later and a Supabase project.
 | `npx supabase start` | Local Supabase in Docker |
 | `npm run db:reset` | Rebuild the local database from the migrations |
 | `npm run db:types` | Regenerate TypeScript types after a migration |
-| `npm run db:bundle` | Regenerate `supabase/setup.sql` after a migration |
+| `npm run db:bundle -- <version>` | Write an update file for the SQL editor, from that migration on |
 
 The access-rule tests create accounts and rows, so they refuse to run against anything but localhost.

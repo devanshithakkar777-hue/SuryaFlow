@@ -79,7 +79,7 @@ export async function addMember(_previous: FormState, form: FormData): Promise<F
     return { status: "error", message: "The member could not be added. Try again.", values };
   }
 
-  revalidatePath("/team");
+  revalidatePath("/settings/team");
   return { status: "success", message: `${input.data.fullName} can now sign in.` };
 }
 
@@ -107,7 +107,7 @@ export async function setMemberActive(_previous: FormState, form: FormData): Pro
   }
   if (data.length === 0) return { status: "error", message: "That member was not found." };
 
-  revalidatePath("/team");
+  revalidatePath("/settings/team");
   return { status: "success" };
 }
 

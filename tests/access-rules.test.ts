@@ -199,6 +199,54 @@ describe("roles", () => {
   });
 });
 
+describe("attention queue", () => {
+  it("explains why a new application needs attention, and hides it from other roles and installers", async () => {
+    const queue = must(await a.members.owner.client.from("attention_queue").select("application_id, reasons"));
+    expect(queue).toHaveLength(1);
+    expect(queue[0].application_id).toBe(a.applicationId);
+    const reasons = queue[0].reasons as { kind: string; detail: string }[];
+    expect(reasons.map((reason) => reason.kind)).toEqual(Array(3).fill("missing_document"));
+
+    expect(must(await a.members.field.client.from("attention_queue").select("application_id"))).toEqual([]);
+    const other = must(await b.members.owner.client.from("attention_queue").select("application_id"));
+    expect(other).toEqual([{ application_id: b.applicationId }]);
+  });
+
+  it("raises an overdue task and lack of progress, and clears them when they are resolved", async () => {
+    const kinds = async () => {
+      const row = must(
+        await b.members.owner.client.from("application_attention").select("kind").neq("kind", "missing_document"),
+      );
+      return row.map((reason) => reason.kind).sort();
+    };
+    const task = must(
+      await admin
+        .from("tasks")
+        .insert({ org_id: b.orgId, application_id: b.applicationId, title: "Late task", due_on: "2020-01-01" })
+        .select("id")
+        .single(),
+    );
+    must(
+      await admin
+        .from("applications")
+        .update({ last_progress_at: "2020-01-01T00:00:00Z" })
+        .eq("id", b.applicationId)
+        .select("id"),
+    );
+    expect(await kinds()).toEqual(["inactive", "overdue_task"]);
+
+    must(await admin.from("tasks").update({ status: "cancelled" }).eq("id", task.id).select("id"));
+    must(
+      await admin
+        .from("applications")
+        .update({ last_progress_at: new Date().toISOString() })
+        .eq("id", b.applicationId)
+        .select("id"),
+    );
+    expect(await kinds()).toEqual([]);
+  });
+});
+
 describe("history and integrity", () => {
   it("has no direct write path for operational records", async () => {
     const { client } = a.members.owner;
@@ -231,6 +279,43 @@ describe("history and integrity", () => {
     expect(changed.error?.code).toBe("23001");
     const deleted = await admin.from("audit_log").delete().eq("org_id", a.orgId);
     expect(deleted.error?.code).toBe("23001");
+  });
+
+  it("keeps evidence inside its own application", async () => {
+    const original = must(await admin.from("applications").select("*").eq("id", a.applicationId).single());
+    const second = must(
+      await admin
+        .from("applications")
+        .insert({
+          org_id: original.org_id,
+          customer_id: original.customer_id,
+          scheme_version_id: original.scheme_version_id,
+          current_stage_id: original.current_stage_id,
+          utility_code: original.utility_code,
+          consumer_number: "98765432109",
+          site_address: original.site_address,
+          site_city: original.site_city,
+          site_pincode: original.site_pincode,
+          capacity_kwp: original.capacity_kwp,
+          owner_id: original.owner_id,
+          status: "withdrawn",
+        })
+        .select("id")
+        .single(),
+    );
+    const { error } = await admin.from("documents").insert({
+      org_id: a.orgId,
+      application_id: second.id,
+      task_id: ownTaskId,
+      document_type: "other",
+      storage_path: `${a.orgId}/${randomUUID()}.pdf`,
+      original_name: "photo.pdf",
+      mime_type: "application/pdf",
+      size_bytes: 10,
+      sha256: "1".repeat(64),
+      uploaded_by: a.members.owner.id,
+    });
+    expect(error?.code).toBe("23503");
   });
 
   it("freezes a published scheme version", async () => {

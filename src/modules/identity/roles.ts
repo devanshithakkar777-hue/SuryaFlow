@@ -12,6 +12,6 @@ export const ROLE_LABELS: Record<StaffRole, string> = {
 export const STAFF_ROLES = Object.keys(ROLE_LABELS) as [StaffRole, ...StaffRole[]];
 export const OFFICE_ROLES: readonly StaffRole[] = ["owner", "office_admin", "coordinator"];
 
-export function homePathFor(role: StaffRole): "/field" | "/scheme" {
-  return role === "field" ? "/field" : "/scheme";
+export function homePathFor(role: StaffRole): "/field" | "/overview" {
+  return role === "field" ? "/field" : "/overview";
 }

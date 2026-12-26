@@ -2,26 +2,35 @@
 
 /* Light theme only: office screens and outdoor phone use both favour it. */
 :root {
-  --background: #f7f7f5;
-  --foreground: #1c2321;
+  /* Surfaces: warm neutral page, white work areas. */
+  --background: #f6f4ef;
   --card: #ffffff;
   --popover: #ffffff;
-  --popover-foreground: #1c2321;
-  --primary: #1f4d43;
+  --muted: #f0ede6;
+  --secondary: #ebe7df;
+  --accent: #e9efe9;
+
+  /* Text: charcoal. Every pair below meets 4.5:1 on the surfaces above. */
+  --foreground: #24272a;
+  --popover-foreground: #24272a;
+  --secondary-foreground: #24272a;
+  --muted-foreground: #5b5f60;
+  --accent-foreground: #1d4030;
+
+  /* Forest green is reserved for the current location and the main action. */
+  --primary: #24523d;
   --primary-foreground: #ffffff;
-  --secondary: #ecedea;
-  --secondary-foreground: #1c2321;
-  --muted: #f0f1ee;
-  --muted-foreground: #59625e;
-  --accent: #e8ece9;
-  --accent-foreground: #1c2321;
-  --destructive: #a32d23;
-  --warning: #7a4d00;
-  --warning-surface: #fbf3e0;
-  --success: #21603f;
-  --border: #d9dcd7;
-  --input: #8a938e;
-  --ring: #1f4d43;
+  --ring: #24523d;
+
+  /* Status colours always appear with words, never alone. */
+  --destructive: #9c2b20;
+  --destructive-surface: #faebe8;
+  --warning: #7a4a00;
+  --warning-surface: #faf0db;
+  --success: #24523d;
+
+  --border: #dfdad0;
+  --input: #8b8779;
 }
 
 @theme inline {
@@ -39,6 +48,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-surface: var(--destructive-surface);
   --color-warning: var(--warning);
   --color-warning-surface: var(--warning-surface);
   --color-success: var(--success);
@@ -60,9 +70,10 @@
     @apply bg-background text-foreground font-sans text-sm antialiased;
   }
   h1 {
-    @apply text-lg font-semibold;
+    @apply text-xl leading-7 font-semibold;
   }
-  h2 {
+  h2,
+  h3 {
     @apply text-sm font-semibold;
   }
 }

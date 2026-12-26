@@ -1,12 +1,14 @@
 /**
- * Creates the demo installer, one account per role and the recorded scheme status.
- * Safe to run again: it stops if the demo installer already exists.
+ * Creates the synthetic demo installer: one account per role, the recorded scheme status and
+ * the applications in demo-data.ts. Safe to run again: it stops if the demo already exists.
  *
  *   npm run seed:demo
  */
+import { createHash, randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "../src/lib/supabase/database.types";
+import { DEMO_APPLICATIONS, type DemoApplication } from "./demo-data";
 
 const env = z
   .object({
@@ -27,6 +29,161 @@ const STAFF = [
   { email: "coordinator@demo.suryaflow.test", name: "Demo Coordinator", role: "coordinator" },
   { email: "field@demo.suryaflow.test", name: "Demo Technician", role: "field" },
 ] as const;
+
+type Role = (typeof STAFF)[number]["role"];
+type StageSource = Database["public"]["Enums"]["stage_source"];
+
+const DAY = 86_400_000;
+/** Working hours in India (from 10:00), a few minutes apart so the history reads naturally. */
+let minute = 0;
+function timestamp(daysAgo: number): string {
+  if (daysAgo === 0) return new Date().toISOString();
+  const date = new Date(Date.now() - daysAgo * DAY + 5.5 * 3_600_000).toISOString().slice(0, 10);
+  minute = (minute + 7) % 420;
+  return new Date(Date.parse(`${date}T10:00:00+05:30`) + minute * 60_000).toISOString();
+}
+const dateOnly = (daysAgo: number) =>
+  new Date(Date.now() - daysAgo * DAY + 5.5 * 3_600_000).toISOString().slice(0, 10);
+
+function check(error: { message: string } | null, step: string) {
+  if (error) throw new Error(`${step}: ${error.message}`);
+}
+
+/** A one-page PDF that says what it stands for, so opening a demo document is never misleading. */
+function placeholderPdf(line: string): Buffer {
+  const text = `BT /F1 14 Tf 60 760 Td (SYNTHETIC DEMO FILE) Tj 0 -24 Td (${line.replace(/[()\\]/g, "")}) Tj ET`;
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+    `<< /Length ${text.length} >>\nstream\n${text}\nendstream`,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+  ];
+  let body = "%PDF-1.4\n";
+  const offsets = objects.map((object, index) => {
+    const offset = body.length;
+    body += `${index + 1} 0 obj\n${object}\nendobj\n`;
+    return offset;
+  });
+  const xref = body.length;
+  body += `xref\n0 6\n0000000000 65535 f \n${offsets.map((o) => `${String(o).padStart(10, "0")} 00000 n \n`).join("")}`;
+  body += `trailer << /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return Buffer.from(body, "latin1");
+}
+
+async function seedApplication(demo: DemoApplication, context: SeedContext) {
+  const { orgId, staff, schemeVersionId, stages } = context;
+  const startedDaysAgo = demo.stages[0][1];
+
+  const customer = await db
+    .from("customers")
+    .insert({
+      org_id: orgId,
+      full_name: demo.customer,
+      phone: demo.phone,
+      created_by: staff.office_admin,
+      created_at: timestamp(startedDaysAgo),
+    })
+    .select("id")
+    .single();
+  check(customer.error, `Customer ${demo.customer}`);
+
+  const applicationId = randomUUID();
+  const lastProgressDaysAgo = Math.min(
+    ...demo.stages.map(([, daysAgo]) => daysAgo),
+    ...demo.documents.flatMap((document) => document.verifiedDaysAgo ?? []),
+    ...(demo.tasks ?? []).flatMap((task) => task.doneDaysAgo ?? []),
+  );
+  const application = await db.from("applications").insert({
+    id: applicationId,
+    org_id: orgId,
+    customer_id: customer.data!.id,
+    scheme_version_id: schemeVersionId,
+    current_stage_id: stages.get(demo.stages.at(-1)![0])!.id,
+    status: demo.status ?? "open",
+    utility_code: demo.utility,
+    consumer_number: demo.consumerNumber,
+    site_address: demo.address,
+    site_city: demo.city,
+    site_pincode: demo.pincode,
+    capacity_kwp: demo.capacityKwp,
+    financing: demo.financing ?? "self",
+    owner_id: staff.coordinator,
+    last_progress_at: timestamp(lastProgressDaysAgo),
+    created_by: staff.office_admin,
+    created_at: timestamp(startedDaysAgo),
+  });
+  check(application.error, `Application for ${demo.customer}`);
+
+  const documents = await Promise.all(
+    demo.documents.map(async (document) => {
+      const file = placeholderPdf(`${document.type} for ${demo.customer}`);
+      const path = `${orgId}/${applicationId}/${randomUUID()}.pdf`;
+      const upload = await db.storage.from("documents").upload(path, file, { contentType: "application/pdf" });
+      check(upload.error, `File ${document.type} for ${demo.customer}`);
+      const verified = document.verifiedDaysAgo !== undefined;
+      return {
+        org_id: orgId,
+        application_id: applicationId,
+        document_type: document.type,
+        storage_path: path,
+        original_name: `synthetic-${document.type}.pdf`,
+        mime_type: "application/pdf",
+        size_bytes: file.length,
+        sha256: createHash("sha256").update(file).digest("hex"),
+        status: verified ? ("verified" as const) : ("pending_review" as const),
+        uploaded_by: document.type.startsWith("site_photo") ? staff.field : staff.office_admin,
+        uploaded_at: timestamp(document.uploadedDaysAgo),
+        reviewed_by: verified ? staff.coordinator : null,
+        reviewed_at: verified ? timestamp(document.verifiedDaysAgo!) : null,
+      };
+    }),
+  );
+  check((await db.from("documents").insert(documents)).error, `Documents for ${demo.customer}`);
+
+  const events = demo.stages.map(([code, daysAgo], index) => {
+    const stage = stages.get(code)!;
+    const source: StageSource = stage.is_official ? "customer_confirmation" : "internal";
+    return {
+      org_id: orgId,
+      application_id: applicationId,
+      kind: "advance" as const,
+      from_stage_id: index > 0 ? stages.get(demo.stages[index - 1][0])!.id : null,
+      to_stage_id: stage.id,
+      occurred_on: dateOnly(daysAgo),
+      source,
+      note: "Synthetic demo entry",
+      recorded_by: staff.coordinator,
+      recorded_at: timestamp(daysAgo),
+    };
+  });
+  check((await db.from("stage_events").insert(events)).error, `Stage history for ${demo.customer}`);
+
+  const tasks = (demo.tasks ?? []).map((task) => {
+    const done = task.doneDaysAgo !== undefined;
+    return {
+      org_id: orgId,
+      application_id: applicationId,
+      title: task.title,
+      instructions: task.instructions ?? null,
+      is_field_task: task.assignee === "field",
+      assignee_id: staff[task.assignee],
+      due_on: dateOnly(-task.dueInDays),
+      status: done ? ("done" as const) : ("open" as const),
+      completed_at: done ? timestamp(task.doneDaysAgo!) : null,
+      completed_by: done ? staff[task.assignee] : null,
+      created_by: staff.coordinator,
+    };
+  });
+  if (tasks.length > 0) check((await db.from("tasks").insert(tasks)).error, `Tasks for ${demo.customer}`);
+}
+
+type SeedContext = {
+  orgId: string;
+  staff: Record<Role, string>;
+  schemeVersionId: string;
+  stages: Map<string, { id: string; is_official: boolean }>;
+};
 
 async function main() {
   const existing = await db.from("organisations").select("id").eq("name", ORGANISATION).limit(1);
@@ -53,7 +210,7 @@ async function main() {
     throw error;
   }
 
-  const organisation = await db.from("organisations").insert({ name: ORGANISATION }).select("id").single();
+  const organisation = await db.from("organisations").insert({ name: ORGANISATION, is_demo: true }).select("id").single();
   if (organisation.error) throw organisation.error;
   const orgId = organisation.data.id;
 
@@ -91,7 +248,23 @@ async function main() {
   ]);
   if (intake.error) throw intake.error;
 
-  console.log("Created the demo installer. Sign in with SEED_PASSWORD as:");
+  const version = await db
+    .from("scheme_versions")
+    .select("id, scheme_stages(id, code, is_official)")
+    .eq("scheme_code", "PMSG")
+    .eq("version", 1)
+    .single();
+  if (version.error) throw version.error;
+  const context: SeedContext = {
+    orgId,
+    staff: Object.fromEntries(STAFF.map((person, index) => [person.role, ids[index]])) as Record<Role, string>,
+    schemeVersionId: version.data.id,
+    stages: new Map(version.data.scheme_stages.map((stage) => [stage.code, stage])),
+  };
+  // One at a time, so reference numbers follow the order in demo-data.ts.
+  for (const demo of DEMO_APPLICATIONS) await seedApplication(demo, context);
+
+  console.log(`Created the demo installer with ${DEMO_APPLICATIONS.length} applications. Sign in with SEED_PASSWORD as:`);
   for (const person of STAFF) console.log(`  ${person.role.padEnd(13)} ${person.email}`);
 }
 

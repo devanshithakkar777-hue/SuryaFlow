@@ -7,7 +7,19 @@ import { Button } from "@/components/ui/button";
 import { idleForm } from "@/lib/form-state";
 import { changePassword } from "@/modules/identity/actions";
 
-export function PasswordForm() {
+export function AccountPanel({ email }: { email: string }) {
+  return (
+    <section aria-labelledby="password-heading" className="max-w-sm space-y-4 rounded-md border bg-card p-4">
+      <div>
+        <h2 id="password-heading">Change password</h2>
+        <p className="text-muted-foreground">Signed in as {email}</p>
+      </div>
+      <PasswordForm />
+    </section>
+  );
+}
+
+function PasswordForm() {
   const [state, action, pending] = useActionState(changePassword, idleForm);
   return (
     <form action={action} className="space-y-4" noValidate>
