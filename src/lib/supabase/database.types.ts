@@ -229,6 +229,12 @@ isOneToOne: false
       foreignKeyName: "documents_supersedes_fkey"
       columns: ["org_id","application_id","supersedes_id"]
 isOneToOne: false
+      referencedRelation: "document_list"
+      referencedColumns: ["org_id","application_id","id"]
+    },{
+      foreignKeyName: "documents_supersedes_fkey"
+      columns: ["org_id","application_id","supersedes_id"]
+isOneToOne: false
       referencedRelation: "documents"
       referencedColumns: ["org_id","application_id","id"]
     },{
@@ -252,6 +258,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "extracted_fields_org_id_document_id_fkey"
+      columns: ["org_id","document_id"]
+isOneToOne: false
+      referencedRelation: "document_list"
+      referencedColumns: ["org_id","id"]
+    },{
       foreignKeyName: "extracted_fields_org_id_document_id_fkey"
       columns: ["org_id","document_id"]
 isOneToOne: false
@@ -299,6 +311,12 @@ isOneToOne: false
       foreignKeyName: "extraction_runs_org_id_document_id_fkey"
       columns: ["org_id","document_id"]
 isOneToOne: false
+      referencedRelation: "document_list"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "extraction_runs_org_id_document_id_fkey"
+      columns: ["org_id","document_id"]
+isOneToOne: false
       referencedRelation: "documents"
       referencedColumns: ["org_id","id"]
     },{
@@ -328,6 +346,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "findings_document_fkey"
+      columns: ["org_id","application_id","document_id"]
+isOneToOne: false
+      referencedRelation: "document_list"
+      referencedColumns: ["org_id","application_id","id"]
+    },{
       foreignKeyName: "findings_document_fkey"
       columns: ["org_id","application_id","document_id"]
 isOneToOne: false
@@ -369,6 +393,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "extraction_runs"
       referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "findings_related_document_fkey"
+      columns: ["org_id","application_id","related_document_id"]
+isOneToOne: false
+      referencedRelation: "document_list"
+      referencedColumns: ["org_id","application_id","id"]
     },{
       foreignKeyName: "findings_related_document_fkey"
       columns: ["org_id","application_id","related_document_id"]
@@ -548,6 +578,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "stage_events_evidence_fkey"
+      columns: ["org_id","application_id","evidence_document_id"]
+isOneToOne: false
+      referencedRelation: "document_list"
+      referencedColumns: ["org_id","application_id","id"]
+    },{
       foreignKeyName: "stage_events_evidence_fkey"
       columns: ["org_id","application_id","evidence_document_id"]
 isOneToOne: false
@@ -762,6 +798,50 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "organisations"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"document_list": {
+                  Row: {
+                    "application_id": string,"attention": number | null,"customer_id": string,"customer_name": string,"document_label": string,"document_type": string,"id": string,"org_id": string,"original_name": string,"other_problems": number,"owner_id": string,"owner_name": string,"processing": string | null,"reference_no": number,"review": Database["public"]['Enums']["document_status"],"reviewed_at": string | null,"reviewed_by": string | null,"reviewer_name": string | null,"search_text": string | null,"serious": number,"typed_by_hand": boolean,"unreviewed_values": number | null,"uploaded_at": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "documents_document_type_fkey"
+      columns: ["document_type"]
+isOneToOne: false
+      referencedRelation: "document_types"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "documents_org_id_application_id_fkey"
+      columns: ["org_id","application_id"]
+isOneToOne: false
+      referencedRelation: "application_list"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "documents_org_id_application_id_fkey"
+      columns: ["org_id","application_id"]
+isOneToOne: false
+      referencedRelation: "applications"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "documents_org_id_application_id_fkey"
+      columns: ["org_id","application_id"]
+isOneToOne: false
+      referencedRelation: "attention_queue"
+      referencedColumns: ["org_id","application_id"]
+    },{
+      foreignKeyName: "documents_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "documents_org_id_reviewed_by_fkey"
+      columns: ["org_id","reviewed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["org_id","id"]
     }
                   ]
                 }

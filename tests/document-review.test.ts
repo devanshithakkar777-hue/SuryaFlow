@@ -190,6 +190,61 @@ describe("extraction runs", () => {
   });
 });
 
+describe("document list", () => {
+  const row = async (client: Client, id: string) =>
+    (await client.from("document_list").select("*").eq("id", id).maybeSingle().throwOnError()).data;
+
+  it("keeps processing and review apart from upload to verification", async () => {
+    const { client } = a.owner;
+    const document = await register(client, a, "bank_proof");
+    expect(await row(client, document.id)).toMatchObject({ processing: "uploaded", review: "pending_review", attention: 0, owner_name: "Test owner" });
+
+    const run = must(await start(a, document.id));
+    expect(await row(client, document.id)).toMatchObject({ processing: "processing", attention: 0 });
+    await admin.from("extraction_runs").update({ started_at: "2026-01-01T00:00:00Z" }).eq("id", run).throwOnError();
+    expect(await row(client, document.id)).toMatchObject({ processing: "failed", attention: 1 });
+
+    const fieldId = await readWithOneField(a, document.id);
+    expect(await row(client, document.id)).toMatchObject({ processing: "extracted", unreviewed_values: 1, attention: 0 });
+    await sync(a, [blocker(document.id, "list")]);
+    expect(await row(client, document.id)).toMatchObject({ serious: 1, attention: 2, reviewer_name: null });
+
+    await sync(a, []);
+    must(await client.rpc("review_field", { p_field_id: fieldId, p_decision: "accepted" }));
+    expect((await client.rpc("review_document", { p_document_id: document.id, p_decision: "verified" })).error).toBeNull();
+    expect(await row(client, document.id)).toMatchObject({ processing: "extracted", review: "verified", unreviewed_values: 0, reviewer_name: "Test owner" });
+    // A verified document that stops matching the application needs attention again.
+    await sync(a, [blocker(document.id, "later")]);
+    expect(await row(client, document.id)).toMatchObject({ review: "verified", attention: 2 });
+    await sync(a, []);
+  });
+
+  it("shows nothing to another installer or a technician", async () => {
+    const document = await register(a.owner.client, a, "identity_proof");
+    expect(await row(b.owner.client, document.id)).toBeNull();
+    expect(await row(a.field.client, document.id)).toBeNull();
+    expect((await createClient<Database>(url, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "", options).from("document_list").select("id")).error).not.toBeNull();
+  });
+});
+
+describe("typing values by hand", () => {
+  const typeByHand = (client: Client, documentId: string) =>
+    client.rpc("start_manual_entry", { p_document_id: documentId, p_contract_version: "test", p_field_keys: ["ifsc"] });
+
+  it("closes an abandoned reading, so the document can still be verified", async () => {
+    const { client } = b.owner;
+    const document = await register(client, b, "bank_proof");
+    const run = must(await start(b, document.id));
+    // A reading that is still going keeps its turn.
+    expect((await typeByHand(client, document.id)).error?.hint).toBe("running");
+    await admin.from("extraction_runs").update({ started_at: "2026-01-01T00:00:00Z" }).eq("id", run).throwOnError();
+    expect((await typeByHand(client, document.id)).error).toBeNull();
+    const field = must(await client.from("extracted_fields").select("id").eq("document_id", document.id).single());
+    must(await client.rpc("review_field", { p_field_id: field.id, p_decision: "corrected", p_final_value: "EXMP0000417" }));
+    expect((await client.rpc("review_document", { p_document_id: document.id, p_decision: "verified" })).error).toBeNull();
+  });
+});
+
 describe("benchmark trials", () => {
   it("saves a trial once per position", async () => {
     const trial = {

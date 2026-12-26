@@ -20,7 +20,7 @@ export const EXTRACTION_ERRORS = {
   rate_limited: "The AI service is busy or its limit is used up. Try again in a minute.",
   unavailable: "The AI service could not be reached. Try again in a minute.",
   timeout: "Reading took too long. Try again.",
-  request_refused: "The AI service could not accept this file. Type the values by hand.",
+  request_refused: "The AI service could not accept this file. It may be damaged or locked with a password. Type the values by hand, or upload another copy.",
   invalid_output: "The AI returned an unusable answer twice. Try again or type the values by hand.",
   internal: "Something went wrong while saving the result. Try again.",
 } as const;
