@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { Avatar } from "@/components/avatar";
+import { DetailList } from "@/components/detail-list";
 import { PageHeader } from "@/components/page-header";
 import { Section } from "@/components/section";
 import { Button } from "@/components/ui/button";
@@ -143,14 +144,7 @@ export default async function ApplicationPage({
             ))}
           </div>
         </div>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-t bg-muted/50 px-5 py-4 lg:grid-cols-4">
-          {highlights.map(([label, value]) => (
-            <div key={label} className="min-w-0">
-              <dt className="text-xs text-muted-foreground">{label}</dt>
-              <dd className="font-medium">{value}</dd>
-            </div>
-          ))}
-        </dl>
+        <DetailList items={highlights} columns className="border-t bg-muted/50" />
       </div>
       <CaseOverview readiness={caseReadiness({ application, checklist, team, today })} />
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
@@ -186,14 +180,7 @@ export default async function ApplicationPage({
                 </a>
               </Button>
             </div>
-            <dl className="space-y-3 px-5 py-4">
-              {facts.map(([label, value]) => (
-                <div key={label} className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-2">
-                  <dt className="text-muted-foreground">{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
+            <DetailList items={facts} />
           </Section>
           <StatusSection application={application} canRecordOfficial={canRecordOfficial} nameById={nameById} />
           <Section id="notes" title="Internal notes">

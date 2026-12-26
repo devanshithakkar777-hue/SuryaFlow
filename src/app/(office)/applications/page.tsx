@@ -149,14 +149,14 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
                   <span className="block">{application.stage_label}</span>
                   {application.status !== "open" && <StatusBadge status={application.status} />}
                 </DataCell>
-                <DataCell className="md:whitespace-nowrap">
-                  <span className="text-muted-foreground md:hidden">Documents: </span>
+                <DataCell className="lg:whitespace-nowrap">
+                  <span className="text-muted-foreground lg:hidden">Documents: </span>
                   {application.documents_needed === 0
                     ? "None needed"
                     : `${application.documents_ready} of ${application.documents_needed} ready`}
                 </DataCell>
                 <DataCell>
-                  <span className="text-muted-foreground md:hidden">Tasks: </span>
+                  <span className="text-muted-foreground lg:hidden">Tasks: </span>
                   {application.unfinished_tasks} open
                   <TaskProblems blocked={application.blocked_tasks} overdue={application.overdue_tasks} />
                 </DataCell>
@@ -165,12 +165,12 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
                     <Badge variant={application.topReason.tone}>{application.topReason.label}</Badge>
                   )}
                 </DataCell>
-                <DataCell className="text-muted-foreground md:whitespace-nowrap">
-                  <span className="md:hidden">Last activity </span>
+                <DataCell className="text-muted-foreground lg:whitespace-nowrap">
+                  <span className="lg:hidden">Last activity </span>
                   {application.last_activity_at ? formatDate(application.last_activity_at) : "None"}
                 </DataCell>
                 <DataCell className="text-muted-foreground">
-                  <span className="md:hidden">Owner: </span>
+                  <span className="lg:hidden">Owner: </span>
                   {application.owner_name}
                 </DataCell>
                 <RowArrow />
@@ -203,5 +203,5 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
 function TaskProblems({ blocked, overdue }: { blocked: number; overdue: number }) {
   const parts = [blocked > 0 && `${blocked} blocked`, overdue > 0 && `${overdue} overdue`].filter(Boolean);
   if (parts.length === 0) return null;
-  return <span className="text-destructive md:block md:text-xs">{` ${parts.join(", ")}`}</span>;
+  return <span className="whitespace-nowrap text-destructive lg:block lg:text-xs">{` ${parts.join(", ")}`}</span>;
 }
