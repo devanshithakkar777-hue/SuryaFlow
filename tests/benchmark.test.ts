@@ -56,6 +56,7 @@ describe("finished rounds", () => {
       aiMs: 0,
       costUsd: null,
       model: null,
+      promptVersion: null,
       final: { fields: {}, findings: [] },
       ai: null,
       failedDocuments: 0,

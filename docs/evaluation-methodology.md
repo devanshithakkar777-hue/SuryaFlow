@@ -55,12 +55,24 @@ Accuracy is correct values divided by all values, in total and by document type.
 
 Two savings are reported for matched pairs only, and never one without the other:
 
-- **Human effort saved** = time by hand minus review time. The person is free while the AI reads.
-- **Elapsed time saved** = time by hand minus total time with AI help. The person waits for the AI.
+- **Time saved** = (time by hand - total time with AI help) / time by hand x 100. This is the formula in the brief for
+  workstream E, with the AI's own time counted as part of the AI-assisted time. It is the main figure, because it is
+  the more cautious one.
+- **Human effort saved** = (time by hand - review time) / time by hand x 100. This is the formula in the Phase 14
+  brief. It holds only if the person does something else while the AI reads.
 
 A percentage is the total saved over all pairs divided by the total time by hand, not an average of percentages. A
 negative saving is shown as extra time. The average is also shown as a range, leaving out one pair at a time, to
 show how much a single pair matters. AI processing time is never compared with a person's time.
+
+### Rates
+
+- Human correction rate: AI values the person changed, divided by all values the AI showed.
+- AI failure rate: documents the AI could not read, divided by all documents it was given.
+- Latency: the average time the AI took for a case. The documents of a case are read at the same time.
+
+A rate with nothing to divide by is shown as "Nothing to count", and a figure without data as "Not measured", never
+as zero. Results of a round carry a "Small sample" label.
 
 ### Human corrections
 
@@ -77,7 +89,7 @@ output tokens. A model without a known price shows "Not measured".
 
 | Issue | Effect | Decision |
 | --- | --- | --- |
-| "Time saved" includes waiting for the AI | It understates human effort saved | Keep it as elapsed time saved. Add human effort saved |
+| "Time saved" includes waiting for the AI | It understates human effort saved | Keep it as the main figure. Add human effort saved beside it |
 | Results carry no scoring version | A later rule change could not be told apart | Call the present rules scoring version 1 and record it with every export |
 | Only the newest AI run is shown | A poor run could be hidden by repeating it | List every saved run. The first complete one stays the baseline |
 | An unread document earns a point for a value that is not on it | Tiny, and only when a reading fails. No effect on the baseline, which had no failures | Leave it in version 1. The correction would need a version 2 |
