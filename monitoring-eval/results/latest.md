@@ -1,17 +1,18 @@
 # Monitoring rules: measured result
 
-Run on 2026-12-26T19:49:06.638Z with 36 synthetic cases. 36 matched exactly.
+Run on 2026-12-26T23:58:52.563Z with 39 synthetic cases. 39 matched exactly.
 
 The same design produced the rules and the expected answers. The result shows that the rules work as written,
 not that they suit a real installer's office. Human review time was not measured.
 
 | Measure | Expected | Found | False positives | False negatives | Precision | Recall |
 | --- | --- | --- | --- | --- | --- | --- |
-| Case flagged at all | 21 | 21 | 0 | 0 | 100% | 100% |
-| Case blocked | 6 | 6 | 0 | 0 | 100% | 100% |
+| Case flagged at all | 23 | 23 | 0 | 0 | 100% | 100% |
+| Case blocked | 7 | 7 | 0 | 0 | 100% | 100% |
 | official_deadline | 4 | 4 | 0 | 0 | 100% | 100% |
-| blocked_task | 2 | 2 | 0 | 0 | 100% | 100% |
 | document_conflict | 1 | 1 | 0 | 0 | 100% | 100% |
+| blocked_task | 2 | 2 | 0 | 0 | 100% | 100% |
+| documents_unchecked | 1 | 1 | 0 | 0 | 100% | 100% |
 | unresolved_finding | 1 | 1 | 0 | 0 | 100% | 100% |
 | rejected_document | 2 | 2 | 0 | 0 | 100% | 100% |
 | overdue_task | 3 | 3 | 0 | 0 | 100% | 100% |
@@ -21,7 +22,7 @@ not that they suit a real installer's office. Human review time was not measured
 | inactive | 3 | 3 | 0 | 0 | 100% | 100% |
 | missing_evidence | 1 | 1 | 0 | 0 | 100% | 100% |
 | missing_document | 3 | 3 | 0 | 0 | 100% | 100% |
-| unverified_document | 1 | 1 | 0 | 0 | 100% | 100% |
+| unverified_document | 2 | 2 | 0 | 0 | 100% | 100% |
 
 ## Cases
 
@@ -59,6 +60,9 @@ not that they suit a real installer's office. Human review time was not measured
 | M30 | Case owner left | needs_attention, inactive_owner | needs_attention, inactive_owner | This case needs attention because its owner no longer has access. |
 | M31 | Official stage caught up without evidence | needs_attention, missing_evidence | needs_attention, missing_evidence | This case needs attention because the current official stage has no evidence on file. |
 | M32 | Same, but a screenshot was uploaded later | on_track | on_track | No attention rule applies to this case. |
+| M37 | Details changed an hour ago, documents never compared | blocked, documents_unchecked | blocked, documents_unchecked | This case is blocked because verified documents have not been compared with the latest details. |
+| M38 | Details changed a minute ago, comparison still running | on_track | on_track | No attention rule applies to this case. |
+| M39 | A verification from today was reopened | needs_attention, unverified_document | needs_attention, unverified_document | This case needs attention because one uploaded document has not been reviewed. |
 | M33 | On hold for a month with nothing uploaded | not assessed | not assessed |  |
 | M34 | On hold while an official limit is a day away | needs_attention, official_deadline | needs_attention, official_deadline | This case needs attention because an official limit is near. |
 | M35 | Withdrawn long ago | not assessed | not assessed |  |

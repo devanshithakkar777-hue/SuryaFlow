@@ -26,6 +26,24 @@ export const CONDITION_CODES = [
 ] as const;
 export type ConditionCode = (typeof CONDITION_CODES)[number];
 
+/** Names for filters and lists. */
+export const CONDITION_NAMES: Record<ConditionCode, string> = {
+  official_deadline: "Official limit near or passed",
+  document_conflict: "Document mismatch",
+  blocked_task: "Task blocked",
+  documents_unchecked: "Documents not compared",
+  unresolved_finding: "Problem to resolve",
+  rejected_document: "Rejected, not replaced",
+  overdue_task: "Task overdue",
+  inactive_owner: "No active owner",
+  unassigned_task: "Task unassigned",
+  internal_target: "Behind our target",
+  inactive: "No progress",
+  missing_evidence: "Evidence missing",
+  missing_document: "Document missing",
+  unverified_document: "Waiting for review",
+};
+
 export type AttentionState = "on_track" | "needs_attention" | "blocked";
 export const STATE_LABELS: Record<AttentionState, string> = {
   on_track: "On track",
