@@ -5,8 +5,10 @@
  *
  * The console and extraction-*.json hold scores only, so a participant can run this before the
  * timed cases. answers-*.json holds the expected values: do not open it before then.
+ * Improve the prompt or rules on the practice cases only. Tuning on the 12 cases would inflate their score.
  *
  *   npm run eval:extraction                       all 12 cases, about 3 minutes
+ *   npm run eval:extraction -- practice           the 2 practice cases, with every misreading, not saved
  *   npm run eval:extraction -- A1 B3              only these cases, not saved
  *   GEMINI_MODEL=gemini-3.8-flash npm run eval:extraction
  */
@@ -29,7 +31,8 @@ async function main() {
   const model = createGeminiModel(process.env.GEMINI_API_KEY, process.env.GEMINI_MODEL || undefined);
   const dataset = await loadDataset();
   const wanted = process.argv.slice(2);
-  const cases = wanted.length ? dataset.cases.filter((item) => wanted.includes(item.code)) : dataset.cases;
+  const practice = wanted.includes("practice");
+  const cases = practice ? dataset.demo : wanted.length ? dataset.cases.filter((item) => wanted.includes(item.code)) : dataset.cases;
   if (cases.length === 0) throw new Error("No such case");
 
   const results = [];
@@ -39,6 +42,13 @@ async function main() {
     const score = scoreCase(item, run.submission);
     results.push({ case: item.code, quality: item.quality, run, score });
     console.log(`Case ${index + 1} of ${cases.length} done, AI time ${(run.ms / 1000).toFixed(1)} s`);
+    if (practice) {
+      for (const field of score.fields.filter((candidate) => !candidate.correct)) {
+        console.log(`  ${field.document}.${field.field}: "${field.actual}" instead of "${field.expected}"`);
+      }
+      if (score.missed.length) console.log(`  Problems missed: ${score.missed.join(", ")}`);
+      if (score.incorrect.length) console.log(`  Not a problem: ${score.incorrect.join(", ")}`);
+    }
     if (index < cases.length - 1) await setTimeout(Math.max(0, nextStart - Date.now()));
   }
 

@@ -9,9 +9,23 @@ Do not open `benchmark/cases.ts`, `benchmark/v1/` or `benchmark/results/answers-
 their answers.
 
 1. Set `GEMINI_API_KEY` in `.env.local`.
-2. Run `npm run eval:extraction`. It takes about 3 minutes and prints scores only.
-3. Run `npm run build`, then `npm start`, and sign in as an office member.
-4. Practise under **Documents** with the demo customers Jignesh Parmar and Varsha Modi. They are not in the test.
+2. Run `npm run eval:extraction -- practice`. It reads the 2 practice cases and prints every misreading.
+   Fix problems with the prompt or rules here.
+3. Run `npm run eval:extraction`. It takes about 3 minutes and prints scores only. The first complete run is the
+   baseline: commit its files whatever the score.
+4. Run `npm run build`, then `npm start`, and sign in as an office member.
+5. Practise under **Documents** with the demo customers Jignesh Parmar and Varsha Modi. They are not in the test.
+
+## Keeping the score honest
+
+- The prompt and rules are improved on the practice cases, never on the 12 benchmark cases.
+- Technical failures, such as a rejected key or a request limit, may be fixed and the run repeated.
+- If a benchmark result does lead to a change to the prompt, rules or model, record it below with the scores
+  before and after. The later score is then no longer an independent measurement.
+
+| Date | Change made because of a benchmark result | Before | After |
+| --- | --- | --- | --- |
+| None yet | | | |
 
 ## The 12 timed cases
 
