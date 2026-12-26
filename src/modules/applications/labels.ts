@@ -11,6 +11,12 @@ export const STATUS_LABELS: Record<ApplicationStatus, string> = {
   closed_by_authority: "Closed by authority",
 };
 
+/** A closed application takes no new documents or tasks. The database applies the same rule. */
+export const isLiveStatus = (status: ApplicationStatus) => status === "open" || status === "on_hold";
+
+/** What proves that the authority closed an application. The database applies the same rule. */
+export const CLOSURE_EVIDENCE_TYPES: readonly string[] = ["stage_evidence", "discom_letter"];
+
 export const FINANCING_LABELS: Record<Enums["financing_type"], string> = {
   self: "Customer pays",
   loan: "Bank loan",

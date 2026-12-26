@@ -4,7 +4,7 @@ import { TASK_STATUS_LABELS, type TaskStatus } from "../labels";
 const TONES = {
   open: "neutral",
   in_progress: "success",
-  blocked: "warning",
+  blocked: "danger",
   done: "success",
   cancelled: "neutral",
 } as const;

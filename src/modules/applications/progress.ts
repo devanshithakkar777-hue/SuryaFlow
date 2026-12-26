@@ -18,10 +18,16 @@ export type ChecklistItem = {
   neededNow: boolean;
   fromCustomer: boolean;
   isOfficial: boolean;
-  state: "verified" | "pending_review" | "rejected" | "missing";
+  /** "conflict" is verified, but with a serious problem found since. */
+  state: "verified" | "pending_review" | "rejected" | "missing" | "conflict";
 };
 
-/** Each required document with the best copy we hold: verified, then waiting, then rejected. */
+/** Whether a document counts as verified. The database applies the same rule to stages. */
+export const hasConflict = (document: Pick<ApplicationDetail["documents"][number], "status" | "findings">) =>
+  document.status === "verified" &&
+  document.findings.some((finding) => finding.severity === "blocker" && finding.status !== "dismissed");
+
+/** Each required document with the best copy we hold: verified, then with a problem, waiting, then rejected. */
 export function documentChecklist(application: ApplicationDetail): ChecklistItem[] {
   const { scheme_stages: stages, scheme_document_requirements: requirements } = application.scheme_versions;
   const current = stages.find((stage) => stage.id === application.current_stage_id)!;
@@ -33,9 +39,9 @@ export function documentChecklist(application: ApplicationDetail): ChecklistItem
       const held = new Set(
         application.documents
           .filter((document) => document.document_type === requirement.document_type)
-          .map((document) => document.status),
+          .map((document) => (hasConflict(document) ? ("conflict" as const) : document.status)),
       );
-      const state = (["verified", "pending_review", "rejected"] as const).find((status) => held.has(status));
+      const state = (["verified", "conflict", "pending_review", "rejected"] as const).find((status) => held.has(status));
       return {
         position: stage.position,
         type: requirement.document_type,

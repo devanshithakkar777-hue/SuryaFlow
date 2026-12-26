@@ -27,12 +27,13 @@ type Props = {
   people: { value: string; label: string }[];
   /** Includes people who have left, so old tasks keep their name. */
   nameById: Map<string, string>;
-  canAdd: boolean;
+  /** False on a closed application: its tasks stay as they are. */
+  canChange: boolean;
   today: string;
 };
 
 /** The tasks of one application, unfinished first. */
-export function TaskSection({ applicationId, tasks, people, nameById, canAdd, today }: Props) {
+export function TaskSection({ applicationId, tasks, people, nameById, canChange, today }: Props) {
   const sorted = [...tasks].sort((a, b) => Number(isUnfinished(b.status)) - Number(isUnfinished(a.status)));
   return (
     <Section id="tasks" title="Tasks">
@@ -64,10 +65,12 @@ export function TaskSection({ applicationId, tasks, people, nameById, canAdd, to
                 </p>
               )}
             </div>
-            <Disclosure label={isUnfinished(task.status) ? "Update" : "Reopen"}>
-              <TaskStatusForm key={task.status} taskId={task.id} status={task.status} isOffice />
-            </Disclosure>
-            {isUnfinished(task.status) && (
+            {canChange && (
+              <Disclosure label={isUnfinished(task.status) ? "Update" : "Reopen"}>
+                <TaskStatusForm key={task.status} taskId={task.id} status={task.status} isOffice />
+              </Disclosure>
+            )}
+            {canChange && isUnfinished(task.status) && (
               <Disclosure label="Change task or person">
                 <TaskForm applicationId={applicationId} people={people} task={task} />
               </Disclosure>
@@ -75,7 +78,7 @@ export function TaskSection({ applicationId, tasks, people, nameById, canAdd, to
           </li>
         ))}
       </ul>
-      {canAdd && (
+      {canChange && (
         <div className="border-t">
           <Disclosure label="Add a task">
             <TaskForm applicationId={applicationId} people={people} />

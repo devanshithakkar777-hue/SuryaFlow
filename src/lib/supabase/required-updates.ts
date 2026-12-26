@@ -25,6 +25,10 @@ const PROBES: readonly Probe[] = [
     // Matches no application, so it changes nothing.
     run: (db) => db.rpc("sync_rule_findings", { p_org_id: NO_ID, p_application_id: NO_ID, p_findings: [] }),
   },
+  {
+    file: "update-20261226001500.sql",
+    run: (db) => db.from("applications").select("documents_recheck_since").limit(1),
+  },
 ];
 
 /** Codes for a table, view, column or function that does not exist. */
