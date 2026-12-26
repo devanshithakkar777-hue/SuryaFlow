@@ -6,10 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { OfficeNav } from "./office-nav";
 
-type Props = { brand: React.ReactNode; footer: React.ReactNode };
+type Props = { brand: React.ReactNode; footer: React.ReactNode; isOwner: boolean };
 
 /** Office navigation on small screens. `brand` and `footer` are rendered on the server and passed in. */
-export function MobileNav({ brand, footer }: Props) {
+export function MobileNav({ brand, footer, isOwner }: Props) {
   const [open, setOpen] = useState(false);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -23,7 +23,7 @@ export function MobileNav({ brand, footer }: Props) {
         <SheetDescription className="sr-only">Main navigation</SheetDescription>
         {brand}
         <div className="flex-1 overflow-y-auto px-3 py-4">
-          <OfficeNav onNavigate={() => setOpen(false)} />
+          <OfficeNav isOwner={isOwner} onNavigate={() => setOpen(false)} />
         </div>
         <div className="border-t border-sidebar-border p-3">{footer}</div>
       </SheetContent>

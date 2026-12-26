@@ -6,6 +6,7 @@ import {
   LayoutList,
   ListTodo,
   Settings,
+  TrendingUp,
   UserRound,
   Users,
 } from "lucide-react";
@@ -16,6 +17,8 @@ export type NavItem = {
   icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
   /** Set to true in the change that makes the page work. Items that are not ready are not shown. */
   ready: boolean;
+  /** Left out of the menu for other office roles. The page checks the role itself. */
+  ownerOnly?: boolean;
 };
 
 export const OFFICE_NAV: readonly NavItem[] = [
@@ -24,6 +27,7 @@ export const OFFICE_NAV: readonly NavItem[] = [
   { href: "/applications", label: "Applications", icon: FolderOpen, ready: true },
   { href: "/documents", label: "Documents", icon: FileText, ready: true },
   { href: "/tasks", label: "Tasks", icon: ListTodo, ready: true },
+  { href: "/analytics", label: "Analytics", icon: TrendingUp, ready: true, ownerOnly: true },
   { href: "/evaluation", label: "AI Evaluation", icon: ChartNoAxesColumn, ready: true },
   { href: "/settings", label: "Settings", icon: Settings, ready: true },
 ];

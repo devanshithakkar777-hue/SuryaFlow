@@ -29,6 +29,10 @@ const PROBES: readonly Probe[] = [
     file: "update-20261226001500.sql",
     run: (db) => db.from("applications").select("documents_recheck_since").limit(1),
   },
+  {
+    file: "update-20261227013000.sql",
+    run: (db) => db.from("metric_applications").select("id").limit(1),
+  },
 ];
 
 /** Codes for a table, view, column or function that does not exist. */
