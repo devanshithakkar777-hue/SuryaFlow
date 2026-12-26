@@ -24,6 +24,7 @@ const MEANINGS: Record<ConditionCode, string> = {
   official_deadline: "an official scheme limit is near or has passed (see due_on)",
   blocked_task: "a member of our team marked a task as blocked",
   document_conflict: "a verified document no longer matches the application",
+  documents_unchecked: "verified documents have not been compared with the latest application details",
   unresolved_finding: "a document waiting for review has a serious problem",
   rejected_document: "our staff rejected a document and it has not been replaced",
   overdue_task: "a task is past its due date",

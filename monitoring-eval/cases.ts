@@ -14,6 +14,8 @@ export type EvalDocument = {
   type: string;
   status: "verified" | "pending_review" | "rejected";
   daysAgo: number;
+  /** Verified before, then reopened by a person. */
+  reopened?: boolean;
   problem?: { severity: "blocker" | "warning"; status: "open" | "dismissed" };
 };
 export type EvalTask = {
@@ -33,6 +35,8 @@ export type EvalCase = {
   owner?: "active" | "former";
   documents?: EvalDocument[];
   tasks?: EvalTask[];
+  /** Details changed this long ago and the documents were never compared again. */
+  uncomparedForMinutes?: number;
   /** Null state: the case is on hold or closed and is not assessed. */
   expected: { state: AttentionState | null; reasons: ConditionCode[] };
 };
@@ -210,6 +214,23 @@ export const MONITORING_CASES: EvalCase[] = [
     stages: [["onboarded", 5], ["documents_ready", 4], ["applied", 1]], withoutEvidence: true,
     documents: [...intake, { type: "stage_evidence", status: "pending_review", daysAgo: 0 }],
     expected: onTrack,
+  },
+  // Added after Phase 1, which stops a case until changed details have been compared
+  {
+    id: "M37", what: "Details changed an hour ago, documents never compared", stages: [["onboarded", 3]],
+    documents: intake, uncomparedForMinutes: 60, expected: { state: "blocked", reasons: ["documents_unchecked"] },
+  },
+  {
+    id: "M38", what: "Details changed a minute ago, comparison still running", stages: [["onboarded", 3]],
+    documents: intake, uncomparedForMinutes: 1, expected: onTrack,
+  },
+  {
+    id: "M39", what: "A verification from today was reopened", stages: [["onboarded", 3]],
+    documents: [
+      ...held("identity_proof", "bank_proof"),
+      { type: "electricity_bill", status: "pending_review", daysAgo: 0, reopened: true },
+    ],
+    expected: { state: "needs_attention", reasons: ["unverified_document"] },
   },
   // Cases that are not being worked
   {

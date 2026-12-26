@@ -1,3 +1,4 @@
+-- Starts from the attention views in 20261226001500 and keeps their columns, details and first ranks.
 -- Application monitoring: more attention rules, an explainable state, thresholds an owner can
 -- change, and a way to set a reason aside for a while.
 --
@@ -76,14 +77,14 @@ needed as (
          exists (select 1 from public.documents d
                   where d.org_id = w.org_id and d.application_id = w.id
                     and d.document_type = r.document_type and d.status = 'verified') as has_verified,
-         pending.id as pending_id, pending.uploaded_at as pending_since,
+         pending.id as pending_id, pending.uploaded_at as pending_since, pending.reopen_reason,
          rejected.id as rejected_id, rejected.reviewed_at as rejected_since, rejected.rejection_reason
   from worked w
   join public.scheme_document_requirements r on r.scheme_version_id = w.scheme_version_id
   join public.scheme_stages rs on rs.scheme_version_id = r.scheme_version_id and rs.code = r.required_for_stage
   join public.document_types t on t.code = r.document_type
   left join lateral (
-    select d.id, d.uploaded_at from public.documents d
+    select d.id, d.uploaded_at, d.reopen_reason from public.documents d
     where d.org_id = w.org_id and d.application_id = w.id
       and d.document_type = r.document_type and d.status = 'pending_review'
     order by d.uploaded_at limit 1
@@ -96,16 +97,14 @@ needed as (
   ) rejected on true
   where rs.position <= w.next_position
 ),
--- Serious problems nobody dismissed, one row per document.
+-- Serious problems nobody dismissed on documents that are in use.
 problems as (
-  select d.org_id, d.application_id, d.id as document_id, d.document_type, d.status, t.label,
-         min(g.created_at) as since, count(*) as how_many,
-         md5(string_agg(g.id::text, ',' order by g.id)) as fingerprint
+  select g.org_id, g.application_id, g.id as finding_id, g.document_id, g.message, g.created_at,
+         d.status, d.document_type, t.label
   from public.findings g
   join public.documents d on d.org_id = g.org_id and d.id = g.document_id
   join public.document_types t on t.code = d.document_type
   where g.severity = 'blocker' and g.status <> 'dismissed' and d.status in ('pending_review', 'verified')
-  group by d.org_id, d.application_id, d.id, d.document_type, d.status, t.label
 ),
 deadlines as (
   select l.org_id, l.id as application_id, l.status, l.owner_id, l.official_warning_days,
@@ -149,17 +148,28 @@ found as (
          n.owner_id, null, n.pending_id::text, n.document_type
     from needed n, today
     where not n.has_verified and n.pending_id is not null
-      and today.d - (n.pending_since at time zone 'Asia/Kolkata')::date >= n.document_grace_days
+      -- A reopened document was relied on before, so it does not wait.
+      and (n.reopen_reason is not null
+           or today.d - (n.pending_since at time zone 'Asia/Kolkata')::date >= n.document_grace_days)
       and not exists (select 1 from problems p where p.document_id = n.pending_id)
   union all
   select p.org_id, p.application_id,
          case p.status when 'verified' then 'document_conflict' else 'unresolved_finding' end,
-         p.label, null, 'document', p.document_id, p.since, w.owner_id,
-         p.how_many || case when p.how_many = 1 then ' serious problem' else ' serious problems' end,
-         p.document_id || ':' || p.fingerprint, p.document_type
+         p.label || ': ' || p.message, null, 'document', p.document_id, p.created_at, w.owner_id, p.message,
+         p.finding_id::text, p.document_type
     from problems p join worked w on w.org_id = p.org_id and w.id = p.application_id
   union all
-  select org_id, application_id, 'blocked_task', title, due_on, 'task', id, updated_at,
+  -- The case cannot advance until the comparison has run. It normally takes seconds, so a mark
+  -- that is still there after ten minutes means the comparison failed.
+  select w.org_id, w.id, 'documents_unchecked', 'Verified documents were not compared with the latest details', null,
+         'application', w.id, w.documents_recheck_since, w.owner_id, null,
+         extract(epoch from w.documents_recheck_since)::text, null
+    from worked w
+    where w.documents_recheck_since < now() - interval '10 minutes' and exists (
+      select 1 from public.documents d join public.document_types t on t.code = d.document_type
+      where d.org_id = w.org_id and d.application_id = w.id and d.status = 'verified' and t.ai_extraction)
+  union all
+  select org_id, application_id, 'blocked_task', title || coalesce(': ' || progress_note, ''), due_on, 'task', id, updated_at,
          owner_id, progress_note, id || ':' || md5(coalesce(progress_note, '')), null
     from unfinished where status = 'blocked'
   union all
@@ -207,22 +217,23 @@ found as (
 )
 select org_id, application_id, kind, detail, due_on, record_kind, record_id, since, responsible_id, note,
        kind || ':' || cause as condition_key,
-       case when kind in ('blocked_task', 'document_conflict', 'rejected_document', 'unresolved_finding')
+       case when kind in ('blocked_task', 'document_conflict', 'documents_unchecked', 'rejected_document', 'unresolved_finding')
             then 'blocked' else 'needs_attention' end as state,
        case kind
          when 'official_deadline' then 1
-         when 'blocked_task' then 2
-         when 'document_conflict' then 3
-         when 'unresolved_finding' then 4
-         when 'rejected_document' then 5
-         when 'overdue_task' then 6
-         when 'inactive_owner' then 7
-         when 'unassigned_task' then 8
-         when 'internal_target' then 9
-         when 'inactive' then 10
-         when 'missing_evidence' then 11
-         when 'missing_document' then 12
-         else 13 end as rank,
+         when 'document_conflict' then 2
+         when 'blocked_task' then 3
+         when 'documents_unchecked' then 4
+         when 'unresolved_finding' then 5
+         when 'rejected_document' then 6
+         when 'overdue_task' then 7
+         when 'inactive_owner' then 8
+         when 'unassigned_task' then 9
+         when 'internal_target' then 10
+         when 'inactive' then 11
+         when 'missing_evidence' then 12
+         when 'missing_document' then 13
+         else 14 end as rank,
        document_type
 from found;
 

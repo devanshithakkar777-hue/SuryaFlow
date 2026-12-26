@@ -12,6 +12,7 @@ const PHRASES: Record<ConditionCode, (items: Condition[]) => string> = {
   blocked_task: (items) => count(items, "task is blocked", "tasks are blocked"),
   document_conflict: (items) =>
     count(items, "verified document no longer matches the application", "verified documents no longer match the application"),
+  documents_unchecked: () => "verified documents have not been compared with the latest details",
   unresolved_finding: (items) =>
     count(items, "document has an unresolved serious problem", "documents have unresolved serious problems"),
   rejected_document: (items) =>
@@ -27,8 +28,11 @@ const PHRASES: Record<ConditionCode, (items: Condition[]) => string> = {
     count(items, "uploaded document has not been reviewed", "uploaded documents have not been reviewed"),
 };
 
-const count = (items: Condition[], one: string, many: string) =>
-  items.length === 1 ? `one ${one}` : `${items.length} ${many}`;
+// One document can have several problems and still counts once.
+function count(items: Condition[], one: string, many: string): string {
+  const records = new Set(items.map((item) => (item.record.kind === "application" ? item.key : item.record.id))).size;
+  return records === 1 ? `one ${one}` : `${records} ${many}`;
+}
 
 function join(parts: string[]): string {
   return parts.length < 2 ? (parts[0] ?? "") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;

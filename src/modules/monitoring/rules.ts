@@ -10,8 +10,9 @@ import { formatDate } from "@/lib/format";
 
 export const CONDITION_CODES = [
   "official_deadline",
-  "blocked_task",
   "document_conflict",
+  "blocked_task",
+  "documents_unchecked",
   "unresolved_finding",
   "rejected_document",
   "overdue_task",
@@ -56,6 +57,7 @@ export type ActionCode =
   | "record_stage"
   | "unblock_task"
   | "resolve_conflict"
+  | "repeat_check"
   | "review_problem"
   | "request_replacement"
   | "finish_task"
@@ -123,6 +125,8 @@ type Wording = { label: string; text: string; action: RecommendedAction };
 
 function describe(reason: Reason, { applicationId, today }: CaseContext): Wording {
   const { detail, due_on: due, note } = reason;
+  // Some details are "name: note". The name alone is used in task titles.
+  const name = note && detail.endsWith(`: ${note}`) ? detail.slice(0, -note.length - 2) : detail;
   const page = `/applications/${applicationId}`;
   const documentPage =
     reason.record_kind === "document" ? `${page}/documents?document=${reason.record_id}` : `${page}/documents`;
@@ -147,20 +151,26 @@ function describe(reason: Reason, { applicationId, today }: CaseContext): Wordin
     case "blocked_task":
       return {
         label: "Task blocked",
-        text: `${detail}${quoted}`,
+        text: `${name}${quoted}`,
         action: action("unblock_task", "Resolve what is blocking the task", `${page}#tasks`),
       };
     case "document_conflict":
       return {
         label: "Document mismatch",
-        text: `${detail} was verified but no longer matches the application (${note})`,
-        action: action("resolve_conflict", "Correct the application or reopen the document", documentPage, `Resolve mismatch: ${detail}`),
+        text: `${name} was verified, but: ${note}`,
+        action: action("resolve_conflict", "Correct the application or reopen the document", documentPage, `Resolve mismatch: ${name}`),
+      };
+    case "documents_unchecked":
+      return {
+        label: "Documents not compared",
+        text: detail,
+        action: action("repeat_check", "Save the application details again to repeat the check", `${page}/edit`),
       };
     case "unresolved_finding":
       return {
         label: "Problem to resolve",
-        text: `${detail} is waiting for review with ${note}`,
-        action: action("review_problem", "Review the problem on the document", documentPage, `Review problem: ${detail}`),
+        text: `${name} is waiting for review: ${note}`,
+        action: action("review_problem", "Review the problem on the document", documentPage, `Review problem: ${name}`),
       };
     case "rejected_document":
       return {

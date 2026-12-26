@@ -5,7 +5,7 @@ import type { Database } from "../src/lib/supabase/database.types";
 import { todayInIndia } from "../src/lib/format";
 import { explain } from "../src/modules/monitoring/explanation";
 import { assessCase, CONDITION_CODES, reasonSchema, type AttentionState } from "../src/modules/monitoring/rules";
-import type { EvalCase } from "./cases";
+import type { EvalCase, EvalDocument } from "./cases";
 
 type Db = SupabaseClient<Database>;
 export type CaseResult = {
@@ -76,11 +76,14 @@ export async function runMonitoringCases(db: Db, cases: EvalCase[]): Promise<Cas
         site_city: "Anand", site_pincode: "388001", capacity_kwp: 3, financing: item.financing ?? "self",
         owner_id: people[item.owner ?? "active"], created_at: timeOf(item.stages[0][1]),
         last_progress_at: timeOf(item.lastProgressDaysAgo ?? item.stages.at(-1)![1]),
+        documents_recheck_since: item.uncomparedForMinutes
+          ? new Date(Date.now() - item.uncomparedForMinutes * 60_000).toISOString()
+          : null,
       }).select("id"),
       item.id,
     );
 
-    const addDocument = async ({ type, status, daysAgo }: Pick<NonNullable<EvalCase["documents"]>[number], "type" | "status" | "daysAgo">) => {
+    const addDocument = async ({ type, status, daysAgo, reopened }: Omit<EvalDocument, "problem">) => {
       const reviewed = status !== "pending_review";
       return must(
         await db.from("documents").insert(row({
@@ -88,6 +91,7 @@ export async function runMonitoringCases(db: Db, cases: EvalCase[]): Promise<Cas
           mime_type: "application/pdf", size_bytes: 1, sha256: createHash("sha256").update(randomUUID()).digest("hex"),
           uploaded_by: people.active, uploaded_at: timeOf(daysAgo), reviewed_by: reviewed ? people.active : null,
           reviewed_at: reviewed ? timeOf(daysAgo) : null, rejection_reason: status === "rejected" ? "Not readable" : null,
+          reopen_reason: reopened ? "Wrong person" : null,
         })).select("id").single(),
         `${item.id} document`,
       ).id;

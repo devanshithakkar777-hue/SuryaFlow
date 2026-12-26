@@ -1,17 +1,9 @@
 import { z } from "zod";
 import { formatDate } from "@/lib/format";
+import { CONDITION_CODES } from "@/modules/monitoring/rules";
 
 export const attentionReasonSchema = z.object({
-  kind: z.enum([
-    "official_deadline",
-    "document_conflict",
-    "blocked_task",
-    "overdue_task",
-    "internal_target",
-    "inactive",
-    "missing_document",
-    "unverified_document",
-  ]),
+  kind: z.enum(CONDITION_CODES),
   detail: z.string(),
   due_on: z.string().nullable(),
 });
@@ -51,6 +43,24 @@ export function describeReasons(reasons: AttentionReason[], today: string): Reas
         break;
       case "inactive":
         lines.push({ tone: "warning", label: "No progress", text: reason.detail });
+        break;
+      case "documents_unchecked":
+        lines.push({ tone: "danger", label: "Not compared", text: reason.detail });
+        break;
+      case "unresolved_finding":
+        lines.push({ tone: "danger", label: "Document problem", text: reason.detail });
+        break;
+      case "rejected_document":
+        lines.push({ tone: "danger", label: "Rejected, not replaced", text: reason.detail });
+        break;
+      case "inactive_owner":
+        lines.push({ tone: "warning", label: "No active owner", text: reason.detail });
+        break;
+      case "unassigned_task":
+        lines.push({ tone: "warning", label: "Task unassigned", text: reason.detail });
+        break;
+      case "missing_evidence":
+        lines.push({ tone: "warning", label: "Evidence missing", text: reason.detail });
         break;
       default:
         documents[reason.kind].push(reason.detail);

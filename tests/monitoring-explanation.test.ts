@@ -44,6 +44,14 @@ describe("assessment", () => {
   });
 });
 
+describe("built explanation", () => {
+  it("counts a document with two problems once", () => {
+    const problem = (key: string) =>
+      reason({ kind: "document_conflict", state: "blocked", key, record_kind: "document", record_id: "d1" });
+    expect(explain(assess(problem("a"), problem("b")))).toContain("one verified document no longer matches");
+  });
+});
+
 describe("AI explanation", () => {
   it("sends no names, titles or notes to the model", () => {
     const sent = JSON.stringify(explanationFacts(both, today));
