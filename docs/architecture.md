@@ -52,10 +52,10 @@ src/app/                    routes only: load data, compose components
   login, no-access
   (office)/                 owner, office admin, coordinator
     overview                built
-    customers, applications, applications/[id], tasks
-    documents, evaluation   document intelligence work
+    customers, applications, applications/[applicationId], tasks   built
+    applications/[applicationId]/documents, documents, evaluation   built
     settings/{team,scheme,account}   built
-  field/                    technician: tasks (read-only so far), account
+  field/                    technician: own tasks with site details, account
 src/modules/<name>/         queries, actions, schemas and components of one area
 src/components/             shell, states and shared form parts; ui/ is shadcn
 src/lib/                    environment, Supabase clients, formatting
@@ -83,19 +83,32 @@ The two `NEXT_PUBLIC_` values are fixed when the app is built, so changing them 
 | --- | --- | --- | --- |
 | 1 | Schema, access rules, sign-in, roles, team | | Built |
 | 2 | Shell, overview, attention queue, demo data | 1 | Built |
-| 3 | Customers and applications: create, search, list | 1 | Next |
-| 4 | Application workspace: stage recording, tasks, history | 3 | |
-| 5 | Upload, extraction, review, benchmark | 1 | In progress separately |
-| 6 | Field tasks and site evidence | 4, upload from 5 | |
-| 7 | Customer status brief | 4 | |
+| 3 | Customers and applications: create, search, list | 1 | Built |
+| 4 | Application workspace: stage recording, tasks, history | 3 | Built |
+| 5 | Upload, extraction, review, benchmark | 1 | Built. Real Gemini run and timed benchmark still to do |
+| 6 | Field tasks and site evidence | 4, upload from 5 | Built |
+| 7 | Customer status brief | 4 | Built |
 | 8 | Render deployment, one-page note, AI chat history | all | |
+
+### Rules for recording a stage
+
+`record_stage` in migration 8 holds all of them, so no screen can get around them.
+
+- Stages are recorded in order. Only optional stages can be passed over.
+- An official stage needs an outside source and a current document of the same application as evidence.
+- Every document required up to that stage must be verified by a person.
+- Only an owner or application coordinator records official stages. An office admin records internal ones.
+- The page sends the stage it was showing. If a colleague moved the case meanwhile, the entry is refused.
+- "Catch up" records past stages of a case that was already under way. It works only until the case first moves in
+  SuryaFlow. Evidence is optional there, and the page says when none is attached.
+- Moving back needs a note. Nothing is deleted.
 
 ## 5. Security constraints
 
 1. The database decides access. Pages and actions check roles too, but only for a clear message.
 2. Tables start read-only. A module adds a write only through a policy or a function that checks the caller's role.
-3. Technicians cannot read customers or applications. The field module will give them a function that returns only
-   the site details for their own tasks.
+3. Technicians cannot read customers or applications. `my_task_sites()` returns only
+   the site details of their own unfinished tasks.
 4. Files have no member access rules at all. The server checks access, then issues a link that expires.
 5. `SUPABASE_SECRET_KEY` is read only in `src/lib/supabase/admin.ts`, which cannot be imported by browser code.
 6. Only the last four digits of identity and account numbers are stored as text. Demo files are synthetic.
@@ -120,11 +133,11 @@ Defined in `src/modules/document-intelligence/extraction-contract.ts` and owned 
 | 1 | Another installer's data cannot be read or changed | Tested |
 | 2 | Each role sees only its own area | Tested |
 | 3 | The overview explains why each application needs attention, and reasons clear | Tested |
-| 4 | Staff create a customer and application; a duplicate connection is refused | Database rule tested, screen planned |
-| 5 | An official stage needs a date, a source and evidence, and keeps its history | Planned |
-| 6 | A document is extracted, reviewed and verified by a person, and works manually if AI fails | Planned |
-| 7 | A technician completes a task with a photo on a phone | Planned |
-| 8 | A status brief uses recorded facts only and is copied by staff | Planned |
+| 4 | Staff create a customer and application; a duplicate connection is refused | Tested |
+| 5 | An official stage needs a date, a source and evidence, and keeps its history | Tested |
+| 6 | A document is extracted, reviewed and verified by a person, and works manually if AI fails | Manual path tested; extraction tested with a stand-in model |
+| 7 | A technician completes a task with a photo on a phone | Tested |
+| 8 | A status brief uses recorded facts only and is copied by staff | Tested |
 | 9 | A real benchmark run reports time and accuracy with its limits | Planned |
 | 10 | The app runs on Render from a clean clone | Configuration written, not deployed |
 

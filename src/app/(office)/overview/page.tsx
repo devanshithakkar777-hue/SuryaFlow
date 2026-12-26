@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/page-header";
 import { Section } from "@/components/section";
 import { formatDate, todayInIndia } from "@/lib/format";
+import { ActivityList } from "@/modules/activity/components/activity-list";
+import { listActivity } from "@/modules/activity/queries";
 import { OFFICE_ROLES } from "@/modules/identity/roles";
 import { requireMember } from "@/modules/identity/session";
-import { ActivityList } from "@/modules/overview/components/activity-list";
 import { AttentionList } from "@/modules/overview/components/attention-list";
 import { SummaryStrip } from "@/modules/overview/components/summary-strip";
-import { getOverviewCounts, listApplicationsNeedingAction, listRecentActivity } from "@/modules/overview/queries";
+import { getOverviewCounts, listApplicationsNeedingAction } from "@/modules/overview/queries";
 
 export const metadata: Metadata = { title: "Overview" };
 
@@ -16,7 +17,7 @@ export default async function OverviewPage() {
   const [counts, queue, activity] = await Promise.all([
     getOverviewCounts(),
     listApplicationsNeedingAction(),
-    listRecentActivity(),
+    listActivity({ limit: 12 }),
   ]);
   return (
     <>
@@ -43,7 +44,7 @@ export default async function OverviewPage() {
             <AttentionList items={queue} />
           </Section>
           <Section id="activity" title="Recent activity">
-            <ActivityList items={activity} />
+            <ActivityList items={activity} showApplication />
           </Section>
         </div>
       </div>

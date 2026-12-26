@@ -18,3 +18,8 @@ export function invalidForm(error: z.ZodError, values?: Record<string, string>):
     values,
   };
 }
+
+/** The named text values of a form, to echo back after an error. */
+export function formText(form: FormData, names: readonly string[]): Record<string, string> {
+  return Object.fromEntries(names.map((name) => [name, String(form.get(name) ?? "")]));
+}
