@@ -32,7 +32,7 @@ One owner per path. Others ask, or use the exported interface.
 | D field operations | `src/app/field/**`, `src/modules/{tasks,field,notifications}/**`, `(office)/tasks/**`, `api/tasks/**`, `(office)/settings/checklists`, `src/components/shell/field-shell.tsx` content below the header |
 | E analytics | `src/modules/{metrics,analytics}/**`, `(office)/analytics/**` |
 | F quality | `README.md`, `docs/{setup,deployment,migrations,troubleshooting,smoke-test,architecture,security}*.md`, `next.config.ts`, `render.yaml`, `src/proxy.ts`, `src/lib/supabase/server.ts`, `skip-link.tsx`, end-to-end tests |
-| F handover | `docs/submission/**` |
+| F handover | `docs/{engineering-note,demo-script,live-change-guide,known-limitations,ai-collaboration,submission-checklist}.md` |
 
 Tests belong to the owner of the code. `scripts/seed-demo.ts`: ask the coordination thread; seeds must stay additive. `settings/layout.tsx` and `docs/decisions.md`: append one entry each, nothing else.
 

@@ -30,7 +30,7 @@ export const OFFICE_NAV: readonly NavItem[] = [
   { href: "/applications", label: "Applications", icon: FolderOpen, ready: true },
   { href: "/documents", label: "Documents", icon: FileText, ready: true },
   { href: "/tasks", label: "Tasks", icon: ListTodo, ready: true },
-  { href: "/communications", label: "Messages", icon: MessageSquareText, ready: false },
+  { href: "/communications", label: "Messages", icon: MessageSquareText, ready: true },
   { href: "/monitoring", label: "Monitoring", icon: Activity, ready: false },
   { href: "/copilot", label: "Ask SuryaFlow", icon: MessageCircleQuestion, ready: false },
   { href: "/analytics", label: "Analytics", icon: ChartColumn, ready: false, ownerOnly: true },
