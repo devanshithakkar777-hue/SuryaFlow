@@ -36,7 +36,7 @@ export function TaskStatusForm({ taskId, status, isOffice }: Props) {
         errors={state.fieldErrors?.note}
       />
       <FormMessage state={state} />
-      <Button type="submit" disabled={pending} className={isOffice ? undefined : "h-11 w-full"}>
+      <Button type="submit" disabled={pending} className={isOffice ? undefined : "h-12 w-full text-base"}>
         {pending ? "Saving…" : "Save update"}
       </Button>
     </form>

@@ -29,10 +29,10 @@ export function ApplicationForm({ target, initial, utilities, owners }: Props) {
     errors: state.fieldErrors?.[name],
   });
   return (
-    <form action={action} className="max-w-3xl space-y-6" noValidate>
+    <form action={action} className="max-w-3xl space-y-8" noValidate>
       <input type="hidden" name={idName} value={id} />
       <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="mb-3 font-semibold">Electricity connection</legend>
+        <legend className="mb-4 w-full border-b pb-2 text-[0.9375rem] font-semibold">Electricity connection</legend>
         <SelectField {...field("utilityCode")} label="DISCOM" placeholder="Choose" options={utilities} />
         <FormField
           {...field("consumerNumber")}
@@ -42,7 +42,7 @@ export function ApplicationForm({ target, initial, utilities, owners }: Props) {
         />
       </fieldset>
       <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="mb-3 font-semibold">Site</legend>
+        <legend className="mb-4 w-full border-b pb-2 text-[0.9375rem] font-semibold">Site</legend>
         <div className="sm:col-span-2">
           <TextareaField {...field("siteAddress")} label="Address" />
         </div>
@@ -50,7 +50,7 @@ export function ApplicationForm({ target, initial, utilities, owners }: Props) {
         <FormField {...field("sitePincode")} label="PIN code" inputMode="numeric" autoComplete="off" />
       </fieldset>
       <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="mb-3 font-semibold">System and responsibility</legend>
+        <legend className="mb-4 w-full border-b pb-2 text-[0.9375rem] font-semibold">System and responsibility</legend>
         <FormField {...field("capacityKwp")} label="System size (kWp)" inputMode="decimal" autoComplete="off" />
         <SelectField {...field("financing")} label="Paid for by" options={toOptions(FINANCING_LABELS)} />
         <SelectField

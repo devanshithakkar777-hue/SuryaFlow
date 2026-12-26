@@ -1,5 +1,6 @@
 "use client";
 
+import { ScanText } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
@@ -23,9 +24,10 @@ export function ReadingActions({ documentId, again, manual }: { documentId: stri
   }
 
   return (
-    <div className="space-y-2 px-4 py-3">
+    <div className="space-y-2 px-5 py-4">
       <div className="flex flex-wrap gap-2">
         <Button variant={again ? "outline" : "default"} size="sm" disabled={reading || pending} onClick={read}>
+          <ScanText aria-hidden />
           {reading ? "Reading, up to a minute…" : again ? "Read again with AI" : "Read with AI"}
         </Button>
         {manual && (

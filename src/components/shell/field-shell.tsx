@@ -1,3 +1,4 @@
+import { BrandMark } from "@/components/brand";
 import type { Member } from "@/modules/identity/session";
 import { DemoNotice } from "./demo-notice";
 import { FieldNav } from "./field-nav";
@@ -5,13 +6,19 @@ import { SkipLink } from "./skip-link";
 
 export function FieldShell({ member, children }: { member: Member; children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh pb-20">
+    <div className="min-h-dvh pb-24">
       <SkipLink />
-      <header className="border-b bg-card px-4 py-2.5">
-        <p className="font-semibold text-primary">SuryaFlow</p>
+      <header className="sticky top-0 z-10 bg-sidebar">
+        <div className="mx-auto flex h-14 max-w-xl items-center gap-2.5 px-4">
+          <BrandMark className="size-8 shrink-0" />
+          <div className="min-w-0 flex-1">
+            <p className="leading-5 font-semibold tracking-tight text-sidebar-foreground">SuryaFlow</p>
+            <p className="truncate text-xs text-sidebar-muted">{member.organisationName}</p>
+          </div>
+          {member.isDemo && <DemoNotice />}
+        </div>
       </header>
-      {member.isDemo && <DemoNotice />}
-      <main id="content" className="mx-auto max-w-xl p-4">
+      <main id="content" className="mx-auto max-w-xl px-4 py-5">
         {children}
       </main>
       <FieldNav />

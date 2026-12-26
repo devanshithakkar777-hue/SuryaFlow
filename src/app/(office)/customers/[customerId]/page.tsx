@@ -1,7 +1,10 @@
+import { FolderOpen, Mail, Phone, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { Avatar } from "@/components/avatar";
+import { DataCell, DataRow, DataTable, RowArrow, RowLink } from "@/components/data-table";
 import { PageHeader } from "@/components/page-header";
 import { Section } from "@/components/section";
 import { EmptyState } from "@/components/states";
@@ -24,40 +27,63 @@ export default async function CustomerPage({ params }: { params: Promise<{ custo
   return (
     <>
       <PageHeader
+        back={{ href: "/customers", label: "Customers" }}
+        leading={<Avatar name={customer.full_name} className="size-12 text-base" />}
         title={customer.full_name}
-        description={`Customer since ${formatDate(customer.created_at)}`}
+        description={
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <a href={`tel:+91${customer.phone}`} className="inline-flex items-center gap-1.5 hover:text-foreground">
+              <Phone className="size-3.5" aria-hidden />
+              <span className="font-mono text-xs">{customer.phone}</span>
+            </a>
+            {customer.email && (
+              <a href={`mailto:${customer.email}`} className="inline-flex items-center gap-1.5 hover:text-foreground">
+                <Mail className="size-3.5" aria-hidden />
+                {customer.email}
+              </a>
+            )}
+            <span>Customer since {formatDate(customer.created_at)}</span>
+          </span>
+        }
         actions={
           <Button asChild>
-            <Link href={`/applications/new?customer=${customer.id}`}>New application</Link>
+            <Link href={`/applications/new?customer=${customer.id}`}>
+              <Plus aria-hidden />
+              New application
+            </Link>
           </Button>
         }
       />
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <Section id="applications" title="Applications">
           {customer.applications.length === 0 ? (
-            <EmptyState title="No application yet">Start one when you have the electricity bill.</EmptyState>
+            <EmptyState icon={FolderOpen} title="No application yet">
+              Start one when you have the electricity bill.
+            </EmptyState>
           ) : (
-            <ul className="divide-y">
+            <DataTable columns={["Application", "Stage", "System and site", "Status"]}>
               {customer.applications.map((application) => (
-                <li key={application.id} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 px-4 py-2.5">
-                  <Link
-                    href={`/applications/${application.id}`}
-                    className="font-mono text-xs font-medium underline underline-offset-2"
-                  >
-                    {formatReference(application.reference_no)}
-                  </Link>
-                  <span className="min-w-0 flex-1">{application.scheme_stages.label}</span>
-                  <span className="text-muted-foreground">
+                <DataRow key={application.id}>
+                  <DataCell className="font-mono text-xs">
+                    <RowLink href={`/applications/${application.id}`}>
+                      {formatReference(application.reference_no)}
+                    </RowLink>
+                  </DataCell>
+                  <DataCell>{application.scheme_stages.label}</DataCell>
+                  <DataCell className="text-muted-foreground">
                     {application.capacity_kwp} kWp, {application.site_city}, {application.utility_code}
-                  </span>
-                  <StatusBadge status={application.status} />
-                </li>
+                  </DataCell>
+                  <DataCell>
+                    <StatusBadge status={application.status} />
+                  </DataCell>
+                  <RowArrow />
+                </DataRow>
               ))}
-            </ul>
+            </DataTable>
           )}
         </Section>
         <Section id="details" title="Contact details">
-          <div className="p-4">
+          <div className="p-5">
             <CustomerForm
               customer={{
                 id: customer.id,

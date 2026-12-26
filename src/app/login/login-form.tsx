@@ -27,7 +27,7 @@ export function LoginForm() {
         errors={state.fieldErrors?.password}
       />
       <FormMessage state={state} />
-      <Button type="submit" className="w-full" disabled={pending}>
+      <Button type="submit" className="h-10 w-full" disabled={pending}>
         {pending ? "Signing in…" : "Sign in"}
       </Button>
     </form>

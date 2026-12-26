@@ -1,12 +1,15 @@
+import { CircleAlert, PencilLine, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { Avatar } from "@/components/avatar";
 import { Disclosure } from "@/components/disclosure";
 import { PageHeader } from "@/components/page-header";
 import { Section } from "@/components/section";
 import { Button } from "@/components/ui/button";
 import { formatDate, formatReference, todayInIndia } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { ActivityList } from "@/modules/activity/components/activity-list";
 import { listActivity } from "@/modules/activity/queries";
 import { DocumentSection } from "@/modules/applications/components/document-section";
@@ -43,7 +46,9 @@ export default async function ApplicationPage({ params }: { params: Promise<{ ap
   const reference = formatReference(application.reference_no);
   const customer = application.customers;
   const nameById = new Map(team.map((person) => [person.id, person.full_name]));
-  const people = team.filter((person) => person.is_active).map((person) => ({ value: person.id, label: person.full_name }));
+  const people = team
+    .filter((person) => person.is_active)
+    .map((person) => ({ value: person.id, label: person.full_name }));
   const checklist = documentChecklist(application);
 
   const stages = application.scheme_versions.scheme_stages;
@@ -64,44 +69,90 @@ export default async function ApplicationPage({ params }: { params: Promise<{ ap
   });
 
   const facts: [label: string, value: React.ReactNode][] = [
-    ["DISCOM", application.utilities.name],
-    ["Consumer number", <span key="consumer" className="font-mono text-xs">{application.consumer_number}</span>],
+    [
+      "Consumer number",
+      <span key="consumer" className="font-mono text-xs">
+        {application.consumer_number}
+      </span>,
+    ],
     ["Portal application", application.portal_application_no ?? "Not recorded"],
     ["Site", `${application.site_address}, ${application.site_city} ${application.site_pincode}`],
-    ["System size", `${application.capacity_kwp} kWp`],
     ["Paid for by", FINANCING_LABELS[application.financing]],
-    ["Looked after by", nameById.get(application.owner_id) ?? "Former member"],
     ["Scheme rules", `${application.scheme_versions.schemes.code} version ${application.scheme_versions.version}`],
+  ];
+  const highlights: [label: string, value: string][] = [
+    ["System size", `${application.capacity_kwp} kWp`],
+    ["DISCOM", application.utilities.name],
+    ["Looked after by", nameById.get(application.owner_id) ?? "Former member"],
     ["Last progress", formatDate(application.last_progress_at)],
   ];
+  const step = stages.indexOf(current) + 1;
 
   return (
     <>
       <PageHeader
+        back={{ href: "/applications", label: "Applications" }}
         title={customer.full_name}
         description={
           <span className="flex flex-wrap items-center gap-2">
             <span className="font-mono">{reference}</span>
             <StatusBadge status={application.status} />
-            {current.label}
           </span>
         }
         actions={
           isLive && (
             <Button asChild variant="outline">
-              <Link href={`/applications/${applicationId}/edit`}>Edit details</Link>
+              <Link href={`/applications/${applicationId}/edit`}>
+                <PencilLine aria-hidden />
+                Edit details
+              </Link>
             </Button>
           )
         }
       />
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
-        <div className="min-w-0 space-y-5">
+      <div className="surface mb-6 overflow-clip">
+        <div className="px-5 py-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+            <p className="text-base font-semibold">{current.label}</p>
+            <p className="text-xs text-muted-foreground">
+              Stage {step} of {stages.length}
+              {next && <>, next: {next.label}</>}
+            </p>
+          </div>
+          <div className="mt-3 flex gap-1" aria-hidden>
+            {stages.map((stage, index) => (
+              <span
+                key={stage.id}
+                className={cn(
+                  "h-1.5 flex-1 rounded-full",
+                  index + 1 < step ? "bg-chart-1" : index + 1 === step ? "bg-solar" : "bg-secondary",
+                )}
+              />
+            ))}
+          </div>
+        </div>
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-t bg-muted/50 px-5 py-4 lg:grid-cols-4">
+          {highlights.map(([label, value]) => (
+            <div key={label} className="min-w-0">
+              <dt className="text-xs text-muted-foreground">{label}</dt>
+              <dd className="font-medium">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="min-w-0 space-y-6">
           {application.reasons.length > 0 && (
-            <Section id="attention" title="Needs attention">
-              <div className="px-4 py-3">
-                <ReasonList reasons={application.reasons} />
-              </div>
-            </Section>
+            <section
+              aria-labelledby="attention"
+              className="rounded-xl border border-solar/60 bg-card px-5 py-4 shadow-card"
+            >
+              <h2 id="attention" className="mb-3 flex items-center gap-2">
+                <CircleAlert className="size-4 text-warning" aria-hidden />
+                Needs attention
+              </h2>
+              <ReasonList reasons={application.reasons} />
+            </section>
           )}
           <StageSection application={application} canRecordOfficial={member.role !== "office_admin"} today={today} />
           <DocumentSection
@@ -120,17 +171,21 @@ export default async function ApplicationPage({ params }: { params: Promise<{ ap
             today={today}
           />
         </div>
-        <div className="min-w-0 space-y-5">
+        <div className="min-w-0 space-y-6">
           <Section id="customer" title="Customer and site">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b px-4 py-2.5">
-              <Link href={`/customers/${customer.id}`} className="font-medium underline underline-offset-2">
+            <div className="flex items-center gap-3 border-b px-5 py-4">
+              <Avatar name={customer.full_name} className="size-10" />
+              <Link href={`/customers/${customer.id}`} className="link min-w-0 flex-1">
                 {customer.full_name}
               </Link>
-              <a href={`tel:+91${customer.phone}`} className="font-mono text-xs underline underline-offset-2">
-                {customer.phone}
-              </a>
+              <Button asChild variant="outline" size="sm">
+                <a href={`tel:+91${customer.phone}`}>
+                  <Phone aria-hidden />
+                  <span className="font-mono text-xs">{customer.phone}</span>
+                </a>
+              </Button>
             </div>
-            <dl className="space-y-1.5 px-4 py-3">
+            <dl className="space-y-3 px-5 py-4">
               {facts.map(([label, value]) => (
                 <div key={label} className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-2">
                   <dt className="text-muted-foreground">{label}</dt>
@@ -139,7 +194,7 @@ export default async function ApplicationPage({ params }: { params: Promise<{ ap
               ))}
             </dl>
             {application.status_reason && (
-              <p className="border-t px-4 py-2.5">
+              <p className="border-t px-5 py-3">
                 <span className="text-muted-foreground">Status reason: </span>
                 {application.status_reason}
               </p>

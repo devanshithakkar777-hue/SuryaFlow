@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
+import { selectClass } from "@/components/select-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -71,7 +72,7 @@ export function DocumentUpload({ applicationId, documentTypes, taskId }: Props) 
             <select
               id={`${id}-type`}
               name="documentType"
-              className="h-9 rounded-md border border-input bg-card px-2 text-sm focus-visible:outline-2 focus-visible:outline-ring"
+              className={selectClass}
             >
               {documentTypes.map((type) => (
                 <option key={type.code} value={type.code}>

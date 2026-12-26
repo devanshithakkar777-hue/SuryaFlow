@@ -1,5 +1,6 @@
 "use client";
 
+import { BadgeCheck } from "lucide-react";
 import { useId, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,9 +17,10 @@ export function DocumentDecision({ documentId, waitingFor }: { documentId: strin
   const decide = (input: object) => start(async () => setFailure(await reviewDocument({ documentId, ...input })));
 
   return (
-    <div className="space-y-3 px-4 py-3">
+    <div className="space-y-3 p-5">
       <div className="flex flex-wrap items-center gap-2">
         <Button disabled={pending || waitingFor !== null} onClick={() => decide({ decision: "verified" })}>
+          <BadgeCheck aria-hidden />
           Mark as verified
         </Button>
         <Button variant="outline" disabled={pending} onClick={() => setRejecting(!rejecting)} aria-expanded={rejecting}>
@@ -30,7 +32,7 @@ export function DocumentDecision({ documentId, waitingFor }: { documentId: strin
       </p>
       {rejecting && (
         <form
-          className="space-y-1.5"
+          className="space-y-1.5 rounded-lg bg-muted p-4"
           onSubmit={(event) => {
             event.preventDefault();
             decide({ decision: "rejected", reason });

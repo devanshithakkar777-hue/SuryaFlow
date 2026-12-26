@@ -13,7 +13,7 @@ type Props = Omit<React.ComponentProps<"select">, "children"> & {
 };
 
 export const selectClass =
-  "h-9 w-full min-w-0 rounded-md border border-input bg-card px-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm";
+  "h-9 w-full min-w-0 rounded-lg border border-input bg-card px-2.5 text-base transition-[border-color,box-shadow] outline-none hover:border-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25 aria-invalid:border-destructive md:text-sm";
 
 /** Labelled native select with its hint and error linked for screen readers. */
 export function SelectField({ id, name, label, options, placeholder, hint, errors, className, ...select }: Props) {

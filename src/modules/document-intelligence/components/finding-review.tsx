@@ -1,5 +1,6 @@
 "use client";
 
+import { CircleCheck } from "lucide-react";
 import { useId, useState, useTransition } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -32,14 +33,18 @@ function FindingRow({ finding }: { finding: ReviewableFinding }) {
 
   const decide = (decision: "confirmed" | "dismissed") =>
     start(async () => {
-      const result = await reviewFinding({ findingId: finding.id, decision, ...(decision === "dismissed" && { note }) });
+      const result = await reviewFinding({
+        findingId: finding.id,
+        decision,
+        ...(decision === "dismissed" && { note }),
+      });
       setFailure(result);
       if (!result) setDismissing(false);
     });
 
   return (
-    <li className="space-y-2 px-4 py-3">
-      <div className="flex items-start gap-2">
+    <li className="space-y-3 px-5 py-4">
+      <div className="flex items-start gap-3">
         <Badge variant={severity.variant}>{severity.label}</Badge>
         <p>{finding.message}</p>
       </div>
@@ -50,7 +55,7 @@ function FindingRow({ finding }: { finding: ReviewableFinding }) {
       )}
       {dismissing ? (
         <form
-          className="space-y-1.5"
+          className="space-y-1.5 rounded-lg bg-muted p-4"
           onSubmit={(event) => {
             event.preventDefault();
             decide("dismissed");
@@ -91,7 +96,13 @@ function FindingRow({ finding }: { finding: ReviewableFinding }) {
 }
 
 export function FindingReview({ findings }: { findings: ReviewableFinding[] }) {
-  if (findings.length === 0) return <p className="px-4 py-3 text-muted-foreground">No problems found by the checks.</p>;
+  if (findings.length === 0)
+    return (
+      <p className="flex items-center gap-2.5 px-5 py-4 text-success">
+        <CircleCheck className="size-4 shrink-0" aria-hidden />
+        No problems found by the checks.
+      </p>
+    );
   return (
     <ul className="divide-y">
       {findings.map((finding) => (

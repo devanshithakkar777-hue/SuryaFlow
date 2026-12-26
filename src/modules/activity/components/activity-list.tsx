@@ -1,37 +1,77 @@
+import {
+  ArrowRight,
+  CircleCheck,
+  CircleX,
+  FileUp,
+  History,
+  ListPlus,
+  PencilLine,
+  RefreshCw,
+  Undo2,
+} from "lucide-react";
 import Link from "next/link";
 import { EmptyState } from "@/components/states";
 import { formatDateTime } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import type { ActivityItem } from "../queries";
+
+const PLAIN = "bg-secondary text-muted-foreground";
+const ICONS = {
+  stage_recorded: { icon: ArrowRight, tone: "bg-accent text-accent-foreground" },
+  stage_moved_back: { icon: Undo2, tone: "bg-warning-surface text-warning" },
+  stage_imported: { icon: ArrowRight, tone: "bg-accent text-accent-foreground" },
+  document_uploaded: { icon: FileUp, tone: PLAIN },
+  document_verified: { icon: CircleCheck, tone: "bg-success-surface text-success" },
+  document_rejected: { icon: CircleX, tone: "bg-destructive-surface text-destructive" },
+  task_created: { icon: ListPlus, tone: PLAIN },
+  task_completed: { icon: CircleCheck, tone: "bg-success-surface text-success" },
+  status_changed: { icon: RefreshCw, tone: "bg-warning-surface text-warning" },
+  details_updated: { icon: PencilLine, tone: PLAIN },
+} as const;
 
 /** `showApplication` names and links the application, for lists that cover several. */
 export function ActivityList({ items, showApplication }: { items: ActivityItem[]; showApplication: boolean }) {
   if (items.length === 0) {
     return (
-      <EmptyState title="Nothing recorded yet">
+      <EmptyState icon={History} title="Nothing recorded yet">
         Stage updates, uploads, document reviews and completed tasks appear here.
       </EmptyState>
     );
   }
   return (
-    <ol className="divide-y">
-      {items.map((item) => (
-        <li key={item.key} className="px-4 py-2.5">
-          <p>
-            <span className="font-medium">{item.actor}</span> {item.action} {item.detail}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            <time dateTime={item.at}>{formatDateTime(item.at)}</time>
-            {showApplication && (
-              <>
-                {", "}
-                <Link href={`/applications/${item.applicationId}`} className="underline underline-offset-2">
-                  {item.customerName} <span className="font-mono">{item.reference}</span>
-                </Link>
-              </>
-            )}
-          </p>
-        </li>
-      ))}
+    <ol className="px-5 py-4">
+      {items.map((item) => {
+        const { icon: Icon, tone } = ICONS[item.kind];
+        return (
+          <li
+            key={item.key}
+            className="relative flex gap-3 pb-4 before:absolute before:top-8 before:bottom-0 before:left-3.5 before:w-px before:bg-border last:pb-0 last:before:hidden"
+          >
+            <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-full", tone)}>
+              <Icon className="size-3.5" aria-hidden />
+            </span>
+            <div className="min-w-0 pt-0.5">
+              <p className="break-words">
+                <span className="font-medium">{item.actor}</span> {item.action} {item.detail}
+              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                <time dateTime={item.at}>{formatDateTime(item.at)}</time>
+                {showApplication && (
+                  <>
+                    {", "}
+                    <Link
+                      href={`/applications/${item.applicationId}`}
+                      className="underline decoration-border-strong underline-offset-2 hover:text-foreground"
+                    >
+                      {item.customerName} <span className="font-mono">{item.reference}</span>
+                    </Link>
+                  </>
+                )}
+              </p>
+            </div>
+          </li>
+        );
+      })}
     </ol>
   );
 }

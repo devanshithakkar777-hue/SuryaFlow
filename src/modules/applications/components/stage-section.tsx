@@ -1,4 +1,4 @@
-import { Check, Circle, CircleDot } from "lucide-react";
+import { Check } from "lucide-react";
 import { Disclosure } from "@/components/disclosure";
 import { Section } from "@/components/section";
 import { formatDate } from "@/lib/format";
@@ -25,8 +25,9 @@ export function StageSection({ application, canRecordOfficial, today }: Props) {
   const next = reachable.filter(allowed);
   const earlier = stages.filter((stage) => stage.position < current.position && allowed(stage)).reverse();
   const later = stages.filter((stage) => stage.position > current.position && allowed(stage));
-  const canCatchUp = application.events.every((event) => event.kind === "import" || event.to_stage_id === stages[0].id)
-    && !application.events.some((event) => event.kind === "move_back");
+  const canCatchUp =
+    application.events.every((event) => event.kind === "import" || event.to_stage_id === stages[0].id) &&
+    !application.events.some((event) => event.kind === "move_back");
   const evidence = application.documents
     .filter((document) => document.status !== "rejected")
     .map((document) => ({
@@ -37,18 +38,38 @@ export function StageSection({ application, canRecordOfficial, today }: Props) {
 
   return (
     <Section id="stages" title="Progress" note="Recorded by staff. SuryaFlow does not read the National Portal.">
-      <ol className="px-4 py-3">
+      <ol className="px-5 py-5">
         {stages.map((stage) => {
           const event = stage.position <= current.position ? reached(stage.id) : undefined;
           const isCurrent = stage.id === current.id;
-          const Icon = isCurrent ? CircleDot : event ? Check : Circle;
+          const passed = stage.position < current.position;
           return (
-            <li key={stage.id} aria-current={isCurrent ? "step" : undefined} className="flex gap-2.5 py-1.5">
-              <Icon
+            <li
+              key={stage.id}
+              aria-current={isCurrent ? "step" : undefined}
+              className={cn(
+                "relative flex gap-3 pb-4 before:absolute before:top-5 before:-bottom-0 before:left-[0.6875rem] before:w-px last:pb-0 last:before:hidden",
+                passed ? "before:bg-chart-1" : "before:bg-border-strong",
+              )}
+            >
+              <span
                 aria-hidden
-                className={cn("mt-0.5 size-4 shrink-0", event ? "text-primary" : "text-muted-foreground")}
-              />
-              <div className="min-w-0 flex-1 sm:flex sm:justify-between sm:gap-4">
+                className={cn(
+                  "z-[1] flex size-[1.4375rem] shrink-0 items-center justify-center rounded-full border",
+                  isCurrent
+                    ? "border-solar bg-solar-surface ring-4 ring-solar-surface"
+                    : event
+                      ? "border-chart-1 bg-chart-1 text-white"
+                      : "border-border-strong bg-card",
+                )}
+              >
+                {isCurrent ? (
+                  <span className="size-2 rounded-full bg-solar" />
+                ) : (
+                  event && <Check className="size-3.5" />
+                )}
+              </span>
+              <div className="min-w-0 flex-1 pt-px sm:flex sm:justify-between sm:gap-4">
                 <p className={cn(isCurrent ? "font-semibold" : !event && "text-muted-foreground")}>
                   {stage.label}
                   {isCurrent && <span className="font-normal text-muted-foreground"> (current)</span>}
@@ -56,7 +77,7 @@ export function StageSection({ application, canRecordOfficial, today }: Props) {
                 <p className="shrink-0 text-xs leading-5 text-muted-foreground">
                   {event
                     ? `${formatDate(event.occurred_on)}${stage.is_official && !event.evidence_document_id ? ", no evidence attached" : ""}`
-                    : stage.position < current.position
+                    : passed
                       ? stage.is_skippable
                         ? "Skipped"
                         : "Not recorded"
@@ -74,7 +95,7 @@ export function StageSection({ application, canRecordOfficial, today }: Props) {
           </Disclosure>
         )}
         {application.status === "open" && next.length === 0 && reachable.length > 0 && (
-          <p className="px-4 py-2.5 text-muted-foreground">
+          <p className="px-5 py-3 text-muted-foreground">
             The next stage is official. An owner or application coordinator records it.
           </p>
         )}
@@ -93,7 +114,7 @@ export function StageSection({ application, canRecordOfficial, today }: Props) {
           </Disclosure>
         )}
         <Disclosure label={`All stage entries (${application.events.length})`}>
-          <ol className="space-y-3">
+          <ol className="space-y-4">
             {application.events.map((event) => (
               <li key={event.id}>
                 <p>
@@ -103,8 +124,8 @@ export function StageSection({ application, canRecordOfficial, today }: Props) {
                 {event.note && <p>{event.note}</p>}
                 <p className="text-xs text-muted-foreground">
                   {SOURCE_LABELS[event.source]}
-                  {event.documents ? `, evidence ${event.documents.original_name}` : ", no evidence attached"}. Recorded by{" "}
-                  {event.profiles.full_name}, {formatDate(event.recorded_at)}.
+                  {event.documents ? `, evidence ${event.documents.original_name}` : ", no evidence attached"}. Recorded
+                  by {event.profiles.full_name}, {formatDate(event.recorded_at)}.
                 </p>
               </li>
             ))}

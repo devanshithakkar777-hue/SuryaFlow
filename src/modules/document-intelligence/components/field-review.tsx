@@ -44,7 +44,7 @@ function FieldRow({ field, typed, editable }: { field: ReviewField; typed: boole
   }
 
   return (
-    <li className="space-y-1.5 px-4 py-3">
+    <li className="space-y-2 px-5 py-4 transition-colors has-[input:focus]:bg-muted/60">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Label htmlFor={field.id}>{label}</Label>
         {field.review === "pending" ? (
@@ -56,7 +56,7 @@ function FieldRow({ field, typed, editable }: { field: ReviewField; typed: boole
             ))}
           </span>
         ) : (
-          <Badge variant="neutral">{REVIEW_LABELS[field.review]}</Badge>
+          <Badge variant={field.review === "accepted" ? "success" : "neutral"}>{REVIEW_LABELS[field.review]}</Badge>
         )}
       </div>
       {open ? (
@@ -92,7 +92,7 @@ function FieldRow({ field, typed, editable }: { field: ReviewField; typed: boole
         </div>
       )}
       {field.evidence && (
-        <p className="text-xs text-muted-foreground">
+        <p className="border-l-2 border-solar pl-2.5 text-xs text-muted-foreground">
           Read from: “{field.evidence}”{field.page && field.page > 1 ? `, page ${field.page}` : ""}
         </p>
       )}
@@ -123,7 +123,7 @@ export function FieldReview({ fields, typed, editable }: { fields: ReviewField[]
         ))}
       </ul>
       {editable && clear.length > 1 && (
-        <div className="flex flex-wrap items-center gap-3 border-t px-4 py-3">
+        <div className="flex flex-wrap items-center gap-3 border-t bg-accent/50 px-5 py-4">
           <Button
             disabled={pending}
             onClick={() =>

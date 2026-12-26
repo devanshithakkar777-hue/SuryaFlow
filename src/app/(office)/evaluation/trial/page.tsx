@@ -18,7 +18,7 @@ export default async function TrialPage() {
   const { customerName, consumerNumber, utilityName, sitePincode } = item.record;
   return (
     <>
-      <PageHeader title="Timed case" description="Synthetic documents. Nothing here belongs to a real person." />
+      <PageHeader back={{ href: "/evaluation", label: "AI Evaluation" }} title="Timed case" description="Synthetic documents. Nothing here belongs to a real person." />
       {/* Only what the participant may see is passed on. The answers stay on the server. */}
       <TrialRunner
         slot={slot}

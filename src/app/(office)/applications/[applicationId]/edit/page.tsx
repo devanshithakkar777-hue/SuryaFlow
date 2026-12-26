@@ -23,11 +23,11 @@ export default async function EditApplicationPage({ params }: { params: Promise<
   if (!application) notFound();
   return (
     <>
-      <PageHeader
+      <PageHeader back={{ href: `/applications/${applicationId}`, label: "Application" }}
         title="Edit application details"
         description={`${formatReference(application.reference_no)}, ${application.customers.full_name}. Changes are kept in the history.`}
       />
-      <div className="rounded-md border bg-card p-4">
+      <div className="surface max-w-3xl p-6">
         <ApplicationForm
           target={{ applicationId }}
           initial={{

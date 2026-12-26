@@ -1,3 +1,4 @@
+import { ListTodo } from "lucide-react";
 import { Disclosure } from "@/components/disclosure";
 import { Section } from "@/components/section";
 import { EmptyState } from "@/components/states";
@@ -35,26 +36,32 @@ export function TaskSection({ applicationId, tasks, people, nameById, canAdd, to
   const sorted = [...tasks].sort((a, b) => Number(isUnfinished(b.status)) - Number(isUnfinished(a.status)));
   return (
     <Section id="tasks" title="Tasks">
-      {tasks.length === 0 && <EmptyState title="No tasks yet">Add one to give someone the next piece of work.</EmptyState>}
+      {tasks.length === 0 && (
+        <EmptyState icon={ListTodo} title="No tasks yet">
+          Add one to give someone the next piece of work.
+        </EmptyState>
+      )}
       <ul className="divide-y">
         {sorted.map((task) => (
           <li key={task.id}>
-            <div className="space-y-1 px-4 pt-2.5">
+            <div className="space-y-1.5 px-5 pt-4 pb-2">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <p className="font-medium">{task.title}</p>
                 <TaskBadge status={task.status} />
               </div>
               {task.instructions && <p>{task.instructions}</p>}
-              <p className="text-xs text-muted-foreground">
-                {task.assignee_id ? nameById.get(task.assignee_id) : "Not assigned"},{" "}
+              <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                <span>{task.assignee_id ? nameById.get(task.assignee_id) : "Not assigned"}</span>
                 {task.completed_at ? (
-                  `done ${formatDate(task.completed_at)}`
+                  <span>Done {formatDate(task.completed_at)}</span>
                 ) : (
                   <DueDate dueOn={task.due_on} status={task.status} today={today} />
                 )}
               </p>
               {(task.completion_note ?? task.progress_note) && (
-                <p className="border-l-2 pl-2 text-muted-foreground">{task.completion_note ?? task.progress_note}</p>
+                <p className="border-l-2 border-solar pl-3 text-muted-foreground">
+                  {task.completion_note ?? task.progress_note}
+                </p>
               )}
             </div>
             <Disclosure label={isUnfinished(task.status) ? "Update" : "Reopen"}>

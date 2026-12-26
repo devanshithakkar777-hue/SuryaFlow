@@ -1,5 +1,7 @@
+import { FolderOpen, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DataCell, DataRow, DataTable, RowArrow, RowLink } from "@/components/data-table";
 import { PageHeader } from "@/components/page-header";
 import { Pager } from "@/components/pager";
 import { SearchForm } from "@/components/search-form";
@@ -50,19 +52,24 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
     <>
       <PageHeader
         title="Applications"
+        description={`${total} ${filtered ? "found" : "live"}`}
         actions={
           <Button asChild>
-            <Link href="/applications/new">New application</Link>
+            <Link href="/applications/new">
+              <Plus aria-hidden />
+              New application
+            </Link>
           </Button>
         }
       />
-      <div className="rounded-md border bg-card">
+      <div className="surface overflow-clip">
         <SearchForm
           label="Find an application"
           placeholder="Name, mobile, consumer number or SF number"
           value={filters.search}
+          clearHref={filtered ? "/applications" : undefined}
         >
-          <div className="w-full sm:w-36">
+          <div className="w-[calc(50%-0.375rem)] sm:w-36">
             <SelectField
               name="status"
               label="Status"
@@ -74,10 +81,10 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
               ]}
             />
           </div>
-          <div className="w-full sm:w-48">
+          <div className="w-[calc(50%-0.375rem)] sm:w-48">
             <SelectField name="stage" label="Stage" placeholder="Any stage" defaultValue={filters.stage} options={stages} />
           </div>
-          <div className="w-full sm:w-44">
+          <div className="w-[calc(50%-0.375rem)] sm:w-44">
             <SelectField name="owner" label="Owner" placeholder="Anyone" defaultValue={ownerId} options={owners} />
           </div>
           <label className="flex h-11 items-center gap-2 md:h-9">
@@ -92,52 +99,39 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
           </label>
         </SearchForm>
         {applications.length === 0 ? (
-          <EmptyState title={filtered ? "No application matches" : "No live applications"}>
+          <EmptyState icon={FolderOpen} title={filtered ? "No application matches" : "No live applications"}>
             {filtered ? "Change or clear the filters." : "Start one from a customer's page."}
           </EmptyState>
         ) : (
-          <table className="block w-full text-left md:table">
-            <thead className="hidden text-xs text-muted-foreground md:table-header-group">
-              <tr className="border-b">
-                <th scope="col" className="px-4 py-2 font-medium">Application</th>
-                <th scope="col" className="px-3 py-2 font-medium">Stage</th>
-                <th scope="col" className="px-3 py-2 font-medium">Status</th>
-                <th scope="col" className="px-3 py-2 font-medium">Last progress</th>
-                <th scope="col" className="px-4 py-2 font-medium">Owner</th>
-              </tr>
-            </thead>
-            <tbody className="block divide-y md:table-row-group">
-              {applications.map((application) => (
-                <tr key={application.id} className="block space-y-1 px-4 py-3 md:table-row md:space-y-0">
-                  <td className="block md:table-cell md:px-4 md:py-2.5">
-                    <Link
-                      href={`/applications/${application.id}`}
-                      className="block font-medium underline-offset-2 hover:underline"
-                    >
-                      {application.customer_name}
-                    </Link>
-                    <span className="text-xs text-muted-foreground">
-                      <span className="font-mono">{formatReference(application.reference_no)}</span>,{" "}
-                      {application.site_city}, {application.utility_code}
-                    </span>
-                  </td>
-                  <td className="block md:table-cell md:px-3 md:py-2.5">{application.stage_label}</td>
-                  <td className="block space-x-1.5 md:table-cell md:px-3 md:py-2.5">
+          <DataTable columns={["Application", "Stage", "Status", "Last progress", "Owner"]}>
+            {applications.map((application) => (
+              <DataRow key={application.id}>
+                <DataCell>
+                  <RowLink href={`/applications/${application.id}`}>{application.customer_name}</RowLink>
+                  <span className="block text-xs text-muted-foreground">
+                    <span className="font-mono">{formatReference(application.reference_no)}</span>, {application.site_city},{" "}
+                    {application.utility_code}
+                  </span>
+                </DataCell>
+                <DataCell>{application.stage_label}</DataCell>
+                <DataCell>
+                  <span className="flex flex-wrap gap-1.5">
                     <StatusBadge status={application.status} />
                     {application.needs_attention && <Badge variant="danger">Needs attention</Badge>}
-                  </td>
-                  <td className="block text-muted-foreground md:table-cell md:px-3 md:py-2.5">
-                    <span className="md:hidden">Last progress </span>
-                    {formatDate(application.last_progress_at)}
-                  </td>
-                  <td className="block text-muted-foreground md:table-cell md:px-4 md:py-2.5 md:text-foreground">
-                    <span className="md:hidden">Owner: </span>
-                    {application.owner_name}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  </span>
+                </DataCell>
+                <DataCell className="text-muted-foreground md:whitespace-nowrap">
+                  <span className="md:hidden">Last progress </span>
+                  {formatDate(application.last_progress_at)}
+                </DataCell>
+                <DataCell className="text-muted-foreground">
+                  <span className="md:hidden">Owner: </span>
+                  {application.owner_name}
+                </DataCell>
+                <RowArrow />
+              </DataRow>
+            ))}
+          </DataTable>
         )}
         <Pager
           page={filters.page}

@@ -1,3 +1,4 @@
+import { FileSearch } from "lucide-react";
 import Link from "next/link";
 import { Disclosure } from "@/components/disclosure";
 import { Section } from "@/components/section";
@@ -8,7 +9,7 @@ import { DOCUMENT_STATUS_LABELS } from "../labels";
 import type { ChecklistItem } from "../progress";
 import type { ApplicationDetail } from "../queries";
 
-const TONES = { verified: "neutral", pending_review: "warning", rejected: "danger" } as const;
+const TONES = { verified: "success", pending_review: "warning", rejected: "danger" } as const;
 
 type Props = {
   applicationId: string;
@@ -33,7 +34,7 @@ export function DocumentSection({ applicationId, documents, checklist, documentT
         {checklist.map((item) => {
           const files = documents.filter((document) => document.document_type === item.type);
           return (
-            <li key={item.type} className="grid gap-x-4 gap-y-1 px-4 py-2.5 sm:grid-cols-[minmax(0,1fr)_auto]">
+            <li key={item.type} className="grid gap-x-4 gap-y-1 px-5 py-3.5 sm:grid-cols-[minmax(0,1fr)_auto]">
               <div className="min-w-0">
                 <p className="font-medium">{item.label}</p>
                 <p className="text-xs text-muted-foreground">
@@ -54,13 +55,13 @@ export function DocumentSection({ applicationId, documents, checklist, documentT
           );
         })}
         {others.map((document) => (
-          <li key={document.id} className="grid gap-x-4 px-4 py-2.5 sm:grid-cols-[minmax(0,1fr)_auto]">
+          <li key={document.id} className="grid gap-x-4 px-5 py-3.5 sm:grid-cols-[minmax(0,1fr)_auto]">
             <div className="min-w-0">
               <p className="font-medium">{document.document_types.label}</p>
               <FileLines applicationId={applicationId} files={[document]} />
             </div>
             <div>
-              <Badge variant="neutral">{DOCUMENT_STATUS_LABELS[document.status]}</Badge>
+              <Badge variant={document.status === "verified" ? "success" : "neutral"}>{DOCUMENT_STATUS_LABELS[document.status]}</Badge>
             </div>
           </li>
         ))}
@@ -69,8 +70,9 @@ export function DocumentSection({ applicationId, documents, checklist, documentT
         {documents.length > 0 && (
           <Link
             href={`/applications/${applicationId}/documents`}
-            className="flex min-h-11 items-center px-4 font-medium text-primary outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset md:min-h-10"
+            className="flex min-h-11 items-center gap-2 px-5 font-medium text-primary transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           >
+            <FileSearch className="size-4 text-muted-foreground" aria-hidden />
             {waiting > 0 ? `Review documents (${waiting} waiting)` : "Open documents"}
           </Link>
         )}
@@ -89,7 +91,7 @@ function FileLines({ applicationId, files }: { applicationId: string; files: App
     <p key={file.id} className="truncate text-xs text-muted-foreground">
       <Link
         href={`/applications/${applicationId}/documents?document=${file.id}`}
-        className="underline underline-offset-2"
+        className="underline decoration-border-strong underline-offset-2 hover:text-foreground"
       >
         {file.original_name}
       </Link>

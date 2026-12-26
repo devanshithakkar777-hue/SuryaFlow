@@ -1,11 +1,23 @@
+import { Inbox, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+type EmptyProps = {
+  title: string;
+  children?: React.ReactNode;
+  icon?: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
+  action?: React.ReactNode;
+};
+
 /** Nothing to show, and that is fine. Say what will appear here and when. */
-export function EmptyState({ title, children }: { title: string; children?: React.ReactNode }) {
+export function EmptyState({ title, children, icon: Icon = Inbox, action }: EmptyProps) {
   return (
-    <div className="px-4 py-8 text-center">
+    <div className="flex flex-col items-center px-6 py-12 text-center">
+      <span className="mb-4 flex size-11 items-center justify-center rounded-xl border bg-muted text-muted-foreground">
+        <Icon className="size-5" aria-hidden />
+      </span>
       <p className="font-medium">{title}</p>
-      {children && <p className="mx-auto mt-1 max-w-md text-muted-foreground">{children}</p>}
+      {children && <p className="mt-1 max-w-sm text-pretty text-muted-foreground">{children}</p>}
+      {action && <div className="mt-4">{action}</div>}
     </div>
   );
 }
@@ -23,17 +35,24 @@ export function ErrorState({
   action?: React.ReactNode;
 }) {
   return (
-    <div role="alert" className="max-w-xl space-y-3 rounded-md border border-destructive/40 bg-card p-4">
-      <p className="font-semibold text-destructive">{title}</p>
-      <p>{children}</p>
-      {reference && <p className="font-mono text-xs text-muted-foreground">Reference {reference}</p>}
-      {action}
+    <div role="alert" className="surface mx-auto mt-6 flex max-w-xl gap-4 p-6 md:mt-12">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-destructive-surface text-destructive">
+        <TriangleAlert className="size-5" aria-hidden />
+      </span>
+      <div className="min-w-0 space-y-3">
+        <div className="space-y-1">
+          <p className="text-base font-semibold">{title}</p>
+          <p className="text-muted-foreground">{children}</p>
+        </div>
+        {reference && <p className="font-mono text-xs text-muted-foreground">Reference {reference}</p>}
+        {action}
+      </div>
     </div>
   );
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("rounded-sm bg-secondary motion-safe:animate-pulse", className)} />;
+  return <div className={cn("rounded-md bg-secondary motion-safe:animate-pulse", className)} />;
 }
 
 /** Placeholder rows the same height as a real list, so the page does not jump. */
@@ -41,9 +60,14 @@ export function SkeletonRows({ rows }: { rows: number }) {
   return (
     <div className="divide-y">
       {Array.from({ length: rows }, (_, index) => (
-        <div key={index} className="flex items-center gap-4 px-4 py-3.5">
-          <Skeleton className="h-4 w-1/4" />
-          <Skeleton className="h-4 w-1/2" />
+        <div key={index} className="flex items-center gap-4 px-5 py-3.5">
+          <Skeleton className="size-8 shrink-0 rounded-full" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-3.5 w-2/5" />
+            <Skeleton className="h-3 w-1/4" />
+          </div>
+          <Skeleton className="hidden h-3.5 w-1/5 md:block" />
+          <Skeleton className="h-5 w-16 rounded-full" />
         </div>
       ))}
     </div>

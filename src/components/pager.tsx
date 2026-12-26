@@ -7,7 +7,7 @@ export function Pager({ page, pageSize, total, hrefFor }: Props) {
   if (total <= pageSize && page === 1) return null;
   const last = Math.max(1, Math.ceil(total / pageSize));
   return (
-    <nav aria-label="Pages" className="flex items-center justify-between gap-3 border-t px-4 py-2.5">
+    <nav aria-label="Pages" className="flex items-center justify-between gap-3 border-t px-5 py-3">
       <p className="text-xs text-muted-foreground">
         Page {page} of {last}, {total} in total
       </p>

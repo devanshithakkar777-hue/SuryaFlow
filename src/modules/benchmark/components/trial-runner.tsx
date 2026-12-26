@@ -4,10 +4,12 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Section } from "@/components/section";
+import { selectClass } from "@/components/select-field";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 import { DOCUMENT_LABELS, FIELD_LABELS } from "@/modules/document-intelligence/checks";
 import { postForResult } from "@/modules/document-intelligence/components/post";
 import { FIELDS_BY_TYPE, type ExtractableType } from "@/modules/document-intelligence/extraction-contract";
@@ -122,13 +124,13 @@ export function TrialRunner(props: Props) {
         title={assisted ? "This case is done with AI help" : "This case is done by hand"}
         note={`Case ${((slot.sequenceNo - 1) % ROUND_LENGTH) + 1} of ${ROUND_LENGTH}, round ${slot.round}`}
       >
-        <div className="max-w-2xl space-y-4 px-4 py-4">
-          <p>
+        <div className="max-w-2xl space-y-5 p-5">
+          <p className="text-base">
             {assisted
               ? "The AI reads the documents first. Then compare every value with the document, correct what is wrong, and check the marked problems."
               : "Type every value from the documents and mark each problem you find."}
           </p>
-          <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
+          <ul className="list-disc space-y-1.5 rounded-lg bg-muted py-4 pr-4 pl-8 text-muted-foreground marker:text-solar">
             <li>Treat today as {referenceDate}. Type dates as YYYY-MM-DD.</li>
             <li>Leave a value empty if it is not on the document, and mark it as missing. If the document is the wrong kind, leave all its values empty.</li>
             <li>Word order, titles, and the endings bhai and ben do not make a name different.</li>
@@ -141,7 +143,7 @@ export function TrialRunner(props: Props) {
               id="familiarity"
               value={familiarity}
               onChange={(event) => setFamiliarity(event.target.value as typeof familiarity)}
-              className="h-9 rounded-md border border-input bg-card px-2 text-sm"
+              className={cn(selectClass, "w-auto")}
             >
               <option value="">Choose one</option>
               {FAMILIARITY.map((option) => (
@@ -162,8 +164,8 @@ export function TrialRunner(props: Props) {
     const roundDone = slot.sequenceNo % ROUND_LENGTH === 0;
     return (
       <Section id="result" title="Saved" note={`Case ${((slot.sequenceNo - 1) % ROUND_LENGTH) + 1} of ${ROUND_LENGTH}`}>
-        <div className="space-y-4 px-4 py-4">
-          <p>
+        <div className="space-y-4 p-5">
+          <p className="text-base font-medium">
             {assisted
               ? `AI ${seconds(result.aiMs)}, your review ${seconds(result.humanMs)}, together ${seconds(result.aiMs + result.humanMs)}.`
               : `Your time was ${seconds(result.humanMs)}.`}
@@ -191,7 +193,7 @@ export function TrialRunner(props: Props) {
   return (
     <form onSubmit={submit} className="space-y-5">
       <Section id="record" title="Application record">
-        <dl className="flex flex-wrap gap-x-8 gap-y-2 px-4 py-3">
+        <dl className="flex flex-wrap gap-x-10 gap-y-3 px-5 py-4">
           {[
             ["Customer", record.customerName],
             ["Consumer number", record.consumerNumber],
@@ -206,7 +208,7 @@ export function TrialRunner(props: Props) {
         </dl>
       </Section>
       {failedReads.length > 0 && (
-        <p role="alert" className="rounded-md bg-warning-surface px-4 py-3 text-warning">
+        <p role="alert" className="rounded-xl border border-solar/40 bg-warning-surface px-5 py-3 text-warning">
           The AI could not read: {failedReads.map((document) => DOCUMENT_LABELS[document.type as ExtractableType]).join(", ")}. Type those values.
         </p>
       )}
@@ -214,13 +216,13 @@ export function TrialRunner(props: Props) {
         const file = files?.find((candidate) => candidate.type === type);
         return (
           <Section key={type} id={type} title={label} note={file ? undefined : "No file for this document"}>
-            <div className="grid gap-5 p-4 xl:grid-cols-2">
+            <div className="grid gap-6 p-5 xl:grid-cols-2">
               <div>
                 {file &&
                   (file.isPdf ? (
-                    <iframe src={file.url} title={label} className="h-[32rem] w-full rounded-sm border" />
+                    <iframe src={file.url} title={label} className="h-[32rem] w-full rounded-lg border" />
                   ) : (
-                    <img src={file.url} alt={label} className="w-full rounded-sm border" />
+                    <img src={file.url} alt={label} className="w-full rounded-lg border" />
                   ))}
               </div>
               <div className="space-y-4">
@@ -251,13 +253,13 @@ export function TrialRunner(props: Props) {
                       </div>
                     );
                   })}
-                <fieldset className="space-y-1.5">
-                  <legend className="mb-1.5 font-medium">Problems</legend>
+                <fieldset className="rounded-lg bg-muted p-4">
+                  <legend className="float-left mb-2 w-full font-semibold">Problems</legend>
                   {problems.map((problem) => (
-                    <label key={problem.id} className="flex items-start gap-2">
+                    <label key={problem.id} className="clear-both flex cursor-pointer items-start gap-2.5 py-1">
                       <input
                         type="checkbox"
-                        className="mt-1 accent-primary"
+                        className="mt-0.5 size-4 shrink-0 accent-primary"
                         checked={findings.has(problem.id)}
                         onChange={() => setFindings((current) => current.symmetricDifference(new Set([problem.id])))}
                       />

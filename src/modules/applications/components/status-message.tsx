@@ -20,7 +20,7 @@ export function StatusMessage({ draft }: { draft: string }) {
   }
 
   return (
-    <div className="space-y-3 p-4">
+    <div className="space-y-4 p-5">
       <TextareaField
         name="statusMessage"
         label="Message"

@@ -26,6 +26,7 @@ const activityRowSchema = z.object({
 
 export type ActivityItem = {
   key: string;
+  kind: keyof typeof ACTIVITY_VERBS;
   at: string;
   actor: string;
   action: string;
@@ -70,6 +71,7 @@ export async function listActivity({ applicationId, limit }: { applicationId?: s
     return [
       {
         key: `${row.kind}-${row.application_id}-${row.at}-${row.detail}`,
+        kind: row.kind,
         at: row.at,
         actor: nameById.get(row.actor_id) ?? "Former member",
         action: ACTIVITY_VERBS[row.kind],

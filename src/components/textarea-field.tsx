@@ -17,7 +17,7 @@ export function TextareaField({ id, name, label, hint, errors, className, ...tex
         aria-invalid={errors ? true : undefined}
         aria-describedby={described || undefined}
         className={cn(
-          "w-full rounded-md border border-input bg-transparent px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-destructive md:text-sm",
+          "w-full rounded-lg border border-input bg-card px-3 py-2 text-base leading-relaxed transition-[border-color,box-shadow] outline-none hover:border-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25 aria-invalid:border-destructive md:text-sm",
           className,
         )}
         {...textarea}
