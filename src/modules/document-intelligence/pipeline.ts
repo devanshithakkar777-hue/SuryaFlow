@@ -25,7 +25,8 @@ function parseAnswer(text: string) {
 }
 
 /** Turns anything a provider can throw into one of our codes. */
-function classify(error: unknown, signal: AbortSignal): ExtractionError {
+/** Maps any provider failure to a known code. Also used by other AI features. */
+export function classify(error: unknown, signal: AbortSignal): ExtractionError {
   if (error instanceof ExtractionError) return error;
   if (signal.aborted) return new ExtractionError("timeout", { cause: error });
   const { status, body } = (error ?? {}) as { status?: unknown; body?: unknown };
