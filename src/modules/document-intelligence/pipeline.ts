@@ -28,11 +28,11 @@ function parseAnswer(text: string) {
 function classify(error: unknown, signal: AbortSignal): ExtractionError {
   if (error instanceof ExtractionError) return error;
   if (signal.aborted) return new ExtractionError("timeout", { cause: error });
-  const status = (error as { status?: unknown } | null)?.status;
+  const { status, body } = (error ?? {}) as { status?: unknown; body?: unknown };
   if (status === 401 || status === 403) return new ExtractionError("key_rejected", { cause: error });
   if (status === 429) return new ExtractionError("rate_limited", { cause: error });
-  // Gemini reports a malformed key as 400.
-  if (status === 400 && /api key/i.test(String(error))) return new ExtractionError("key_rejected", { cause: error });
+  // Gemini reports an invalid key as 400, and says so only in the response body.
+  if (status === 400 && /API_KEY_INVALID/.test(String(body))) return new ExtractionError("key_rejected", { cause: error });
   if (typeof status === "number" && status >= 400 && status < 500) {
     return new ExtractionError("request_refused", { cause: error });
   }
