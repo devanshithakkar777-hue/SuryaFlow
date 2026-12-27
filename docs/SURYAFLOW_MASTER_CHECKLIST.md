@@ -75,7 +75,7 @@ nothing was checked. Priorities: P0 is needed for the submission, P1 makes the p
 | 3 | The customer page has no planned installation date, technician or list of messages | `(office)/customers/[customerId]` | Staff open several cases to answer one call | P1 | No |
 | 4 | The technician sees whom to contact, but no phone number | `src/app/field` | A blocked technician has to look for the number | P1 | No: the office number is stored, and technicians may read it |
 | 5 | Changes to a customer's contact details are not in the history | Customer history | Nobody sees who changed a number. The change is stored in `audit_log` | P1 | Probably one view |
-| 6 | Demo data has no rejected file, blocked task or saved message | `scripts/demo-data.ts` | Those screens look empty in a demo | P1 | No. Adding it to the practice project needs Devanshi's yes |
+| 6 | **Closed locally in `27e93f3`.** The practice project still has demo data without a rejected file, blocked task or saved message | `scripts/demo-data.ts` | Those screens look empty in a demo there | P1 | No. Adding it to the practice project needs Devanshi's yes |
 | 7 | Settings does not show whether AI is available | `(office)/settings` | The owner finds out only when a reading fails | P2 | No |
 | 8 | The header search finds applications only | Header | A customer without an application seems to be missing | P1 | No |
 | 9 | No backup of the real database, and no way back after `update-20261227.sql` | Real Supabase project | A failed update could not be undone | P0 before that step | No |
@@ -290,7 +290,7 @@ Problem, place, evidence, dependencies and workstream are given once per module 
 | Role-based document access | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
 | File-type and size validation | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | 8 MB; PDF, JPG, PNG, WebP. No virus scan |
 | Application-specific document organisation | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Synthetic demonstration documents | P0 | Hosted verification pending | Test, browser | Pending | Emulated | n/a | Demo data has no rejected file (gap 6) |
+| Synthetic demonstration documents | P0 | Hosted verification pending | Test, browser | Pending | Emulated | n/a | The rejected file is not in the practice project yet (gap 6) |
 
 ### F. AI document intelligence
 
@@ -701,7 +701,7 @@ Problem, place, evidence, dependencies and workstream are given once per module 
 ## Part 2. Quality requirements of the first list
 
 All 1134 items of Devanshi's first checklist of 27 December, in its 28 sections, with the same statuses. Part 1 decides where both
-describe the same feature. Counts: 707 hosted verification pending, 129 fully verified, 116 partially implemented, 113 implemented, 26 deferred, 25 not started, 10 blocked, 8 not applicable.
+describe the same feature. Counts: 710 hosted verification pending, 129 fully verified, 116 partially implemented, 113 implemented, 26 deferred, 22 not started, 10 blocked, 8 not applicable.
 In sections 3 and 20 everything is marked against the screens before the redesign.
 
 ### Section 1. Core architecture and engineering foundation
@@ -1241,12 +1241,11 @@ Where: `docs/smoke-test.md`. Open: Needs Devanshi.
 
 ### Section 23. Synthetic demo environment
 
-Where: `scripts/demo-data.ts`, `seed-documents.ts`. Evidence: Both seeds pass on an empty database; 14 demo cases and two document cases.
+Where: `scripts/demo-data.ts`, `seed-documents.ts`. Evidence: Both seeds pass on an empty database; 16 demo cases and two document cases. At `27e93f3` a repeated seed added only what was missing, by the integration thread.
 
-- **Hosted verification pending:** Realistic synthetic customer records; Realistic application pipeline; Applications at different stages; Missing-document examples; Verified-document examples; Stalled-application examples; Upcoming-deadline examples; Overdue-task examples; Upcoming-field-visit examples; Demo records remain internally consistent; Synthetic data clearly labelled; No real customer personal information; Demo reset or reseeding instructions documented; Demo accounts documented; Existing demo account password behaviour documented.
+- **Hosted verification pending:** Realistic synthetic customer records; Realistic application pipeline; Applications at different stages; Missing-document examples; Verified-document examples; Rejected-document examples; Blocked-field-task examples; Communication-history examples; Stalled-application examples; Upcoming-deadline examples; Overdue-task examples; Upcoming-field-visit examples; Demo records remain internally consistent; Synthetic data clearly labelled; No real customer personal information; Demo reset or reseeding instructions documented; Demo accounts documented; Existing demo account password behaviour documented.
 - **Implemented:** Demo environment remains stable for live evaluation (Practice app only. Rehearsal there is open).
 - **Partially implemented:** Professional synthetic organization identity ("Demo Solar Installer (synthetic)"); Operational analytics supported by demo records (Few records per stage, so several times stay hidden below five); AI evaluation supported by actual benchmark results (The timed rows are only in the real project).
-- **Not started:** Rejected-document examples (No rejected file in the demo data); Blocked-field-task examples (None in the demo data. The demo script blocks one live); Communication-history examples (No saved message in the demo data. The demo script writes one).
 
 ### Section 24. Product documentation
 
@@ -1348,7 +1347,7 @@ Where: Sections above. Evidence: Local checks.
 
 Where: Sections above. Open: Marked against the screens before the redesign.
 
-- **Partially implemented:** Premium, cohesive visual identity; Professional information architecture; Excellent dashboard hierarchy; Unified customer workspace; Refined application management; Flagship document intelligence experience; Intelligent monitoring experience; Professional communication workspace; Contextual AI assistant; Meaningful analytics; Mobile-first field operations; Consistent loading, error and empty states; Accessible interactions; Commercially credible demo environment (Three examples are missing, see section 23); Clear technical documentation.
+- **Partially implemented:** Premium, cohesive visual identity; Professional information architecture; Excellent dashboard hierarchy; Unified customer workspace; Refined application management; Flagship document intelligence experience; Intelligent monitoring experience; Professional communication workspace; Contextual AI assistant; Meaningful analytics; Mobile-first field operations; Consistent loading, error and empty states; Accessible interactions; Commercially credible demo environment (The new examples are not in the practice project yet); Clear technical documentation.
 - **Not started:** Confident live walkthrough readiness (Devanshi has not practised).
 
 #### Honesty gates
