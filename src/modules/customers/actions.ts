@@ -6,7 +6,7 @@ import { failedForm } from "@/lib/db-error";
 import { formText, invalidForm, type FormState } from "@/lib/form-state";
 import { createClient } from "@/lib/supabase/server";
 import { recheckDocuments } from "@/modules/document-intelligence/recheck";
-import { customerSchema, type CustomerInput } from "./schemas";
+import { consentSchema, customerNoteSchema, customerSchema, type CustomerInput } from "./schemas";
 import { findPossibleDuplicates, type PossibleDuplicate } from "./workspace";
 
 export type CustomerFormState = FormState & { duplicates?: PossibleDuplicate[] };
@@ -52,6 +52,41 @@ export async function saveCustomer(_previous: CustomerFormState, form: FormData)
   revalidatePath("/", "layout");
   if (!customerId) redirect(`/customers/${id}`);
   return { status: "success", message: "Saved." };
+}
+
+export async function addCustomerNote(_previous: FormState, form: FormData): Promise<FormState> {
+  const values = formText(form, ["body"]);
+  const input = customerNoteSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) return invalidForm(input.error, values);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("add_customer_note", {
+    p_id: input.data.noteId,
+    p_customer_id: input.data.customerId,
+    p_body: input.data.body,
+  });
+  if (error) return failedForm("Add customer note", error, values);
+  revalidatePath(`/customers/${input.data.customerId}`);
+  return { status: "success", message: "Note added." };
+}
+
+export async function recordConsent(_previous: FormState, form: FormData): Promise<FormState> {
+  const values = formText(form, ["purpose", "decision", "method", "decidedOn", "note"]);
+  const input = consentSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) return invalidForm(input.error, values);
+  const { customerId, consentId, purpose, decision, method, decidedOn, note } = input.data;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("record_customer_consent", {
+    p_id: consentId,
+    p_customer_id: customerId,
+    p_purpose: purpose,
+    p_decision: decision,
+    p_decided_on: decidedOn,
+    p_method: method,
+    p_note: note || undefined,
+  });
+  if (error) return failedForm("Record consent", error, values);
+  revalidatePath(`/customers/${customerId}`);
+  return { status: "success", message: "Recorded." };
 }
 
 /** For a saved customer only what this edit changes is compared, so a shared number is asked about once. */

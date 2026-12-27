@@ -2,7 +2,7 @@
  * Measures the copilot on synthetic questions and cases. It reads no database and no document benchmark.
  *
  *   npm run eval:copilot -- rules          without a key: fixed phrases and facts, a few seconds
- *   npm run eval:copilot                   everything, with real Gemini calls, about 6 minutes
+ *   npm run eval:copilot                   everything, with real Gemini calls, about 9 minutes
  *   npm run eval:copilot -- score <file>   after a person marks each shown sentence "supported": true or false
  *
  * Calls are spaced out to stay under free-tier limits, which is most of the running time and is not
@@ -25,6 +25,7 @@ const ratio = (part: number, whole: number) =>
 
 const isRight = (question: LabelledQuestion, answer: Understood | null) =>
   answer?.intent === question.intent &&
+  (question.mine === undefined || answer.mine === question.mine) &&
   // Nobody is looked up for a declined question, so its subject does not matter.
   (question.intent === "unsupported" || answer.subject.toLowerCase().replace(/'s$/, "") === (question.subject ?? "").toLowerCase());
 

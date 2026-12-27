@@ -17,7 +17,7 @@ export type DemoTask = {
   assignee: "coordinator" | "office_admin" | "field";
   dueInDays: number;
   doneDaysAgo?: number;
-  category?: "site_visit" | "inspection";
+  category?: "site_visit" | "installation" | "inspection";
   visit?: { inDays: number; from: string; to: string };
   /** The name of one of the example checklists. */
   checklist?: "Installation" | "Inspection visit";
@@ -128,7 +128,7 @@ export const DEMO_APPLICATIONS: DemoApplication[] = [
         instructions: "Full roof and meter board, with location turned on.",
       },
       {
-        title: "Install structure and panels", assignee: "field", dueInDays: 3,
+        title: "Install structure and panels", assignee: "field", dueInDays: 3, category: "installation",
         instructions: "3.24 kWp. Terrace access from the rear staircase.",
       },
       {
@@ -271,7 +271,7 @@ export const DEMO_APPLICATIONS: DemoApplication[] = [
     ],
     tasks: [
       {
-        title: "Install structure and panels", assignee: "field", dueInDays: 1, category: "site_visit",
+        title: "Install structure and panels", assignee: "field", dueInDays: 1, category: "installation",
         instructions: "4.32 kWp. Call the customer before leaving.",
         blocked: { why: "customer_away", note: "Terrace door is locked. The customer is back on Tuesday." },
       },
