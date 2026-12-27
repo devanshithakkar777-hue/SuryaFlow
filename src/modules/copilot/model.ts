@@ -15,7 +15,9 @@ export interface TextModel {
 /** Sends one request and returns parsed JSON of unknown shape. */
 export type AskModel = (instruction: string, input: string, schema: Record<string, unknown>) => Promise<unknown>;
 
-export type ModelFailure = ExtractionErrorCode | "failed_check";
+/** Why the AI must not be called for a question at all. */
+export type AiPause = "daily_limit" | "not_counted";
+export type ModelFailure = ExtractionErrorCode | "failed_check" | AiPause;
 
 /** Why there is no summary. The facts below it are complete either way. */
 export const NO_SUMMARY: Record<ModelFailure, string> = {
@@ -27,5 +29,7 @@ export const NO_SUMMARY: Record<ModelFailure, string> = {
   request_refused: "The AI service did not accept the request.",
   invalid_output: "The AI service returned an unusable summary.",
   internal: "The AI summary could not be made.",
+  daily_limit: "Your company has used up today's AI limit.",
+  not_counted: "AI is not available right now.",
   failed_check: "The AI summary did not match the records, so it is not shown.",
 };
