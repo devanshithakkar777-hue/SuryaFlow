@@ -803,6 +803,50 @@ isOneToOne: false
       referencedColumns: ["org_id","application_id","id"]
     }
                   ]
+                },"notifications": {
+                  Row: {
+                    "application_id": string,"created_at": string,"event_key": string,"id": number,"kind": string,"org_id": string,"read_at": string | null,"recipient_id": string,"task_id": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "application_id": string,"created_at"?: string,"event_key": string,"id"?: never,"kind": string,"org_id": string,"read_at"?: string | null,"recipient_id": string,"task_id": string,"title": string
+                  }
+                  Update: {
+                    "application_id"?: string,"created_at"?: string,"event_key"?: string,"id"?: never,"kind"?: string,"org_id"?: string,"read_at"?: string | null,"recipient_id"?: string,"task_id"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_org_id_application_id_task_id_fkey"
+      columns: ["org_id","application_id","task_id"]
+isOneToOne: false
+      referencedRelation: "metric_tasks"
+      referencedColumns: ["org_id","application_id","id"]
+    },{
+      foreignKeyName: "notifications_org_id_application_id_task_id_fkey"
+      columns: ["org_id","application_id","task_id"]
+isOneToOne: false
+      referencedRelation: "task_list"
+      referencedColumns: ["org_id","application_id","id"]
+    },{
+      foreignKeyName: "notifications_org_id_application_id_task_id_fkey"
+      columns: ["org_id","application_id","task_id"]
+isOneToOne: false
+      referencedRelation: "tasks"
+      referencedColumns: ["org_id","application_id","id"]
+    },{
+      foreignKeyName: "notifications_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_org_id_recipient_id_fkey"
+      columns: ["org_id","recipient_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["org_id","id"]
+    }
+                  ]
                 },"organisations": {
                   Row: {
                     "contact_phone": string | null,"created_at": string,"document_grace_days": number,"external_wait_threshold_days": number,"id": string,"inactivity_threshold_days": number,"is_demo": boolean,"name": string,"official_warning_days": number
@@ -1822,6 +1866,9 @@ isOneToOne: false
                            },
 "management_analytics":
 { Args: { "p_from": string,"p_person"?: string,"p_status"?: Database["public"]['Enums']["application_status"],"p_to": string,"p_utility"?: string }; Returns: Json
+                           },
+"mark_notifications_read":
+{ Args: { "p_id"?: number }; Returns: undefined
                            },
 "my_finished_sites":
 { Args: Record<PropertyKey, never>; Returns: {
