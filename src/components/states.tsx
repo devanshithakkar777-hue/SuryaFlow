@@ -12,7 +12,7 @@ type EmptyProps = {
 export function EmptyState({ title, children, icon: Icon = Inbox, action }: EmptyProps) {
   return (
     <div className="flex flex-col items-center px-6 py-12 text-center">
-      <span className="mb-4 flex size-11 items-center justify-center rounded-xl border bg-muted text-muted-foreground">
+      <span className="mb-4 flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground">
         <Icon className="size-5" aria-hidden />
       </span>
       <p className="font-medium">{title}</p>

@@ -1,6 +1,6 @@
 import { isUnfinished, type TaskStatus } from "@/modules/tasks/labels";
 
-type Work = { status: TaskStatus; due_on: string | null };
+type Work = { status: TaskStatus; due_on: string | null; visit_on: string | null };
 
 const SECTIONS = [
   { key: "overdue", title: "Overdue" },
@@ -11,11 +11,13 @@ const SECTIONS = [
 ] as const;
 export type SectionKey = (typeof SECTIONS)[number]["key"];
 
-function sectionOf({ status, due_on: dueOn }: Work, today: string): SectionKey {
+function sectionOf({ status, due_on: dueOn, visit_on: visitOn }: Work, today: string): SectionKey {
   if (dueOn && dueOn < today) return "overdue";
   if (status === "blocked") return "blocked";
-  if (!dueOn) return "undated";
-  return dueOn === today ? "today" : "upcoming";
+  // The planned visit says when to go; without one, the due date does. A missed visit is for today.
+  const planned = visitOn ?? dueOn;
+  if (!planned) return "undated";
+  return planned <= today ? "today" : "upcoming";
 }
 
 /**

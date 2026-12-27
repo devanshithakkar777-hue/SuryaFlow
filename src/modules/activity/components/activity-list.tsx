@@ -33,6 +33,9 @@ const ICONS = {
   task_noted: { icon: PencilLine, tone: PLAIN },
   task_reopened: { icon: Undo2, tone: PLAIN },
   task_cancelled: { icon: Ban, tone: PLAIN },
+  task_assigned: { icon: PencilLine, tone: PLAIN },
+  task_rescheduled: { icon: PencilLine, tone: PLAIN },
+  task_accepted: { icon: CircleCheck, tone: "bg-success-surface text-success" },
   status_changed: { icon: RefreshCw, tone: "bg-warning-surface text-warning" },
   details_updated: { icon: PencilLine, tone: PLAIN },
 } as const;

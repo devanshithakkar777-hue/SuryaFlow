@@ -1,5 +1,5 @@
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FieldError, FieldLabel } from "@/components/field-parts";
 
 type Props = React.ComponentProps<typeof Input> & {
   /** Set when the same field appears in two forms on one page. Defaults to the name. */
@@ -11,15 +11,18 @@ type Props = React.ComponentProps<typeof Input> & {
 };
 
 /** Labelled input with its hint and error linked for screen readers. */
-export function FormField({ id, name, label, hint, errors, ...input }: Props) {
+export function FormField({ id, name, label, hint, errors, required, ...input }: Props) {
   const fieldId = id ?? name;
   const described = [hint && `${fieldId}-hint`, errors && `${fieldId}-error`].filter(Boolean).join(" ");
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={fieldId}>{label}</Label>
+      <FieldLabel htmlFor={fieldId} required={required}>
+        {label}
+      </FieldLabel>
       <Input
         id={fieldId}
         name={name}
+        aria-required={required}
         aria-invalid={errors ? true : undefined}
         aria-describedby={described || undefined}
         {...input}
@@ -29,11 +32,7 @@ export function FormField({ id, name, label, hint, errors, ...input }: Props) {
           {hint}
         </p>
       )}
-      {errors && (
-        <p id={`${fieldId}-error`} className="text-xs text-destructive">
-          {errors[0]}
-        </p>
-      )}
+      {errors && <FieldError id={`${fieldId}-error`}>{errors[0]}</FieldError>}
     </div>
   );
 }

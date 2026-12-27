@@ -1,9 +1,11 @@
 import { ListTodo } from "lucide-react";
+import Link from "next/link";
 import { Disclosure } from "@/components/disclosure";
 import { Section } from "@/components/section";
 import { EmptyState } from "@/components/states";
 import { formatDate } from "@/lib/format";
 import { isUnfinished, type TaskStatus } from "../labels";
+import { listChecklists } from "../queries";
 import { DueDate } from "./due-date";
 import { TaskBadge } from "./task-badge";
 import { TaskForm } from "./task-form";
@@ -33,7 +35,8 @@ type Props = {
 };
 
 /** The tasks of one application, unfinished first. */
-export function TaskSection({ applicationId, tasks, people, nameById, canChange, today }: Props) {
+export async function TaskSection({ applicationId, tasks, people, nameById, canChange, today }: Props) {
+  const checklists = canChange ? (await listChecklists()).filter((checklist) => checklist.is_active) : [];
   const sorted = [...tasks].sort((a, b) => Number(isUnfinished(b.status)) - Number(isUnfinished(a.status)));
   return (
     <Section id="tasks" title="Tasks">
@@ -47,7 +50,9 @@ export function TaskSection({ applicationId, tasks, people, nameById, canChange,
           <li key={task.id}>
             <div className="space-y-1.5 px-5 pt-4 pb-2">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <p className="font-medium">{task.title}</p>
+                <Link href={`/tasks/${task.id}`} className="link font-medium">
+                  {task.title}
+                </Link>
                 <TaskBadge status={task.status} />
               </div>
               {task.instructions && <p>{task.instructions}</p>}
@@ -70,18 +75,17 @@ export function TaskSection({ applicationId, tasks, people, nameById, canChange,
                 <TaskStatusForm key={task.status} taskId={task.id} status={task.status} isOffice />
               </Disclosure>
             )}
-            {canChange && isUnfinished(task.status) && (
-              <Disclosure label="Change task or person">
-                <TaskForm applicationId={applicationId} people={people} task={task} />
-              </Disclosure>
-            )}
           </li>
         ))}
       </ul>
       {canChange && (
         <div className="border-t">
           <Disclosure label="Add a task">
-            <TaskForm applicationId={applicationId} people={people} />
+            <TaskForm
+              applicationId={applicationId}
+              people={people}
+              checklists={checklists.map((checklist) => ({ value: checklist.id, label: checklist.name }))}
+            />
           </Disclosure>
         </div>
       )}
