@@ -44,6 +44,12 @@ describe("assessment", () => {
   });
 });
 
+it("keeps short names in capitals inside an action", () => {
+  const action = (detail: string) => assess(reason({ kind: "missing_document", detail })).nextAction?.label;
+  expect(action("DCR certificate")).toBe("Request the DCR certificate");
+  expect(action("Bank proof")).toBe("Request the bank proof");
+});
+
 describe("built explanation", () => {
   it("counts a document with two problems once", () => {
     const problem = (key: string) =>

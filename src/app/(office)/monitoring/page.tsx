@@ -1,6 +1,7 @@
 import { CircleCheckBig, SearchX } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { FilterToolbar } from "@/components/filter-toolbar";
 import { LinkTabs } from "@/components/link-tabs";
@@ -55,10 +56,12 @@ export default async function MonitoringPage({ searchParams }: { searchParams: S
     listStageOptions(),
     listPeopleOptions(),
   ]);
+  // A page past the end must not read as "nothing needs attention".
+  const query = { view: filters.view, reason: filters.reason, person: filters.responsibleId, stage: filters.stage };
+  if (cases.length === 0 && filters.page > 1) redirect(listHref("/monitoring", query));
   const now = new Date();
   const dates = { today: todayInIndia(now), earliest: todayInIndia(new Date(+now + DAY)), latest: todayInIndia(new Date(+now + 14 * DAY)) };
   const filtered = Boolean(filters.reason || filters.responsibleId || filters.stage);
-  const query = { view: filters.view, reason: filters.reason, person: filters.responsibleId, stage: filters.stage };
   const tab = (view: MonitoringFilters["view"], label: string) => ({
     href: listHref("/monitoring", { ...query, view }),
     label,

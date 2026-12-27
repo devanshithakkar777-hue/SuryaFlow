@@ -127,6 +127,9 @@ const dayInIndia = (value: string) =>
   value.length === 10 ? value : new Intl.DateTimeFormat("en-CA", { timeZone: CLOCK }).format(new Date(value));
 
 /** Whole calendar days in India from one date or timestamp to a later date. */
+/** Lower-case start for use inside a sentence. Short names such as DCR keep their capitals. */
+const inSentence = (name: string) => (/^[A-Z]{2}/.test(name) ? name : name.charAt(0).toLowerCase() + name.slice(1));
+
 export function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(dayInIndia(to)) - Date.parse(dayInIndia(from))) / 86_400_000);
 }
@@ -194,7 +197,7 @@ function describe(reason: Reason, { applicationId, today }: CaseContext): Wordin
       return {
         label: "Rejected, not replaced",
         text: `${detail}${quoted}`,
-        action: action("request_replacement", `Ask for a new ${detail.toLowerCase()}`, `${page}/documents`, `Get a replacement: ${detail}`),
+        action: action("request_replacement", `Ask for a new ${inSentence(detail)}`, `${page}/documents`, `Get a replacement: ${detail}`),
       };
     case "overdue_task":
       return {
@@ -236,13 +239,13 @@ function describe(reason: Reason, { applicationId, today }: CaseContext): Wordin
       return {
         label: "Document missing",
         text: detail,
-        action: action("request_document", `Request the ${detail.toLowerCase()}`, `${page}/documents`, `Collect: ${detail}`),
+        action: action("request_document", `Request the ${inSentence(detail)}`, `${page}/documents`, `Collect: ${detail}`),
       };
     case "unverified_document":
       return {
         label: "Waiting for review",
         text: `${detail}${waited ? `, ${waited}` : ""}`,
-        action: action("review_document", `Review the ${detail.toLowerCase()}`, documentPage, `Review: ${detail}`),
+        action: action("review_document", `Review the ${inSentence(detail)}`, documentPage, `Review: ${detail}`),
       };
   }
 }
