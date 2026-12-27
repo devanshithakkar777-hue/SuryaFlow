@@ -45,3 +45,6 @@ next-env.d.ts
 # supabase
 supabase/.temp
 supabase/.branches
+
+# pictures and result lists of scripts/hosted-check.ts
+hosted-check-results/
