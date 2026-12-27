@@ -46,6 +46,18 @@ Use the demo accounts from [setup.md](setup.md) and synthetic data only. `npm ru
 - [ ] Mark a task as **Blocked** with a reason. An office page shows the alert within about 10 seconds.
 - [ ] Nothing scrolls sideways.
 
+## Release 2 only
+
+Some words differ from release 1. A technician chooses **Start work**, then **Finish and send to office**, or
+**I cannot do this now** for a blocked task.
+
+- [ ] Owner: **Analytics** opens. A coordinator does not get the page.
+- [ ] Owner: change a monitoring limit in **Settings**. The monitoring page uses it.
+- [ ] Coordinator: finished field work waits for a check. **Accept work** and **Send back** both work. Accepting is **A**
+- [ ] Coordinator: write a customer message. It cannot be saved until you confirm that you checked it. **A**
+- [ ] Coordinator: rejecting a document creates one task for a new file. Uploading the file closes it.
+- [ ] Technician: a new task appears under updates. Another technician does not see it.
+
 ## One case from start to finish
 
 Write down the result of each step. Use an invented name and number.

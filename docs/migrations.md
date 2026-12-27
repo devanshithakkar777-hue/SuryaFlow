@@ -12,6 +12,9 @@ joined for the Supabase SQL editor. Nothing in this release deletes rows, column
 | `update-20261226000008.sql` | 000008 | Application list and workspace |
 | `update-20261226001000.sql` | 001000 | Document reading, review and evaluation |
 | `update-20261226001500.sql` | 001500 | Blocked-task alert, stricter document, stage and closing rules |
+| `update-20261227.sql` | 20261227001000 to 130000, ten files | Release 2 only: document list, AI history, application workspace, monitoring, field work, automatic tasks, customer messages, notifications, case rules, analytics |
+
+Release 1 ends at `update-20261226001500.sql`. Do not run `update-20261227.sql` with the release 1 app.
 
 ## New hosted database
 
@@ -22,19 +25,21 @@ joined for the Supabase SQL editor. Nothing in this release deletes rows, column
 If you use the Supabase CLI instead: `npx supabase link --project-ref <ref>`, then `npx supabase db push`. The SQL files
 record what they applied, so you can switch to the CLI later.
 
-## Updating an existing database to this release
+## Updating an existing database
 
-Only `update-20261226001500.sql` is new.
+Release 1 adds `update-20261226001500.sql`. Release 2 needs that file first, then `update-20261227.sql`. Each file runs
+as one transaction: if anything fails, nothing is changed.
 
 1. **Wait until all 12 timed benchmark cases are saved.**
 2. Make a backup. The free Supabase plan has no automatic ones. With the connection string from **Connect**:
    `npx supabase db dump --db-url "<connection string>" --data-only -f backup.sql`. The file holds business data, so
    keep it out of the repository. It does not include the uploaded files themselves. This command was not tested on the hosted project.
-3. **Start the new version of the app first.** Until step 4, its pages show the name of the missing file. This is expected.
-4. Run `update-20261226001500.sql` once in the SQL editor.
+3. **Start the new version of the app first.** Until step 4, its pages name the missing files. This is expected.
+4. Run `update-20261226001500.sql` once in the SQL editor. For release 2, then run `update-20261227.sql` once.
 5. Run `verify.sql`, then open the overview.
 
-The order matters. The old app does not know the new attention reasons, so its overview fails once the SQL has run.
+The order matters. The app that is on `main` today does not know the new attention reasons, so its overview fails once the
+SQL has run.
 
 ## Going back
 

@@ -25,5 +25,5 @@ select 'PM Surya Ghar version 1 is published', count(*) = 15, count(*) || ' of 1
 from public.scheme_stages s join public.scheme_versions v on v.id = s.scheme_version_id
 where v.scheme_code = 'PMSG' and v.version = 1 and v.is_published
 union all
-select 'Audit triggers are attached', count(*) = 10, count(*) || ' of 10'
+select 'Audit triggers are attached', count(*) >= 10, count(*) || ', at least 10'
 from pg_trigger where tgname = 'audit' and not tgisinternal;

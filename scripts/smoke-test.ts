@@ -120,6 +120,7 @@ async function upload(applicationId: string, type: string, note: string) {
 }
 
 let applicationId = "";
+let taskPath = "";
 
 const STEPS: [name: string, run: () => Promise<void>][] = [
   ["A signed-out visitor only sees the sign-in page", async () => {
@@ -170,7 +171,7 @@ const STEPS: [name: string, run: () => Promise<void>][] = [
         await row.getByText("Corrected", { exact: true }).waitFor();
       }
       await page.getByRole("button", { name: "Mark as verified" }).click();
-      await page.getByText(/^Verified on/).waitFor();
+      await page.getByText(/^Verified by Demo Office Admin on/).waitFor();
     }
   }],
   ["Office admin records the internal stage but is not offered the official one", async () => {
@@ -203,7 +204,7 @@ const STEPS: [name: string, run: () => Promise<void>][] = [
     await open("Add a task");
     await page.getByLabel("What needs doing").last().fill(TASK);
     await page.getByLabel("Assigned to").last().selectOption({ label: "Demo Technician" });
-    await page.getByLabel("Due date").last().fill(today);
+    await page.getByLabel("Finish by").last().fill(today);
     await page.getByRole("button", { name: "Add task" }).click();
     await page.getByText("Task added.").waitFor();
   }],
@@ -215,33 +216,50 @@ const STEPS: [name: string, run: () => Promise<void>][] = [
     }
     const blocked = await page.request.get(`${APP}/api/benchmark/results`);
     expect(blocked.status() === 403, "the results download to be closed to a technician");
-    await page.getByRole("link", { name: TASK }).click();
+    const task = page.getByRole("link", { name: TASK });
+    taskPath = (await task.getAttribute("href"))!.replace("/field/", "/");
+    await task.click();
     await page.getByText(CUSTOMER).waitFor();
+    await page.getByRole("button", { name: "Start work" }).click();
+    await page.getByRole("button", { name: "Finish and send to office" }).waitFor();
     await page.locator("select[name=documentType]").selectOption("site_photo_before");
     await page.locator("input[type=file]").setInputFiles({ name: "roof.png", mimeType: "image/png", buffer: png() });
     await page.getByRole("button", { name: "Upload" }).click();
     await page.getByText("Uploaded.", { exact: true }).waitFor();
-    await page.getByLabel("Update", { exact: true }).selectOption("done");
-    await page.getByLabel("Note", { exact: true }).fill(`Roof is clear ${unique}`);
-    await page.getByRole("button", { name: "Save update" }).click();
-    await page.waitForURL(`${APP}/field`);
-    await page.getByText(`Roof is clear ${unique}`).waitFor();
+    await page.getByLabel("What you did and saw").fill(`Roof is clear ${unique}`);
+    await page.getByRole("button", { name: "Finish and send to office" }).click();
+    await page.getByText("Finished and sent to the office").waitFor();
+    await page.getByText(`Roof is clear ${unique}`).first().waitFor();
   }],
-  ["Owner sees who did what, and a customer update made from recorded facts", async () => {
+  ["Coordinator checks the finished work and accepts it", async () => {
+    await signIn("coordinator", "/overview");
+    await page.goto(APP + taskPath);
+    await page.getByText(`Roof is clear ${unique}`).first().waitFor();
+    await page.getByRole("button", { name: "Accept" }).click();
+    await page.getByRole("button", { name: "Accept" }).waitFor({ state: "detached" });
+  }],
+  ["Owner sees who did what, and saves a customer message made from recorded facts", async () => {
     await signIn("owner", "/overview");
     await page.goto(`${APP}/applications/${applicationId}`);
     const history = section("History");
     for (const text of ["Demo Office Admin", "Demo Coordinator", "Demo Technician"]) {
       await history.getByText(text).first().waitFor();
     }
-    const message = await page.getByLabel("Message").inputValue();
+    await section("Messages to the customer").getByRole("link", { name: "Write a message" }).click();
+    const message = await page.getByRole("textbox", { name: "Message" }).inputValue();
     expect(message.includes(CUSTOMER.split(" ")[0]), "the update to address the customer");
     expect(!/guarantee|will be approved|will receive/i.test(message), "no promise in the update");
+    await page.getByRole("button", { name: "Save as reviewed" }).click();
+    await page.getByText("Confirm that you have checked the message").waitFor();
+    await page.getByLabel("I have read this message and it matches the record.").check();
+    await page.getByRole("button", { name: "Save as reviewed" }).click();
+    await page.getByRole("button", { name: "Copy message" }).waitFor();
     await page.goto(`${APP}/settings/team`);
     await page.getByText("Demo Technician").first().waitFor();
   }],
   ["Signing out ends the session", async () => {
-    await page.getByRole("button", { name: "Sign out" }).first().click();
+    await page.getByRole("button", { name: /^Account: / }).first().click();
+    await page.getByRole("menuitem", { name: "Sign out" }).click();
     await page.waitForURL(`${APP}/login`);
     await page.goto(`${APP}/overview`);
     expect(page.url() === `${APP}/login`, "the overview to be closed after signing out");
