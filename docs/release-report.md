@@ -17,14 +17,15 @@ with real Gemini.
 
 | Check | Commit | Result |
 | --- | --- | --- |
-| Type check, lint, tests, build: `npm run check` | `662a3e6` | Pass, 380 of 380 tests |
-| Browser journey in all four roles: `npm run test:smoke` | `b3f11d0` | 11 of 11 steps pass, without a Gemini key |
-| 16-step walkthrough in a browser, stand-in for Gemini | `662a3e6` | Pass |
+| Type check, lint, tests, build: `npm run check` | `9056185` | Pass, 381 of 381 tests |
+| Browser journey in all four roles: `npm run test:smoke` | `9056185` | 11 of 11 steps pass, without a Gemini key |
+| 16-step walkthrough in a browser, stand-in for Gemini | `9056185` | Pass |
 | All SQL files in order on an empty database, then `verify.sql` and both seeds | `b3f11d0` | Pass, 6 of 6 rows |
 | Both update files on a database with demo data and made-up timed cases | `662a3e6` | Pass, no record lost |
 | Access to every table, view and function: other company, technician, signed out | `662a3e6` | No leak found |
 | Known vulnerabilities: `npm audit` | `e44e236` | 0 |
-| **Full repeat on the final commit** | | **Open** |
+
+Only documents changed after `9056185`. If any code changes, these checks are repeated.
 
 The accessibility scan and the speed test with 1,000 applications were run on the first version only, before the new
 screens. They have not been repeated.

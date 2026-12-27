@@ -27,6 +27,8 @@ Checked on 27 December 2026 against the full version. Security risks are in [sec
   it, so a customer name in it is sent too. Names from the records are not sent for these answers.
 - Google may use free-tier content to improve its products, so use only synthetic documents and names. Real customers
   need a paid plan and a privacy review.
+- Choosing **Read with AI** in the instant an automatic reading ends reads the document twice. The second reading
+  replaces the first on screen, and both stay in the AI history.
 - There is no limit on document readings. Questions and case summaries have a limit per person, which a restart clears.
 
 ## Product

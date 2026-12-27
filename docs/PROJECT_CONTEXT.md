@@ -1,7 +1,7 @@
 # Project context
 
 Read this first, then `docs/parallel-contract.md`. Edited only by the coordination thread; send checkpoints there.
-Updated 27 December 2026, 11:50 IST.
+Updated 27 December 2026, 11:55 IST.
 
 ## Product
 SuryaFlow is an operations platform for small rooftop solar installers in Gujarat, used by owners, coordinators, office staff and field technicians. PM Surya Ghar is its first scheme. It is not a government portal: official statuses are typed in by staff, with evidence. It is an assessment for Novixa Labs, due 27 December, 28 December at the latest. Synthetic data only.
@@ -32,10 +32,10 @@ Branch `claude/project-thread-9zs1nq`, never `main` (`83ffc4d`).
 | Notifications and action centre, in the app only | `modules/notifications` | working |
 | Security fixes: file paths, cookies, headers, safe logs | `src/proxy.ts`, `src/lib` | working |
 | Document list, evaluation page, AI history | `modules/{document-intelligence,benchmark,ai-history}` | working |
-| Submission documents | `docs/engineering-note.md` and related files | describe release 1 |
+| Submission documents | `docs/engineering-note.md` and related files | describe the full version |
 | Application workspace: list, readiness, status history, internal notes, full case timeline | `modules/applications` | working |
 
-Checked on 27 December, locally: 380 tests, including access by role and company, type check, lint, build, the 16-step browser walkthrough with a stand-in for Gemini, `npm run test:smoke`, and the SQL update (twelve migrations) on a database with demo data.
+Checked on 27 December, locally: 381 tests, including access by role and company, type check, lint, build, the 16-step browser walkthrough with a stand-in for Gemini, `npm run test:smoke`, and the SQL update (twelve migrations) on a database with demo data.
 
 Every planned part of the full version is on it.
 
@@ -57,6 +57,6 @@ Only after the timed results are saved, a backup and an approval: start the new 
 `npx supabase start`, `npx supabase db reset`, then `npm run check`. In cloud containers, set `SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io`.
 
 ## Next
-1. Correct the documents for the full version.
+1. Finish the copilot check with real Gemini.
 2. Rehearse on a second Supabase project and Render, with real Gemini and a real phone.
 3. Ask Devanshi for the merge, the hosted SQL and the deployment, each separately.
