@@ -64,3 +64,22 @@ export function describeReasons(reasons: AttentionReason[], today: string): Reas
   }
   return lines;
 }
+
+export type Priority = "urgent" | "high" | "normal";
+type Guidance = { priority: Priority; nextStep: string };
+
+const GUIDANCE: Record<AttentionReason["kind"], Guidance> = {
+  official_deadline: { priority: "urgent", nextStep: "Complete the stage, or record it if it is done" },
+  document_conflict: { priority: "urgent", nextStep: "Correct the application or reopen the document" },
+  blocked_task: { priority: "urgent", nextStep: "Resolve what is blocking the task" },
+  overdue_task: { priority: "urgent", nextStep: "Finish the task or change its date" },
+  internal_target: { priority: "high", nextStep: "Follow up on the stage" },
+  inactive: { priority: "high", nextStep: "Follow up, then record what happened" },
+  missing_document: { priority: "normal", nextStep: "Ask the customer for the document" },
+  unverified_document: { priority: "normal", nextStep: "Review the document" },
+};
+
+/** Fixed advice for the most urgent reason. The database lists the reasons in that order. */
+export function guidanceFor(reasons: AttentionReason[]): Guidance {
+  return GUIDANCE[reasons[0].kind];
+}

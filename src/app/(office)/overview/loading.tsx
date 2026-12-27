@@ -7,6 +7,7 @@ export default function OverviewLoading() {
     <div aria-busy="true">
       <PageHeader title="Overview" description="Loading…" />
       <div className="space-y-6">
+        <Skeleton className="h-8 w-52" />
         <MetricStrip>
           {["a", "b", "c", "d"].map((key) => (
             <div key={key} className="space-y-3 bg-card px-5 py-4">

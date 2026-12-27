@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { EmptyState } from "@/components/states";
+import { listHref } from "@/lib/search-params";
 import { cn } from "@/lib/utils";
 import type { PipelineStage } from "../queries";
 
-/** How many live applications wait at each stage. Each row opens that part of the list. */
-export function Pipeline({ stages }: { stages: PipelineStage[] }) {
+/** How many active applications wait at each stage. Each row opens that part of the list. */
+export function Pipeline({ stages, ownerId }: { stages: PipelineStage[]; ownerId: string }) {
   const longest = Math.max(...stages.map((stage) => stage.onTrack + stage.needAttention), 0);
   if (longest === 0) {
-    return <EmptyState title="No live applications">Each stage shows here once applications are under way.</EmptyState>;
+    return (
+      <EmptyState title="No active applications">Each stage shows here once applications are under way.</EmptyState>
+    );
   }
   const width = (count: number) => ({ width: `${(100 * count) / longest}%` });
   return (
@@ -39,7 +42,7 @@ export function Pipeline({ stages }: { stages: PipelineStage[] }) {
           return (
             <li key={code}>
               <Link
-                href={`/applications?stage=${code}`}
+                href={listHref("/applications", { stage: code, owner: ownerId })}
                 title={`${label}: ${summary}`}
                 className={cn(
                   row,

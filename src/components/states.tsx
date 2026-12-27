@@ -73,3 +73,13 @@ export function SkeletonRows({ rows }: { rows: number }) {
     </div>
   );
 }
+
+/** One part of a page could not be loaded while the rest works. */
+export function SectionFailed() {
+  return (
+    <p role="alert" className="flex items-center gap-2.5 px-5 py-6 text-muted-foreground">
+      <TriangleAlert className="size-4 shrink-0 text-destructive" aria-hidden />
+      This part could not be loaded. Reload the page to try again.
+    </p>
+  );
+}
