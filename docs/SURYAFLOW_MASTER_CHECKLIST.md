@@ -183,7 +183,7 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 | Local | Smoke test: a scripted browser step covers it. Page only: its page was opened in a walkthrough, but no step proves this feature |
 | Hosted, Phone, Roles | As in the status table above. Roles: Tested means that wrong roles and companies were tried |
 | UI | Review against the new design. Open until the page is redesigned and reviewed |
-| Regr. | Pass: still passes in the last full run: 382 tests at `27e93f3`, 397 at `5f85f2b` for Customers, 396 at `cee20a7` for Analytics, 401 at `ffc96d4` for Ask SuryaFlow without the smoke test (both run by their threads) |
+| Regr. | Pass: still passes in the last full run: 382 tests at `27e93f3`, 397 at `5f85f2b` for Customers, 396 at `cee20a7` for Analytics, 401 at `ffc96d4` for Ask SuryaFlow without the smoke test 410 at `f43e9f4` for Monitoring (all three run by their threads) |
 | Evidence | Test files in `tests/`, and step numbers of `scripts/smoke-test.ts` |
 | Hosted | Seen by Devanshi on the practice app at `0962e7c`, before the redesign. The cell names the role or page that was seen |
 | Final | Complete only when the status is Fully verified |
@@ -282,9 +282,9 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 | D10 | Progress timeline | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | A1 | `operational-correctness`; smoke 10 | Open |  |
 | D11 | Pending actions | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | A1 | `case-readiness` | Open |  |
 | D12 | Responsible staff assignment | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | A1 | `case-work` | Open |  |
-| D13 | Deadline tracking | P1 | Partially implemented | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | A1 | `monitoring-rules` | Open | Task dates, own targets, official installation limit. Loan cases show no official limit |
+| D13 | Deadline tracking | P1 | Partially implemented | Pass | Browser check | Pending | Tested | Emulated | Open | Pass | Waits for the parts on the application page (A1) | C2, then A1 | `monitoring-history`; browser check at `f43e9f4`, reported by the monitoring thread | Open | Two official loan limits (rule PMSG-025) and recorded loan dates are built. They were seen on the application page only in a local copy that is not saved |
 | D14 | Blocked application handling | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | A1 | `operational-correctness` | Open |  |
-| D15 | Escalation mechanism | P1 | Partially implemented | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | A1 | `notifications` | Open | Alerts and reasons reach the office. No step that hands a case to a named manager |
+| D15 | Escalation mechanism | P1 | Partially implemented | Pass | Browser check | Pending | Tested | Emulated | Open | Pass | Waits for the parts on the application page (A1) | C2, then A1 | `monitoring-history`; browser check at `f43e9f4`, reported by the monitoring thread | Open | A named owner gets a task and a notice, with who and why. Built, but not yet on the application page |
 | D16 | Application hold and reopening rules | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | A1 | `operational-correctness` | Open | Reopening does not bring cancelled tasks back |
 | D17 | Closure with appropriate evidence | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | A1 | `operational-correctness` | Open |  |
 | D18 | Separate installation, application, approval and disbursement states | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | A1 | `case-readiness` | Open |  |
@@ -450,7 +450,7 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 | J08 | Reason for each alert | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `attention` | Open |  |
 | J09 | Suggested next action | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `monitoring-explanation` | Open |  |
 | J10 | Responsible person | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `attention` | Open |  |
-| J11 | Alert resolution tracking | P2 | Partially implemented | Pass | Page only | Pending | Tested | Emulated | Open | Pass | Probably needs a migration | C2 | `monitoring-rules` | Open | Setting a reason aside is recorded. When it first appeared is not |
+| J11 | Alert resolution tracking | P2 | Partially implemented | Pass | Browser check | Pending | Tested | Emulated | Open | Pass | Waits for the parts on the application page (A1) | C2, then A1 | `monitoring-history`; browser check at `f43e9f4`, reported by the monitoring thread | Open | When a reason began and ended is recorded, and `/monitoring/history` shows it. The list per application is not yet on its page |
 | J12 | Explainable monitoring rules | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `monitoring-explanation` | Open |  |
 | J13 | Distinction between configured operational thresholds and official government deadlines | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `monitoring-explanation` | Open |  |
 | J14 | No fabricated portal updates | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `monitoring-explanation` | Open |  |
