@@ -57,7 +57,7 @@ Your existing SuryaFlow folder points to the real project, so do not run these c
 
    Leave the two `GEMINI_` lines empty. Seeding does not need them.
 3. Compare the URL in the file with the browser once more. It must be the rehearsal project.
-4. Run `npm run seed:demo`. Expect "added 14 of 14 demo applications" and four accounts.
+4. Run `npm run seed:demo`. Expect "added 16 of 16 demo applications" and four accounts.
 5. Run `npm run seed:documents`. Expect three documents for Jignesh Harilal Parmar and two for Varsha Kanubhai Modi.
 
 ### C. New Render service

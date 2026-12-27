@@ -134,6 +134,14 @@ One at a time, with type check, lint, tests and build after each step, and the b
 A finished workstream can go earlier if the ones before it are late. An unfinished one stays out, and its page keeps the
 present layout on the new foundation. So the product can be submitted after any step.
 
+**Dates (IST).** Devanshi asked Dev for submission by 29 December; Dev has not confirmed yet. The coordination thread plans:
+
+| When | What |
+| --- | --- |
+| 28 December, 14:00 | Last workstream handover for merging |
+| 28 December, 19:00 | Pages frozen. After that only corrections from the quality pass |
+| 29 December | Hosted checks, phone check, demo rehearsal, submission. Deployment and merging need Devanshi's yes |
+
 ## 7. Handover note for each workstream
 
 Branch and commit, files changed, texts that changed, results of the checks, screenshots at 1440 and 390 px (saved in
@@ -165,3 +173,16 @@ not proof. Before you start, read only your module's section of that checklist.
 The audit thread lists critical gaps. The coordination thread gives each one to the owner of the page, who fixes it together
 with the redesign, so no page is worked on twice. A gap fix may change behaviour, which section 1 otherwise forbids, but
 only with its own commit and test. If it needs a migration, the coordination thread assigns the number first.
+
+Decided on 27 December, from the register's list. Each allowed read is one named, read-only query in the owner's module,
+under the signed-in person's own access rules, with a test for the roles that may and may not see the result.
+
+| Gap | Owner | Decision |
+| --- | --- | --- |
+| 2. Overview does not say which customers can be updated today | Foundation and Overview | One read, using the message categories that already exist |
+| 3. Customer page lacks the planned visit, technician and messages | A2 | Allowed. Reuse `CustomerMessages` and the visit fields of the task list |
+| 4. Technician sees no office phone number | G | Allowed. Test that a technician reads only their own company's number |
+| 5. Contact changes are visible to owners only | None | Left out. Needs a migration; decide after the pages are done |
+| 6. Demo data has no rejected file, blocked task or saved message | Coordination | Additive seed, tried locally. Seeding the practice project needs Devanshi's yes |
+| 7. Settings do not show whether AI is available | H | Allowed. Show "set up" or "not set up" only, never a key or part of one |
+| 8. Header search finds applications only | Foundation and Overview | Allowed for customers, same access rules |

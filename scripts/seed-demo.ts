@@ -9,6 +9,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "../src/lib/supabase/database.types";
+import { TEMPLATE_VERSION } from "../src/modules/communications/templates";
 import { STARTER_CHECKLISTS } from "../src/modules/tasks/checklist";
 import { findMissingUpdates } from "../src/lib/supabase/required-updates";
 import { DEMO_APPLICATIONS, type DemoApplication } from "./demo-data";
@@ -115,7 +116,7 @@ async function seedApplication(demo: DemoApplication, context: SeedContext) {
     last_progress_at: timestamp(lastProgressDaysAgo),
     created_by: staff.office_admin,
     created_at: timestamp(startedDaysAgo),
-  });
+  }).select("reference_no").single();
   check(application.error, `Application for ${demo.customer}`);
 
   const documents = await Promise.all(
@@ -125,6 +126,8 @@ async function seedApplication(demo: DemoApplication, context: SeedContext) {
       const upload = await db.storage.from("documents").upload(path, file, { contentType: "application/pdf" });
       check(upload.error, `File ${document.type} for ${demo.customer}`);
       const verified = document.verifiedDaysAgo !== undefined;
+      const reviewedDaysAgo = document.verifiedDaysAgo ?? document.rejected?.daysAgo;
+      const reviewed = reviewedDaysAgo !== undefined;
       return {
         org_id: orgId,
         application_id: applicationId,
@@ -134,11 +137,12 @@ async function seedApplication(demo: DemoApplication, context: SeedContext) {
         mime_type: "application/pdf",
         size_bytes: file.length,
         sha256: createHash("sha256").update(file).digest("hex"),
-        status: verified ? ("verified" as const) : ("pending_review" as const),
+        status: verified ? ("verified" as const) : reviewed ? ("rejected" as const) : ("pending_review" as const),
+        rejection_reason: document.rejected?.reason ?? null,
         uploaded_by: document.type.startsWith("site_photo") ? staff.field : staff.office_admin,
         uploaded_at: timestamp(document.uploadedDaysAgo),
-        reviewed_by: verified ? staff.coordinator : null,
-        reviewed_at: verified ? timestamp(document.verifiedDaysAgo!) : null,
+        reviewed_by: reviewed ? staff.coordinator : null,
+        reviewed_at: reviewed ? timestamp(reviewedDaysAgo) : null,
       };
     }),
   );
@@ -173,7 +177,9 @@ async function seedApplication(demo: DemoApplication, context: SeedContext) {
       is_field_task: task.assignee === "field",
       assignee_id: staff[task.assignee],
       due_on: dateOnly(-task.dueInDays),
-      status: done ? ("done" as const) : ("open" as const),
+      status: done ? ("done" as const) : task.blocked ? ("blocked" as const) : ("open" as const),
+      blocker: task.blocked?.why ?? null,
+      progress_note: task.blocked?.note ?? null,
       completed_at: done ? timestamp(task.doneDaysAgo!) : null,
       completed_by: done ? staff[task.assignee] : null,
       created_by: staff.coordinator,
@@ -200,6 +206,36 @@ async function seedApplication(demo: DemoApplication, context: SeedContext) {
   );
   if (checklistItems.length > 0) {
     check((await db.from("task_checklist_items").insert(checklistItems)).error, `Checklist for ${demo.customer}`);
+  }
+
+  for (const message of demo.messages ?? []) {
+    const reference = `SF-${String(application.data!.reference_no).padStart(4, "0")}`;
+    const saved = await db
+      .from("customer_messages")
+      .insert({
+        org_id: orgId,
+        customer_id: customer.data!.id,
+        application_id: applicationId,
+        category: message.category,
+        language: "en",
+        template_version: TEMPLATE_VERSION,
+        body: message.lines(reference).join("\n\n"),
+        reviewed_by: staff.coordinator,
+        reviewed_at: timestamp(message.sentDaysAgo),
+      })
+      .select("id")
+      .single();
+    check(saved.error, `Message for ${demo.customer}`);
+    const sent = await db.from("customer_message_events").insert({
+      org_id: orgId,
+      message_id: saved.data!.id,
+      kind: "recorded_sent",
+      channel: "whatsapp",
+      sent_on: dateOnly(message.sentDaysAgo),
+      recorded_by: staff.coordinator,
+      recorded_at: timestamp(message.sentDaysAgo),
+    });
+    check(sent.error, `Message history for ${demo.customer}`);
   }
 }
 
