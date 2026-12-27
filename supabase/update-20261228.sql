@@ -156,6 +156,302 @@ end $$;
 revoke all on function public.record_customer_consent(uuid, uuid, text, text, date, text, text) from public, anon;
 grant execute on function public.record_customer_consent(uuid, uuid, text, text, date, text, text) to authenticated;
 
+-- ===== 20261228020000_contact_log.sql =====
+-- When a customer calls, visits or writes, staff record who it was, when, and what it was about.
+-- Entries cannot be edited. A wrong one is withdrawn with a reason and stays readable.
+-- Adds two tables, one view and two functions. Changes nothing that exists.
+
+create table public.customer_contacts (
+  id uuid primary key default gen_random_uuid(),
+  org_id uuid not null references public.organisations (id),
+  customer_id uuid not null,
+  -- Null when it was not about an application.
+  application_id uuid,
+  channel public.message_channel not null,
+  topic text not null check (topic in
+    ('documents', 'progress', 'installation', 'payment', 'problem', 'other')),
+  -- Who got in touch, when it was not the customer, such as "Son, Rahul".
+  contact_name text check (length(trim(contact_name)) between 2 and 80),
+  summary text not null check (length(trim(summary)) between 5 and 1000),
+  -- The day it happened, and the time when staff know it. The entry's own time is recorded_at.
+  contacted_on date not null,
+  contacted_at time,
+  recorded_by uuid not null,
+  recorded_at timestamptz not null default now(),
+  unique (org_id, id),
+  foreign key (org_id, customer_id) references public.customers (org_id, id),
+  -- Not checked while application_id is null.
+  foreign key (org_id, application_id, customer_id) references public.applications (org_id, id, customer_id),
+  foreign key (org_id, recorded_by) references public.profiles (org_id, id)
+);
+create index customer_contacts_customer_idx on public.customer_contacts (org_id, customer_id, contacted_on desc);
+create index customer_contacts_application_idx on public.customer_contacts (org_id, application_id, contacted_on desc)
+  where application_id is not null;
+
+create table public.customer_contact_withdrawals (
+  org_id uuid not null references public.organisations (id),
+  contact_id uuid primary key,
+  reason text not null check (length(trim(reason)) between 3 and 500),
+  withdrawn_by uuid not null,
+  withdrawn_at timestamptz not null default now(),
+  foreign key (org_id, contact_id) references public.customer_contacts (org_id, id),
+  foreign key (org_id, withdrawn_by) references public.profiles (org_id, id)
+);
+
+create trigger append_only before update or delete on public.customer_contacts
+  for each row execute function private.forbid_change();
+create trigger append_only before update or delete on public.customer_contact_withdrawals
+  for each row execute function private.forbid_change();
+
+create function public.record_customer_contact(
+  p_customer_id uuid, p_channel public.message_channel, p_topic text, p_summary text, p_contacted_on date,
+  p_contacted_at time default null, p_contact_name text default null, p_application_id uuid default null
+) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_org uuid := private.require_office();
+  v_name text := nullif(trim(p_contact_name), '');
+  v_now timestamp := now() at time zone 'Asia/Kolkata';
+  v_id uuid;
+begin
+  if not exists (select 1 from public.customers where org_id = v_org and id = p_customer_id) then
+    raise exception 'That customer was not found.';
+  end if;
+  if p_application_id is not null and not exists (
+       select 1 from public.applications
+       where org_id = v_org and id = p_application_id and customer_id = p_customer_id) then
+    raise exception 'That application was not found for this customer.';
+  end if;
+  if p_contacted_on is null then raise exception 'Enter the day of the contact.'; end if;
+  if p_contacted_on + coalesce(p_contacted_at, time '00:00') > v_now then
+    raise exception 'The contact cannot be in the future.';
+  end if;
+  if length(trim(coalesce(p_summary, ''))) not between 5 and 1000 then
+    raise exception 'Say what it was about in 5 to 1,000 characters.';
+  end if;
+  if private.has_private_number(concat_ws(' ', v_name, p_summary), null) then
+    raise exception 'Remove the identity, bank or consumer number. Add the document to the application instead.';
+  end if;
+  insert into public.customer_contacts
+    (org_id, customer_id, application_id, channel, topic, contact_name, summary, contacted_on, contacted_at, recorded_by)
+  values (v_org, p_customer_id, p_application_id, p_channel, p_topic, v_name, trim(p_summary),
+          p_contacted_on, p_contacted_at, auth.uid())
+  returning id into v_id;
+  return v_id;
+end $$;
+
+create function public.withdraw_customer_contact(p_contact_id uuid, p_reason text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_org uuid := private.require_office();
+begin
+  if not exists (select 1 from public.customer_contacts where org_id = v_org and id = p_contact_id) then
+    raise exception 'That contact entry was not found.';
+  end if;
+  if length(trim(coalesce(p_reason, ''))) < 3 then raise exception 'Say why the entry was wrong.'; end if;
+  insert into public.customer_contact_withdrawals (org_id, contact_id, reason, withdrawn_by)
+  values (v_org, p_contact_id, trim(p_reason), auth.uid())
+  on conflict (contact_id) do nothing;
+  if not found then raise exception 'This entry is already withdrawn.'; end if;
+end $$;
+
+alter table public.customer_contacts enable row level security;
+alter table public.customer_contact_withdrawals enable row level security;
+revoke all on public.customer_contacts, public.customer_contact_withdrawals from anon, authenticated, service_role;
+grant select on public.customer_contacts, public.customer_contact_withdrawals to authenticated;
+grant select, insert on public.customer_contacts, public.customer_contact_withdrawals to service_role;
+create policy office_reads on public.customer_contacts for select to authenticated
+  using (org_id = (select private.current_org()) and (select private.is_office()));
+create policy office_reads on public.customer_contact_withdrawals for select to authenticated
+  using (org_id = (select private.current_org()) and (select private.is_office()));
+
+create view public.customer_contact_list with (security_invoker = true) as
+select k.org_id, k.id, k.customer_id, k.application_id, k.channel, k.topic, k.contact_name, k.summary,
+       k.contacted_on, k.contacted_at, k.recorded_by, k.recorded_at, p.full_name as recorded_by_name,
+       c.full_name as customer_name, a.reference_no,
+       w.reason as withdrawn_reason, w.withdrawn_at, wp.full_name as withdrawn_by_name,
+       lower(concat_ws(' ', c.full_name, c.phone, k.contact_name,
+         'sf-' || lpad(a.reference_no::text, greatest(4, length(a.reference_no::text)), '0'))) as search_text
+from public.customer_contacts k
+join public.customers c on c.org_id = k.org_id and c.id = k.customer_id
+join public.profiles p on p.org_id = k.org_id and p.id = k.recorded_by
+left join public.applications a on a.org_id = k.org_id and a.id = k.application_id
+left join public.customer_contact_withdrawals w on w.org_id = k.org_id and w.contact_id = k.id
+left join public.profiles wp on wp.org_id = w.org_id and wp.id = w.withdrawn_by;
+revoke all on public.customer_contact_list from anon, authenticated;
+grant select on public.customer_contact_list to authenticated, service_role;
+
+revoke all on function
+  public.record_customer_contact(uuid, public.message_channel, text, text, date, time, text, uuid),
+  public.withdraw_customer_contact(uuid, text) from public, anon;
+grant execute on function
+  public.record_customer_contact(uuid, public.message_channel, text, text, date, time, text, uuid),
+  public.withdraw_customer_contact(uuid, text) to authenticated;
+
+-- ===== 20261228021000_follow_ups.sql =====
+-- A reminder to get back to a customer. It is an ordinary task with a date, so it appears, becomes
+-- overdue and closes like any other. This only remembers which message or contact it came from.
+-- Adds one table and one function. Changes nothing that exists.
+
+create table public.customer_follow_ups (
+  org_id uuid not null references public.organisations (id),
+  task_id uuid primary key,
+  message_id uuid,
+  contact_id uuid,
+  created_at timestamptz not null default now(),
+  check (num_nonnulls(message_id, contact_id) = 1),
+  foreign key (org_id, task_id) references public.tasks (org_id, id),
+  foreign key (org_id, message_id) references public.customer_messages (org_id, id),
+  foreign key (org_id, contact_id) references public.customer_contacts (org_id, id)
+);
+create index customer_follow_ups_message_idx on public.customer_follow_ups (org_id, message_id) where message_id is not null;
+create index customer_follow_ups_contact_idx on public.customer_follow_ups (org_id, contact_id) where contact_id is not null;
+create trigger append_only before update or delete on public.customer_follow_ups
+  for each row execute function private.forbid_change();
+
+create function public.create_follow_up(
+  p_title text, p_due_on date, p_assignee_id uuid, p_message_id uuid default null, p_contact_id uuid default null
+) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_org uuid := private.require_office();
+  v_application uuid;
+  v_origin text;
+  v_task uuid;
+begin
+  if num_nonnulls(p_message_id, p_contact_id) <> 1 then
+    raise exception 'Choose the message or the contact this is about.';
+  end if;
+  -- The lock makes two people adding a reminder to the same entry take turns.
+  if p_message_id is not null then
+    select application_id, 'the message checked on ' || to_char(reviewed_at at time zone 'Asia/Kolkata', 'DD Mon YYYY')
+      into v_application, v_origin
+      from public.customer_messages where org_id = v_org and id = p_message_id for update;
+  else
+    select application_id, 'the customer''s contact on ' || to_char(contacted_on, 'DD Mon YYYY')
+      into v_application, v_origin
+      from public.customer_contacts where org_id = v_org and id = p_contact_id for update;
+  end if;
+  if v_origin is null then raise exception 'That entry was not found.'; end if;
+  if v_application is null then
+    raise exception 'A reminder needs an application, and this entry has none.';
+  end if;
+  if length(trim(coalesce(p_title, ''))) not between 3 and 160 then
+    raise exception 'Say what to do in 3 to 160 characters.';
+  end if;
+  if p_due_on is null then raise exception 'Choose the day of the reminder.'; end if;
+  -- Technicians do not see customer messages or contacts, so they cannot follow one up.
+  if not exists (select 1 from public.profiles
+                 where org_id = v_org and id = p_assignee_id and is_active and role <> 'field') then
+    raise exception 'Choose someone from the office.';
+  end if;
+  if exists (select 1 from public.customer_follow_ups f
+             join public.tasks t on t.org_id = f.org_id and t.id = f.task_id
+             where f.org_id = v_org and t.status in ('open', 'in_progress', 'blocked')
+               and (f.message_id = p_message_id or f.contact_id = p_contact_id)) then
+    raise exception 'This entry already has an open reminder.';
+  end if;
+
+  v_task := public.save_task(
+    p_application_id => v_application, p_title => p_title, p_instructions => 'Follow up on ' || v_origin || '.',
+    p_assignee_id => p_assignee_id, p_due_on => p_due_on, p_category => 'follow_up');
+  insert into public.customer_follow_ups (org_id, task_id, message_id, contact_id)
+  values (v_org, v_task, p_message_id, p_contact_id);
+  return v_task;
+end $$;
+
+alter table public.customer_follow_ups enable row level security;
+revoke all on public.customer_follow_ups from anon, authenticated, service_role;
+grant select on public.customer_follow_ups to authenticated;
+grant select, insert on public.customer_follow_ups to service_role;
+create policy office_reads on public.customer_follow_ups for select to authenticated
+  using (org_id = (select private.current_org()) and (select private.is_office()));
+
+revoke all on function public.create_follow_up(text, date, uuid, uuid, uuid) from public, anon;
+grant execute on function public.create_follow_up(text, date, uuid, uuid, uuid) to authenticated;
+
+-- ===== 20261228022000_message_escalation.sql =====
+-- A message that tells the customer who in the office now looks after their application.
+-- Kept in its own file: a new enum value cannot be used in the transaction that adds it.
+alter type public.message_category add value if not exists 'escalation';
+
+-- ===== 20261228023000_message_wording.sql =====
+-- Whether AI worded the draft a person started from. The person's review stays as strict either way.
+-- Adds one column and one optional value to the function that saves a message.
+
+alter table public.customer_messages add column wording text not null default 'template'
+  check (wording in ('template', 'ai'));
+
+drop function public.save_reviewed_message(uuid, public.message_category, public.message_language, text, text, uuid);
+create function public.save_reviewed_message(
+  p_customer_id uuid, p_category public.message_category, p_language public.message_language,
+  p_template_version text, p_body text, p_application_id uuid default null, p_wording text default 'template'
+) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_org uuid := private.require_office();
+  v_body text := trim(p_body);
+  v_id uuid;
+begin
+  if not exists (select 1 from public.customers where org_id = v_org and id = p_customer_id) then
+    raise exception 'That customer was not found.';
+  end if;
+  if p_application_id is null then
+    if p_category not in ('information_request', 'general_follow_up') then
+      raise exception 'This kind of message needs an application.';
+    end if;
+  elsif not exists (select 1 from public.applications
+                    where org_id = v_org and id = p_application_id and customer_id = p_customer_id) then
+    raise exception 'That application was not found for this customer.';
+  end if;
+  if length(coalesce(v_body, '')) not between 20 and 2000 then
+    raise exception 'A message needs 20 to 2,000 characters.';
+  end if;
+  if v_body ~ '\[[^\]]*\]' then
+    raise exception 'Fill in or remove every part in square brackets.';
+  end if;
+  if private.has_private_number(v_body, (select contact_phone from public.organisations where id = v_org)) then
+    raise exception 'Remove the identity, bank or consumer number. It does not belong in a message.';
+  end if;
+  if p_wording = 'ai' and p_language <> 'en' then
+    raise exception 'AI wording is available in English only.';
+  end if;
+
+  insert into public.customer_messages
+    (org_id, customer_id, application_id, category, language, template_version, body, reviewed_by, wording)
+  values (v_org, p_customer_id, p_application_id, p_category, p_language, p_template_version, v_body, auth.uid(),
+          coalesce(p_wording, 'template'))
+  returning id into v_id;
+  return v_id;
+end $$;
+revoke all on function public.save_reviewed_message(
+  uuid, public.message_category, public.message_language, text, text, uuid, text) from public, anon;
+grant execute on function public.save_reviewed_message(
+  uuid, public.message_category, public.message_language, text, text, uuid, text) to authenticated;
+
+-- The same view with the new column at the end.
+create or replace view public.customer_message_list with (security_invoker = true) as
+select m.org_id, m.id, m.customer_id, m.application_id, m.category, m.language, m.template_version, m.body,
+       m.reviewed_by, m.reviewed_at, c.full_name as customer_name, a.reference_no,
+       case when s.kind = 'recorded_sent' then 'recorded_sent'
+            when exists (select 1 from public.customer_message_events e
+                         where e.org_id = m.org_id and e.message_id = m.id and e.kind = 'copied') then 'copied'
+            else 'reviewed' end as status,
+       case when s.kind = 'recorded_sent' then s.channel end as channel,
+       case when s.kind = 'recorded_sent' then s.sent_on end as sent_on,
+       a.updated_at > m.reviewed_at as case_changed_since,
+       lower(concat_ws(' ', c.full_name, c.phone,
+         'sf-' || lpad(a.reference_no::text, greatest(4, length(a.reference_no::text)), '0'))) as search_text,
+       m.wording
+from public.customer_messages m
+join public.customers c on c.org_id = m.org_id and c.id = m.customer_id
+left join public.applications a on a.org_id = m.org_id and a.id = m.application_id
+left join lateral (
+  select e.kind, e.channel, e.sent_on from public.customer_message_events e
+  where e.org_id = m.org_id and e.message_id = m.id and e.kind <> 'copied'
+  order by e.id desc limit 1
+) s on true;
+
 -- ===== 20261228030000_monitoring_history.sql =====
 -- Loan dates and their limits, a history of every monitoring reason, and escalation to an owner.
 -- Adds to the schema only. Starts from the view application_attention of 20261227003000.
@@ -1027,184 +1323,6 @@ cross join lateral (
   from public.findings g
   where g.org_id = d.org_id and g.document_id = d.id and g.status <> 'dismissed') problems;
 
--- ===== 20261228060000_equipment.sql =====
--- The equipment installed for an application: make, model, quantity and serial numbers.
---
--- Additive. No existing table, row or function is changed. The history view keeps everything it has and
--- gets the equipment entries added at its end, whatever other migrations have added before.
-
-create type public.equipment_kind as enum ('solar_panel', 'inverter', 'net_meter', 'mounting_structure', 'other');
-
-create table public.application_equipment (
-  -- Chosen by the page, so sending the same form twice records one entry.
-  id uuid primary key,
-  org_id uuid not null references public.organisations (id),
-  application_id uuid not null,
-  kind public.equipment_kind not null,
-  make text not null check (length(make) between 2 and 80),
-  model text not null check (length(model) between 1 and 80),
-  quantity int not null check (quantity between 1 and 1000),
-  serial_numbers text[] not null default '{}' check (cardinality(serial_numbers) <= quantity),
-  created_by uuid not null,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now(),
-  -- A wrong entry is taken out with a reason. The row and its history stay.
-  removed_at timestamptz,
-  removed_by uuid,
-  removal_reason text,
-  unique (org_id, id),
-  foreign key (org_id, application_id) references public.applications (org_id, id),
-  foreign key (org_id, created_by) references public.profiles (org_id, id),
-  foreign key (org_id, removed_by) references public.profiles (org_id, id),
-  check ((removed_at is null) = (removed_by is null)),
-  check ((removed_at is null) = (removal_reason is null))
-);
-create index application_equipment_application_idx on public.application_equipment (org_id, application_id);
-
-create trigger audit after insert or update or delete on public.application_equipment
-  for each row execute function private.write_audit();
-
-alter table public.application_equipment enable row level security;
-revoke all on public.application_equipment from anon, authenticated;
-grant select on public.application_equipment to authenticated;
-create policy office_reads on public.application_equipment for select to authenticated
-  using (org_id = (select private.current_org()) and (select private.is_office()));
-
--- ---------------------------------------------------------------------------
--- Recording
--- ---------------------------------------------------------------------------
-
--- Locks the application, so equipment cannot be recorded while someone closes it.
-create function private.require_live_application(p_org uuid, p_application_id uuid) returns void
-language plpgsql security definer set search_path = '' as $$
-declare v_status public.application_status;
-begin
-  select status into v_status from public.applications
-    where org_id = p_org and id = p_application_id for share;
-  if v_status is null then raise exception 'That application was not found.'; end if;
-  if v_status not in ('open', 'on_hold') then
-    raise exception 'This application is closed. Reopen it before changing its equipment.';
-  end if;
-end $$;
-revoke all on function private.require_live_application(uuid, uuid) from public;
-
-/* p_expected_updated_at is what the page showed for an entry that is being changed. Null adds a new one. */
-create function public.save_equipment(
-  p_id uuid, p_application_id uuid, p_kind public.equipment_kind, p_make text, p_model text, p_quantity int,
-  p_serial_numbers text[] default '{}', p_expected_updated_at timestamptz default null
-) returns void
-language plpgsql security definer set search_path = '' as $$
-declare
-  v_org uuid := private.require_office();
-  v_serials text[];
-  v_row public.application_equipment;
-  v_taken record;
-begin
-  perform private.require_live_application(v_org, p_application_id);
-  if length(trim(coalesce(p_make, ''))) not between 2 and 80 or length(trim(coalesce(p_model, ''))) not between 1 and 80 then
-    raise exception 'Enter the make and the model.';
-  end if;
-  if coalesce(p_quantity, 0) not between 1 and 1000 then
-    raise exception 'Enter a quantity from 1 to 1000.';
-  end if;
-  select coalesce(array_agg(upper(trim(value)) order by position), '{}') into v_serials
-    from unnest(p_serial_numbers) with ordinality as given (value, position) where trim(value) <> '';
-  if exists (select 1 from unnest(v_serials) value where value !~ '^[A-Z0-9][A-Z0-9./_-]{2,39}$') then
-    raise exception 'A serial number has 3 to 40 letters, digits, dots, slashes or dashes.';
-  end if;
-  if cardinality(v_serials) <> (select count(distinct value) from unnest(v_serials) value) then
-    raise exception 'The same serial number is entered twice.';
-  end if;
-  if cardinality(v_serials) > p_quantity then
-    raise exception 'There are more serial numbers than units.';
-  end if;
-
-  -- One company records equipment one at a time, so two people cannot enter one serial number together.
-  perform pg_advisory_xact_lock(hashtextextended('equipment:' || v_org, 0));
-  select a.reference_no, s.value into v_taken
-    from public.application_equipment e
-    cross join lateral unnest(e.serial_numbers) as s (value)
-    join public.applications a on a.org_id = e.org_id and a.id = e.application_id
-    where e.org_id = v_org and e.id <> p_id and e.removed_at is null and e.kind = p_kind
-      and s.value = any (v_serials)
-    limit 1;
-  if found then
-    raise exception 'Serial number % is already recorded on SF-%.', v_taken.value,
-      lpad(v_taken.reference_no::text, greatest(4, length(v_taken.reference_no::text)), '0');
-  end if;
-
-  select * into v_row from public.application_equipment where id = p_id for update;
-  if v_row.id is null then
-    if p_expected_updated_at is not null then raise exception 'That equipment was not found.'; end if;
-    insert into public.application_equipment
-      (id, org_id, application_id, kind, make, model, quantity, serial_numbers, created_by)
-    values (p_id, v_org, p_application_id, p_kind, trim(p_make), trim(p_model), p_quantity, v_serials, auth.uid());
-    return;
-  end if;
-  if v_row.org_id <> v_org or v_row.application_id <> p_application_id then
-    raise exception 'That equipment was not found.';
-  end if;
-  -- The form for a new entry was sent twice.
-  if p_expected_updated_at is null then return; end if;
-  if v_row.removed_at is not null then raise exception 'This entry was removed. Reload the page.'; end if;
-  if v_row.updated_at <> p_expected_updated_at then
-    raise exception 'Someone changed this entry after you opened it. Reload the page.';
-  end if;
-  if (v_row.kind, v_row.make, v_row.model, v_row.quantity, v_row.serial_numbers)
-     is not distinct from (p_kind, trim(p_make), trim(p_model), p_quantity, v_serials) then
-    return;
-  end if;
-  update public.application_equipment
-    set kind = p_kind, make = trim(p_make), model = trim(p_model), quantity = p_quantity,
-        serial_numbers = v_serials, updated_at = now()
-    where id = p_id;
-end $$;
-
-create function public.remove_equipment(p_id uuid, p_reason text) returns void
-language plpgsql security definer set search_path = '' as $$
-declare
-  v_org uuid := private.require_office();
-  v_row public.application_equipment;
-begin
-  select * into v_row from public.application_equipment where org_id = v_org and id = p_id;
-  if v_row.id is null then raise exception 'That equipment was not found.'; end if;
-  perform private.require_live_application(v_org, v_row.application_id);
-  if length(trim(coalesce(p_reason, ''))) not between 3 and 500 then
-    raise exception 'Give a reason of 3 to 500 characters.';
-  end if;
-  update public.application_equipment
-    set removed_at = now(), removed_by = auth.uid(), removal_reason = trim(p_reason), updated_at = now()
-    where id = p_id and removed_at is null;
-end $$;
-
-revoke all on function
-  public.save_equipment(uuid, uuid, public.equipment_kind, text, text, int, text[], timestamptz),
-  public.remove_equipment(uuid, text) from public, anon;
-grant execute on function
-  public.save_equipment(uuid, uuid, public.equipment_kind, text, text, int, text[], timestamptz),
-  public.remove_equipment(uuid, text) to authenticated;
-
--- ---------------------------------------------------------------------------
--- History
--- ---------------------------------------------------------------------------
-
-do $$
-begin
-  execute 'create or replace view public.application_activity with (security_invoker = true) as '
-    || rtrim(rtrim(pg_get_viewdef('public.application_activity'::regclass), E' \n'), ';')
-    || $view$
-union all
-select l.org_id, l.application_id, l.at, l.actor_id,
-       case when l.action = 'insert' then 'equipment_recorded'
-            when l.after ->> 'removed_at' is not null then 'equipment_removed' else 'equipment_changed' end::text,
-       replace(e.kind::text, '_', ' ') || ', ' || e.make || ' ' || e.model
-         || case when l.after ->> 'removed_at' is not null then ': ' || (l.after ->> 'removal_reason') else '' end
-  from public.audit_log l
-  join public.application_equipment e on e.org_id = l.org_id and e.id = l.entity_id
-  where l.entity = 'application_equipment' and l.action in ('insert', 'update') and l.actor_id is not null
-$view$;
-end $$;
-
 -- ===== 20261228070000_analytics_records.sql =====
 -- Analytics: blocked applications, planned visits, customer messages, and the records behind each figure.
 -- Read-only: it changes no record. Definitions in words: docs/product/management-analytics.md.
@@ -1674,6 +1792,12 @@ revoke all on function public.analytics_records(
 grant execute on function public.analytics_records(
   text, date, date, uuid, public.application_status, text, text, boolean, int, int) to authenticated;
 
+-- ===== 20261228090000_message_wording_limit.sql =====
+-- AI wording of customer messages counts against a daily limit like every other use of AI.
+-- Numbered after 20261228050000, which creates the table.
+insert into public.ai_limits (kind, label, per_day, per_five_minutes) values
+  ('message_wording', 'Wording of customer messages', 200, 10);
+
 -- ===== Migration history =====
 create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations (version text not null primary key);
@@ -1683,10 +1807,14 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('20261228010000', 'customer_notes'),
   ('20261228010100', 'customer_changes'),
   ('20261228010200', 'customer_consent'),
+  ('20261228020000', 'contact_log'),
+  ('20261228021000', 'follow_ups'),
+  ('20261228022000', 'message_escalation'),
+  ('20261228023000', 'message_wording'),
   ('20261228030000', 'monitoring_history'),
   ('20261228050000', 'ai_limits'),
   ('20261228050100', 'file_removal'),
-  ('20261228060000', 'equipment'),
-  ('20261228070000', 'analytics_records');
+  ('20261228070000', 'analytics_records'),
+  ('20261228090000', 'message_wording_limit');
 
 commit;

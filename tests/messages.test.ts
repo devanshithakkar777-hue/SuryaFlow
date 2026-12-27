@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { keysOf } from "@/modules/applications/labels";
 import type { ApplicationDetail } from "@/modules/applications/queries";
 import { applicationFacts, firstName, type ApplicationFacts, type MessageFacts } from "@/modules/communications/facts";
-import { CATEGORY_LABELS, LANGUAGE_LABELS, MESSAGE_STATUS_LABELS } from "@/modules/communications/labels";
+import { CATEGORY_LABELS, LANGUAGE_LABELS, languagesFor, MESSAGE_STATUS_LABELS } from "@/modules/communications/labels";
 import { checkMessage } from "@/modules/communications/message-check";
 import { reviewMessageSchema } from "@/modules/communications/schemas";
 import { draftWarnings, renderDraft, suggestedCategory, whyUnavailable } from "@/modules/communications/templates";
@@ -103,6 +103,20 @@ describe("template rendering", () => {
       expect(text).not.toContain("still need");
       expect(text).not.toContain("next step");
     }
+  });
+});
+
+describe("escalation", () => {
+  it("names nobody by itself, promises nothing and is offered in English only", () => {
+    const text = renderDraft("escalation", "en", facts)!;
+    expect(text).toContain("[name of the person]");
+    expect(text).toContain("cannot promise a date");
+    expect(renderDraft("escalation", "hi", facts)).toBeNull();
+    expect(renderDraft("escalation", "gu", facts)).toBeNull();
+    expect(languagesFor("escalation")).toEqual(["en"]);
+    expect(languagesFor("progress_update")).toEqual(["en", "hi", "gu"]);
+    expect(draftWarnings("escalation", facts).join()).toMatch(/only after the person you name has agreed/);
+    expect(whyUnavailable("escalation", withApplication({ status: "withdrawn" }))).toMatch(/closed/);
   });
 });
 

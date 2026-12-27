@@ -42,7 +42,8 @@ const OFFICE_ONLY = [
   "application_list", "application_loans", "application_notes",
   "application_status_history", "application_worklist", "applications", "attention_acknowledgements",
   "attention_history", "attention_log", "attention_queue", "audit_log", "benchmark_trials",
-  "checklist_templates", "customer_consents", "customer_list", "customer_message_events",
+  "checklist_templates", "customer_consents", "customer_contact_list",
+  "customer_contact_withdrawals", "customer_contacts", "customer_follow_ups", "customer_list", "customer_message_events",
   "customer_message_list", "customer_messages", "customer_notes", "customers", "document_list", "escalations",
   "extracted_fields", "extraction_runs", "findings", "loan_events", "loan_steps", "metric_applications",
   "metric_document_decisions", "metric_documents", "metric_messages", "metric_requirements",
@@ -59,7 +60,8 @@ const REFUSED =
 const people = {} as Record<Who, { id: string; client: SupabaseClient }>;
 const ids = {} as Record<
   "org" | "loan" | "secondOwner" | "otherOrg" | "customer" | "application" | "stage" | "nextStage" | "task" | "finishedTask" | "item"
-  | "checklist" | "bill" | "receipt" | "misfiled" | "verified" | "run" | "field" | "finding" | "aiRun" | "message" | "equipment" | "newAccount",
+  | "checklist" | "bill" | "receipt" | "misfiled" | "verified" | "run" | "field" | "finding" | "aiRun" | "message" | "equipment" | "contact"
+  | "newAccount",
   string
 >;
 
@@ -214,10 +216,22 @@ beforeAll(async () => {
   await call("owner", "save_equipment", equipment("SWEEP-1"));
   ids.message = await call("owner", "save_reviewed_message", message());
   await call("owner", "record_message_event", { p_message_id: ids.message, p_kind: "copied" });
+  await call("owner", "withdraw_customer_contact", {
+    p_contact_id: await call("owner", "record_customer_contact", contact()), p_reason: "Sweep",
+  });
+  ids.contact = await call("owner", "record_customer_contact", contact());
+  await call("owner", "create_follow_up", { ...followUp(), p_message_id: undefined, p_contact_id: ids.contact });
   await call("coordinator", "set_application_status", { p_id: ids.application, p_status: "on_hold", p_reason: "Sweep" });
   await call("coordinator", "set_application_status", { p_id: ids.application, p_status: "open", p_reason: "Sweep" });
 }, 90_000);
 
+const contact = () => ({
+  p_customer_id: ids.customer, p_application_id: ids.application, p_channel: "phone", p_topic: "progress",
+  p_summary: "Asked how far it is", p_contacted_on: today,
+});
+const followUp = () => ({
+  p_title: "Call back", p_due_on: today, p_assignee_id: people.coordinator.id, p_message_id: ids.message,
+});
 const consent = () => ({
   p_id: randomUUID(), p_customer_id: ids.customer, p_purpose: "messages", p_decision: "agreed", p_decided_on: today,
   p_method: "phone",
@@ -272,6 +286,9 @@ const FUNCTIONS: Record<string, { for: "office" | "owner" | "member" | "server";
       p_is_primary_source: false,
     }),
   },
+  create_follow_up: { for: "office", args: followUp },
+  record_customer_contact: { for: "office", args: contact },
+  withdraw_customer_contact: { for: "office", args: () => ({ p_contact_id: ids.contact, p_reason: "Not mine" }) },
   record_loan_event: {
     for: "office",
     args: () => ({ p_application_id: ids.loan, p_kind: "applied", p_occurred_on: today, p_source: "phone_call" }),

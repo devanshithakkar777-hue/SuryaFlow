@@ -1,9 +1,9 @@
 import type { MessageFacts, ApplicationFacts } from "./facts";
 import { isLiveStatus } from "@/modules/applications/labels";
-import type { MessageCategory, MessageLanguage } from "./labels";
+import { languagesFor, type MessageCategory, type MessageLanguage } from "./labels";
 
 /** Saved with every message. Change it whenever any wording below changes. */
-export const TEMPLATE_VERSION = "2026-12-27.1";
+export const TEMPLATE_VERSION = "2026-12-27.2";
 
 type Actor = NonNullable<ApplicationFacts["next"]>["actor"];
 
@@ -43,7 +43,7 @@ type Phrases = {
 
 const DATE_LOCALES: Record<MessageLanguage, string> = { en: "en-IN", hi: "hi-IN", gu: "gu-IN" };
 
-const PHRASES: Record<MessageLanguage, Phrases> = {
+export const PHRASES: Record<MessageLanguage, Phrases> = {
   en: {
     greeting: (name) => `Hello ${name},`,
     about: (reference) => `This is about your rooftop solar application ${reference} with us.`,
@@ -148,6 +148,13 @@ const PHRASES: Record<MessageLanguage, Phrases> = {
   },
 };
 
+/** English only until a person who reads the other languages has checked a translation. See languagesFor. */
+export const ESCALATION = {
+  passedTo: "We have passed your application to [name of the person], a senior member of our office, who now looks after it.",
+  scope:
+    "They will check what is open on our side. Some steps are done by the electricity company or the government, so we cannot promise a date for those.",
+};
+
 const isLive = (application: ApplicationFacts) => isLiveStatus(application.status);
 const list = (names: string[]) => names.map((name) => `- ${name}`).join("\n");
 
@@ -186,7 +193,8 @@ export function draftWarnings(category: MessageCategory, { application, contactP
     warnings.push("No office number is set, so the message has none. An owner can add it in Settings.");
   }
   if (!application) return warnings;
-  const statesProgress = category === "progress_update" || category === "delay_acknowledgement";
+  const statesProgress =
+    category === "progress_update" || category === "delay_acknowledgement" || category === "escalation";
   if (statesProgress && isLive(application) && application.stage.isOfficial && !application.stage.hasEvidence) {
     warnings.push(`"${application.stage.label}" has no evidence attached. Confirm it before you tell the customer.`);
   }
@@ -207,23 +215,28 @@ export function draftWarnings(category: MessageCategory, { application, contactP
   if (category === "installation_follow_up" && !application.installed?.on) {
     warnings.push("The installation date is not recorded.");
   }
+  if (category === "escalation") {
+    warnings.push("Use this only after the person you name has agreed to take the application.");
+  }
   if (category === "delay_acknowledgement") {
     warnings.push("This apologises for a late update and gives no reason. Add a reason only if you know it is true.");
   }
   return warnings;
 }
 
+export function longDate(value: string, language: MessageLanguage): string {
+  return new Intl.DateTimeFormat(DATE_LOCALES[language], {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    numberingSystem: "latn",
+    timeZone: "Asia/Kolkata",
+  }).format(new Date(`${value}T00:00:00+05:30`));
+}
+
 function paragraphs(category: MessageCategory, application: ApplicationFacts | null, language: MessageLanguage) {
   const say = PHRASES[language];
-  const date = (value: string | null) =>
-    value &&
-    new Intl.DateTimeFormat(DATE_LOCALES[language], {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-      numberingSystem: "latn",
-      timeZone: "Asia/Kolkata",
-    }).format(new Date(`${value}T00:00:00+05:30`));
+  const date = (value: string | null) => value && longDate(value, language);
 
   const about = application ? say.about(application.reference) : say.aboutEnquiry;
   if (category === "information_request") return [about, say.needInformation, say.noOtp];
@@ -255,6 +268,8 @@ function paragraphs(category: MessageCategory, application: ApplicationFacts | n
       ];
     case "delay_acknowledgement":
       return [about, say.sorry, `${recorded} ${say.ownRecord}`, next, say.willUpdate];
+    case "escalation":
+      return [about, `${recorded} ${say.ownRecord}`, ESCALATION.passedTo, ESCALATION.scope];
     case "progress_update": {
       if (application.status === "completed") return [about, `${recorded} ${say.ownRecord}`, say.allDone];
       if (!isLive(application)) return [about, say.closed, say.ownRecord];
@@ -265,9 +280,12 @@ function paragraphs(category: MessageCategory, application: ApplicationFacts | n
   }
 }
 
-/** A draft built only from recorded facts. No model is involved. Null when the message does not fit the case. */
+/**
+ * A draft built only from recorded facts. No model is involved. Null when the message does not fit the
+ * case, or is not offered in this language.
+ */
 export function renderDraft(category: MessageCategory, language: MessageLanguage, facts: MessageFacts): string | null {
-  if (whyUnavailable(category, facts)) return null;
+  if (whyUnavailable(category, facts) || !languagesFor(category).includes(language)) return null;
   const say = PHRASES[language];
   return [
     say.greeting(facts.customerFirstName),

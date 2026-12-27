@@ -1,13 +1,13 @@
 "use client";
 
-import { CircleAlert, RotateCcw, TriangleAlert } from "lucide-react";
-import { useActionState, useState } from "react";
+import { CircleAlert, RotateCcw, ScanText, TriangleAlert } from "lucide-react";
+import { useActionState, useState, useTransition } from "react";
 import { FormMessage } from "@/components/form-message";
 import { TextareaField } from "@/components/textarea-field";
 import { Button } from "@/components/ui/button";
 import { UnsavedChanges } from "@/components/unsaved-changes";
 import { idleForm } from "@/lib/form-state";
-import { saveReviewedMessage } from "../actions";
+import { discardWording, saveReviewedMessage, suggestWording, type WordingSuggestion } from "../actions";
 import type { MessageCategory, MessageLanguage } from "../labels";
 import { checkMessage } from "../message-check";
 
@@ -18,11 +18,16 @@ type Props = {
   language: MessageLanguage;
   draft: string;
   contactPhone: string | null;
+  /** Whether AI may word this message: English, with enough recorded facts. */
+  canSuggest: boolean;
 };
+/** What the person started from. */
+type Start = { text: string; runId: string };
 
 /** The draft, ready to edit. It is saved only when a person confirms that they have checked it. */
-export function MessageComposer({ customerId, applicationId, category, language, draft, contactPhone }: Props) {
+export function MessageComposer({ customerId, applicationId, category, language, draft, contactPhone, canSuggest }: Props) {
   const [state, action, pending] = useActionState(saveReviewedMessage, idleForm);
+  const [start, setStart] = useState<Start>({ text: draft, runId: "" });
   const [text, setText] = useState(draft);
   const [reviewed, setReviewed] = useState(false);
   const problems = checkMessage(text, contactPhone);
@@ -34,6 +39,11 @@ export function MessageComposer({ customerId, applicationId, category, language,
     setReviewed(false);
   }
 
+  function startFrom(next: Start) {
+    setStart(next);
+    change(next.text);
+  }
+
   return (
     <form action={action} className="space-y-4 p-5" noValidate>
       <UnsavedChanges />
@@ -42,6 +52,18 @@ export function MessageComposer({ customerId, applicationId, category, language,
       <input type="hidden" name="category" value={category} />
       <input type="hidden" name="language" value={language} />
       <input type="hidden" name="draft" value={draft} />
+      <input type="hidden" name="aiRunId" value={start.runId} />
+      <input type="hidden" name="aiText" value={start.runId && start.text} />
+      {applicationId && canSuggest && (
+        <WordingHelp
+          applicationId={applicationId}
+          category={category}
+          inUse={start.runId !== ""}
+          hasEdits={text !== start.text}
+          onUse={startFrom}
+          onTemplate={() => startFrom({ text: draft, runId: "" })}
+        />
+      )}
       <TextareaField
         name="body"
         label="Message"
@@ -85,8 +107,8 @@ export function MessageComposer({ customerId, applicationId, category, language,
         <Button type="submit" disabled={pending || blocked}>
           {pending ? "Saving…" : "Save as reviewed"}
         </Button>
-        {text !== draft && (
-          <Button type="button" variant="ghost" onClick={() => change(draft)}>
+        {text !== start.text && (
+          <Button type="button" variant="ghost" onClick={() => change(start.text)}>
             <RotateCcw aria-hidden />
             Undo my edits
           </Button>
@@ -94,6 +116,89 @@ export function MessageComposer({ customerId, applicationId, category, language,
         <FormMessage state={state} />
       </div>
     </form>
+  );
+}
+
+type WordingProps = {
+  applicationId: string;
+  category: MessageCategory;
+  inUse: boolean;
+  hasEdits: boolean;
+  onUse: (start: Start) => void;
+  onTemplate: () => void;
+};
+
+/** Offers AI wording beside the template. Nothing changes until the person chooses it. */
+function WordingHelp({ applicationId, category, inUse, hasEdits, onUse, onTemplate }: WordingProps) {
+  const [suggestion, setSuggestion] = useState<WordingSuggestion | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  const ask = () =>
+    startTransition(async () => {
+      const failed: WordingSuggestion = { ok: false, message: "The AI wording could not be made. Use the template." };
+      setSuggestion(await suggestWording(applicationId, category).catch(() => failed));
+    });
+
+  if (inUse) {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-ai-surface px-4 py-3">
+        <p className="flex items-start gap-2 text-ai">
+          <ScanText className="mt-0.5 size-4 shrink-0" aria-hidden />
+          Suggested by AI from the recorded facts. Read every line before you confirm.
+        </p>
+        <Button type="button" variant="outline" size="sm" onClick={onTemplate}>
+          Back to the template
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <div className="space-y-3" aria-live="polite">
+      {suggestion?.ok ? (
+        <div className="space-y-3 rounded-lg bg-ai-surface p-4">
+          <p className="flex items-center gap-2 font-medium text-ai">
+            <ScanText className="size-4 shrink-0" aria-hidden />
+            Suggested by AI, not checked
+          </p>
+          <p className="leading-relaxed break-words whitespace-pre-wrap">{suggestion.text}</p>
+          {hasEdits && <p className="text-xs text-warning">Using this replaces your edits.</p>}
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                onUse(suggestion);
+                setSuggestion(null);
+              }}
+            >
+              Use this wording
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                void discardWording(suggestion.runId);
+                setSuggestion(null);
+              }}
+            >
+              Keep my text
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="button" variant="outline" size="sm" onClick={ask} disabled={pending}>
+            <ScanText aria-hidden />
+            {pending ? "Wording the facts…" : "Suggest wording with AI"}
+          </Button>
+          <p className="text-xs text-muted-foreground">
+            {suggestion ? suggestion.message : "AI gets the stage and document names, not the customer's name or number."}
+          </p>
+        </div>
+      )}
+    </div>
   );
 }
 

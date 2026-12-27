@@ -2,20 +2,20 @@ import { TriangleAlert } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { z } from "zod";
-import { Avatar } from "@/components/avatar";
+import { Disclosure } from "@/components/disclosure";
 import { LinkTabs } from "@/components/link-tabs";
 import { PageHeader } from "@/components/page-header";
-import { SearchForm } from "@/components/search-form";
 import { Section } from "@/components/section";
 import { EmptyState } from "@/components/states";
-import { formatReference } from "@/lib/format";
+import { formatDate, formatReference } from "@/lib/format";
 import { param, type SearchParams } from "@/lib/search-params";
 import { cn } from "@/lib/utils";
 import { keysOf } from "@/modules/applications/labels";
-import { listApplications } from "@/modules/applications/queries";
+import { planWording } from "@/modules/communications/ai-wording";
 import { CasePanel } from "@/modules/communications/components/case-panel";
+import { CasePicker } from "@/modules/communications/components/case-picker";
 import { MessageComposer } from "@/modules/communications/components/message-composer";
-import { CATEGORY_LABELS, LANGUAGE_LABELS, OFFERED_LANGUAGES } from "@/modules/communications/labels";
+import { CATEGORY_LABELS, LANGUAGE_LABELS, languagesFor } from "@/modules/communications/labels";
 import { composerHref, getMessageContext, type MessageContext } from "@/modules/communications/queries";
 import {
   draftWarnings,
@@ -23,7 +23,7 @@ import {
   suggestedCategory,
   whyUnavailable,
 } from "@/modules/communications/templates";
-import { getCustomer, listCustomers } from "@/modules/customers/queries";
+import { getCustomer } from "@/modules/customers/queries";
 import { OFFICE_ROLES } from "@/modules/identity/roles";
 import { requireMember } from "@/modules/identity/session";
 
@@ -39,14 +39,34 @@ export default async function NewMessagePage({ searchParams }: { searchParams: S
     : customerId
       ? await getMessageContext({ customerId })
       : null;
-  if (!context) return <ChooseCase search={param(params, "q")} notFound={Boolean(applicationId ?? customerId)} />;
+  if (!context) {
+    return (
+      <CasePicker
+        title="Write a message"
+        back={{ href: "/communications", label: "Messages" }}
+        path="/communications/new"
+        search={param(params, "q")}
+        notFound={Boolean(applicationId ?? customerId)}
+        hrefFor={composerHref}
+      />
+    );
+  }
 
   const category =
     z.enum(keysOf(CATEGORY_LABELS)).safeParse(param(params, "type")).data ?? suggestedCategory(context.facts);
-  const language = OFFERED_LANGUAGES.find((option) => option === param(params, "language")) ?? "en";
+  const languages = languagesFor(category);
+  const asked = param(params, "language");
+  const language = languages.find((option) => option === asked) ?? "en";
   const target = context.application ? { applicationId: context.application.id } : { customerId: context.customer.id };
+  const available = keysOf(CATEGORY_LABELS).filter((option) => !whyUnavailable(option, context.facts));
+  const unavailable = keysOf(CATEGORY_LABELS).filter((option) => !available.includes(option));
   const draft = renderDraft(category, language, context.facts);
   const warnings = draft === null ? [] : draftWarnings(category, context.facts);
+  if (context.declinedOn) {
+    warnings.unshift(
+      `The customer said on ${formatDate(context.declinedOn)} that they do not want messages. Speak to them before you send one.`,
+    );
+  }
 
   return (
     <>
@@ -58,31 +78,35 @@ export default async function NewMessagePage({ searchParams }: { searchParams: S
       <div className="grid items-start gap-6 xl:grid-cols-[17rem_minmax(0,1fr)_21rem]">
         <Section id="templates" title="What it is about">
           <nav aria-label="Message templates" className="p-2">
-            {keysOf(CATEGORY_LABELS).map((option) => {
-              const reason = whyUnavailable(option, context.facts);
-              const row = "block rounded-lg px-3 py-2.5";
-              return reason ? (
-                <div key={option} className={cn(row, "text-muted-foreground")}>
-                  {CATEGORY_LABELS[option]}
-                  <span className="block text-xs">{reason}</span>
-                </div>
-              ) : (
-                <Link
-                  key={option}
-                  href={composerHref({ ...target, category: option, language })}
-                  scroll={false}
-                  aria-current={option === category ? "page" : undefined}
-                  className={cn(
-                    row,
-                    "focus-ring transition-colors hover:bg-muted",
-                    option === category && "bg-accent font-medium text-accent-foreground hover:bg-accent",
-                  )}
-                >
-                  {CATEGORY_LABELS[option]}
-                </Link>
-              );
-            })}
+            {available.map((option) => (
+              <Link
+                key={option}
+                href={composerHref({ ...target, category: option, language })}
+                scroll={false}
+                aria-current={option === category ? "page" : undefined}
+                className={cn(
+                  "focus-ring block rounded-lg px-3 py-2.5 transition-colors hover:bg-muted",
+                  option === category && "bg-accent font-medium text-accent-foreground hover:bg-accent",
+                )}
+              >
+                {CATEGORY_LABELS[option]}
+              </Link>
+            ))}
           </nav>
+          {unavailable.length > 0 && (
+            <div className="border-t">
+              <Disclosure label={`Not possible now (${unavailable.length})`}>
+                <ul className="space-y-3">
+                  {unavailable.map((option) => (
+                    <li key={option}>
+                      {CATEGORY_LABELS[option]}
+                      <span className="block text-xs text-muted-foreground">{whyUnavailable(option, context.facts)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Disclosure>
+            </div>
+          )}
         </Section>
         <div className="min-w-0 space-y-6">
           <OtherApplications context={context} />
@@ -90,15 +114,17 @@ export default async function NewMessagePage({ searchParams }: { searchParams: S
             id="draft"
             title="Draft, not reviewed"
             action={
-              OFFERED_LANGUAGES.length > 1 && (
+              languages.length > 1 ? (
                 <LinkTabs
                   label="Language"
-                  tabs={OFFERED_LANGUAGES.map((option) => ({
+                  tabs={languages.map((option) => ({
                     label: LANGUAGE_LABELS[option],
                     href: composerHref({ ...target, category, language: option }),
                     active: option === language,
                   }))}
                 />
+              ) : (
+                <p className="text-xs text-muted-foreground">English only. Nobody has checked a translation yet.</p>
               )
             }
           >
@@ -122,6 +148,7 @@ export default async function NewMessagePage({ searchParams }: { searchParams: S
                   language={language}
                   draft={draft}
                   contactPhone={context.facts.contactPhone}
+                  canSuggest={language === "en" && planWording(category, context.facts) !== null}
                 />
               </>
             )}
@@ -165,64 +192,5 @@ async function OtherApplications({ context }: { context: MessageContext }) {
         ))}
       </ul>
     </Section>
-  );
-}
-
-async function ChooseCase({ search, notFound }: { search: string; notFound: boolean }) {
-  const [{ applications }, { customers }] = await Promise.all([
-    listApplications({ search, status: "all", stage: "", ownerId: "", needsAttention: false, page: 1 }),
-    listCustomers({ search, page: 1 }),
-  ]);
-  const withoutApplication = customers.filter((customer) => customer.application_count === 0);
-  const rows = [
-    ...applications.map((application) => ({
-      key: application.id,
-      href: composerHref({ applicationId: application.id }),
-      name: application.customer_name,
-      detail: `${formatReference(application.reference_no)}, ${application.stage_label}`,
-    })),
-    ...withoutApplication.map((customer) => ({
-      key: customer.id,
-      href: composerHref({ customerId: customer.id }),
-      name: customer.full_name,
-      detail: "No application yet",
-    })),
-  ];
-  return (
-    <>
-      <PageHeader
-        back={{ href: "/communications", label: "Messages" }}
-        title="Write a message"
-        description={notFound ? "That case was not found. Choose another." : "Choose who it is for."}
-      />
-      <div className="surface max-w-3xl overflow-clip">
-        <SearchForm
-          label="Find a customer or application"
-          placeholder="Name, mobile, consumer or SF number"
-          value={search}
-          clearHref={search ? "/communications/new" : undefined}
-        />
-        {rows.length === 0 ? (
-          <EmptyState title="Nothing matches">Check the spelling, or search by mobile number.</EmptyState>
-        ) : (
-          <ul className="divide-y">
-            {rows.map((row) => (
-              <li key={row.key}>
-                <Link
-                  href={row.href}
-                  className="flex min-h-14 items-center gap-x-3 px-5 py-2 transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
-                >
-                  <Avatar name={row.name} />
-                  <span className="min-w-0 flex-1 sm:flex sm:items-center sm:justify-between sm:gap-4">
-                    <span className="block font-medium">{row.name}</span>
-                    <span className="block text-xs text-muted-foreground">{row.detail}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </>
   );
 }

@@ -14,6 +14,7 @@ export const CATEGORY_LABELS: Record<MessageCategory, string> = {
   installation_follow_up: "Follow up after installation",
   progress_update: "Application progress",
   delay_acknowledgement: "Apologise for a slow update",
+  escalation: "Tell them who took over",
   information_request: "Ask for information",
   general_follow_up: "General follow-up",
 };
@@ -25,6 +26,13 @@ export const LANGUAGE_LABELS: Record<MessageLanguage, string> = { en: "English",
  * Have a person who reads the language check any template that changes, or remove the language here.
  */
 export const OFFERED_LANGUAGES: readonly MessageLanguage[] = ["en", "hi", "gu"];
+
+/** Kinds of message whose Hindi and Gujarati wording nobody has checked yet. */
+const ENGLISH_ONLY: readonly MessageCategory[] = ["escalation"];
+
+/** Languages staff can write this kind of message in. */
+export const languagesFor = (category: MessageCategory): readonly MessageLanguage[] =>
+  ENGLISH_ONLY.includes(category) ? ["en"] : OFFERED_LANGUAGES;
 
 export const CHANNEL_LABELS: Record<MessageChannel, string> = {
   whatsapp: "WhatsApp",
@@ -39,3 +47,22 @@ export const MESSAGE_STATUS_LABELS: Record<MessageStatus, string> = {
   copied: "Copied, not recorded as sent",
   recorded_sent: "Recorded as sent by staff",
 };
+
+/** The same channels, for a customer who gets in touch with us. */
+export const CONTACT_CHANNEL_LABELS: Record<MessageChannel, string> = {
+  phone: "Phone call",
+  in_person: "Visit or meeting",
+  whatsapp: "WhatsApp",
+  sms: "SMS",
+  email: "Email",
+};
+
+export const CONTACT_TOPIC_LABELS = {
+  documents: "Documents",
+  progress: "Progress of the application",
+  installation: "Installation or visit",
+  payment: "Payment",
+  problem: "Problem or complaint",
+  other: "Something else",
+} as const;
+export type ContactTopic = keyof typeof CONTACT_TOPIC_LABELS;

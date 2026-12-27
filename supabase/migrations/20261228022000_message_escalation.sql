@@ -1,0 +1,3 @@
+-- A message that tells the customer who in the office now looks after their application.
+-- Kept in its own file: a new enum value cannot be used in the transaction that adds it.
+alter type public.message_category add value if not exists 'escalation';

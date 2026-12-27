@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { AiRefusal } from "./refusal";
 
 /** The kinds in the ai_limits table. Document readings are counted by start_extraction itself. */
-export type AiUseKind = "document_type" | "question" | "case_summary";
+export type AiUseKind = "document_type" | "question" | "case_summary" | "message_wording";
 
 /**
  * Counts one AI use for a member, or says why it is refused. The count is in the database, so a
