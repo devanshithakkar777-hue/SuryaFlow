@@ -25,19 +25,25 @@ export function ComparisonTable({ rows }: { rows: ComparisonRow[] }) {
           <TableHead>Value</TableHead>
           <TableHead>On the document</TableHead>
           <TableHead>Expected</TableHead>
-          <TableHead>Result</TableHead>
+          <TableHead className="max-sm:hidden">Result</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {rows.map((row) => (
           <TableRow key={row.field}>
-            <TableCell className="whitespace-normal">{row.label}</TableCell>
+            <TableCell className="whitespace-normal">
+              {row.label}
+              {/* On a phone the result stands here, so that nothing is cut off. */}
+              <span className="mt-1 block sm:hidden">
+                <State state={row.state} />
+              </span>
+            </TableCell>
             <TableCell className="whitespace-normal">{row.shown ?? <span className="text-muted-foreground">Nothing</span>}</TableCell>
             <TableCell className="whitespace-normal">
               {row.expected}
               <span className="block text-xs text-muted-foreground">{row.source}</span>
             </TableCell>
-            <TableCell>
+            <TableCell className="max-sm:hidden">
               <State state={row.state} />
             </TableCell>
           </TableRow>
