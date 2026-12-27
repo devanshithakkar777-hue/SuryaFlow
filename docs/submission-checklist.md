@@ -1,18 +1,19 @@
 # Submission checklist
 
-State on 27 December 2026, 05:30 IST. Candidate: `88ac9ed`, which is `main` (`83ffc4d`) plus Phase 1. It is not merged.
+State on 27 December 2026, 05:45 IST. Candidate: `ef18eae` on `feature/platform-quality`, which is `main` (`83ffc4d`)
+plus Phase 1 and the security fixes. It is not merged.
 "Done" means checked, with the evidence beside it. Repeat every "Done" check on the commit that you submit.
 
 | Item | State | Evidence, or what is left |
 | --- | --- | --- |
-| Release version chosen | Open | Recommended: `83ffc4d` with Phase 1. Phase 1 is approved, the merge is not |
+| Release version chosen | Open | Recommended: `ef18eae`. Phase 1 is approved, the merge is not |
 | Git branch status | Open | Merge the approved branches into `main`. Note the final commit |
-| Tests | Done for `88ac9ed` | 91 of 91 passed on a local database |
-| Type checking | Done for `88ac9ed` | `npm run typecheck`, no errors |
-| Lint | Done for `88ac9ed` | `npm run lint`, no errors |
-| Production build | Done for `88ac9ed` | `npm run build` completed |
-| Dependency audit | Done for `88ac9ed` | `npm audit`, 0 vulnerabilities |
-| Secrets | Done for `88ac9ed` | No key patterns found in the files or history. `.env.local` is ignored by Git |
+| Tests | Done for `ef18eae` | 94 of 94 passed on a local database, and 10 of 10 browser steps |
+| Type checking | Done for `ef18eae` | `npm run typecheck`, no errors |
+| Lint | Done for `ef18eae` | `npm run lint`, no errors |
+| Production build | Done for `ef18eae` | `npm run build` completed |
+| Dependency audit | Done for `ef18eae` | `npm audit`, 0 vulnerabilities |
+| Secrets | Done for `ef18eae` | No key patterns found in the files or history. `.env.local` is ignored by Git |
 | Environment settings | Open | Four values on Render. Never `SEED_PASSWORD` |
 | Database files | Open | All files up to `001000` are reported run on the hosted project. Phase 1 adds `update-20261226001500.sql`. Start the new code first, then run it, only after the last timed case |
 | Demo data | Open | Works on a fresh local database. Reset the hosted copy after rehearsal |
@@ -22,7 +23,7 @@ State on 27 December 2026, 05:30 IST. Candidate: `88ac9ed`, which is `main` (`83
 | AI evaluation, time saved | Open | 1 of 12 cases saved. Then fill the gap in the note |
 | Permissions | Tested locally | Access tests pass. Check the technician account on the deployed app |
 | Deployment | Open | Not deployed. Needs approval |
-| README and technical documents | Open | Being finished with the release candidate |
+| README and technical documents | Done | See `docs/release-report.md` for results and open risks |
 | One-page note | Open | Needs the time result. Read it aloud once: it must sound like you |
 | Demo script | Open | Rehearse on the deployed app with the real AI, and time it |
 | Live changes | Open | Do exercises 1 and 3 yourself, once each |

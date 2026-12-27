@@ -240,10 +240,14 @@ describe("lists", () => {
 
   it("show tasks due from today to the seventh day, and no others", async () => {
     const all = await listUpcomingTasks(people.owner.client, everyone);
-    expect(all.tasks.map((task) => task.title)).toEqual(["Today", "In seven days"]);
-    expect(all.total).toBe(2);
+    // Tasks the system creates for missing or rejected documents fall inside the week too.
+    const automatic = /^(Collect the documents needed next|Replace the rejected )/;
+    const byHand = (tasks: typeof all.tasks) =>
+      tasks.map((task) => task.title).filter((title) => !automatic.test(title));
+    expect(byHand(all.tasks)).toEqual(["Today", "In seven days"]);
+    expect(all.total).toBe(5);
     const own = await listUpcomingTasks(people.coordinator.client, { memberId: people.coordinator.id });
-    expect(own.tasks.map((task) => task.title)).toEqual(["Today"]);
+    expect(byHand(own.tasks)).toEqual(["Today"]);
   });
 
   it("show the oldest document first", async () => {

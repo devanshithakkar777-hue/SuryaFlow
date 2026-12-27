@@ -3,6 +3,7 @@ import { BrandMark } from "@/components/brand";
 import { SearchInput } from "@/components/search-input";
 import { ROLE_LABELS } from "@/modules/identity/roles";
 import type { Member } from "@/modules/identity/session";
+import { ActionCentreLink } from "@/modules/notifications/components/action-centre-link";
 import { BlockedAlert } from "@/modules/tasks/components/blocked-alert";
 import { AccountMenu } from "./account-menu";
 import { DemoNotice } from "./demo-notice";
@@ -65,6 +66,7 @@ export async function OfficeShell({ member, children }: { member: Member; childr
           </form>
           <div className="ml-auto flex shrink-0 items-center gap-2">
             <BlockedAlert />
+            <ActionCentreLink />
             {member.isDemo && <DemoNotice />}
           </div>
         </header>

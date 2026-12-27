@@ -175,7 +175,12 @@ describe("customer page", () => {
       ["Surat", "Customers owner", null],
       ["Anand", "Customers coordinator", null],
     ]);
-    expect(asha!.tasks.map((item) => item.title)).toEqual(["Call customer"]);
+    // Both open applications also carry the task the system creates for the documents they need.
+    expect(asha!.tasks.map((item) => item.title)).toEqual([
+      "Call customer",
+      "Collect the documents needed next",
+      "Collect the documents needed next",
+    ]);
     expect(asha!.attention[0]).toMatchObject({ applicationId: cases.anand, priority: "urgent" });
   });
 

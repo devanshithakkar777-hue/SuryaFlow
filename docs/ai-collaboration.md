@@ -59,6 +59,6 @@ chat. The others are threads, listed by title.
 | 27 Dec, 00:49 | Testing: read-only audit | Audit SuryaFlow before the next build phase | |
 | 27 Dec, from 01:00 | Workflow fixes: alerts, mismatches, reopening, evidence and closing | Audit SuryaFlow before the next build phase | `88ac9ed` |
 | 27 Dec, 01:06 to 01:20 | Prompts for the later phases and working rules | Main chat, and one thread for each phase | **[ADD COMMITS IF MERGED]** |
-| 27 Dec | Release checks and deployment | Prepare SuryaFlow release candidate | **[ADD AFTER DEPLOYMENT]** |
+| 27 Dec | Release checks and deployment | Prepare SuryaFlow release candidate | `e9600ab`, `ef18eae`. **[ADD DEPLOYMENT IF DONE]** |
 | 27 Dec | Final review and handover | Prepare Novixa Labs handover package | This page |
 | **[ADD, OR DELETE THIS ROW]** | Conversations in any other tool, such as ChatGPT | **[ADD]** | |
