@@ -18,10 +18,11 @@ Each page answers its part of that and links to the next step. Prefer one comple
   `claude/redesign-<letter>` (for example `claude/redesign-a2`), starts from the integration branch and pushes only its own.
   Devanshi allowed pushing the redesign's review branches (27 December, 12:40 IST). Merging to `main` and deploying still
   need a separate yes. Never push the redesign to `claude/project-thread-9zs1nq`: the practice app is linked to it.
-- **Presentation only.** No migration, no change to server actions, permissions, database functions or rules. A page may
-  use an existing query. If a design needs new data, ask first, and leave the item out rather than invent it.
+- **The redesign itself is presentation.** Working actions, permissions, database functions and rules stay as they are.
+  New behaviour comes only from the feature list in [completion-plan.md](completion-plan.md), each in its own commit with
+  its own tests, and with a migration only in the number range given there. Never invent data to fill a design.
 - **Do not touch:** `benchmark/**`, `src/modules/benchmark/**` except its result views (workstream E), the timed case
-  screen (`evaluation/trial`, `trial-runner.tsx`), prompts, scoring, checks, `supabase/**`, `src/proxy.ts`,
+  screen (`evaluation/trial`, `trial-runner.tsx`), the extraction prompt, scoring, checks, existing migrations, `src/proxy.ts`,
   `package.json`, `next.config.ts`, `render.yaml`. No new dependency.
 - **Tests stay as strict as they are.** Browser tests find things by button name, heading and label. Keep these texts. If
   one must change, name the old and new text in the handover; the coordination thread changes the test.
@@ -40,11 +41,11 @@ One owner per path. Nobody else edits it; ask the owner.
 | C2 Monitoring | Build application monitoring workspace | `(office)/monitoring`, `(office)/settings/monitoring`, `modules/monitoring/components` |
 | D Messages | Build customer communication workspace | `(office)/communications/**`, `(office)/settings/contact`, `modules/communications/components` |
 | E1 Ask SuryaFlow | Build SuryaFlow operational copilot | `(office)/copilot`, `modules/copilot/components` |
-| E2 AI Evaluation | Build document intelligence and benchmark, after B | `(office)/evaluation/page.tsx`, `(office)/evaluation/history`, `modules/benchmark/components` except `trial-runner.tsx` |
+| E2 AI Evaluation | Build SuryaFlow operational copilot, after E1 | `(office)/evaluation/page.tsx`, `(office)/evaluation/history`, `modules/benchmark/components` except `trial-runner.tsx` |
 | F Analytics | Build management analytics workspace | `(office)/analytics`, `modules/analytics/components` |
 | G Technician phone view | Build field work, tasks and notifications, after C1 | `src/app/field/**`, `modules/field/components`, content of `field-shell.tsx` below the header |
-| H Settings | Audit SuryaFlow before the next build phase, after A2 | `(office)/settings/**` except `monitoring` and `contact` |
-| Polish and quality | Prepare SuryaFlow release candidate | Tests and reports during the page work, faults go to the owner. After step 10, any page, for corrections |
+| H Settings | Build management analytics workspace, after F | `(office)/settings/**` except `monitoring` and `contact` |
+| Polish and quality | Prepare SuryaFlow release candidate | Tests and reports during the page work, faults go to the owner. After the freeze, any page, for corrections |
 | Integration | Coordinate six parallel workstreams | `src/components/shell/nav.ts`, tests that span modules, this file |
 
 Components used on another owner's page keep their props: `CustomerMessages`, `CaseSummary`, `TaskSection`,
@@ -131,8 +132,8 @@ One at a time, with type check, lint, tests and build after each step, and the b
     loading and error states. It corrects inconsistencies in the approved direction and does not redesign. It ends with a
     release-readiness report that separates passed, failed, not tested, and requires manual verification.
 
-A finished workstream can go earlier if the ones before it are late. An unfinished one stays out, and its page keeps the
-present layout on the new foundation. So the product can be submitted after any step.
+A finished workstream goes in as soon as it is ready; it does not wait for the ones before it. Unfinished features are
+reported in the register with the reason. They are never dropped silently.
 
 **Dates (IST).** Devanshi asked Dev for submission by 29 December; Dev has not confirmed yet. The coordination thread plans:
 
@@ -170,10 +171,6 @@ not proof. Before you start, read only your module's section of that checklist.
 
 ## 8. Functional gaps
 
-The audit thread lists critical gaps. The coordination thread gives each one to the owner of the page, who fixes it together
-with the redesign, so no page is worked on twice. A gap fix may change behaviour, which section 1 otherwise forbids, but
-only with its own commit and test. If it needs a migration, the coordination thread assigns the number first.
-
 Decided on 27 December, from the register's list. Each allowed read is one named, read-only query in the owner's module,
 under the signed-in person's own access rules, with a test for the roles that may and may not see the result.
 
@@ -182,7 +179,7 @@ under the signed-in person's own access rules, with a test for the roles that ma
 | 2. Overview does not say which customers can be updated today | Foundation and Overview | One read, using the message categories that already exist |
 | 3. Customer page lacks the planned visit, technician and messages | A2 | Allowed. Reuse `CustomerMessages` and the visit fields of the task list |
 | 4. Technician sees no office phone number | G | Allowed. Test that a technician reads only their own company's number |
-| 5. Contact changes are visible to owners only | None | Left out. Needs a migration; decide after the pages are done |
-| 6. Demo data has no rejected file, blocked task or saved message | Coordination | Additive seed, tried locally. Seeding the practice project needs Devanshi's yes |
+| 5. Contact changes are visible to owners only | A2 | Included since the 332-feature mandate, with an additive migration |
+| 6. Demo data has no rejected file, blocked task or saved message | Coordination | Done in `27e93f3`. Seeding the practice project needs Devanshi's yes |
 | 7. Settings do not show whether AI is available | H | Allowed. Show "set up" or "not set up" only, never a key or part of one |
 | 8. Header search finds applications only | Foundation and Overview | Allowed for customers, same access rules |
