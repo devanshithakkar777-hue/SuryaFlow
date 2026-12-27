@@ -27,8 +27,9 @@ Branch `claude/project-thread-9zs1nq`, never `main` (`83ffc4d`).
 | Copilot endpoint, read-only | `modules/copilot` | working; no page; not measured with real Gemini |
 | Document list, evaluation page, AI history | `modules/{document-intelligence,benchmark,ai-history}` | working |
 | Submission documents | `docs/engineering-note.md` and related files | describe release 1 |
+| Application workspace: list, readiness, status history, internal notes | `modules/applications` | working |
 
-Not on it yet: security fixes, field work, application workspace, overview and customer redesign, monitoring page, copilot page, notifications.
+Not on it yet: security fixes, field work, overview and customer redesign, monitoring page, copilot page, notifications.
 
 ## Decisions that stay fixed
 - Release 1 is `main`, Phase 1 and the security fixes. Release 2 adds whatever is merged and passing by 14:00 IST on 27 December.
@@ -49,5 +50,5 @@ Only after the timed cases and an approval: start the new code first, then run `
 
 ## Next
 1. Merge the security fixes, then prepare release 1.
-2. Merge field work, the application workspace and the redesigned overview and customer pages.
+2. Merge field work and the redesigned overview and customer pages.
 3. Run the 16-step walkthrough on the merged result and report it.

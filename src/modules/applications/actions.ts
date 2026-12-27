@@ -8,6 +8,7 @@ import { formatReference } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { recheckDocuments } from "@/modules/document-intelligence/recheck";
 import {
+  addNoteSchema,
   changeStatusSchema,
   createApplicationSchema,
   DETAIL_FIELDS,
@@ -127,4 +128,20 @@ export async function changeStatus(_previous: FormState, form: FormData): Promis
   revalidatePath("/", "layout");
   const tasks = cancelled === 1 ? " 1 unfinished task was cancelled." : ` ${cancelled} unfinished tasks were cancelled.`;
   return { status: "success", message: `Status changed.${cancelled > 0 ? tasks : ""}` };
+}
+
+export async function addNote(_previous: FormState, form: FormData): Promise<FormState> {
+  const values = formText(form, ["body"]);
+  const input = addNoteSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) return invalidForm(input.error, values);
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("add_application_note", {
+    p_id: input.data.noteId,
+    p_application_id: input.data.applicationId,
+    p_body: input.data.body,
+  });
+  if (error) return failedForm("Add note", error, values);
+  revalidatePath(`/applications/${input.data.applicationId}`);
+  return { status: "success", message: "Note added." };
 }
