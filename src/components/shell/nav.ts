@@ -37,7 +37,7 @@ const OFFICE_NAV: readonly NavGroup[] = [
       { href: "/customers", label: "Customers", icon: Users, ready: true },
       { href: "/documents", label: "Documents", icon: FileText, ready: true },
       { href: "/tasks", label: "Tasks", icon: ListTodo, ready: true },
-      { href: "/communications", label: "Messages", icon: MessageSquareText, ready: false },
+      { href: "/communications", label: "Messages", icon: MessageSquareText, ready: true },
     ],
   },
   {
@@ -45,7 +45,7 @@ const OFFICE_NAV: readonly NavGroup[] = [
     items: [
       { href: "/monitoring", label: "Monitoring", icon: Activity, ready: false },
       { href: "/copilot", label: "Ask SuryaFlow", icon: MessageCircleQuestion, ready: false },
-      { href: "/analytics", label: "Analytics", icon: ChartColumn, ready: false, ownerOnly: true },
+      { href: "/analytics", label: "Analytics", icon: ChartColumn, ready: true, ownerOnly: true },
       { href: "/evaluation", label: "AI Evaluation", icon: ChartNoAxesColumn, ready: true },
     ],
   },
