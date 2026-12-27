@@ -149,6 +149,86 @@ isOneToOne: false
       referencedColumns: ["org_id","id"]
     }
                   ]
+                },"application_equipment": {
+                  Row: {
+                    "application_id": string,"created_at": string,"created_by": string,"id": string,"kind": Database["public"]['Enums']["equipment_kind"],"make": string,"model": string,"org_id": string,"quantity": number,"removal_reason": string | null,"removed_at": string | null,"removed_by": string | null,"serial_numbers": (string)[],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "application_id": string,"created_at"?: string,"created_by": string,"id": string,"kind": Database["public"]['Enums']["equipment_kind"],"make": string,"model": string,"org_id": string,"quantity": number,"removal_reason"?: string | null,"removed_at"?: string | null,"removed_by"?: string | null,"serial_numbers"?: (string)[],"updated_at"?: string
+                  }
+                  Update: {
+                    "application_id"?: string,"created_at"?: string,"created_by"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["equipment_kind"],"make"?: string,"model"?: string,"org_id"?: string,"quantity"?: number,"removal_reason"?: string | null,"removed_at"?: string | null,"removed_by"?: string | null,"serial_numbers"?: (string)[],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "application_equipment_org_id_application_id_fkey"
+      columns: ["org_id","application_id"]
+isOneToOne: false
+      referencedRelation: "application_list"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "application_equipment_org_id_application_id_fkey"
+      columns: ["org_id","application_id"]
+isOneToOne: false
+      referencedRelation: "application_loans"
+      referencedColumns: ["org_id","application_id"]
+    },{
+      foreignKeyName: "application_equipment_org_id_application_id_fkey"
+      columns: ["org_id","application_id"]
+isOneToOne: false
+      referencedRelation: "application_worklist"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "application_equipment_org_id_application_id_fkey"
+      columns: ["org_id","application_id"]
+isOneToOne: false
+      referencedRelation: "applications"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "application_equipment_org_id_application_id_fkey"
+      columns: ["org_id","application_id"]
+isOneToOne: false
+      referencedRelation: "attention_queue"
+      referencedColumns: ["org_id","application_id"]
+    },{
+      foreignKeyName: "application_equipment_org_id_application_id_fkey"
+      columns: ["org_id","application_id"]
+isOneToOne: false
+      referencedRelation: "loan_steps"
+      referencedColumns: ["org_id","application_id"]
+    },{
+      foreignKeyName: "application_equipment_org_id_application_id_fkey"
+      columns: ["org_id","application_id"]
+isOneToOne: false
+      referencedRelation: "metric_applications"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "application_equipment_org_id_application_id_fkey"
+      columns: ["org_id","application_id"]
+isOneToOne: false
+      referencedRelation: "metric_requirements"
+      referencedColumns: ["org_id","application_id"]
+    },{
+      foreignKeyName: "application_equipment_org_id_created_by_fkey"
+      columns: ["org_id","created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "application_equipment_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "application_equipment_org_id_removed_by_fkey"
+      columns: ["org_id","removed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["org_id","id"]
+    }
+                  ]
                 },"application_notes": {
                   Row: {
                     "application_id": string,"body": string,"created_at": string,"created_by": string,"id": string,"org_id": string
@@ -2811,6 +2891,9 @@ isOneToOne: false
 "remove_document_file":
 { Args: { "p_document_id": string,"p_reason": string }; Returns: undefined
                            },
+"remove_equipment":
+{ Args: { "p_id": string,"p_reason": string }; Returns: undefined
+                           },
 "reopen_document_review":
 { Args: { "p_document_id": string,"p_reason": string }; Returns: undefined
                            },
@@ -2834,6 +2917,9 @@ isOneToOne: false
                            },
 "save_customer":
 { Args: { "p_email"?: string,"p_full_name": string,"p_id"?: string,"p_phone": string }; Returns: string
+                           },
+"save_equipment":
+{ Args: { "p_application_id": string,"p_expected_updated_at"?: string,"p_id": string,"p_kind": Database["public"]['Enums']["equipment_kind"],"p_make": string,"p_model": string,"p_quantity": number,"p_serial_numbers"?: (string)[] }; Returns: undefined
                            },
 "save_monitoring_settings":
 { Args: { "p_document_grace_days": number,"p_external_wait_days": number,"p_inactivity_days": number,"p_official_warning_days": number }; Returns: undefined
@@ -2876,7 +2962,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "ai_outcome": "used"|"edited"|"discarded","application_status": "open"|"on_hold"|"completed"|"withdrawn"|"closed_by_authority","benchmark_method": "manual"|"assisted","confidence_level": "high"|"medium"|"low","document_status": "pending_review"|"verified"|"rejected"|"superseded","field_review": "pending"|"accepted"|"corrected"|"rejected","financing_type": "self"|"loan","finding_severity": "info"|"warning"|"blocker","finding_source": "rule"|"model","finding_status": "open"|"confirmed"|"dismissed","intake_status": "paused"|"reopening_announced"|"observed_open"|"observed_closed"|"closed","message_category": "document_request"|"document_replacement"|"installation_schedule"|"installation_follow_up"|"progress_update"|"delay_acknowledgement"|"information_request"|"general_follow_up"|"escalation","message_channel": "whatsapp"|"sms"|"email"|"phone"|"in_person","message_event_kind": "copied"|"recorded_sent"|"sent_withdrawn","message_language": "en"|"hi"|"gu","requirement_basis": "official"|"internal","run_status": "running"|"succeeded"|"failed","staff_role": "owner"|"office_admin"|"coordinator"|"field","stage_actor": "installer"|"customer"|"discom"|"government","stage_event_kind": "advance"|"move_back"|"import","stage_source": "portal_screenshot"|"discom_letter"|"customer_confirmation"|"phone_call"|"site_visit"|"internal","task_status": "open"|"in_progress"|"blocked"|"done"|"cancelled"
+            "ai_outcome": "used"|"edited"|"discarded","application_status": "open"|"on_hold"|"completed"|"withdrawn"|"closed_by_authority","benchmark_method": "manual"|"assisted","confidence_level": "high"|"medium"|"low","document_status": "pending_review"|"verified"|"rejected"|"superseded","equipment_kind": "solar_panel"|"inverter"|"net_meter"|"mounting_structure"|"other","field_review": "pending"|"accepted"|"corrected"|"rejected","financing_type": "self"|"loan","finding_severity": "info"|"warning"|"blocker","finding_source": "rule"|"model","finding_status": "open"|"confirmed"|"dismissed","intake_status": "paused"|"reopening_announced"|"observed_open"|"observed_closed"|"closed","message_category": "document_request"|"document_replacement"|"installation_schedule"|"installation_follow_up"|"progress_update"|"delay_acknowledgement"|"information_request"|"general_follow_up"|"escalation","message_channel": "whatsapp"|"sms"|"email"|"phone"|"in_person","message_event_kind": "copied"|"recorded_sent"|"sent_withdrawn","message_language": "en"|"hi"|"gu","requirement_basis": "official"|"internal","run_status": "running"|"succeeded"|"failed","staff_role": "owner"|"office_admin"|"coordinator"|"field","stage_actor": "installer"|"customer"|"discom"|"government","stage_event_kind": "advance"|"move_back"|"import","stage_source": "portal_screenshot"|"discom_letter"|"customer_confirmation"|"phone_call"|"site_visit"|"internal","task_status": "open"|"in_progress"|"blocked"|"done"|"cancelled"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -2996,7 +3082,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "ai_outcome": ["used", "edited", "discarded"],"application_status": ["open", "on_hold", "completed", "withdrawn", "closed_by_authority"],"benchmark_method": ["manual", "assisted"],"confidence_level": ["high", "medium", "low"],"document_status": ["pending_review", "verified", "rejected", "superseded"],"field_review": ["pending", "accepted", "corrected", "rejected"],"financing_type": ["self", "loan"],"finding_severity": ["info", "warning", "blocker"],"finding_source": ["rule", "model"],"finding_status": ["open", "confirmed", "dismissed"],"intake_status": ["paused", "reopening_announced", "observed_open", "observed_closed", "closed"],"message_category": ["document_request", "document_replacement", "installation_schedule", "installation_follow_up", "progress_update", "delay_acknowledgement", "information_request", "general_follow_up", "escalation"],"message_channel": ["whatsapp", "sms", "email", "phone", "in_person"],"message_event_kind": ["copied", "recorded_sent", "sent_withdrawn"],"message_language": ["en", "hi", "gu"],"requirement_basis": ["official", "internal"],"run_status": ["running", "succeeded", "failed"],"staff_role": ["owner", "office_admin", "coordinator", "field"],"stage_actor": ["installer", "customer", "discom", "government"],"stage_event_kind": ["advance", "move_back", "import"],"stage_source": ["portal_screenshot", "discom_letter", "customer_confirmation", "phone_call", "site_visit", "internal"],"task_status": ["open", "in_progress", "blocked", "done", "cancelled"]
+            "ai_outcome": ["used", "edited", "discarded"],"application_status": ["open", "on_hold", "completed", "withdrawn", "closed_by_authority"],"benchmark_method": ["manual", "assisted"],"confidence_level": ["high", "medium", "low"],"document_status": ["pending_review", "verified", "rejected", "superseded"],"equipment_kind": ["solar_panel", "inverter", "net_meter", "mounting_structure", "other"],"field_review": ["pending", "accepted", "corrected", "rejected"],"financing_type": ["self", "loan"],"finding_severity": ["info", "warning", "blocker"],"finding_source": ["rule", "model"],"finding_status": ["open", "confirmed", "dismissed"],"intake_status": ["paused", "reopening_announced", "observed_open", "observed_closed", "closed"],"message_category": ["document_request", "document_replacement", "installation_schedule", "installation_follow_up", "progress_update", "delay_acknowledgement", "information_request", "general_follow_up", "escalation"],"message_channel": ["whatsapp", "sms", "email", "phone", "in_person"],"message_event_kind": ["copied", "recorded_sent", "sent_withdrawn"],"message_language": ["en", "hi", "gu"],"requirement_basis": ["official", "internal"],"run_status": ["running", "succeeded", "failed"],"staff_role": ["owner", "office_admin", "coordinator", "field"],"stage_actor": ["installer", "customer", "discom", "government"],"stage_event_kind": ["advance", "move_back", "import"],"stage_source": ["portal_screenshot", "discom_letter", "customer_confirmation", "phone_call", "site_visit", "internal"],"task_status": ["open", "in_progress", "blocked", "done", "cancelled"]
           }
         }
 } as const

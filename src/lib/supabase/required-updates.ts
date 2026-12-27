@@ -30,12 +30,12 @@ const PROBES: readonly Probe[] = [
     run: (db) => db.from("applications").select("documents_recheck_since").limit(1),
   },
   {
-    // One file for every 20261227 migration. The probe asks for something the last of them creates.
+    // One file for every 20261227 migration. It runs as one transaction, so one probe is enough.
     file: "update-20261227.sql",
     run: (db) => db.from("metric_applications").select("id").limit(1),
   },
   {
-    // One file for every 20261228 migration. The probe asks for something the last of them creates.
+    // One file for every 20261228 migration. It runs as one transaction, so one probe is enough.
     file: "update-20261228.sql",
     run: (db) => db.from("metric_messages").select("id").limit(1),
   },

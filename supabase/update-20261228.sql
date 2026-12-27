@@ -1055,6 +1055,173 @@ begin
   end loop;
 end $$;
 
+-- ===== 20261228040000_settings.sql =====
+-- Settings: company details, role changes, password resets and the company's own stage targets.
+-- Additive. Official limits and stages stay in the published scheme version and cannot be changed here.
+
+-- ---------------------------------------------------------------------------
+-- Company details
+-- ---------------------------------------------------------------------------
+
+alter table public.organisations
+  add column address text check (length(trim(address)) between 5 and 300),
+  add column email text check (length(email) <= 254 and email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
+create function public.save_company_details(p_name text, p_address text default null, p_email text default null)
+returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if private.current_staff_role() is distinct from 'owner' then
+    raise exception 'Only an owner can change the company details.' using errcode = 'insufficient_privilege';
+  end if;
+  update public.organisations set name = trim(p_name), address = nullif(trim(p_address), ''),
+      email = nullif(lower(trim(p_email)), '')
+    where id = private.current_org();
+end $$;
+
+-- ---------------------------------------------------------------------------
+-- Role changes
+-- ---------------------------------------------------------------------------
+-- An owner updates the profile directly, under the policy that already exists. These rules hold for
+-- every way of doing it. The triggers run in name order, so keep_an_owner still answers first.
+
+create function private.check_member_change() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_tasks int;
+  v_applications int;
+begin
+  if (new.role, new.is_active) is not distinct from (old.role, old.is_active) then return new; end if;
+  if old.id = auth.uid() then
+    raise exception 'Nobody changes their own role or access. Ask another owner.';
+  end if;
+  -- A technician cannot open applications, and the office has no field view, so work would be stranded.
+  if (old.role = 'field') <> (new.role = 'field') then
+    select count(*) into v_tasks from public.tasks
+      where org_id = old.org_id and assignee_id = old.id and status in ('open', 'in_progress', 'blocked');
+    select count(*) into v_applications from public.applications
+      where org_id = old.org_id and owner_id = old.id and status in ('open', 'on_hold');
+    if v_tasks + v_applications > 0 then
+      raise exception 'Give their work to someone else first: % unfinished %, % active %.',
+        v_tasks, case v_tasks when 1 then 'task' else 'tasks' end,
+        v_applications, case v_applications when 1 then 'application' else 'applications' end;
+    end if;
+  end if;
+  return new;
+end $$;
+create trigger member_change before update on public.profiles
+  for each row execute function private.check_member_change();
+
+-- ---------------------------------------------------------------------------
+-- Password resets
+-- ---------------------------------------------------------------------------
+-- The server sets the password through the sign-in service. This checks who asks and writes the audit
+-- entry first, so no reset can go unrecorded. A reset that then fails gets a second entry.
+
+create function public.record_password_reset(p_member_id uuid, p_failed boolean default false) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_org uuid := private.current_org();
+begin
+  if private.current_staff_role() is distinct from 'owner' then
+    raise exception 'Only an owner can reset a password.' using errcode = 'insufficient_privilege';
+  end if;
+  if p_member_id = auth.uid() then
+    raise exception 'Change your own password under Your account.';
+  end if;
+  if not exists (select 1 from public.profiles where org_id = v_org and id = p_member_id) then
+    raise exception 'That member was not found.';
+  end if;
+  insert into public.audit_log (org_id, actor_id, action, entity, entity_id)
+  values (v_org, auth.uid(), case when p_failed then 'password_reset_failed' else 'password_reset' end, 'profiles', p_member_id);
+end $$;
+
+-- ---------------------------------------------------------------------------
+-- The company's own targets
+-- ---------------------------------------------------------------------------
+-- A row replaces the target of the scheme version for one stage. No days means no target.
+
+create table public.stage_targets (
+  id uuid primary key default gen_random_uuid(),
+  org_id uuid not null references public.organisations (id),
+  stage_code text not null check (stage_code ~ '^[a-z][a-z_]{1,39}$'),
+  days int check (days between 1 and 365),
+  unique (org_id, stage_code)
+);
+alter table public.stage_targets enable row level security;
+revoke all on public.stage_targets from anon, authenticated;
+grant select on public.stage_targets to authenticated;
+grant select, insert, update, delete on public.stage_targets to service_role;
+create policy office_reads on public.stage_targets for select to authenticated
+  using (org_id = (select private.current_org()) and (select private.is_office()));
+create trigger audit after insert or update or delete on public.stage_targets
+  for each row execute function private.write_audit();
+
+-- p_targets: {"vendor_selected": 3, "installation_submitted": null}. A target equal to the scheme
+-- version's own needs no row. Stages that are not named keep what they have.
+create function public.save_stage_targets(p_scheme_code text, p_targets jsonb) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_org uuid := private.current_org();
+  v_version uuid;
+  v_target record;
+  v_stage public.scheme_stages;
+  v_days int;
+begin
+  if private.current_staff_role() is distinct from 'owner' then
+    raise exception 'Only an owner can change the targets.' using errcode = 'insufficient_privilege';
+  end if;
+  if jsonb_typeof(p_targets) is distinct from 'object' then
+    raise exception 'Invalid targets' using errcode = 'invalid_parameter_value';
+  end if;
+  select id into v_version from public.scheme_versions
+    where scheme_code = p_scheme_code and is_published order by version desc limit 1;
+  for v_target in select key, value from jsonb_each(p_targets) loop
+    select * into v_stage from public.scheme_stages where scheme_version_id = v_version and code = v_target.key;
+    if v_stage.id is null or v_stage.due_from_stage is null then
+      raise exception 'That stage cannot have a target.';
+    end if;
+    if v_target.value <> 'null' and v_target.value::text !~ '^[1-9][0-9]{0,2}$' then
+      raise exception 'A target for “%” needs whole days from 1 to 365.', v_stage.label;
+    end if;
+    v_days := (v_target.value #>> '{}')::int;
+    if v_days > 365 then
+      raise exception 'A target for “%” needs whole days from 1 to 365.', v_stage.label;
+    end if;
+    if v_days > v_stage.official_due_days then
+      raise exception 'The target for “%” cannot be later than the official limit of % days.', v_stage.label, v_stage.official_due_days;
+    end if;
+    if v_days is not distinct from v_stage.internal_due_days then
+      delete from public.stage_targets where org_id = v_org and stage_code = v_stage.code;
+    else
+      insert into public.stage_targets (org_id, stage_code, days) values (v_org, v_stage.code, v_days)
+      on conflict (org_id, stage_code) do update set days = excluded.days
+        where public.stage_targets.days is distinct from excluded.days;
+    end if;
+  end loop;
+end $$;
+
+-- application_attention belongs to monitoring and may have changed in an earlier migration. Everything
+-- in it stays as it is, except that a target of the company comes before the target of the scheme version.
+do $$
+declare
+  v_old text := pg_get_viewdef('public.application_attention'::regclass);
+  v_new text := replace(v_old, 'st.internal_due_days',
+    '(case when exists (select 1 from public.stage_targets g where g.org_id = l.org_id and g.stage_code = st.code)
+       then (select g.days from public.stage_targets g where g.org_id = l.org_id and g.stage_code = st.code)
+       else st.internal_due_days end)');
+begin
+  if v_old = v_new then
+    raise exception 'application_attention does not read st.internal_due_days any more: add the company targets by hand';
+  end if;
+  execute 'create or replace view public.application_attention with (security_invoker = true) as ' || v_new;
+end $$;
+
+revoke all on function public.save_company_details(text, text, text), public.record_password_reset(uuid, boolean),
+  public.save_stage_targets(text, jsonb) from public, anon;
+grant execute on function public.save_company_details(text, text, text), public.record_password_reset(uuid, boolean),
+  public.save_stage_targets(text, jsonb) to authenticated;
+revoke all on function private.check_member_change() from public, anon, authenticated;
+
 -- ===== 20261228050000_ai_limits.sql =====
 -- Daily limits for AI use, kept in the database so that a restart or a second server cannot clear them,
 -- and no second AI reading of a document that was read a moment ago.
@@ -1322,6 +1489,184 @@ cross join lateral (
          count(*) filter (where g.severity = 'warning') as other
   from public.findings g
   where g.org_id = d.org_id and g.document_id = d.id and g.status <> 'dismissed') problems;
+
+-- ===== 20261228060000_equipment.sql =====
+-- The equipment installed for an application: make, model, quantity and serial numbers.
+--
+-- Additive. No existing table, row or function is changed. The history view keeps everything it has and
+-- gets the equipment entries added at its end, whatever other migrations have added before.
+
+create type public.equipment_kind as enum ('solar_panel', 'inverter', 'net_meter', 'mounting_structure', 'other');
+
+create table public.application_equipment (
+  -- Chosen by the page, so sending the same form twice records one entry.
+  id uuid primary key,
+  org_id uuid not null references public.organisations (id),
+  application_id uuid not null,
+  kind public.equipment_kind not null,
+  make text not null check (length(make) between 2 and 80),
+  model text not null check (length(model) between 1 and 80),
+  quantity int not null check (quantity between 1 and 1000),
+  serial_numbers text[] not null default '{}' check (cardinality(serial_numbers) <= quantity),
+  created_by uuid not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  -- A wrong entry is taken out with a reason. The row and its history stay.
+  removed_at timestamptz,
+  removed_by uuid,
+  removal_reason text,
+  unique (org_id, id),
+  foreign key (org_id, application_id) references public.applications (org_id, id),
+  foreign key (org_id, created_by) references public.profiles (org_id, id),
+  foreign key (org_id, removed_by) references public.profiles (org_id, id),
+  check ((removed_at is null) = (removed_by is null)),
+  check ((removed_at is null) = (removal_reason is null))
+);
+create index application_equipment_application_idx on public.application_equipment (org_id, application_id);
+
+create trigger audit after insert or update or delete on public.application_equipment
+  for each row execute function private.write_audit();
+
+alter table public.application_equipment enable row level security;
+revoke all on public.application_equipment from anon, authenticated;
+grant select on public.application_equipment to authenticated;
+create policy office_reads on public.application_equipment for select to authenticated
+  using (org_id = (select private.current_org()) and (select private.is_office()));
+
+-- ---------------------------------------------------------------------------
+-- Recording
+-- ---------------------------------------------------------------------------
+
+-- Locks the application, so equipment cannot be recorded while someone closes it.
+create function private.require_live_application(p_org uuid, p_application_id uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_status public.application_status;
+begin
+  select status into v_status from public.applications
+    where org_id = p_org and id = p_application_id for share;
+  if v_status is null then raise exception 'That application was not found.'; end if;
+  if v_status not in ('open', 'on_hold') then
+    raise exception 'This application is closed. Reopen it before changing its equipment.';
+  end if;
+end $$;
+revoke all on function private.require_live_application(uuid, uuid) from public;
+
+/* p_expected_updated_at is what the page showed for an entry that is being changed. Null adds a new one. */
+create function public.save_equipment(
+  p_id uuid, p_application_id uuid, p_kind public.equipment_kind, p_make text, p_model text, p_quantity int,
+  p_serial_numbers text[] default '{}', p_expected_updated_at timestamptz default null
+) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_org uuid := private.require_office();
+  v_serials text[];
+  v_row public.application_equipment;
+  v_taken record;
+begin
+  perform private.require_live_application(v_org, p_application_id);
+  if length(trim(coalesce(p_make, ''))) not between 2 and 80 or length(trim(coalesce(p_model, ''))) not between 1 and 80 then
+    raise exception 'Enter the make and the model.';
+  end if;
+  if coalesce(p_quantity, 0) not between 1 and 1000 then
+    raise exception 'Enter a quantity from 1 to 1000.';
+  end if;
+  select coalesce(array_agg(upper(trim(value)) order by position), '{}') into v_serials
+    from unnest(p_serial_numbers) with ordinality as given (value, position) where trim(value) <> '';
+  if exists (select 1 from unnest(v_serials) value where value !~ '^[A-Z0-9][A-Z0-9./_-]{2,39}$') then
+    raise exception 'A serial number has 3 to 40 letters, digits, dots, slashes or dashes.';
+  end if;
+  if cardinality(v_serials) <> (select count(distinct value) from unnest(v_serials) value) then
+    raise exception 'The same serial number is entered twice.';
+  end if;
+  if cardinality(v_serials) > p_quantity then
+    raise exception 'There are more serial numbers than units.';
+  end if;
+
+  -- One company records equipment one at a time, so two people cannot enter one serial number together.
+  perform pg_advisory_xact_lock(hashtextextended('equipment:' || v_org, 0));
+  select a.reference_no, s.value into v_taken
+    from public.application_equipment e
+    cross join lateral unnest(e.serial_numbers) as s (value)
+    join public.applications a on a.org_id = e.org_id and a.id = e.application_id
+    where e.org_id = v_org and e.id <> p_id and e.removed_at is null and e.kind = p_kind
+      and s.value = any (v_serials)
+    limit 1;
+  if found then
+    raise exception 'Serial number % is already recorded on SF-%.', v_taken.value,
+      lpad(v_taken.reference_no::text, greatest(4, length(v_taken.reference_no::text)), '0');
+  end if;
+
+  select * into v_row from public.application_equipment where id = p_id for update;
+  if v_row.id is null then
+    if p_expected_updated_at is not null then raise exception 'That equipment was not found.'; end if;
+    insert into public.application_equipment
+      (id, org_id, application_id, kind, make, model, quantity, serial_numbers, created_by)
+    values (p_id, v_org, p_application_id, p_kind, trim(p_make), trim(p_model), p_quantity, v_serials, auth.uid());
+    return;
+  end if;
+  if v_row.org_id <> v_org or v_row.application_id <> p_application_id then
+    raise exception 'That equipment was not found.';
+  end if;
+  -- The form for a new entry was sent twice.
+  if p_expected_updated_at is null then return; end if;
+  if v_row.removed_at is not null then raise exception 'This entry was removed. Reload the page.'; end if;
+  if v_row.updated_at <> p_expected_updated_at then
+    raise exception 'Someone changed this entry after you opened it. Reload the page.';
+  end if;
+  if (v_row.kind, v_row.make, v_row.model, v_row.quantity, v_row.serial_numbers)
+     is not distinct from (p_kind, trim(p_make), trim(p_model), p_quantity, v_serials) then
+    return;
+  end if;
+  update public.application_equipment
+    set kind = p_kind, make = trim(p_make), model = trim(p_model), quantity = p_quantity,
+        serial_numbers = v_serials, updated_at = now()
+    where id = p_id;
+end $$;
+
+create function public.remove_equipment(p_id uuid, p_reason text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_org uuid := private.require_office();
+  v_row public.application_equipment;
+begin
+  select * into v_row from public.application_equipment where org_id = v_org and id = p_id;
+  if v_row.id is null then raise exception 'That equipment was not found.'; end if;
+  perform private.require_live_application(v_org, v_row.application_id);
+  if length(trim(coalesce(p_reason, ''))) not between 3 and 500 then
+    raise exception 'Give a reason of 3 to 500 characters.';
+  end if;
+  update public.application_equipment
+    set removed_at = now(), removed_by = auth.uid(), removal_reason = trim(p_reason), updated_at = now()
+    where id = p_id and removed_at is null;
+end $$;
+
+revoke all on function
+  public.save_equipment(uuid, uuid, public.equipment_kind, text, text, int, text[], timestamptz),
+  public.remove_equipment(uuid, text) from public, anon;
+grant execute on function
+  public.save_equipment(uuid, uuid, public.equipment_kind, text, text, int, text[], timestamptz),
+  public.remove_equipment(uuid, text) to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- History
+-- ---------------------------------------------------------------------------
+
+do $$
+begin
+  execute 'create or replace view public.application_activity with (security_invoker = true) as '
+    || rtrim(rtrim(pg_get_viewdef('public.application_activity'::regclass), E' \n'), ';')
+    || $view$
+union all
+select l.org_id, l.application_id, l.at, l.actor_id,
+       case when l.action = 'insert' then 'equipment_recorded'
+            when l.after ->> 'removed_at' is not null then 'equipment_removed' else 'equipment_changed' end::text,
+       replace(e.kind::text, '_', ' ') || ', ' || e.make || ' ' || e.model
+         || case when l.after ->> 'removed_at' is not null then ': ' || (l.after ->> 'removal_reason') else '' end
+  from public.audit_log l
+  join public.application_equipment e on e.org_id = l.org_id and e.id = l.entity_id
+  where l.entity = 'application_equipment' and l.action in ('insert', 'update') and l.actor_id is not null
+$view$;
+end $$;
 
 -- ===== 20261228070000_analytics_records.sql =====
 -- Analytics: blocked applications, planned visits, customer messages, and the records behind each figure.
@@ -1812,8 +2157,10 @@ insert into supabase_migrations.schema_migrations (version, name) values
   ('20261228022000', 'message_escalation'),
   ('20261228023000', 'message_wording'),
   ('20261228030000', 'monitoring_history'),
+  ('20261228040000', 'settings'),
   ('20261228050000', 'ai_limits'),
   ('20261228050100', 'file_removal'),
+  ('20261228060000', 'equipment'),
   ('20261228070000', 'analytics_records'),
   ('20261228090000', 'message_wording_limit');
 

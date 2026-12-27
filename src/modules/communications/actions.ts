@@ -83,6 +83,8 @@ const WORDING_FAILED: Record<ModelFailure, string> = {
   request_refused: "The AI service did not accept the request.",
   invalid_output: "The AI service returned unusable wording.",
   internal: "The AI wording could not be made.",
+  daily_limit: "Your company has used up today's AI limit.",
+  not_counted: "AI is not available right now.",
   failed_check: "The AI wording did not match the record, so it is not shown.",
 };
 
