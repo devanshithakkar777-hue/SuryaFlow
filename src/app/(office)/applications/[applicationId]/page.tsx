@@ -29,6 +29,9 @@ import { CustomerMessages } from "@/modules/communications/components/customer-m
 import { listTeam } from "@/modules/identity/queries";
 import { OFFICE_ROLES } from "@/modules/identity/roles";
 import { requireMember } from "@/modules/identity/session";
+import { EscalationSection } from "@/modules/monitoring/components/escalation-section";
+import { LoanSection } from "@/modules/monitoring/components/loan-section";
+import { ReasonHistory } from "@/modules/monitoring/components/reason-history";
 import { TaskSection } from "@/modules/tasks/components/task-section";
 import { isUnfinished } from "@/modules/tasks/labels";
 
@@ -80,11 +83,13 @@ export default async function ApplicationPage({
   ];
   const parts = [
     { id: "stages", label: "Progress" },
+    ...(application.financing === "loan" ? [{ id: "loan", label: "Loan" }] : []),
     { id: "documents", label: "Documents", count: application.documents.length },
     { id: "tasks", label: "Tasks", count: application.tasks.filter((task) => isUnfinished(task.status)).length },
     { id: "equipment", label: "Equipment", count: application.equipment.length },
     { id: "customer", label: "Customer" },
     { id: "status", label: "Status" },
+    { id: "escalation", label: "Escalation" },
     { id: "notes", label: "Notes", count: application.notes.length },
     { id: "messages", label: "Messages" },
     { id: "history", label: "History" },
@@ -119,6 +124,12 @@ export default async function ApplicationPage({
       <div className="grid items-start gap-6 [&_h2]:scroll-mt-36 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="min-w-0 space-y-6">
           <StageSection application={application} canRecordOfficial={canRecordOfficial} today={today} />
+          <LoanSection
+            applicationId={applicationId}
+            financing={application.financing}
+            canRecord={isLive && canRecordOfficial}
+            today={today}
+          />
           <DocumentSection
             applicationId={applicationId}
             documents={application.documents}
@@ -153,10 +164,12 @@ export default async function ApplicationPage({
             <DetailList items={facts} />
           </Section>
           <StatusSection application={application} canRecordOfficial={canRecordOfficial} nameById={nameById} />
+          <EscalationSection applicationId={applicationId} canChange={isLive} />
           <Section id="notes" title="Internal notes">
             <NoteSection applicationId={applicationId} notes={application.notes} />
           </Section>
           <CustomerMessages customerId={customer.id} customerName={customer.full_name} applicationId={applicationId} />
+          <ReasonHistory applicationId={applicationId} />
           <Section id="history" title="History" note="Cannot be edited">
             <ActivityList items={activity} showApplication={false} />
             {activity.length === HISTORY_SIZE && historyLimit === HISTORY_SIZE && (

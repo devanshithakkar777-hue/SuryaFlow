@@ -159,3 +159,11 @@ Foundation, 27 December 2026, on local synthetic data without a Gemini key.
 - With the user menu open, the checker notes that the menu sits outside the page landmarks, which is how the menu library
   places it.
 - Not checked: a real phone, Safari, Firefox, a screen reader, hosted Supabase and Render.
+
+## Application page
+
+- Order: where it stands, the next action, what needs attention, then links to each part of the page (`CaseNav`).
+- Stages that are official carry the word "Official" in the timeline. A date there is what staff recorded, never a portal reading.
+- The list shows one reason per application, the most pressing one, with an icon and words. All reasons are on the application page.
+- History entries that replace a value show the previous and the new one. If two records changed in the same moment, the values
+  are left out rather than guessed.

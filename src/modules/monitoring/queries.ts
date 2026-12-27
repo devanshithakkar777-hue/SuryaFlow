@@ -3,7 +3,8 @@ import { z } from "zod";
 import { formatReference, todayInIndia } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { UNFINISHED } from "@/modules/tasks/labels";
-import { assessCase, reasonSchema, type Assessment, type ConditionCode } from "./rules";
+import { loanStepSchema } from "./loan";
+import { assessCase, CONDITION_CODES, reasonSchema, type Assessment, type ConditionCode } from "./rules";
 
 export const MONITORING_PAGE_SIZE = 20;
 
@@ -131,4 +132,93 @@ export async function getMonitoringSettings() {
     .single();
   if (error) throw new Error("Could not load the monitoring settings", { cause: error });
   return data;
+}
+
+export async function getLoan(applicationId: string) {
+  const supabase = await createClient();
+  const [steps, dates, events] = await Promise.all([
+    supabase
+      .from("loan_steps")
+      .select("code, label, official_days, internal_days, source_note, starts_on, done_on, is_done")
+      .eq("application_id", applicationId),
+    supabase
+      .from("application_loans")
+      .select("applied_on, approved_on, rejected_on, first_payment_on")
+      .eq("application_id", applicationId)
+      .maybeSingle(),
+    supabase
+      .from("loan_events")
+      .select("id, kind, occurred_on, source, note, recorded_at, profiles!loan_events_org_id_recorded_by_fkey(full_name)")
+      .eq("application_id", applicationId)
+      .order("recorded_at", { ascending: false }),
+  ]);
+  const error = steps.error ?? dates.error ?? events.error;
+  if (error) throw new Error("Could not load the loan dates", { cause: error });
+  return { steps: z.array(loanStepSchema).parse(steps.data), dates: dates.data, events: events.data ?? [] };
+}
+
+export async function getEscalations(applicationId: string) {
+  const supabase = await createClient();
+  const [past, owners] = await Promise.all([
+    supabase
+      .from("escalations")
+      .select(
+        "id, reason, escalated_at, tasks(status, completion_note), to:profiles!escalations_org_id_escalated_to_fkey(full_name), by:profiles!escalations_org_id_escalated_by_fkey(full_name)",
+      )
+      .eq("application_id", applicationId)
+      .order("escalated_at", { ascending: false }),
+    supabase.from("profiles").select("id, full_name").eq("role", "owner").eq("is_active", true).order("full_name"),
+  ]);
+  const error = past.error ?? owners.error;
+  if (error) throw new Error("Could not load the escalations", { cause: error });
+  return { past: past.data ?? [], owners: owners.data ?? [] };
+}
+
+export const HISTORY_PAGE_SIZE = 25;
+export const HISTORY_VIEWS = ["all", "open", "gone"] as const;
+export type HistoryFilters = {
+  view: (typeof HISTORY_VIEWS)[number];
+  reason: ConditionCode | "";
+  applicationId?: string;
+  page: number;
+};
+const historySchema = z.object({
+  id: z.number(),
+  application_id: z.string(),
+  kind: z.enum(CONDITION_CODES),
+  detail: z.string(),
+  appeared_at: z.string(),
+  noticed_at: z.string(),
+  cleared_at: z.string().nullable(),
+  cleared_status: z.string().nullable(),
+  reference_no: z.number(),
+  customer_name: z.string(),
+});
+export type LoggedReason = z.infer<typeof historySchema>;
+
+/** Brings the log up to today first, because time alone can start a reason. */
+export async function listReasonHistory(filters: HistoryFilters, pageSize = HISTORY_PAGE_SIZE) {
+  const supabase = await createClient();
+  await refreshReasonLog();
+  const from = (filters.page - 1) * pageSize;
+  let query = supabase
+    .from("attention_history")
+    .select(Object.keys(historySchema.shape).join(", "), { count: "exact" })
+    .order("appeared_at", { ascending: false })
+    .order("id", { ascending: false })
+    .range(from, from + pageSize - 1);
+  if (filters.view === "open") query = query.is("cleared_at", null);
+  if (filters.view === "gone") query = query.not("cleared_at", "is", null);
+  if (filters.reason) query = query.eq("kind", filters.reason);
+  if (filters.applicationId) query = query.eq("application_id", filters.applicationId);
+  const { data, error, count } = await query;
+  if (error && error.code !== "PGRST103") throw new Error("Could not load the history of reasons", { cause: error });
+  return { items: z.array(historySchema).parse(data ?? []), total: count ?? 0 };
+}
+
+/** The history is a by-product. If it cannot be written now, the page still opens. */
+export async function refreshReasonLog(): Promise<void> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("refresh_attention_log");
+  if (error) console.error("Refresh the reason log:", error.code);
 }
