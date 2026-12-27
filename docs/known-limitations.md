@@ -1,6 +1,7 @@
 # Known limitations
 
-Checked on 27 December 2026 against `88ac9ed`: `main` at `83ffc4d` plus the approved workflow fixes (Phase 1).
+Checked on 27 December 2026 against the release 1 candidate, `ef18eae`: `main` at `83ffc4d`, the approved
+workflow fixes (Phase 1) and the security fixes. Security risks are in [security.md](security.md).
 
 ## Government status
 
@@ -39,7 +40,8 @@ Checked on 27 December 2026 against `88ac9ed`: `main` at `83ffc4d` plus the appr
 ## Testing and deployment
 
 - All customers and documents are synthetic. No installer has used the product.
-- Tests cover the rules, access and AI pipeline. There is no committed browser test, and nothing runs automatically on GitHub.
-- The app has not been deployed. `render.yaml` is written but untested.
+- Tests cover the rules, access and AI pipeline. The browser test, `npm run test:smoke`, is for local use
+  only, and nothing runs automatically on GitHub.
+- The app has not been deployed. Its Render build and start commands work locally, but `render.yaml` itself is untested.
 - The free Render plan sleeps when idle, so the first page can take about a minute.
 - Not tested: a physical phone, a screen reader, or thousands of applications.
