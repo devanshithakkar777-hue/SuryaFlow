@@ -22,11 +22,7 @@ const TABS = [
   { value: "succeeded", label: "Worked" },
   { value: "failed", label: "Failed" },
 ] as const;
-const STATUS = {
-  running: { label: "Running", variant: "neutral" },
-  succeeded: { label: "Worked", variant: "success" },
-  failed: { label: "Failed", variant: "danger" },
-} as const;
+const STATUS = { running: "Running", succeeded: "Worked", failed: "Failed" } as const;
 const OUTCOMES = { used: "Used as written", edited: "Edited, then used", discarded: "Not used" } as const;
 
 const words = (code: string) => {
@@ -70,7 +66,6 @@ export default async function AiHistoryPage({ searchParams }: { searchParams: Se
                 const href =
                   run.application_id &&
                   `/applications/${run.application_id}${run.document_id ? `/documents?document=${run.document_id}` : ""}`;
-                const state = STATUS[run.status ?? "running"];
                 return (
                   <TableRow key={run.id}>
                     <TableCell>
@@ -86,7 +81,7 @@ export default async function AiHistoryPage({ searchParams }: { searchParams: Se
                       )}
                     </TableCell>
                     <TableCell>
-                      <Badge variant={state.variant}>{state.label}</Badge>
+                      {run.status === "failed" ? <Badge variant="danger">Failed</Badge> : STATUS[run.status ?? "running"]}
                       {run.error_code && <span className="mt-1 block text-xs text-muted-foreground">{words(run.error_code)}</span>}
                     </TableCell>
                     <TableCell>

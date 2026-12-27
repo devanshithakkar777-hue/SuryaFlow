@@ -13,6 +13,7 @@ const fieldsSchema = z.object({
   applicationId: z.uuid(),
   documentType: z.string().min(1).max(40),
   taskId: z.uuid().nullable(),
+  replaceReason: z.string().max(500).nullable(),
 });
 
 /** Room for the form around the largest file. Next.js cuts bodies off at 10 MB. */
@@ -35,6 +36,7 @@ export async function POST(
     applicationId: (await params).applicationId,
     documentType: form?.get("documentType"),
     taskId: form?.get("taskId") || null,
+    replaceReason: form?.get("replaceReason") || null,
   });
   if (!(file instanceof File) || !input.success) return refuse(400, "Choose a file and its type.");
   if (file.size === 0) return refuse(400, "This file is empty.");
@@ -46,7 +48,7 @@ export async function POST(
     return refuse(422, "This file is incomplete. Open it to check, then upload it again.");
   }
 
-  const { applicationId, documentType, taskId } = input.data;
+  const { applicationId, documentType, taskId, replaceReason } = input.data;
   const supabase = await createClient();
   const { data: profile } = await supabase.from("profiles").select("org_id").eq("id", member.id).single();
   if (!profile) return refuse(403, "You cannot upload to this application.");
@@ -71,6 +73,7 @@ export async function POST(
     p_size_bytes: bytes.length,
     p_sha256: createHash("sha256").update(bytes).digest("hex"),
     p_task_id: taskId ?? undefined,
+    p_replace_reason: replaceReason ?? undefined,
   });
   if (error) {
     const removed = await storage.remove([path]);

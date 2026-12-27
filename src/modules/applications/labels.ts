@@ -14,6 +14,10 @@ export const STATUS_LABELS: Record<ApplicationStatus, string> = {
 /** A closed application takes no new documents or tasks. The database applies the same rule. */
 export const isLiveStatus = (status: ApplicationStatus) => status === "open" || status === "on_hold";
 
+/** The statuses a case can move to. A closed one is reopened first. The database applies the same rule. */
+export const nextStatusesOf = (status: ApplicationStatus): ApplicationStatus[] =>
+  isLiveStatus(status) ? (Object.keys(STATUS_LABELS) as ApplicationStatus[]).filter((value) => value !== status) : ["open"];
+
 /** What proves that the authority closed an application. The database applies the same rule. */
 export const CLOSURE_EVIDENCE_TYPES: readonly string[] = ["stage_evidence", "discom_letter"];
 

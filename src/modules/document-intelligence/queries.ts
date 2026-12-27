@@ -60,7 +60,7 @@ export async function getDocumentHistory(applicationId: string, documentId: stri
   const supabase = await createClient();
   const { data: document, error } = await supabase
     .from("documents")
-    .select("document_type, uploaded_at, uploaded_by")
+    .select("document_type, uploaded_at, uploaded_by, replace_reason")
     .eq("application_id", applicationId)
     .eq("id", documentId)
     .maybeSingle();
