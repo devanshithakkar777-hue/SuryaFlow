@@ -1,4 +1,7 @@
 import { z } from "zod";
+import { todayInIndia } from "@/lib/format";
+import { keysOf } from "@/modules/applications/labels";
+import { CONSENT_DECISION_LABELS, CONSENT_METHOD_LABELS, CONSENT_PURPOSE_LABELS } from "./labels";
 
 export const customerSchema = z.object({
   customerId: z.union([z.uuid(), z.literal("")]),
@@ -11,3 +14,19 @@ export const customerSchema = z.object({
   duplicateConfirmed: z.literal("on").optional(),
 });
 export type CustomerInput = z.infer<typeof customerSchema>;
+
+export const customerNoteSchema = z.object({
+  customerId: z.uuid(),
+  noteId: z.uuid(),
+  body: z.string().trim().min(2, "Write the note").max(2000, "Use at most 2000 characters"),
+});
+
+export const consentSchema = z.object({
+  customerId: z.uuid(),
+  consentId: z.uuid(),
+  purpose: z.enum(keysOf(CONSENT_PURPOSE_LABELS), "Choose what it is about"),
+  decision: z.enum(keysOf(CONSENT_DECISION_LABELS), "Choose what they decided"),
+  method: z.enum(keysOf(CONSENT_METHOD_LABELS), "Choose how they told you"),
+  decidedOn: z.iso.date("Enter the day").refine((day) => day <= todayInIndia(), "The day cannot be in the future"),
+  note: z.union([z.literal(""), z.string().trim().min(2, "Write a little more").max(500, "Use at most 500 characters")]),
+});
