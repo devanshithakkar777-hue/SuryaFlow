@@ -130,3 +130,8 @@ present layout on the new foundation. So the product can be submitted after any 
 
 Branch and commit, files changed, texts that changed, results of the checks, screenshots at 1440 and 390 px (saved in
 `/mnt/project-files/redesign/screens/<letter>/`), each view covered (main, detail, loading, empty, error), and what is not done.
+
+Send the same note to the thread "Audit SuryaFlow before the next build phase". It is the only editor of the master
+completion checklist (`docs/SURYAFlow_MASTER_COMPLETION_CHECKLIST.md`). For each checklist item of your module, say: where it is
+implemented, which test or browser check actually ran, what is still open, and what it depends on. A page that renders is
+not proof. Before you start, read only your module's section of that checklist.
