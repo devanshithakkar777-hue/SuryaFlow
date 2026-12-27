@@ -10,7 +10,11 @@ export default async function NewCustomerPage() {
   await requireMember(OFFICE_ROLES);
   return (
     <>
-      <PageHeader back={{ href: "/customers", label: "Customers" }} title="Add customer" description="You can start their application on the next page." />
+      <PageHeader
+        back={{ href: "/customers", label: "Customers" }}
+        title="Add customer"
+        description="You can start their application on the next page."
+      />
       <div className="surface max-w-3xl p-6">
         <CustomerForm />
       </div>
