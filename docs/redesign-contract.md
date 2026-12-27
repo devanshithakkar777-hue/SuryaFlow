@@ -5,6 +5,7 @@ Owner: the coordination thread. 27 December 2026. Page work starts only when the
 ## 1. Base and rules
 
 - **Base:** commit `82c3b8d` of `claude/project-thread-9zs1nq`. It is fully checked and stays unchanged as the fallback.
+  The redesign also contains `2a7a7a9`, which fixes planned visits in "Coming up" and in the task lists.
 - **Branches:** the redesign is integrated on `claude/redesign-integration`, starting at the base. Each workstream works on
   `claude/redesign-<letter>` (for example `claude/redesign-a2`), starts from the integration branch and pushes only its own.
   Devanshi allowed pushing the redesign's review branches (27 December, 12:40 IST). Merging to `main` and deploying still
@@ -35,7 +36,7 @@ One owner per path. Nobody else edits it; ask the owner.
 | F Analytics | Build management analytics workspace | `(office)/analytics`, `modules/analytics/components` |
 | G Technician phone view | Build field work, tasks and notifications, after C1 | `src/app/field/**`, `modules/field/components`, content of `field-shell.tsx` below the header |
 | H Settings | Audit SuryaFlow before the next build phase, after A2 | `(office)/settings/**` except `monitoring` and `contact` |
-| Accessibility and regression | Prepare SuryaFlow release candidate | Tests and reports only. Faults go to the owner |
+| Polish and quality | Prepare SuryaFlow release candidate | Tests and reports during the page work, faults go to the owner. After step 10, any page, for corrections |
 | Integration | Coordinate six parallel workstreams | `src/components/shell/nav.ts`, tests that span modules, this file |
 
 Components used on another owner's page keep their props: `CustomerMessages`, `CaseSummary`, `TaskSection`,
@@ -60,13 +61,16 @@ Pages use these and do not build their own version. The foundation owner confirm
 | Confirmation | `ConfirmDialog` | Only for steps that are hard to undo |
 | Empty, error, loading | `states`, `RouteError`, `ListLoading` | Every page |
 
-**Needed from the foundation, not in the base:**
+**New in the foundation, all in `src/components`:**
 
-1. `AttentionItem`: what happened, why it matters, what to do next, who is responsible, and a link.
-2. `SourceTag`: says where a value comes from. Four kinds: official status recorded by staff, internal status, AI
-   suggestion, checked by a person.
-3. `Tooltip`, toast messages and a skeleton for each layout type.
-4. Chart colours that work in light and dark, for Analytics and AI Evaluation.
+| Component | Used for |
+| --- | --- |
+| `AttentionItem` | What happened, why it matters, what to do next, who is responsible, and a link |
+| `SourceTag` | Where a value comes from: official status recorded by staff, internal status, AI suggestion, checked by a person |
+| `StageTrack` | The small stage line of an application, on Overview, Applications and Customers |
+| `ui/tooltip`, `ui/toast` | `Tooltip`, and `toast()`. The `Toaster` is already placed in both shells |
+| `ListLoading`, `DetailLoading`, `SkeletonSection`, `SkeletonMetrics` | One loading layout per page type |
+| `chart-1`, `chart-2`, `chart-3` | Chart colours for light and dark |
 
 ## 4. When page work may start
 
@@ -114,7 +118,10 @@ One at a time, with type check, lint, tests and build after each step, and the b
 8. Messages, Ask SuryaFlow, Analytics, AI Evaluation, in any order
 9. Technician phone view
 10. Settings
-11. Accessibility and regression on the whole product: all roles, 1440, 820 and 390 px, light and dark, keyboard, contrast
+11. **Polish and quality pass** on the combined product, by the release candidate thread. It covers every route, all four
+    roles, 1440, 820 and 390 px, light and dark, keyboard, focus, contrast, overflow, speed, terminology, and the empty,
+    loading and error states. It corrects inconsistencies in the approved direction and does not redesign. It ends with a
+    release-readiness report that separates passed, failed, not tested, and requires manual verification.
 
 A finished workstream can go earlier if the ones before it are late. An unfinished one stays out, and its page keeps the
 present layout on the new foundation. So the product can be submitted after any step.
