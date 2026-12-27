@@ -183,7 +183,7 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 | Local | Smoke test: a scripted browser step covers it. Page only: its page was opened in a walkthrough, but no step proves this feature |
 | Hosted, Phone, Roles | As in the status table above. Roles: Tested means that wrong roles and companies were tried |
 | UI | Review against the new design. Open until the page is redesigned and reviewed |
-| Regr. | Pass: still passes in the last full run: 382 tests at `27e93f3`, 397 at `5f85f2b` for Customers, 396 at `cee20a7` for Analytics, 401 at `ffc96d4` for Ask SuryaFlow without the smoke test 410 at `f43e9f4` for Monitoring (all three run by their threads) |
+| Regr. | Pass: still passes in the last full run: 382 tests at `27e93f3`, 397 at `5f85f2b` for Customers, 396 at `cee20a7` for Analytics, 401 at `ffc96d4` for Ask SuryaFlow without the smoke test 410 at `f43e9f4` for Monitoring 387 at `56c3a28` for AI Evaluation (all four run by their threads) |
 | Evidence | Test files in `tests/`, and step numbers of `scripts/smoke-test.ts` |
 | Hosted | Seen by Devanshi on the practice app at `0962e7c`, before the redesign. The cell names the role or page that was seen |
 | Final | Complete only when the status is Fully verified |
@@ -671,7 +671,7 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 | R12 | Limitations disclosed | P0 | Fully verified | n/a | Real run | n/a | n/a | n/a | n/a | n/a | – | E2 | [benchmark.md](benchmark.md) | Complete | One participant, who directed the product; synthetic documents |
 | R13 | Reproducible evaluation procedure | P0 | Fully verified | n/a | Real run | n/a | n/a | n/a | n/a | n/a | – | E2 | [benchmark.md](benchmark.md) | Complete |  |
 | R14 | No invented measurements | P0 | Fully verified | n/a | Real run | n/a | n/a | n/a | n/a | n/a | – | E2 | [benchmark.md](benchmark.md) | Complete |  |
-| R15 | Evaluation dashboard reflects actual recorded results | P0 | Hosted verification pending | Pass | Real run | Pending | n/a | n/a | n/a | Pass | – | E2 | [benchmark.md](benchmark.md) | Open | Checked locally with the real files |
+| R15 | Evaluation dashboard reflects actual recorded results | P0 | Hosted verification pending | Pass | Browser check | Pending | n/a | n/a | Redesigned, review open | Pass | – | E2 | [benchmark.md](benchmark.md); browser check at `56c3a28`, reported by the evaluation thread | Open | The saved results give the same figures before and after the redesign, on a local copy. The downloaded file lacks the prompt version, so it was filled in there. States without results were not opened |
 
 ### S. Novixa handover
 
