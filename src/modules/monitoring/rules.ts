@@ -148,10 +148,10 @@ const CLOCK = "Asia/Kolkata";
 const dayInIndia = (value: string) =>
   value.length === 10 ? value : new Intl.DateTimeFormat("en-CA", { timeZone: CLOCK }).format(new Date(value));
 
-/** Whole calendar days in India from one date or timestamp to a later date. */
 /** Lower-case start for use inside a sentence. Short names such as DCR keep their capitals. */
 const inSentence = (name: string) => (/^[A-Z]{2}/.test(name) ? name : name.charAt(0).toLowerCase() + name.slice(1));
 
+/** Whole calendar days in India from one date or timestamp to a later date. */
 export function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(dayInIndia(to)) - Date.parse(dayInIndia(from))) / 86_400_000);
 }
@@ -171,6 +171,8 @@ function describe(reason: Reason, { applicationId, today }: CaseContext): Wordin
   // Some details are "name: note". The name alone is used in task titles.
   const name = note && detail.endsWith(`: ${note}`) ? detail.slice(0, -note.length - 2) : detail;
   const page = `/applications/${applicationId}`;
+  // Loan limits are met by recording a date of the loan. Every other limit is met by a stage.
+  const deadlinePage = reason.key.includes(":loan_") ? `${page}#loan` : page;
   const documentPage =
     reason.record_kind === "document" ? `${page}/documents?document=${reason.record_id}` : `${page}/documents`;
   const waited = reason.since ? `for ${formatDays(Math.max(daysBetween(reason.since, today), 0))}` : "";
@@ -188,7 +190,7 @@ function describe(reason: Reason, { applicationId, today }: CaseContext): Wordin
       return {
         label: passed ? "Official limit passed" : "Official limit near",
         text: `${detail}: ${passed ? "limit was" : "limit is"} ${due ? formatDate(due) : "not dated"}`,
-        action: action("record_stage", `Complete “${detail}” or record it if it is done`, page, `Complete: ${detail}`),
+        action: action("record_stage", `Complete “${detail}” or record it if it is done`, deadlinePage, `Complete: ${detail}`),
       };
     }
     case "blocked_task":
@@ -243,7 +245,7 @@ function describe(reason: Reason, { applicationId, today }: CaseContext): Wordin
       return {
         label: "Behind our target",
         text: `${detail}: our target was ${due ? formatDate(due) : "earlier"}`,
-        action: action("follow_up", `Follow up on “${detail}”`, page, `Follow up: ${detail}`),
+        action: action("follow_up", `Follow up on “${detail}”`, deadlinePage, `Follow up: ${detail}`),
       };
     case "inactive":
       return {

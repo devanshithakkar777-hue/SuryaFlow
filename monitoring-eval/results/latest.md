@@ -1,15 +1,15 @@
 # Monitoring rules: measured result
 
-Run on 2026-12-26T23:58:52.563Z with 39 synthetic cases. 39 matched exactly.
+Run on 2026-12-27T10:30:34.785Z with 47 synthetic cases. 47 matched exactly.
 
 The same design produced the rules and the expected answers. The result shows that the rules work as written,
 not that they suit a real installer's office. Human review time was not measured.
 
 | Measure | Expected | Found | False positives | False negatives | Precision | Recall |
 | --- | --- | --- | --- | --- | --- | --- |
-| Case flagged at all | 23 | 23 | 0 | 0 | 100% | 100% |
+| Case flagged at all | 26 | 26 | 0 | 0 | 100% | 100% |
 | Case blocked | 7 | 7 | 0 | 0 | 100% | 100% |
-| official_deadline | 4 | 4 | 0 | 0 | 100% | 100% |
+| official_deadline | 6 | 6 | 0 | 0 | 100% | 100% |
 | document_conflict | 1 | 1 | 0 | 0 | 100% | 100% |
 | blocked_task | 2 | 2 | 0 | 0 | 100% | 100% |
 | documents_unchecked | 1 | 1 | 0 | 0 | 100% | 100% |
@@ -18,7 +18,7 @@ not that they suit a real installer's office. Human review time was not measured
 | overdue_task | 3 | 3 | 0 | 0 | 100% | 100% |
 | inactive_owner | 1 | 1 | 0 | 0 | 100% | 100% |
 | unassigned_task | 2 | 2 | 0 | 0 | 100% | 100% |
-| internal_target | 2 | 2 | 0 | 0 | 100% | 100% |
+| internal_target | 3 | 3 | 0 | 0 | 100% | 100% |
 | inactive | 3 | 3 | 0 | 0 | 100% | 100% |
 | missing_evidence | 1 | 1 | 0 | 0 | 100% | 100% |
 | missing_document | 3 | 3 | 0 | 0 | 100% | 100% |
@@ -47,9 +47,17 @@ not that they suit a real installer's office. Human review time was not measured
 | M17 | Applied three days ago, limit in four days | on_track | on_track | No attention rule applies to this case. |
 | M18 | Applied four days ago, limit in three days | needs_attention, official_deadline | needs_attention, official_deadline | This case needs attention because an official limit is near. |
 | M19 | Applied nine days ago, limit passed | needs_attention, official_deadline | needs_attention, official_deadline | This case needs attention because an official limit has passed. |
-| M20 | Loan case 35 days after vendor selection: no official limit is known, our target passed | needs_attention, internal_target | needs_attention, internal_target | This case needs attention because it is behind our own target. |
+| M20 | Loan approved but nothing paid 35 days after vendor selection: no official limit runs yet, our target passed | needs_attention, internal_target | needs_attention, internal_target | This case needs attention because it is behind our own target. |
 | M21 | Same dates without a loan: the 30-day limit passed | needs_attention, official_deadline | needs_attention, official_deadline | This case needs attention because an official limit has passed. |
 | M22 | Waiting ten days for the DISCOM: behind our target, not inactive | needs_attention, internal_target | needs_attention, internal_target | This case needs attention because it is behind our own target. |
+| M40 | Loan not applied for five days after the portal application, limit in two days | needs_attention, official_deadline | needs_attention, official_deadline | This case needs attention because an official limit is near. |
+| M41 | Loan not applied for three days after the portal application | on_track | on_track | No attention rule applies to this case. |
+| M42 | Loan applied for in time | on_track | on_track | No attention rule applies to this case. |
+| M43 | Bank silent for 20 days: our cue to ask, not an official limit on us | needs_attention, internal_target | needs_attention, internal_target | This case needs attention because it is behind our own target. |
+| M44 | First loan payment 28 days ago, installation not submitted | needs_attention, official_deadline | needs_attention, official_deadline | This case needs attention because an official limit is near. |
+| M45 | Vendor selected 35 days ago, first loan payment 10 days ago: the clock starts at the payment | on_track | on_track | No attention rule applies to this case. |
+| M46 | First loan payment 31 days ago, installation already submitted | on_track | on_track | No attention rule applies to this case. |
+| M47 | Already installed, but nobody recorded the loan: an old loan limit is not raised | on_track | on_track | No attention rule applies to this case. |
 | M23 | Task one day overdue | needs_attention, overdue_task | needs_attention, overdue_task | This case needs attention because one task is overdue. |
 | M24 | Task due today | on_track | on_track | No attention rule applies to this case. |
 | M25 | Late tasks that are done or cancelled | on_track | on_track | No attention rule applies to this case. |

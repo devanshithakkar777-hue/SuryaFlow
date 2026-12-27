@@ -115,6 +115,15 @@ export async function runMonitoringCases(db: Db, cases: EvalCase[]): Promise<Cas
       );
       from = stage.id;
     }
+    const loan = Object.entries(item.loan ?? {});
+    if (loan.length > 0) {
+      must(
+        await db.from("loan_events").insert(loan.map(([kind, daysAgo]) => row({
+          kind, occurred_on: dateOf(daysAgo), source: "customer_confirmation" as const, recorded_by: people.active,
+        }))).select("id"),
+        `${item.id} loan`,
+      );
+    }
     for (const document of item.documents ?? []) {
       const documentId = await addDocument(document);
       if (!document.problem) continue;
