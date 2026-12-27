@@ -5,6 +5,8 @@ services:
     runtime: node
     region: singapore
     plan: free
+    # Deploys only when someone chooses Manual Deploy, so a push to main never changes the live app.
+    autoDeployTrigger: off
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm run start
     healthCheckPath: /login
