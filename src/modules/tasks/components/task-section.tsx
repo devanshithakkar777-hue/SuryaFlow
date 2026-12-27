@@ -7,6 +7,7 @@ import { formatDate } from "@/lib/format";
 import { isUnfinished, type TaskStatus } from "../labels";
 import { listChecklists } from "../queries";
 import { DueDate } from "./due-date";
+import { PlannedVisit } from "./planned-visit";
 import { TaskBadge } from "./task-badge";
 import { TaskForm } from "./task-form";
 import { TaskStatusForm } from "./task-status-form";
@@ -17,6 +18,9 @@ type Task = {
   instructions: string | null;
   assignee_id: string | null;
   due_on: string | null;
+  visit_on: string | null;
+  visit_from: string | null;
+  visit_to: string | null;
   status: TaskStatus;
   progress_note: string | null;
   completion_note: string | null;
@@ -63,6 +67,7 @@ export async function TaskSection({ applicationId, tasks, people, nameById, canC
                 ) : (
                   <DueDate dueOn={task.due_on} status={task.status} today={today} />
                 )}
+                {!task.completed_at && <PlannedVisit task={task} />}
               </p>
               {(task.completion_note ?? task.progress_note) && (
                 <p className="border-l-2 border-solar pl-3 text-muted-foreground">

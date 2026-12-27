@@ -14,7 +14,7 @@ switch. Technicians do not open this page. Their home is `/field`.
 | Documents to review | `metric_documents` | Waiting for review, in active applications | All office, listed first for office admins | Review the oldest |
 | Overdue tasks | `metric_tasks` | Unfinished and due before today in India. Due today is not overdue | All office | Finish or change the date |
 | Action required | `attention_queue` | Ten most urgent: rank of the reason, then earliest date, then longest without progress | All office | The next step named on the row |
-| Coming up | `tasks` | Unfinished and due from today to seven days ahead. Tasks without a date are not included | All office | Prepare or reassign |
+| Coming up | `tasks` | Unfinished, with a due date or a planned visit from today to seven days ahead. The earlier of the two is shown. Tasks with neither date are not included | All office | Prepare or reassign |
 | Applications by stage | `application_list` | Active applications at their current stage. Not a funnel: it does not show conversion | All office | Open that stage |
 | Recent activity | `application_activity` | Eight latest entries of the whole company | All office | Open the application |
 

@@ -1,67 +1,55 @@
 # Expansion roadmap
 
-Baseline: `main` at `83ffc4d`, 27 December 2026 (India time). Submission is due on 27 December, with 28 December
-as the buffer. What exists today is in [capability-inventory.md](capability-inventory.md); choices and their
-approval status are in [architecture-decisions.md](architecture-decisions.md).
+State of the full version (`claude/project-thread-9zs1nq`) on 27 December 2026. `main` is still at `83ffc4d`.
+Submission is due on 27 December, with 28 December as the buffer. The starting point is in
+[capability-inventory.md](capability-inventory.md); choices and their approval status are in
+[architecture-decisions.md](architecture-decisions.md).
 
 This file is updated at the end of every phase.
 
 ## Phase status
 
-| Phase | Name | Status | Validation |
-| --- | --- | --- | --- |
-| 0 | Product capability audit | Written, awaiting review | Documentation only; checks rerun on `83ffc4d` |
-| 1 | Operational correctness and workflow fixes | In progress on `claude/project-thread-yu7ql3` | Not reviewed yet |
-| 2 | Design system and application shell | Built on `feature/product-experience`, waits for review | [Design system](design-system.md#checks) |
-| 3 | Operations dashboard | Built on `feature/product-experience`, waits for review | [Overview](overview.md) |
-| 4 | Customer and installation workspace | Built on `feature/product-experience`, waits for review | [Customers](customers.md) |
-| 5 | Subsidy application management | Brief received, waits for 1 and 2 | |
-| 6 to 14 | Document intelligence, field, tasks, communication, notifications, monitoring, copilot, analytics, evaluation | Not started; each waits for its own brief | |
-| 15 | Production readiness and deployment | Not started; needs approval to deploy | |
-| 16 | Submission documents and demonstration | Not started | |
+"Built" means in the full version and checked on a local copy with synthetic data. Nothing here is confirmed on the
+hosted app with a signed-in user yet, and nothing after `83ffc4d` is on `main`.
 
-Phases 15 and 16 are the last two numbers but hold required deliverables. The recommendation is to do them as
-soon as Phase 1 is merged and the 12 timed cases are saved, and to redeploy after later phases.
+| Phase | Name | Status | Still missing |
+| --- | --- | --- | --- |
+| 0 | Product capability audit | Done | |
+| 1 | Operational correctness and workflow fixes | Built, approved by Devanshi | |
+| 2 | Design system and application shell | Built | |
+| 3 | Operations dashboard | Mostly built | Figures for blocked, waiting for documents, scheduled and completed |
+| 4 | Customer and installation workspace | Mostly built | Installation date, technician and notes; customer edits in the history |
+| 5 | Subsidy application management | Built | |
+| 6 | Document intelligence workspace | Built | |
+| 7 | Field operations | Built | Office phone number for the technician |
+| 8 | Tasks | Built | Automatic tasks for blocked work and stalled cases |
+| 9 | Customer communication | Built in English, Hindi and Gujarati | A record of incoming calls |
+| 10 | Notifications | Partly built: task events only | Documents, applications and messages; categories |
+| 11 | Monitoring | Built | A measured check of the AI summary |
+| 12 | Ask SuryaFlow | Built, office staff, read-only | |
+| 13 | Management analytics | Mostly built | Message figures and blocked applications |
+| 14 | Evaluation | Built; all 12 timed cases saved | |
+| 15 | Production readiness and deployment | In progress on a practice copy | Signed-in hosted check, real phone, approval to deploy |
+| 16 | Submission documents and demonstration | Documents written | AI chat history, access for the reviewer, the email |
 
 ## Priorities
 
-### P0: essential for a working, trustworthy assessment
+### Before submission
 
-| Item | Module | State today | Needs |
-| --- | --- | --- | --- |
-| Five workflow gaps | 7, 8, 10, 11, 12 | In progress | Migration, review by Devanshi |
-| 11 remaining timed cases and committed result files | 19 | 1 of 12 reported saved | Devanshi |
-| First deployment on Render, checked end to end | 20 | Configuration only | Phase 1, approval |
-| One-page note with measured results | 16 of the phase list | Draft in `docs/engineering-note.md` | Benchmark results |
-| AI chat history, checked for keys and private details | 16 of the phase list | Not in the repository | Devanshi's export |
-| One committed browser test of the demo path | 21 | Scripts exist outside the repository | Phase 1 |
+| Item | Needs |
+| --- | --- |
+| Signed-in check of the practice copy, with real Gemini and a real phone | Devanshi |
+| Merge, hosted SQL and deployment | Devanshi's approval for each |
+| AI chat history, checked for keys and private details | Devanshi's export |
 
-### P1: strengthens the product, uses data that already exists
+### Next, if work continues
 
-| Item | Module | Database change |
-| --- | --- | --- |
-| Design system, grouped navigation, account menu | 3, 22 | None |
-| Overview that names the reason, the person and the next action | 4 | None beyond Phase 1, or a view for rejected documents |
-| Upcoming field work and the member's own cases | 4, 12 | None |
-| Customer page with documents, tasks, issues and activity | 5, 15 | None for reading existing records |
-| Application page that starts with the next step | 7 | None |
-| Document queue with filters and paging | 8, 16 | None |
-| Technician screen with large buttons and the right photo type | 11 | None |
-| Contact log typed by staff | 13 | New table |
-
-### P2: differentiating, if time permits
-
-| Item | Module | Database change |
-| --- | --- | --- |
-| Combined search and sorting | 16 | A view, possibly an index |
-| Role change, password reset, company settings | 1, 17 | One function for settings |
-| Task priority and comments | 12 | Column and table |
-| Visit date and checklist for field tasks | 6, 11 | Columns and table |
-| Notification centre calculated from existing records | 14 | None at first; a table for read state |
-| Time spent per stage | 18 | None; a view helps |
-| Gujarati and Hindi message templates | 13 | None. Built; Devanshi checked the wording |
-| AI reply drafts with their own evaluation | 13, 19 | New table. Needs a change to ADR-011 |
-| AI usage cap, Content-Security-Policy | 9, 20 | A counter for the cap |
+- Notifications for documents, applications and messages.
+- Installation date and technician on the customer page, and a company-wide visit schedule.
+- A record of incoming customer calls, and message figures in Analytics.
+- Role change, password reset and company settings in the app.
+- AI reply drafts with their own evaluation. Needs a change to ADR-011.
+- A repeat of the accessibility scan and the test with 1,000 applications on the new screens.
 
 ### Future: beyond this assessment
 
@@ -73,6 +61,8 @@ soon as Phase 1 is merged and the 12 timed cases are saved, and to redeploy afte
 - Excel import, inventory, finance, RESCO projects and other states.
 - Separate installation records, if one site ever needs several subsidy applications.
 - Retention and deletion of identity documents, needed before real customer data.
+
+The sections below are the plan as written at `83ffc4d`, kept as a record of how the work was ordered.
 
 ## Dependencies
 

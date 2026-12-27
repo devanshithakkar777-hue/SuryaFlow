@@ -187,7 +187,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Se
                   note: `${field.to_do} to do, ${field.in_progress} in progress, ${field.blocked} blocked`,
                 },
                 { label: "Overdue", value: field.overdue },
-                { label: "Due in the next 7 days", value: field.due_soon, note: "By due date. Visit dates are not recorded" },
+                { label: "Due in the next 7 days", value: field.due_soon, note: "By due date, not by visit date" },
                 ...(onHold
                   ? []
                   : [
