@@ -11,6 +11,8 @@ const KINDS = {
 
 /** Says where a figure comes from. Every figure on the evaluation page has one. */
 export function Evidence({ kind }: { kind: keyof typeof KINDS }) {
+  // Measured is the normal state, so it stays plain and the exceptions stand out.
+  if (kind === "measured") return <span className="text-xs text-muted-foreground">Measured</span>;
   return <Badge variant={KINDS[kind].variant}>{KINDS[kind].label}</Badge>;
 }
 

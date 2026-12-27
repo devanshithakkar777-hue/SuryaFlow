@@ -26,17 +26,17 @@ import { requireMember } from "@/modules/identity/session";
 export const metadata: Metadata = { title: "Documents" };
 
 const PROCESSING = {
-  uploaded: { label: "Uploaded, not read", variant: "neutral" },
-  processing: { label: "Reading now", variant: "neutral" },
-  extracted: { label: "Values ready", variant: "success" },
-  failed: { label: "Reading failed", variant: "danger" },
-  not_needed: { label: "No reading needed", variant: "neutral" },
+  uploaded: { label: "Uploaded, not read" },
+  processing: { label: "Reading now" },
+  extracted: { label: "Values ready" },
+  failed: { label: "Reading failed" },
+  not_needed: { label: "No reading needed" },
 } as const;
 const REVIEW = {
-  pending_review: { label: "To review", variant: "warning" },
-  verified: { label: "Verified", variant: "success" },
-  rejected: { label: "Rejected", variant: "danger" },
-  superseded: { label: "Replaced", variant: "neutral" },
+  pending_review: { label: "To review" },
+  verified: { label: "Verified" },
+  rejected: { label: "Rejected" },
+  superseded: { label: "Replaced" },
 } as const;
 
 const reviewFilter = z.enum(["current", ...REVIEW_STATES]).catch("pending_review");
@@ -138,12 +138,16 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Se
                   {formatDate(document.uploaded_at)}
                 </DataCell>
                 <DataCell>
-                  <Badge variant={PROCESSING[document.processing].variant}>
-                    {document.typed_by_hand ? "Typed by hand" : PROCESSING[document.processing].label}
-                  </Badge>
+                  {document.processing === "failed" ? (
+                    <Badge variant="danger">Reading failed</Badge>
+                  ) : document.typed_by_hand ? (
+                    "Typed by hand"
+                  ) : (
+                    PROCESSING[document.processing].label
+                  )}
                 </DataCell>
                 <DataCell>
-                  <Badge variant={REVIEW[document.review].variant}>{REVIEW[document.review].label}</Badge>
+                  {document.review === "rejected" ? <Badge variant="danger">Rejected</Badge> : REVIEW[document.review].label}
                 </DataCell>
                 <DataCell>
                   <span className="md:hidden">Problems: </span>

@@ -65,6 +65,8 @@ async function register(client: Client, installer: Installer, documentType: stri
     p_size_bytes: 10,
     p_sha256: randomBytes(32).toString("hex"),
     p_task_id: taskId,
+    // The application is shared, so an earlier test may have verified the current copy.
+    p_replace_reason: "Replaced in a test",
   });
   return { id, error };
 }
