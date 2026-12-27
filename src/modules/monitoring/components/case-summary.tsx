@@ -8,7 +8,7 @@ import type { Explanation } from "../ai-explanation";
 
 /** Asks for the reasons in plain words. The rules' own version is used whenever AI is not. */
 export function CaseSummary({ applicationId, customerName }: { applicationId: string; customerName: string }) {
-  const [summary, setSummary] = useState<Explanation | "failed" | null>(null);
+  const [summary, setSummary] = useState<Pick<Explanation, "text" | "source"> | "failed" | null>(null);
   const [pending, startTransition] = useTransition();
   const load = () =>
     startTransition(async () => {

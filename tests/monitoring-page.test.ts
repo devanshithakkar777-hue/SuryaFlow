@@ -29,14 +29,17 @@ describe("Gemini wording", () => {
   it("is not called without a key", async () => {
     expect(createExplanationModel(undefined)).toBeNull();
     expect(createExplanationModel("")).toBeNull();
-    expect(await explainWithModel(assessment, today, null)).toMatchObject({ source: "rules", fallbackReason: "not_configured" });
+    expect(await explainWithModel(assessment, today, null)).toMatchObject({ source: "rules", fallbackReason: "not_configured", run: null });
     expect(create).not.toHaveBeenCalled();
   });
 
   it("asks for structured output, stores nothing and does not retry", async () => {
-    create.mockResolvedValue({ status: "completed", output_text: answer("One task on this case is past its due date.") });
+    create.mockResolvedValue({ status: "completed", output_text: answer("One task on this case is past its due date."),
+      usage: { total_input_tokens: 300, total_output_tokens: 40, total_thought_tokens: 10 },
+    });
     const result = await explainWithModel(assessment, today, createExplanationModel("key"));
     expect(result).toMatchObject({ source: "ai", text: "One task on this case is past its due date." });
+    expect(result.run).toMatchObject({ inputTokens: 300, outputTokens: 50 });
     const [request, options] = create.mock.calls[0];
     expect(request).toMatchObject({ store: false, response_format: { mime_type: "application/json" } });
     expect(options).toMatchObject({ retries: { strategy: "none" } });
@@ -56,6 +59,7 @@ describe("Gemini wording", () => {
     const result = await explainWithModel(assessment, today, createExplanationModel("key"));
     expect(result).toMatchObject({ source: "rules", fallbackReason });
     expect(result.text).toContain("overdue");
+    expect(result.run).not.toBeNull();
   });
 });
 

@@ -108,16 +108,19 @@ export async function getMonitoringCounts() {
 }
 
 /** One case the member may see, or null. Row-level security decides. */
-export async function getAssessment(applicationId: string): Promise<Assessment | null> {
+export async function getAssessment(applicationId: string): Promise<{ orgId: string; assessment: Assessment } | null> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("attention_queue")
-    .select("reasons")
+    .select("org_id, reasons")
     .eq("application_id", applicationId)
     .maybeSingle();
   if (error) throw new Error("Could not load the case", { cause: error });
   if (!data) return null;
-  return assessCase(z.array(reasonSchema).parse(data.reasons), { applicationId, today: todayInIndia() });
+  return {
+    orgId: z.string().parse(data.org_id),
+    assessment: assessCase(z.array(reasonSchema).parse(data.reasons), { applicationId, today: todayInIndia() }),
+  };
 }
 
 export async function getMonitoringSettings() {
