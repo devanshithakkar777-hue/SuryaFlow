@@ -15,6 +15,12 @@ export type DemoTask = {
   assignee: "coordinator" | "office_admin" | "field";
   dueInDays: number;
   doneDaysAgo?: number;
+  category?: "site_visit" | "inspection";
+  visit?: { inDays: number; from: string; to: string };
+  /** The name of one of the example checklists. */
+  checklist?: "Installation" | "Inspection visit";
+  /** Finished field work the office has not checked yet, with the technician's note. */
+  waitingForCheck?: string;
 };
 
 export type DemoApplication = {
@@ -117,6 +123,10 @@ export const DEMO_APPLICATIONS: DemoApplication[] = [
         title: "Install structure and panels", assignee: "field", dueInDays: 3,
         instructions: "3.24 kWp. Terrace access from the rear staircase.",
       },
+      {
+        title: "Measure the roof for the structure", assignee: "field", dueInDays: -2, doneDaysAgo: 2, category: "site_visit",
+        waitingForCheck: "Measured the terrace. The water tank shades the north corner in the morning.",
+      },
     ],
   },
   {
@@ -150,6 +160,13 @@ export const DEMO_APPLICATIONS: DemoApplication[] = [
       ...onboardingDocuments(46, 45),
       { type: "vendor_agreement", uploadedDaysAgo: 35, verifiedDaysAgo: 34 },
       ...installationDocuments(13, 12),
+    ],
+    tasks: [
+      {
+        title: "Check the system before the DISCOM inspection", assignee: "field", dueInDays: 1, category: "inspection",
+        instructions: "Our own check. Note anything that should be fixed first.",
+        visit: { inDays: 1, from: "10:00", to: "12:00" }, checklist: "Inspection visit",
+      },
     ],
   },
   {
