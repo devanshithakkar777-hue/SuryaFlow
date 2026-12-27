@@ -20,13 +20,13 @@ is on a review branch and not in the menu yet. Nothing here is on `main` or depl
 | Which documents are missing? | The existing document checklist | Built |
 | What work is open? | Unfinished tasks | Built |
 | Which tasks are overdue? | Unfinished tasks past their due date | Built |
-| What needs attention today? | Phase 11 rules | Waits for Phase 11 |
-| Why is this case blocked? | Phase 11 rules | Waits for Phase 11 |
-| What should we do next? | Phase 11 rules | Waits for Phase 11 |
+| What needs attention today? | The monitoring rules in `src/modules/monitoring` | Built |
+| Why is this case blocked? | The monitoring rules in `src/modules/monitoring` | Built |
+| What should we do next? | The monitoring rules in `src/modules/monitoring` | Built |
 | Draft a customer update | The customer message template that fits the case. AI wording on top is not built | Built |
 
-A waiting question gets a plain "not available yet". The copilot does not carry its own version of these rules,
-because two screens could then disagree about the same case. Anything else is declined, with the supported questions shown.
+The copilot has no attention rules of its own, because two screens could then disagree about the same case. Anything
+else is declined, with the supported questions shown.
 
 ## Flow
 
@@ -138,12 +138,12 @@ rate need a real run with the Gemini key. A stand-in model is used in tests only
 Results so far, without a key (`npm run eval:copilot -- rules`, 27 December 2026):
 
 - Fixed phrases recognised 11 of 44 questions, all 11 correctly. The other 33 go to the model.
-- 67 of 67 expected statements about the facts were right, across 11 cases. This checks how facts are built from
+- 88 of 88 expected statements about the facts were right, across 16 cases. This checks how facts are built from
   records. Reading the right records is covered by `tests/copilot-access.test.ts`, not by a score.
 
 The questions, expected facts and code have the same author, so these show the code does what was intended. They do
 not predict how staff will phrase things. Everything that needs the model is **not measured yet**. To measure it:
-`npm run eval:copilot`. It takes about 6 minutes and makes 55 Gemini requests.
+`npm run eval:copilot`. It takes about 6 minutes and makes 60 Gemini requests.
 
 ## Decisions for review
 

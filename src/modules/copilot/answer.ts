@@ -5,10 +5,13 @@ import type { Member } from "@/modules/identity/session";
 import { checkSummary, type SummaryCheck } from "./check-summary";
 import {
   applicationSummary,
+  CASE_LIMIT,
+  caseAttention,
   caseTasks,
   customerSummary,
   missingDocuments,
   TASK_LIMIT,
+  workspaceAttention,
   workspaceTasks,
   type Fact,
   type FactBook,
@@ -49,7 +52,7 @@ export type CopilotAnswer =
       href: string;
     }
   | { status: "choose"; message: string; choices: Choice[] }
-  | { status: "needs_subject" | "not_found" | "not_available"; message: string }
+  | { status: "needs_subject" | "not_found"; message: string }
   | { status: "unsupported"; message: string; suggestions: Suggestion[] };
 
 /** One model request, without the question or the answer. */
@@ -211,12 +214,19 @@ async function retrieve(
     return { book: customerSummary(customer, today), subject };
   }
 
+  const { needs } = definitionOf(asked.intent);
   // "My tasks" means everywhere, even when a case happens to be open.
-  const everywhere = asked.mine && !asked.subject && asked.referenceNo === null && !request.subjectId;
+  const everywhere =
+    needs === "all" || (asked.mine && !asked.subject && asked.referenceNo === null && !request.subjectId);
   const found = everywhere ? null : await findCase(context, request, asked);
   if (found && "answer" in found) return found;
   if (!found) {
-    if (definitionOf(asked.intent).needs !== "case_or_all") return null;
+    if (needs !== "all" && needs !== "case_or_all") return null;
+    if (asked.intent === "needs_attention" || asked.intent === "next_actions") {
+      const page = await records.loadAttention(client, CASE_LIMIT);
+      const wanted = asked.intent === "next_actions" ? "actions" : "reasons";
+      return { book: workspaceAttention(page, today, wanted), subject: null };
+    }
     const page = await records.loadTasks(client, {
       overdueBefore: overdueOnly ? today : undefined,
       assigneeId: asked.mine ? member.id : undefined,
@@ -231,13 +241,22 @@ async function retrieve(
     const draft = await context.loadDraft(found.id);
     return { answer: draft ? { status: "draft", subject: caseSubject(record), ...draft } : NOT_FOUND };
   }
-  const book =
-    asked.intent === "application_summary"
-      ? applicationSummary(record, today)
-      : asked.intent === "missing_documents"
-        ? missingDocuments(record)
-        : caseTasks(record, today, overdueOnly);
-  return { book, subject: caseSubject(record) };
+  const bookFor = async () => {
+    switch (asked.intent) {
+      case "application_summary":
+        return applicationSummary(record, today);
+      case "missing_documents":
+        return missingDocuments(record);
+      case "case_blockers":
+      case "next_actions": {
+        const attention = await records.loadCaseAttention(client, record.id);
+        return caseAttention(record, attention, today, asked.intent === "next_actions" ? "actions" : "reasons");
+      }
+      default:
+        return caseTasks(record, today, overdueOnly);
+    }
+  };
+  return { book: await bookFor(), subject: caseSubject(record) };
 }
 
 /**
@@ -259,9 +278,6 @@ export async function answerQuestion(context: Context, request: CopilotRequest):
   if (intent === "unsupported") return declined;
   const definition = definitionOf(intent);
   if (!definition.roles.includes(context.member.role)) return declined;
-  if (definition.waitingFor) {
-    return { status: "not_available", message: `I cannot answer this yet. ${definition.waitingFor}` };
-  }
 
   const retrieved = await retrieve(context, request, { ...understood.value, intent });
   if (!retrieved) {

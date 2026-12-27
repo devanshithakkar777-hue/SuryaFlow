@@ -78,10 +78,10 @@ export function CopilotPanel({ about, suggestions }: Props) {
               Ask
             </Button>
           </div>
-          <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-            <FolderOpen className="size-3.5" aria-hidden />
+          <p className="flex items-start gap-2 text-xs text-muted-foreground">
+            <FolderOpen className="mt-px size-3.5 shrink-0" aria-hidden />
             {about ? (
-              <>
+              <span className="flex flex-wrap items-center gap-x-2">
                 <span>
                   About <span className="font-medium text-foreground">{about.label}</span>, unless you name another case.
                 </span>
@@ -89,7 +89,7 @@ export function CopilotPanel({ about, suggestions }: Props) {
                   <X className="size-3" aria-hidden />
                   Use all cases
                 </Link>
-              </>
+              </span>
             ) : (
               "About all cases. Add a customer name or an SF number to ask about one."
             )}

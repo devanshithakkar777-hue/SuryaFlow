@@ -1,6 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { z } from "zod";
 import { containsPattern } from "@/lib/search-params";
 import type { Database } from "@/lib/supabase/database.types";
+import { reasonSchema } from "@/modules/monitoring/rules";
 import { UNFINISHED } from "@/modules/tasks/labels";
 
 /**
@@ -97,6 +99,43 @@ export async function loadTasks(
   return { tasks: data ?? [], total: count ?? 0 };
 }
 export type TaskPage = Awaited<ReturnType<typeof loadTasks>>;
+
+// Postgres reports every view column as nullable, so the shape is checked here.
+const attentionRowSchema = z.object({
+  application_id: z.string(),
+  reference_no: z.number(),
+  customer_name: z.string(),
+  stage_label: z.string(),
+  reasons: z.array(reasonSchema),
+});
+export type AttentionRecord = z.infer<typeof attentionRowSchema>;
+const ATTENTION_COLUMNS = "application_id, reference_no, customer_name, stage_label, reasons" as const;
+
+/** What the monitoring rules found on one case. Null when they found nothing. */
+export async function loadCaseAttention(client: MemberClient, applicationId: string) {
+  const { data, error } = await client
+    .from("attention_queue")
+    .select(ATTENTION_COLUMNS)
+    .eq("application_id", applicationId)
+    .maybeSingle();
+  if (error) failed("what needs attention", error);
+  return data && attentionRowSchema.parse(data);
+}
+
+/** Cases with something nobody has set aside, the most urgent first, in the order the overview uses. */
+export async function loadAttention(client: MemberClient, limit: number) {
+  const { data, error, count } = await client
+    .from("attention_queue")
+    .select(ATTENTION_COLUMNS, { count: "exact" })
+    .is("all_acknowledged", false)
+    .order("priority")
+    .order("earliest_due_on", { nullsFirst: false })
+    .order("last_progress_at")
+    .limit(limit);
+  if (error) failed("what needs attention", error);
+  return { cases: z.array(attentionRowSchema).parse(data), total: count ?? 0 };
+}
+export type AttentionPage = Awaited<ReturnType<typeof loadAttention>>;
 
 /** Every word must match, so "Asha Patel" finds a record with a middle name. */
 const searchWords = (name: string) => name.replace(/'s\b/gi, "").split(/\s+/).filter(Boolean).slice(0, 6);

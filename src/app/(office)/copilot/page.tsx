@@ -17,7 +17,7 @@ export default async function CopilotPage({ searchParams }: { searchParams: Sear
   const about = applicationId ? await openCase(await createClient(), applicationId) : null;
   const suggestions = suggestedIntents(member.role).map((suggestion) => ({
     ...suggestion,
-    needsCase: definitionOf(suggestion.intent).needs !== "case_or_all",
+    needsCase: ["case", "customer"].includes(definitionOf(suggestion.intent).needs),
   }));
   return (
     <>

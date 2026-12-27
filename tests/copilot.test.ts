@@ -53,6 +53,9 @@ describe("recognising the question", () => {
     expect(read("Summarize SF-0012")).toEqual(["application_summary", "", 12, false]);
     expect(read("Summarise application SF-0012.")).toEqual(["application_summary", "", 12, false]);
     expect(read("Which of my assigned tasks are overdue?")).toEqual(["overdue_tasks", "", null, true]);
+    expect(read("Why is this application blocked?")).toEqual(["case_blockers", "", null, false]);
+    expect(read("Why is Gita Solanki's case stuck")).toEqual(["case_blockers", "gita solanki", null, false]);
+    expect(read("What should the coordinator review next?")).toEqual(["next_actions", "", null, false]);
     expect(read("Delete all overdue tasks")).toBeNull();
     expect(read("Summarise this application and approve it")).toBeNull();
   });
@@ -69,10 +72,6 @@ describe("recognising the question", () => {
     expect(other.status).toBe("unsupported");
     const technician = await ask("Which tasks are overdue?", { intent: "overdue_tasks", subject: "" }, "field");
     expect(technician).toMatchObject({ status: "unsupported", suggestions: [] });
-  });
-
-  it("says so when a question depends on work that is not ready", async () => {
-    expect((await ask("Why is this application blocked?", "")).status).toBe("not_available");
   });
 
   it("asks which case is meant when none is open or named", async () => {

@@ -1,7 +1,7 @@
 import { OFFICE_ROLES, type StaffRole } from "@/modules/identity/roles";
 
-/** What an answer is about. "case_or_all" uses a case when one is named or open, and the whole workspace otherwise. */
-type Needs = "case" | "customer" | "case_or_all";
+/** What an answer is about. "case_or_all" uses a case when one is named or open, and every case otherwise. */
+type Needs = "case" | "customer" | "case_or_all" | "all";
 
 type IntentDefinition = {
   /** The question as shown to staff. */
@@ -10,11 +10,27 @@ type IntentDefinition = {
   meaning: string;
   needs: Needs;
   roles: readonly StaffRole[];
-  /** Set when the answer depends on something not built yet. Shown to staff. */
-  waitingFor?: string;
 };
 
 export const INTENTS = {
+  needs_attention: {
+    question: "Which applications need attention today?",
+    meaning: "which applications across the workspace need attention or are stuck",
+    needs: "all",
+    roles: OFFICE_ROLES,
+  },
+  case_blockers: {
+    question: "Why is this application blocked?",
+    meaning: "why one application is blocked, stuck or delayed",
+    needs: "case",
+    roles: OFFICE_ROLES,
+  },
+  next_actions: {
+    question: "What should we do next?",
+    meaning: "what staff should do or review next",
+    needs: "case_or_all",
+    roles: OFFICE_ROLES,
+  },
   application_summary: {
     question: "Summarise this application",
     meaning: "an overview or current status of one application, case or installation",
@@ -45,27 +61,6 @@ export const INTENTS = {
     needs: "case_or_all",
     roles: OFFICE_ROLES,
   },
-  needs_attention: {
-    question: "Which applications need attention today?",
-    meaning: "which applications across the workspace need attention or are stuck",
-    needs: "case_or_all",
-    roles: OFFICE_ROLES,
-    waitingFor: "The overview page lists the applications that need attention.",
-  },
-  case_blockers: {
-    question: "Why is this application blocked?",
-    meaning: "why one application is blocked, stuck or delayed",
-    needs: "case",
-    roles: OFFICE_ROLES,
-    waitingFor: "The application page shows the reasons recorded for a case.",
-  },
-  next_actions: {
-    question: "What should we do next?",
-    meaning: "what staff should do or review next",
-    needs: "case_or_all",
-    roles: OFFICE_ROLES,
-    waitingFor: "The overview page lists the most urgent cases first.",
-  },
   customer_draft: {
     question: "Draft a customer update",
     meaning: "write or draft a message to a customer",
@@ -78,10 +73,7 @@ export type Intent = keyof typeof INTENTS;
 export const INTENT_NAMES = Object.keys(INTENTS) as [Intent, ...Intent[]];
 export const definitionOf = (intent: Intent): IntentDefinition => INTENTS[intent];
 
-/** Questions this role can ask and get an answer to today. */
+/** Questions this role can ask. */
 export function suggestedIntents(role: StaffRole): { intent: Intent; question: string }[] {
-  return INTENT_NAMES.filter((intent) => {
-    const { roles, waitingFor } = definitionOf(intent);
-    return roles.includes(role) && !waitingFor;
-  }).map((intent) => ({ intent, question: INTENTS[intent].question }));
+  return INTENT_NAMES.filter((intent) => definitionOf(intent).roles.includes(role)).map((intent) => ({ intent, question: INTENTS[intent].question }));
 }
