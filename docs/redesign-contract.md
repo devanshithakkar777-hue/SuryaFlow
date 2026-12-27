@@ -173,3 +173,16 @@ not proof. Before you start, read only your module's section of that checklist.
 The audit thread lists critical gaps. The coordination thread gives each one to the owner of the page, who fixes it together
 with the redesign, so no page is worked on twice. A gap fix may change behaviour, which section 1 otherwise forbids, but
 only with its own commit and test. If it needs a migration, the coordination thread assigns the number first.
+
+Decided on 27 December, from the register's list. Each allowed read is one named, read-only query in the owner's module,
+under the signed-in person's own access rules, with a test for the roles that may and may not see the result.
+
+| Gap | Owner | Decision |
+| --- | --- | --- |
+| 2. Overview does not say which customers can be updated today | Foundation and Overview | One read, using the message categories that already exist |
+| 3. Customer page lacks the planned visit, technician and messages | A2 | Allowed. Reuse `CustomerMessages` and the visit fields of the task list |
+| 4. Technician sees no office phone number | G | Allowed. Test that a technician reads only their own company's number |
+| 5. Contact changes are visible to owners only | None | Left out. Needs a migration; decide after the pages are done |
+| 6. Demo data has no rejected file, blocked task or saved message | Coordination | Additive seed, tried locally. Seeding the practice project needs Devanshi's yes |
+| 7. Settings do not show whether AI is available | H | Allowed. Show "set up" or "not set up" only, never a key or part of one |
+| 8. Header search finds applications only | Foundation and Overview | Allowed for customers, same access rules |
