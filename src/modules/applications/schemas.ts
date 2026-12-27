@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { todayInIndia } from "@/lib/format";
-import { FINANCING_LABELS, keysOf, SOURCE_LABELS, STATUS_LABELS } from "./labels";
+import { EQUIPMENT_LABELS, FINANCING_LABELS, keysOf, SOURCE_LABELS, STATUS_LABELS } from "./labels";
 
 const optionalText = (max: number) => z.string().trim().max(max, `Use at most ${max} characters`);
 const pastDate = z.iso
@@ -49,6 +49,41 @@ export const addNoteSchema = z.object({
   applicationId: z.uuid(),
   noteId: z.uuid(),
   body: z.string().trim().min(2, "Write the note").max(2000, "Use at most 2000 characters"),
+});
+
+/** Serial numbers as typed or pasted: one on each line, or separated by commas. */
+const serialNumbers = z
+  .string()
+  .transform((text) => text.split(/[\n,]/).map((serial) => serial.trim().toUpperCase()).filter(Boolean))
+  .refine((list) => list.every((serial) => /^[A-Z0-9][A-Z0-9./_-]{2,39}$/.test(serial)), {
+    message: "A serial number has 3 to 40 letters, digits, dots, slashes or dashes",
+  })
+  .refine((list) => new Set(list).size === list.length, "The same serial number is entered twice");
+
+export const saveEquipmentSchema = z
+  .object({
+    applicationId: z.uuid(),
+    equipmentId: z.uuid(),
+    /** What the page showed for an entry that is being changed. Empty for a new one. */
+    expectedUpdatedAt: z.string(),
+    kind: z.enum(keysOf(EQUIPMENT_LABELS), "Choose the equipment"),
+    make: z.string().trim().min(2, "Enter the make").max(80, "Use at most 80 characters"),
+    model: z.string().trim().min(1, "Enter the model").max(80, "Use at most 80 characters"),
+    quantity: z.coerce
+      .number("Enter how many")
+      .int("Enter a whole number")
+      .min(1, "Enter how many")
+      .max(1000, "Enter at most 1000"),
+    serialNumbers,
+  })
+  .refine((value) => value.serialNumbers.length <= value.quantity, {
+    path: ["serialNumbers"],
+    message: "There are more serial numbers than units",
+  });
+
+export const removeEquipmentSchema = z.object({
+  equipmentId: z.uuid(),
+  reason: z.string().trim().min(3, "Give a reason").max(500, "Use at most 500 characters"),
 });
 
 export const changeStatusSchema = z
