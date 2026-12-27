@@ -49,9 +49,9 @@ export default async function TaskPage({ params }: { params: Promise<{ taskId: s
       />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-6">
-          {live && task.review === "waiting" && (
+          {task.review === "waiting" && (
             <Section id="review" title="Check finished work">
-              <ReviewForm taskId={task.id} version={task.version} />
+              <ReviewForm taskId={task.id} version={task.version} canReturn={live} />
             </Section>
           )}
           <Section id="details" title="Details" note={labelOf(CATEGORY_LABELS, task.category)}>
@@ -120,7 +120,7 @@ export default async function TaskPage({ params }: { params: Promise<{ taskId: s
               </div>
             ) : (
               <p className="border-t px-5 py-4 text-muted-foreground">
-                The application is closed, so this task cannot be changed.
+                The application is closed, so this task cannot be edited or reopened.
               </p>
             )}
           </Section>

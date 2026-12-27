@@ -52,6 +52,8 @@ All additive, in this order. A later file must start from the definition in the 
 | 20261227080000 | D | task_automation | 070000 |
 | 20261227090000 | C messages | customer messages | main |
 | 20261227100000 | D | notifications | 070000 |
+| 20261227110100 | C | full case timeline | 080000 |
+| 20261227140000 | D | accept finished work after closure | 070000 |
 | 20261227110000 to 119999 | C | operations extensions | 003000, 070000, 090000 |
 | 20261227130000 | E | analytics views | 003000, 070000 |
 

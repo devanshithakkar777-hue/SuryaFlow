@@ -23,6 +23,10 @@ const ACTIVITY_VERBS = {
   task_accepted: "accepted the work on",
   status_changed: "changed status to",
   details_updated: "changed",
+  note_added: "added a note:",
+  message_prepared: "prepared a customer message:",
+  message_sent: "recorded a customer message as sent:",
+  message_sent_withdrawn: "took back the sent record of",
 } as const;
 
 const activityRowSchema = z.object({

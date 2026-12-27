@@ -6,9 +6,12 @@ import {
   FileUp,
   History,
   ListPlus,
+  MessageSquareText,
+  NotebookPen,
   OctagonAlert,
   PencilLine,
   RefreshCw,
+  Send,
   Undo2,
 } from "lucide-react";
 import Link from "next/link";
@@ -38,6 +41,10 @@ const ICONS = {
   task_accepted: { icon: CircleCheck, tone: "bg-success-surface text-success" },
   status_changed: { icon: RefreshCw, tone: "bg-warning-surface text-warning" },
   details_updated: { icon: PencilLine, tone: PLAIN },
+  note_added: { icon: NotebookPen, tone: PLAIN },
+  message_prepared: { icon: MessageSquareText, tone: PLAIN },
+  message_sent: { icon: Send, tone: "bg-accent text-accent-foreground" },
+  message_sent_withdrawn: { icon: Undo2, tone: "bg-warning-surface text-warning" },
 } as const;
 
 /** `showApplication` names and links the application, for lists that cover several. */
@@ -45,7 +52,7 @@ export function ActivityList({ items, showApplication }: { items: ActivityItem[]
   if (items.length === 0) {
     return (
       <EmptyState icon={History} title="Nothing recorded yet">
-        Stage updates, uploads, document reviews and task updates appear here.
+        Stages, documents, tasks, notes and customer messages appear here.
       </EmptyState>
     );
   }
