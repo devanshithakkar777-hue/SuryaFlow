@@ -10,6 +10,7 @@ export default async function SettingsLayout({ children }: { children: React.Rea
       ? [{ href: "/settings/team", label: "Team" }, { href: "/settings/contact", label: "Customer contact" }]
       : []),
     { href: "/settings/scheme", label: "Scheme reference" },
+    { href: "/settings/monitoring", label: "Monitoring" },
     { href: "/settings/account", label: "Your account" },
   ];
   return (

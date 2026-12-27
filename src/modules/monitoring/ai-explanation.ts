@@ -59,6 +59,24 @@ export const explanationSchema = z.strictObject({
     .max(3),
 });
 
+/** The same shape as a JSON schema, which the provider needs. */
+export const ANSWER_FORMAT = {
+  type: "object",
+  additionalProperties: false,
+  required: ["sentences"],
+  properties: {
+    sentences: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["text", "condition_ids"],
+        properties: { text: { type: "string" }, condition_ids: { type: "array", items: { type: "string" } } },
+      },
+    },
+  },
+};
+
 const FORBIDDEN =
   /\b(approv\w*|eligib\w*|entitle\w*|guarante\w*|promis\w*|sanction\w*|subsid\w*|payment\w*|refus\w*|den(y|ied)|probabl\w*|likely|will)\b/i;
 const AUTHORITY = /\b(discom|government|ministry|mnre|portal|authorit\w*|utility)\b/i;
