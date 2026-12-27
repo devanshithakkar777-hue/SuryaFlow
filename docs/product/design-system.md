@@ -38,6 +38,9 @@ The frame recedes, the work surface is brightest, and colour is spent only where
 | `destructive`, `warning`, `info`, `success` | `#a1301f`, `#7d4c00`, `#1f4e79`, `#1f5c41` | Status text, each with a pale surface |
 | `ai` | `#0f5c66` on `#e8f3f3` | Content read or suggested by AI |
 
+The colour of a reason for attention comes from `conditionTone()` in `src/modules/monitoring/rules.ts`, so the same
+reason looks the same on every page.
+
 Status is always written in words with its own icon shape, so colour is never the only signal.
 
 ## Typography, spacing, shape
@@ -111,3 +114,7 @@ technician, and the lists also at 820 px, with no automated accessibility findin
 office, technician and document review workflows were run in a browser on local synthetic data. With the account menu
 open, the checker notes that the menu sits outside the page landmarks, which is how the menu library places it.
 Not checked: a real phone, a screen reader, Safari and Firefox.
+
+After all workstreams were combined, every page was opened again at 1440, 820 and 390 px as owner and technician, with
+an automatic accessibility check: no findings and no sideways scrolling. Sign-in, the overview, tasks and monitoring
+were also walked through with the keyboard. On a phone the search box fills the top bar while it is in use.

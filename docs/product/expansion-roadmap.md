@@ -12,9 +12,9 @@ This file is updated at the end of every phase.
 | --- | --- | --- | --- |
 | 0 | Product capability audit | Written, awaiting review | Documentation only; checks rerun on `83ffc4d` |
 | 1 | Operational correctness and workflow fixes | In progress on `claude/project-thread-yu7ql3` | Not reviewed yet |
-| 2 | Design system and application shell | Brief received, next | |
-| 3 | Operations dashboard | Brief received, waits for 1 and 2 | |
-| 4 | Customer and installation workspace | Brief received, waits for 3 | |
+| 2 | Design system and application shell | Built on `feature/product-experience`, waits for review | [Design system](design-system.md#checks) |
+| 3 | Operations dashboard | Built on `feature/product-experience`, waits for review | [Overview](overview.md) |
+| 4 | Customer and installation workspace | Built on `feature/product-experience`, waits for review | [Customers](customers.md) |
 | 5 | Subsidy application management | Brief received, waits for 1 and 2 | |
 | 6 to 14 | Document intelligence, field, tasks, communication, notifications, monitoring, copilot, analytics, evaluation | Not started; each waits for its own brief | |
 | 15 | Production readiness and deployment | Not started; needs approval to deploy | |
