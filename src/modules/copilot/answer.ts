@@ -10,13 +10,18 @@ import {
   caseTasks,
   customerSummary,
   missingDocuments,
+  overdueApplications,
+  personTasks,
+  stalledApplications,
   TASK_LIMIT,
+  teamWork,
+  upcomingVisits,
   workspaceAttention,
   workspaceTasks,
+  FactBook,
   type Fact,
-  type FactBook,
 } from "./facts";
-import { definitionOf, suggestedIntents, type Intent } from "./intents";
+import { definitionOf, isAboutWork, suggestedIntents, type Intent } from "./intents";
 import { NO_SUMMARY, type AskModel, type ModelFailure, type TextModel } from "./model";
 import { WORDING_INSTRUCTION, WORDING_SCHEMA } from "./prompt";
 import * as records from "./retrieval";
@@ -28,6 +33,8 @@ const WORDING_TIMEOUT_MS = 10_000;
 /** Fewer facts than this are as quick to read as a summary of them. */
 const MIN_FACTS_FOR_SUMMARY = 3;
 
+/** What an answer is about. `applicationId` is set for a case, so more can be asked about the same one. */
+type Subject = { label: string; href: string; applicationId?: string };
 type Suggestion = { intent: Intent; question: string };
 type Choice = { intent: Intent; subjectId: string; label: string };
 
@@ -37,7 +44,7 @@ export type CopilotAnswer =
       intent: Intent;
       question: string;
       /** The case or customer the answer is about. Null for the whole workspace. */
-      subject: { label: string; href: string } | null;
+      subject: Subject | null;
       summary: string | null;
       /** Why there is no summary, when one was attempted. */
       note: string | null;
@@ -46,7 +53,7 @@ export type CopilotAnswer =
   | {
       /** A template filled with recorded facts. No model is involved, and a person reviews it at href. */
       status: "draft";
-      subject: { label: string; href: string };
+      subject: Subject;
       text: string;
       warnings: string[];
       href: string;
@@ -141,14 +148,14 @@ export function understandQuestion(context: ModelContext, read: (ask: AskModel) 
 async function understand(context: Context, request: CopilotRequest): Promise<Attempt<Understood>> {
   const known = matchPhrase(request.question);
   if (request.intent) {
-    return { ok: true, value: { intent: request.intent, subject: "", referenceNo: null, mine: known?.mine ?? false } };
+    return { ok: true, value: { intent: request.intent, subject: "", referenceNo: null, mine: known?.mine ?? false, thisCase: false } };
   }
   return known ? { ok: true, value: known } : understandQuestion(context, (ask) => understandWithModel(ask, request.question));
 }
 
 type Found = { id: string } | { answer: CopilotAnswer } | null;
 
-const NOT_FOUND: CopilotAnswer = { status: "not_found", message: "No matching case found. Check the name or reference." };
+const NOT_FOUND: CopilotAnswer = { status: "not_found", message: "Nothing matches that name or reference. Check it and ask again." };
 
 /** The case whose page the question was opened from, for the label next to the question. */
 export async function openCase(client: records.MemberClient, applicationId: string) {
@@ -192,19 +199,102 @@ async function findCustomer({ client }: Context, request: CopilotRequest, asked:
   return customerId ? { id: customerId } : { answer: NOT_FOUND };
 }
 
-type Retrieved = { book: FactBook; subject: { label: string; href: string } | null; applicationId?: string };
+/** A name in a question about work can be a colleague or a customer. Null when the question names nobody. */
+async function findPersonOrCase(
+  { client, member }: Context,
+  request: CopilotRequest,
+  asked: Understood,
+): Promise<{ person: records.PersonRecord } | { id: string } | { answer: CopilotAnswer } | null> {
+  if (request.subjectId) {
+    const person = await records.findPersonById(client, request.subjectId);
+    return person ? { person } : { id: request.subjectId };
+  }
+  if (asked.subject) {
+    const [people, cases] = await Promise.all([
+      records.findPeople(client, asked.subject),
+      records.findCasesByCustomer(client, asked.subject),
+    ]);
+    if (people.length + cases.length === 0) return { answer: NOT_FOUND };
+    if (people.length + cases.length === 1) return people.length === 1 ? { person: people[0] } : { id: cases[0].id };
+    const choices = [
+      ...people.map((person) => ({ intent: asked.intent as Intent, subjectId: person.id, label: `${person.full_name}, colleague` })),
+      ...cases.map((match) => ({
+        intent: asked.intent as Intent,
+        subjectId: match.id,
+        label: `${formatReference(match.reference_no)}, ${match.customers.full_name}`,
+      })),
+    ];
+    return { answer: { status: "choose", message: "More than one name matches. Which one do you mean?", choices } };
+  }
+  if (asked.referenceNo !== null) return findCase({ client }, request, asked);
+  if (asked.mine && !asked.thisCase) {
+    const person = await records.findPersonById(client, member.id);
+    return person ? { person } : { answer: NOT_FOUND };
+  }
+  // Sharing work across the team is never about one case, so an open case does not narrow it.
+  return asked.intent === "team_work" ? null : findCase({ client }, request, asked);
+}
+
+type Retrieved = { book: FactBook; subject: Subject | null; applicationId?: string; question?: string };
 
 const caseSubject = (record: records.CaseRecord) => ({
   label: `${formatReference(record.reference_no)}, ${record.customers.full_name}`,
   href: `/applications/${record.id}`,
+  applicationId: record.id,
 });
+
+/** An answer across every case the member can see. */
+async function workspaceBook({ client }: Context, intent: Intent, today: string): Promise<FactBook> {
+  switch (intent) {
+    case "needs_attention":
+      return workspaceAttention(await records.loadAttention(client, CASE_LIMIT), today, "reasons");
+    case "next_actions":
+      return workspaceAttention(await records.loadAttention(client, CASE_LIMIT), today, "actions");
+    case "overdue_applications":
+      return overdueApplications(
+        await records.loadCasesWith(client, ["official_deadline", "internal_target", "overdue_task"]),
+        today,
+      );
+    case "stalled_applications":
+      return stalledApplications(await records.loadCasesWith(client, ["inactive"]), today);
+    case "team_work":
+      return teamWork(await records.loadTeamWork(client), today);
+    case "upcoming_visits":
+      return upcomingVisits(await records.loadVisits(client, {}, today, TASK_LIMIT), "for the whole team", "/tasks");
+    default: {
+      const overdueOnly = intent === "overdue_tasks";
+      const page = await records.loadTasks(client, { overdueBefore: overdueOnly ? today : undefined, limit: TASK_LIMIT });
+      return workspaceTasks(page, today, { overdueOnly, mine: false });
+    }
+  }
+}
+
+/** The work of one colleague, or of the person asking. */
+async function personAnswer({ client, member }: Context, intent: Intent, person: records.PersonRecord, today: string): Promise<Retrieved> {
+  const mine = person.id === member.id;
+  const subject = { label: mine ? "Your work" : person.full_name, href: `/tasks?person=${person.id}` };
+  if (intent === "upcoming_visits") {
+    const book = new FactBook();
+    const pages = await records.loadVisits(client, { assigneeId: person.id }, today, TASK_LIMIT);
+    const whose = mine ? "for you" : `for ${book.hide("PERSON", person.full_name)}`;
+    return { book: upcomingVisits(pages, whose, subject.href, book), subject };
+  }
+  const tasks = { assigneeId: person.id, limit: TASK_LIMIT };
+  const overdue = await records.loadTasks(client, { ...tasks, overdueBefore: today });
+  if (mine && intent !== "team_work") {
+    const overdueOnly = intent === "overdue_tasks";
+    const page = overdueOnly ? overdue : await records.loadTasks(client, tasks);
+    return { book: workspaceTasks(page, today, { overdueOnly, mine }), subject };
+  }
+  return { book: personTasks(person, await records.loadTasks(client, tasks), overdue.total, today), subject, question: "What is this person working on?" };
+}
 
 async function retrieve(
   context: Context,
   request: CopilotRequest,
   asked: Understood & { intent: Intent },
 ): Promise<Retrieved | { answer: CopilotAnswer } | null> {
-  const { client, member } = context;
+  const { client } = context;
   const today = todayInIndia(context.now);
   const overdueOnly = asked.intent === "overdue_tasks";
 
@@ -218,25 +308,15 @@ async function retrieve(
   }
 
   const { needs } = definitionOf(asked.intent);
-  // "My tasks" means everywhere, even when a case happens to be open.
-  const everywhere =
-    needs === "all" || (asked.mine && !asked.subject && asked.referenceNo === null && !request.subjectId);
-  const found = everywhere ? null : await findCase(context, request, asked);
+  const found = isAboutWork(asked.intent)
+    ? await findPersonOrCase(context, request, asked)
+    : needs === "all"
+      ? null
+      : await findCase(context, request, asked);
   if (found && "answer" in found) return found;
-  if (!found) {
-    if (needs !== "all" && needs !== "case_or_all") return null;
-    if (asked.intent === "needs_attention" || asked.intent === "next_actions") {
-      const page = await records.loadAttention(client, CASE_LIMIT);
-      const wanted = asked.intent === "next_actions" ? "actions" : "reasons";
-      return { book: workspaceAttention(page, today, wanted), subject: null };
-    }
-    const page = await records.loadTasks(client, {
-      overdueBefore: overdueOnly ? today : undefined,
-      assigneeId: asked.mine ? member.id : undefined,
-      limit: TASK_LIMIT,
-    });
-    return { book: workspaceTasks(page, today, { overdueOnly, mine: asked.mine }), subject: null };
-  }
+  if (!found && needs === "case") return null;
+  if (!found) return { book: await workspaceBook(context, asked.intent, today), subject: null };
+  if ("person" in found) return personAnswer(context, asked.intent, found.person, today);
 
   const record = await records.loadCase(client, found.id);
   if (!record) return { answer: NOT_FOUND };
@@ -250,6 +330,12 @@ async function retrieve(
         return applicationSummary(record, today);
       case "missing_documents":
         return missingDocuments(record);
+      case "upcoming_visits": {
+        const book = new FactBook();
+        const pages = await records.loadVisits(client, { applicationId: record.id }, today, TASK_LIMIT);
+        const whose = `for ${book.hide("CUSTOMER", record.customers.full_name)} on ${book.hide("CASE", formatReference(record.reference_no))}`;
+        return upcomingVisits(pages, whose, `/applications/${record.id}#tasks`, book);
+      }
       case "case_blockers":
       case "next_actions": {
         const attention = await records.loadCaseAttention(client, record.id);
@@ -269,12 +355,12 @@ async function retrieve(
  */
 export async function answerQuestion(context: Context, request: CopilotRequest): Promise<CopilotAnswer> {
   const suggestions = suggestedIntents(context.member.role);
-  const declined: CopilotAnswer = { status: "unsupported", message: "I can only help with these questions.", suggestions };
+  const declined: CopilotAnswer = { status: "unsupported", message: "I can only help with the questions listed on this page.", suggestions };
   if (suggestions.length === 0) return declined;
 
   const understood = await understand(context, request);
   if (!understood.ok) {
-    const message = "I could not tell which question this is. Choose one of these, or try the wording shown.";
+    const message = "I could not tell which question this is. Choose one from the list, or use its wording.";
     return { status: "unsupported", message, suggestions };
   }
   const { intent } = understood.value;
@@ -289,12 +375,12 @@ export async function answerQuestion(context: Context, request: CopilotRequest):
   }
   if ("answer" in retrieved) return retrieved.answer;
 
-  const { book, subject, applicationId } = retrieved;
+  const { book, subject, applicationId, question = definition.question } = retrieved;
   const wording = book.facts.length >= MIN_FACTS_FOR_SUMMARY ? await wordSummary({ ...context, applicationId }, intent, book.facts) : null;
   return {
     status: "answered",
     intent,
-    question: definition.question,
+    question,
     subject,
     summary: wording?.ok ? book.reveal(wording.value) : null,
     note: wording && !wording.ok ? NO_SUMMARY[wording.failure] : null,

@@ -5,6 +5,7 @@ import { answerQuestion, wordSummary, type ModelCall } from "@/modules/copilot/a
 import { checkSummary, findProblem } from "@/modules/copilot/check-summary";
 import { applicationSummary, FactBook, missingDocuments, type Fact } from "@/modules/copilot/facts";
 import { createGeminiTextModel } from "@/modules/copilot/gemini";
+import { INTENT_GROUPS, INTENT_NAMES } from "@/modules/copilot/intents";
 import { createLimiter } from "@/modules/copilot/limit";
 import type { TextModel } from "@/modules/copilot/model";
 import type { MemberClient } from "@/modules/copilot/retrieval";
@@ -58,6 +59,32 @@ describe("recognising the question", () => {
     expect(read("What should the coordinator review next?")).toEqual(["next_actions", "", null, false]);
     expect(read("Delete all overdue tasks")).toBeNull();
     expect(read("Summarise this application and approve it")).toBeNull();
+  });
+
+  it("knows the asker's own work from the team's", () => {
+    const mine = (text: string) => matchPhrase(text)?.mine ?? null;
+    expect(mine("Which of my tasks are overdue?")).toBe(true);
+    expect(mine("Which tasks are overdue?")).toBe(false);
+    expect(mine("Which tasks are overdue for the whole team?")).toBe(false);
+  });
+
+  it.each([
+    ["What have I missed the deadline on?", true],
+    ["What do I have on my plate", true],
+    ["What’s been assigned to me?", true],
+    ["What am I working on", true],
+    ["Show my team's late tasks", false],
+    ["Can I see overdue tasks", false],
+    ["Show me the late tasks", false],
+    ["What have we missed the deadline on?", false],
+  ])("reads whose work is meant when the model recognises the question: %s", async (question, mine) => {
+    expect(await understandWithModel(async () => ({ intent: "overdue_tasks", subject: "" }), question)).toMatchObject({ mine });
+  });
+
+  it("does not take the team for a person's name", async () => {
+    expect(matchPhrase("What is the team working on?")).toMatchObject({ intent: "team_work", subject: "" });
+    expect(matchPhrase("What is Kiran working on?")).toMatchObject({ intent: "team_work", subject: "kiran" });
+    expect(await understandWithModel(async () => ({ intent: "team_work", subject: "everyone" }), "How busy is everyone")).toMatchObject({ subject: "" });
   });
 
   it("refuses a name the person did not type, and an unknown intent", async () => {
@@ -197,6 +224,10 @@ describe("when the model fails", () => {
 });
 
 describe("limits and boundaries", () => {
+  it("shows every supported question once", () => {
+    expect(INTENT_GROUPS.flatMap((group) => group.intents).sort()).toEqual([...INTENT_NAMES].sort());
+  });
+
   it("accepts only the documented fields", () => {
     const ok = (value: unknown) => copilotRequestSchema.safeParse(value).success;
     expect(ok({ question: "Which tasks are overdue?" })).toBe(true);
