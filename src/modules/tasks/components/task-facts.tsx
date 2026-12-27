@@ -26,7 +26,8 @@ const REVIEW_TONES: Record<string, "warning" | "success" | "danger"> = {
 export function TaskFacts({ task, today }: { task: Task; today: string }) {
   return (
     <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-      <TaskBadge status={task.status} />
+      {/* Waiting for the office already says that the work is done. */}
+      {task.review !== "waiting" && <TaskBadge status={task.status} />}
       {task.priority === "high" && <PriorityBadge level="high" />}
       {task.review && (
         <Badge variant={REVIEW_TONES[task.review] ?? "neutral"}>{labelOf(REVIEW_LABELS, task.review)}</Badge>
