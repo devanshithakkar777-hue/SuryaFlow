@@ -23,7 +23,7 @@ hosted app with a signed-in user yet, and nothing after `83ffc4d` is on `main`.
 | 6 | Document intelligence workspace | Built | |
 | 7 | Field operations | Built | Office phone number for the technician |
 | 8 | Tasks | Built | Automatic tasks for blocked work and stalled cases |
-| 9 | Customer communication | Built in English | A record of incoming calls |
+| 9 | Customer communication | Built in English, Hindi and Gujarati | A record of incoming calls |
 | 10 | Notifications | Partly built: task events only | Documents, applications and messages; categories |
 | 11 | Monitoring | Built | A measured check of the AI summary |
 | 12 | Ask SuryaFlow | Built, office staff, read-only | |

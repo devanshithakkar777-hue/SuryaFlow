@@ -17,15 +17,15 @@ with real Gemini.
 
 | Check | Commit | Result |
 | --- | --- | --- |
-| Type check, lint, tests, build: `npm run check` | `9056185` | Pass, 381 of 381 tests |
-| Browser journey in all four roles: `npm run test:smoke` | `9056185` | 11 of 11 steps pass, without a Gemini key |
-| 16-step walkthrough in a browser, stand-in for Gemini | `9056185` | Pass |
+| Type check, lint, tests, build: `npm run check` | this commit | Pass, 381 of 381 tests |
+| Browser journey in all four roles: `npm run test:smoke` | this commit | 11 of 11 steps pass, without a Gemini key |
+| 16-step walkthrough in a browser, stand-in for Gemini | this commit | Pass |
 | All SQL files in order on an empty database, then `verify.sql` and both seeds | `b3f11d0` | Pass, 6 of 6 rows |
 | Both update files on a database with demo data and made-up timed cases | `662a3e6` | Pass, no record lost |
 | Access to every table, view and function: other company, technician, signed out | `662a3e6` | No leak found |
 | Known vulnerabilities: `npm audit` | `e44e236` | 0 |
 
-Only documents changed after `9056185`. If any code changes, these checks are repeated.
+"This commit" is the one that turned on Hindi and Gujarati messages. If any code changes later, these checks are repeated.
 
 The accessibility scan and the speed test with 1,000 applications were run on the first version only, before the new
 screens. They have not been repeated.
@@ -79,8 +79,8 @@ same as when they were measured.
 | Consent, file deletion and a paid Gemini plan | Open. Needed before real customers |
 
 **P2, improvements.** Open: no daily limit on document readings, no full security policy for scripts, no password reset
-in the app, no automatic tests on GitHub, and a health check that does not test the database. Hindi and Gujarati
-messages are hidden until a fluent reader has reviewed them.
+in the app, no automatic tests on GitHub, and a health check that does not test the database. In Hindi and
+Gujarati messages, the wording check covers guarantees and subsidy promises only.
 
 **P3, future.** Two-step sign-in, virus scanning, notifications outside the app, offline use and an authorised portal
 connection. Security details: [security.md](security.md).

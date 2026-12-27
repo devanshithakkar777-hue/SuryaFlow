@@ -1,7 +1,7 @@
 # Project context
 
 Read this first, then `docs/parallel-contract.md`. Edited only by the coordination thread; send checkpoints there.
-Updated 27 December 2026, 11:55 IST.
+Updated 27 December 2026, 12:40 IST.
 
 ## Product
 SuryaFlow is an operations platform for small rooftop solar installers in Gujarat, used by owners, coordinators, office staff and field technicians. PM Surya Ghar is its first scheme. It is not a government portal: official statuses are typed in by staff, with evidence. It is an assessment for Novixa Labs, due 27 December, 28 December at the latest. Synthetic data only.
@@ -20,7 +20,7 @@ Branch `claude/project-thread-9zs1nq`, never `main` (`83ffc4d`).
 |---|---|---|
 | Customers, applications, stages, tasks, documents | `modules/{customers,applications,tasks,document-intelligence}` | working |
 | Phase 1: blocked-task alert, document conflicts, reopening, closure evidence, task cancellation | same | working, approved by Devanshi |
-| Customer messages: templates, review, copy, history | `modules/communications` | working in English; Hindi and Gujarati templates stay hidden until a fluent reader approves them |
+| Customer messages: templates, review, copy, history | `modules/communications` | working in English, Hindi and Gujarati; Devanshi checked the templates on 27 December |
 | Design system and shell | `components`, `docs/product/design-system.md` | working; pages adopt it one by one |
 | Management analytics, owners only | `modules/{metrics,analytics}` | working |
 | Monitoring rules, page and thresholds | `modules/monitoring` | working |

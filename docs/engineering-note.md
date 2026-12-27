@@ -45,5 +45,4 @@ wrong promise costs more than a missing feature. Automatic WhatsApp: it needs bu
 import, offline use and delay prediction: not needed to prove the workflow.
 
 **What I would build next.** First, a week with a real office to test the assumptions and measure real scans. Then
-customer consent, Excel import, messages in Gujarati and Hindi once a fluent reader approves the drafts, and photos
-that upload when the signal returns.
+customer consent, Excel import, and photos that upload when the signal returns.
