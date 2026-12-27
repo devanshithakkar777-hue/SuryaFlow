@@ -54,17 +54,18 @@ export async function OfficeShell({ member, children }: { member: Member; childr
             action="/applications"
             role="search"
             aria-label="All applications"
-            className="min-w-0 flex-1 md:max-w-md"
+            className="peer min-w-0 flex-1 md:max-w-md"
           >
             <input type="hidden" name="status" value="all" />
             <SearchInput
               name="q"
               aria-label="Search all applications"
               placeholder="Search name, mobile, consumer or SF number"
-              className="h-10 border-transparent bg-secondary/60 hover:border-transparent hover:bg-secondary focus-visible:bg-card md:h-9"
+              className="h-10 border-transparent bg-secondary/60 text-ellipsis hover:border-transparent hover:bg-secondary focus-visible:bg-card md:h-9"
             />
           </form>
-          <div className="ml-auto flex shrink-0 items-center gap-2">
+          {/* On a phone the search box takes the whole bar while someone types in it. */}
+          <div className="ml-auto flex shrink-0 items-center gap-2 max-sm:peer-focus-within:hidden">
             <BlockedAlert />
             <ActionCentreLink />
             {member.isDemo && <DemoNotice />}

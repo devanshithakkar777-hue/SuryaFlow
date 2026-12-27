@@ -170,7 +170,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
                   {application.last_activity_at ? formatDate(application.last_activity_at) : "None"}
                 </DataCell>
                 <DataCell className="text-muted-foreground">
-                  <span className="lg:hidden">Owner: </span>
+                  <span className="lg:hidden">Responsible: </span>
                   {application.owner_name}
                 </DataCell>
                 <RowArrow />
