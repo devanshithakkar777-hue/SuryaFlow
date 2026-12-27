@@ -5,6 +5,26 @@ Use the demo accounts from [setup.md](setup.md) and synthetic data only. `npm ru
 
 Start the app for the automatic test **without** `GEMINI_API_KEY`, because it types the values itself. It has 11 steps.
 
+## The automatic check of the practice app
+
+`scripts/hosted-check.ts` goes through the practice app on the internet as all four roles: the office, field, AI document
+and management journeys, permissions and direct links. It has 29 steps and needs Chrome or Edge. In the
+`suryaflow-rehearsal` folder, run:
+
+```
+npx tsx --env-file=.env.local scripts/hosted-check.ts
+```
+
+- It refuses any other app, and the project with the timed results. After the first sign-in it also checks which project
+  the app itself uses, and stops before adding anything if it is another one.
+- It adds one customer called "Hosted Check ..." and withdraws that application at the end. The records stay.
+- It uses up to four Gemini readings and one Ask SuryaFlow question.
+- `hosted-check-results` gets a result list and a picture per step. The password is not in them.
+- A failed step does not stop the others. Steps that depend on it are listed as not tested.
+
+To try it on a local copy, add `--local`. Without a Gemini key, the step "Gemini reads the bill" fails and the rest goes on
+with typed values.
+
 ## Every role
 
 - [ ] A wrong password shows "Email or password is incorrect." **A**
