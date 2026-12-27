@@ -30,7 +30,7 @@ At the start of a session, read this summary and the module you work on, not the
 | I. Customer communication | 0 | 14 | 2 | 2 | 0 |
 | J. Application monitoring | 0 | 14 | 1 | 0 | 0 |
 | K. Ask SuryaFlow | 0 | 13 | 2 | 0 | 0 |
-| L. Analytics | 0 | 14 | 1 | 1 | 0 |
+| L. Analytics | 0 | 16 | 0 | 0 | 0 |
 | M. Activity history and accountability | 0 | 10 | 1 | 0 | 0 |
 | N. Settings and administration | 1 | 4 | 3 | 1 | 0 |
 | O. Product UI and UX redesign | 0 | 0 | 27 | 1 | 0 |
@@ -38,7 +38,7 @@ At the start of a session, read this summary and the module you work on, not the
 | Q. Hosted production verification | 4 | 16 | 0 | 0 | 0 |
 | R. AI evaluation and assessment evidence | 14 | 1 | 0 | 0 | 0 |
 | S. Novixa handover | 1 | 19 | 4 | 1 | 2 |
-| **Total: 332** | 38 | 233 | 51 | 8 | 2 |
+| **Total: 332** | 38 | 235 | 50 | 7 | 2 |
 
 "Existing, not fully verified" holds three statuses: hosted verification pending, locally tested and implemented. The
 count shows breadth, not readiness. Readiness is judged by area:
@@ -183,7 +183,7 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 | Local | Smoke test: a scripted browser step covers it. Page only: its page was opened in a walkthrough, but no step proves this feature |
 | Hosted, Phone, Roles | As in the status table above. Roles: Tested means that wrong roles and companies were tried |
 | UI | Review against the new design. Open until the page is redesigned and reviewed |
-| Regr. | Pass: still passes in the last full run: 382 tests at `27e93f3`, and 397 at `5f85f2b` for Customers |
+| Regr. | Pass: still passes in the last full run: 382 tests at `27e93f3`, 397 at `5f85f2b` for Customers, 396 at `cee20a7` for Analytics (run by its thread) |
 | Evidence | Test files in `tests/`, and step numbers of `scripts/smoke-test.ts` |
 | Hosted | Seen by Devanshi on the practice app at `0962e7c`, before the redesign. The cell names the role or page that was seen |
 | Final | Complete only when the status is Fully verified |
@@ -490,22 +490,22 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 
 | ID | Feature | Priority | Status | Tests | Local | Hosted | Roles | Phone | UI | Regr. | Blocker | Owner | Evidence | Final | Remaining work and limits |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| L01 | Application volume | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | F | `metrics` | Open |  |
-| L02 | Application stage distribution | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | F | `metrics` | Open |  |
-| L03 | Pending versus completed cases | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | F | `metrics` | Open |  |
-| L04 | Bottleneck identification | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | F | `analytics-view` | Open | Hidden below five records, so little shows on demo data |
-| L05 | Document verification backlog | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | F | `metrics` | Open |  |
-| L06 | Task completion performance | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | F | `metrics` | Open |  |
-| L07 | Overdue workload | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | F | `metrics` | Open |  |
-| L08 | Team workload distribution | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | F | `metrics` | Open |  |
-| L09 | Installation pipeline | P2 | Partially implemented | None | Page only | Pending | Tested | Emulated | Open | – | – | F | – | Open | Stages and field tasks. Planned visits are not counted |
-| L10 | Subsidy processing visibility | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | F | `metrics` | Open | By stage. No amounts, on purpose |
-| L11 | Date-range filtering | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | F | `analytics-view`, `metrics` | Open |  |
-| L12 | Clickable drill-downs | P1 | Hosted verification pending | None | Page only | Pending | Tested | Emulated | Open | – | – | F | – | Open |  |
-| L13 | Real calculations from database records | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | F | `metrics` | Open |  |
-| L14 | No hardcoded performance claims | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | F | `analytics-view` | Open |  |
-| L15 | Clear definitions for every metric | P1 | Implemented | None | Read | n/a | n/a | n/a | n/a | n/a | – | F | Read | Open |  |
-| L16 | Message figures and blocked applications | P2 | Not started | – | – | – | – | – | Open | – | – | F | – | Open | Planned in Phase 13. **Flag:** Added by the audit, from the Phase 13 plan |
+| L01 | Application volume | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | F | `metrics`; browser check at `cee20a7`, reported by the analytics thread | Open |  |
+| L02 | Application stage distribution | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | F | `metrics`; browser check at `cee20a7`, reported by the analytics thread | Open |  |
+| L03 | Pending versus completed cases | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | F | `metrics`; browser check at `cee20a7`, reported by the analytics thread | Open |  |
+| L04 | Bottleneck identification | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | F | `analytics-view`; browser check at `cee20a7`, reported by the analytics thread | Open | Hidden below five records, so little shows on demo data |
+| L05 | Document verification backlog | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | F | `metrics`; browser check at `cee20a7`, reported by the analytics thread | Open |  |
+| L06 | Task completion performance | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | F | `metrics`; browser check at `cee20a7`, reported by the analytics thread | Open |  |
+| L07 | Overdue workload | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | F | `metrics`; browser check at `cee20a7`, reported by the analytics thread | Open |  |
+| L08 | Team workload distribution | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | F | `metrics`; browser check at `cee20a7`, reported by the analytics thread | Open |  |
+| L09 | Installation pipeline | P2 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | F | `metrics`; browser check at `cee20a7`, reported by the analytics thread | Open | Stages, field tasks and planned visits by date. A visit is our own plan, not an official date |
+| L10 | Subsidy processing visibility | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | F | `metrics`; browser check at `cee20a7`, reported by the analytics thread | Open | By stage. No amounts, on purpose |
+| L11 | Date-range filtering | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | F | `analytics-view`, `metrics`; browser check at `cee20a7`, reported by the analytics thread | Open |  |
+| L12 | Clickable drill-downs | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | F | `metrics`; browser check at `cee20a7`, reported by the analytics thread | Open | 98 links followed; each list held as many records as its figure |
+| L13 | Real calculations from database records | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | F | `metrics`; browser check at `cee20a7`, reported by the analytics thread | Open |  |
+| L14 | No hardcoded performance claims | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | F | `analytics-view`; browser check at `cee20a7`, reported by the analytics thread | Open |  |
+| L15 | Clear definitions for every metric | P1 | Implemented | None | Read | n/a | n/a | n/a | Redesigned, review open | n/a | – | F | Read | Open | Each records page shows the definition. Full list in `docs/product/management-analytics.md` |
+| L16 | Message figures and blocked applications | P2 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | F | `metrics`; browser check at `cee20a7`, reported by the analytics thread | Open | "Sent" is what staff recorded, not delivery. **Flag:** Added by the audit, from the Phase 13 plan |
 
 ### M. Activity history and accountability
 
