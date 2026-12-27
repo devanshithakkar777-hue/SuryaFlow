@@ -34,11 +34,11 @@ At the start of a session, read this summary and the module you work on, not the
 | M. Activity history and accountability | 0 | 10 | 1 | 0 | 0 |
 | N. Settings and administration | 1 | 4 | 3 | 1 | 0 |
 | O. Product UI and UX redesign | 0 | 0 | 27 | 1 | 0 |
-| P. Engineering quality and security | 8 | 12 | 2 | 1 | 0 |
+| P. Engineering quality and security | 8 | 12 | 3 | 0 | 0 |
 | Q. Hosted production verification | 4 | 16 | 0 | 0 | 0 |
 | R. AI evaluation and assessment evidence | 14 | 1 | 0 | 0 | 0 |
 | S. Novixa handover | 1 | 19 | 4 | 1 | 2 |
-| **Total: 332** | 38 | 237 | 48 | 7 | 2 |
+| **Total: 332** | 38 | 237 | 49 | 6 | 2 |
 
 "Existing, not fully verified" holds three statuses: hosted verification pending, locally tested and implemented. The
 count shows breadth, not readiness. Readiness is judged by area:
@@ -183,7 +183,7 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 | Local | Smoke test: a scripted browser step covers it. Page only: its page was opened in a walkthrough, but no step proves this feature |
 | Hosted, Phone, Roles | As in the status table above. Roles: Tested means that wrong roles and companies were tried |
 | UI | Review against the new design. Open until the page is redesigned and reviewed |
-| Regr. | Pass: still passes in the last full run: 382 tests at `27e93f3`, 397 at `5f85f2b` for Customers, 396 at `cee20a7` for Analytics, 401 at `ffc96d4` for Ask SuryaFlow without the smoke test 410 at `ca25f4d` for Monitoring (smoke test only at `f43e9f4`) 387 at `56c3a28` for AI Evaluation (all four run by their threads) |
+| Regr. | Pass: still passes in the last full run: 382 tests at `27e93f3`, 397 at `5f85f2b` for Customers, 396 at `cee20a7` for Analytics, 401 at `ffc96d4` for Ask SuryaFlow without the smoke test 410 at `ca25f4d` for Monitoring (smoke test only at `f43e9f4`) 387 at `56c3a28` for AI Evaluation 415 at `66cee75` for Documents (all five run by their threads) |
 | Evidence | Test files in `tests/`, and step numbers of `scripts/smoke-test.ts` |
 | Hosted | Seen by Devanshi on the practice app at `0962e7c`, before the redesign. The cell names the role or page that was seen |
 | Final | Complete only when the status is Fully verified |
@@ -258,7 +258,7 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 | C13 | Customer timeline | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A2 | `customers`, `access-sweep`; browser check at `5f85f2b` | Open | Contact changes with old and new value, notes, consent and all application work in one history. Needs migration `20261228010100` |
 | C14 | Edit and update customer details | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A2 | `case-work` | Open |  |
 | C15 | Duplicate prevention or warnings | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A2 | `customers` | Open | A warning; staff decide |
-| C16 | Customer data privacy | P1 | Partially implemented | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A2, then B | `customers`, `access-sweep`; browser check at `5f85f2b` | Open | Access is limited, and consent is recorded per purpose (migration `20261228010200`). Removing a stored file is still missing |
+| C16 | Customer data privacy | P1 | Partially implemented | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A2, then B | `customers`, `access-sweep`, `document-safety`; browser checks at `5f85f2b` and `66cee75` | Open | Consent is recorded per purpose, and an owner can remove a stored file with a reason (migrations `20261228010200`, `20261228050100`). Open: both on one version, and a decision on deleting a whole customer |
 | C17 | Planned installation date and technician | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A2 | `customers`; browser check at `5f85f2b` | Open | From the task of the kind Installation. **Flag:** Added by the audit, not in the list of 27 December |
 
 ### D. Solar application lifecycle
@@ -300,23 +300,23 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 
 | ID | Feature | Priority | Status | Tests | Local | Hosted | Roles | Phone | UI | Regr. | Blocker | Owner | Evidence | Final | Remaining work and limits |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| E01 | Document checklist by application stage | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | B | `case-work`, `task-automation`; smoke 3 | Open |  |
-| E02 | Upload documents | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | B | `document-workspace`, `safe-output`; smoke 4 | Open |  |
-| E03 | Secure document storage | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | B | `access-rules`, `safe-output` | Open | Private bucket, links last 15 minutes |
-| E04 | Document preview | P0 | Hosted verification pending | None | Smoke test | Coordinator only | Tested | Emulated | Open | – | – | B | smoke 4; Devanshi's report, 27 Dec 13:04 IST | Open |  |
-| E05 | Document categorisation | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | B | `document-review`; smoke 4 | Open | Staff choose the type |
-| E06 | Missing document detection | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | B | `task-automation`; smoke 3 | Open |  |
-| E07 | Document replacement | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | B | `operational-correctness` | Open |  |
-| E08 | Version history | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | B | `operational-correctness` | Open |  |
-| E09 | Verification workflow | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | B | `document-review`; smoke 4 | Open |  |
-| E10 | Rejection workflow with reasons | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | B | `extraction-contract`, `task-automation` | Open |  |
-| E11 | Reversal of mistaken verification | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | B | `operational-correctness` | Open | Owner or coordinator, with a reason |
-| E12 | Document mismatch warnings | P0 | Hosted verification pending | Pass | Page only | Coordinator only | Tested | Emulated | Open | Pass | – | B | `operational-correctness`; Devanshi's report, 27 Dec 13:04 IST | Open |  |
-| E13 | Mandatory evidence for relevant decisions | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | B | `access-rules`, `operational-correctness`; smoke 6 | Open |  |
-| E14 | Role-based document access | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | B | `access-sweep`, `document-review` | Open |  |
-| E15 | File-type and size validation | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | B | `document-workspace` | Open | 8 MB; PDF, JPG, PNG, WebP. No virus scan |
-| E16 | Application-specific document organisation | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | B | `access-rules`; smoke 4 | Open |  |
-| E17 | Synthetic demonstration documents | P0 | Hosted verification pending | Pass | Smoke test | Pending | n/a | Emulated | Open | Pass | – | B | `document-workspace`; smoke 4 | Open | The rejected file is not in the practice project yet (gap 6) |
+| E01 | Document checklist by application stage | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `case-work`, `task-automation`; smoke 3 | Open |  |
+| E02 | Upload documents | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `document-workspace`, `safe-output`; smoke 4 | Open |  |
+| E03 | Secure document storage | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `access-rules`, `safe-output` | Open | Private bucket, links last 15 minutes |
+| E04 | Document preview | P0 | Hosted verification pending | None | Smoke test | Coordinator only | Tested | Emulated | Redesigned, review open | – | – | B | smoke 4; Devanshi's report, 27 Dec 13:04 IST; browser check at `66cee75`, reported by the documents thread | Open |  |
+| E05 | Document categorisation | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `document-review`; smoke 4 | Open | Staff choose the type |
+| E06 | Missing document detection | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `task-automation`; smoke 3 | Open |  |
+| E07 | Document replacement | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `operational-correctness` | Open |  |
+| E08 | Version history | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `operational-correctness`; browser check at `66cee75`, reported by the documents thread | Open |  |
+| E09 | Verification workflow | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `document-review`; smoke 4 | Open |  |
+| E10 | Rejection workflow with reasons | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `extraction-contract`, `task-automation` | Open |  |
+| E11 | Reversal of mistaken verification | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `operational-correctness`; browser check at `66cee75`, reported by the documents thread | Open | Owner or coordinator, with a reason |
+| E12 | Document mismatch warnings | P0 | Hosted verification pending | Pass | Browser check | Coordinator only | Tested | Emulated | Redesigned, review open | Pass | – | B | `operational-correctness`; Devanshi's report, 27 Dec 13:04 IST; browser check at `66cee75`, reported by the documents thread | Open |  |
+| E13 | Mandatory evidence for relevant decisions | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `access-rules`, `operational-correctness`; smoke 6 | Open |  |
+| E14 | Role-based document access | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `access-sweep`, `document-review`; browser check at `66cee75`, reported by the documents thread | Open |  |
+| E15 | File-type and size validation | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `document-workspace`; browser check at `66cee75`, reported by the documents thread | Open | 8 MB; PDF, JPG, PNG, WebP. No virus scan |
+| E16 | Application-specific document organisation | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `access-rules`; smoke 4 | Open |  |
+| E17 | Synthetic demonstration documents | P0 | Hosted verification pending | Pass | Smoke test | Pending | n/a | Emulated | Redesigned, review open | Pass | – | B | `document-workspace`; smoke 4 | Open | The rejected file is not in the practice project yet (gap 6) |
 
 ### F. AI document intelligence
 
@@ -327,21 +327,21 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 
 | ID | Feature | Priority | Status | Tests | Local | Hosted | Roles | Phone | UI | Regr. | Blocker | Owner | Evidence | Final | Remaining work and limits |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| F01 | AI-assisted document classification | P2 | Partially implemented | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | B | `document-checks` | Open | Staff choose the type. The AI flags a file that is not of that type |
-| F02 | Structured field extraction | P0 | Hosted verification pending | Pass | Page only | Coordinator only | Tested | Emulated | Open | Pass | – | B | `extraction-pipeline`, `extraction-contract`; Devanshi's report, 27 Dec 13:04 IST | Open |  |
-| F03 | Document completeness analysis | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | B | `document-workspace` | Open | Fixed rules |
-| F04 | Missing information identification | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | B | `extraction-contract` | Open |  |
-| F05 | Cross-document consistency checks | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | B | `document-workspace` | Open | Fixed rules |
-| F06 | Mismatch detection | P0 | Hosted verification pending | Pass | Page only | Coordinator only | Tested | Emulated | Open | Pass | – | B | `document-checks`, `document-workspace`; Devanshi's report, 27 Dec 13:04 IST | Open |  |
-| F07 | Confidence or uncertainty indication | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | B | `extraction-contract` | Open | The model's own confidence, not a measured probability |
-| F08 | Human review before verification | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | B | `document-review`; smoke 4 | Open |  |
-| F09 | Editable extracted information | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | B | `document-review`; smoke 4 | Open |  |
-| F10 | AI-generated review suggestions | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | B | `document-workspace` | Open | Suggestions come from fixed rules, not from AI |
-| F11 | Unsupported document handling | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | B | `document-workspace` | Open |  |
-| F12 | Poor-quality document handling | P1 | Locally tested | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | B | `document-workspace` | Open | Unreadable files are flagged. Tried only with simulated scans and photos |
-| F13 | Failure and fallback states | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | B | `extraction-pipeline`; smoke 4 | Open | Manual entry always works |
-| F14 | AI request audit trail | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | B | `document-review` | Open |  |
-| F15 | No automatic official eligibility decisions | P0 | Hosted verification pending | None | Page only | Pending | Tested | Emulated | Open | – | – | B | – | Open |  |
+| F01 | AI-assisted document classification | P2 | Partially implemented | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `document-next-step`, `access-sweep`; browser check at `66cee75`, reported by the documents thread | Open | AI suggests the type and a person has to accept it. No request to real Gemini yet, and its accuracy is not measured |
+| F02 | Structured field extraction | P0 | Hosted verification pending | Pass | Browser check | Coordinator only | Tested | Emulated | Redesigned, review open | Pass | – | B | `extraction-pipeline`, `extraction-contract`; Devanshi's report, 27 Dec 13:04 IST; browser check at `66cee75`, reported by the documents thread | Open |  |
+| F03 | Document completeness analysis | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `document-workspace` | Open | Fixed rules |
+| F04 | Missing information identification | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `extraction-contract` | Open |  |
+| F05 | Cross-document consistency checks | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `document-workspace`; browser check at `66cee75`, reported by the documents thread | Open | Fixed rules |
+| F06 | Mismatch detection | P0 | Hosted verification pending | Pass | Browser check | Coordinator only | Tested | Emulated | Redesigned, review open | Pass | – | B | `document-checks`, `document-workspace`; Devanshi's report, 27 Dec 13:04 IST; browser check at `66cee75`, reported by the documents thread | Open |  |
+| F07 | Confidence or uncertainty indication | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `extraction-contract`; browser check at `66cee75`, reported by the documents thread | Open | The model's own confidence, not a measured probability |
+| F08 | Human review before verification | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `document-review`; smoke 4 | Open |  |
+| F09 | Editable extracted information | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `document-review`; smoke 4 | Open |  |
+| F10 | AI-generated review suggestions | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `document-workspace` | Open | Suggestions come from fixed rules, not from AI |
+| F11 | Unsupported document handling | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `document-workspace` | Open |  |
+| F12 | Poor-quality document handling | P1 | Locally tested | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `document-workspace` | Open | Unreadable files are flagged. Tried only with simulated scans and photos |
+| F13 | Failure and fallback states | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `extraction-pipeline`; smoke 4 | Open | Manual entry always works |
+| F14 | AI request audit trail | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `document-review`; browser check at `66cee75`, reported by the documents thread | Open |  |
+| F15 | No automatic official eligibility decisions | P0 | Hosted verification pending | None | Page only | Pending | Tested | Emulated | Redesigned, review open | – | – | B | – | Open |  |
 | F16 | Real Gemini integration verification | P0 | Fully verified | None | Real run | Pass | Tested | Emulated | Open | – | – | B | [benchmark.md](benchmark.md); Devanshi's report, 27 Dec 13:04 IST | Complete | 144 of 144 values from a computer. One document read on the practice app. Repeat after the redesign is deployed |
 | F17 | Controlled benchmark dataset | P0 | Fully verified | Pass | Page only | n/a | n/a | n/a | n/a | Pass | – | B | `evaluation` | Complete |  |
 | F18 | Ground-truth comparison | P0 | Fully verified | Pass | Page only | n/a | n/a | n/a | n/a | Pass | – | B | `benchmark` | Complete |  |
@@ -616,7 +616,7 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 | P20 | Maintainable documentation | P1 | Partially implemented | None | Read | n/a | n/a | n/a | n/a | n/a | – | Integration | Read | Open | Must be reconciled after the redesign |
 | P21 | Deployment configuration | P0 | Partially implemented | None | Read | Practice only | n/a | n/a | n/a | n/a | – | Integration | Read | Open | `render.yaml` is written. Whether the practice app used it, and whether Auto Sync is off, is not confirmed |
 | P22 | No unnecessary dependencies | P1 | Fully verified | Pass | Pass | n/a | n/a | n/a | n/a | Pass | – | Integration | 382 tests | Complete | 0 known vulnerabilities |
-| P23 | Limit on AI readings, script security policy | P1 | Not started | None | – | – | – | – | n/a | – | Probably needs a migration | Integration | – | Open | Open P2 security points. **Flag:** Added by the audit, from the open security points. It holds two separate things |
+| P23 | Limit on AI readings, script security policy | P1 | Partially implemented | Pass | Test | – | Tested | – | n/a | Pass | – | B, then Quality | `document-safety`, `copilot` | Open | Daily AI limits are kept in the database (migration `20261228050000`). The script security policy is missing. **Flag:** Added by the audit, from the open security points. It holds two separate things |
 
 ### Q. Hosted production verification
 
