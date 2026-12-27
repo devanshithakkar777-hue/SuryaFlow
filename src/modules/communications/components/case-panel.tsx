@@ -1,5 +1,6 @@
 import { Phone } from "lucide-react";
 import Link from "next/link";
+import { DetailList } from "@/components/detail-list";
 import { Section } from "@/components/section";
 import { formatDate, formatReference } from "@/lib/format";
 import { StatusBadge } from "@/modules/applications/components/status-badge";
@@ -43,14 +44,7 @@ export function CasePanel({ context }: { context: MessageContext }) {
           )}
         </div>
         {state ? (
-          <dl className="space-y-3 px-5 py-4">
-            {rows.map(([label, value]) => (
-              <div key={label} className="grid grid-cols-[7rem_minmax(0,1fr)] gap-2">
-                <dt className="text-muted-foreground">{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
+          <DetailList items={rows} />
         ) : (
           <p className="px-5 py-4 text-muted-foreground">This message is not about an application.</p>
         )}
