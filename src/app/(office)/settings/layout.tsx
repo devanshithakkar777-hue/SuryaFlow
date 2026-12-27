@@ -6,12 +6,14 @@ import { SettingsTabs } from "./settings-tabs";
 export default async function SettingsLayout({ children }: { children: React.ReactNode }) {
   const member = await requireMember(OFFICE_ROLES);
   const tabs = [
+    { href: "/settings/company", label: "Company" },
     ...(member.role === "owner"
       ? [{ href: "/settings/team", label: "Team" }, { href: "/settings/contact", label: "Customer contact" }]
       : []),
     { href: "/settings/scheme", label: "Scheme reference" },
     { href: "/settings/monitoring", label: "Monitoring" },
     { href: "/settings/checklists", label: "Checklists" },
+    { href: "/settings/ai", label: "AI" },
     { href: "/settings/account", label: "Your account" },
   ];
   return (
