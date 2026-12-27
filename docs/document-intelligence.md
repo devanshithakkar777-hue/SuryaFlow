@@ -108,3 +108,21 @@ records manual, AI and review time, time saved per pair, accuracy, corrections, 
 - The same team wrote the cases, the answers and the rules.
 - A missing document is found by a fixed rule, not by the AI.
 - The result describes this test, not installer productivity in general.
+
+## Document workspace
+
+- `/documents` lists documents from the `document_list` view. What the software did (processing) and what a person
+  decided (review) are separate columns.
+- The review page shows three things apart: what the AI read, how fixed rules compare it with the application, and
+  the person's decision. Nothing verifies a document except a person.
+- The model's own confidence is not calibrated, so it is never shown as a score. It only marks a value "Needs review".
+- A reading that has run for 2 minutes counts as failed. Values can then be typed by hand or read again.
+- An incomplete file is refused at upload. Other damage is only noticed when the AI service refuses the file.
+- Logs hold the run id, an error code and the error's name, never document contents.
+- The history of a document comes from the append-only audit log, the readings and the reviewed values.
+
+## AI history
+
+`ai_history` shows every AI call in daily work, on **AI Evaluation > AI activity**. Document readings come from
+`extraction_runs`. Other features call `recordAiRun()` after each call and `recordAiOutcome()` when a person decides.
+Prompts, questions, answers and personal data are not stored.

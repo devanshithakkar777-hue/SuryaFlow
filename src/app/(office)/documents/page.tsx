@@ -1,69 +1,181 @@
 import { FileCheck } from "lucide-react";
 import type { Metadata } from "next";
+import { z } from "zod";
 import { DataCell, DataRow, DataTable, RowArrow, RowLink } from "@/components/data-table";
 import { PageHeader } from "@/components/page-header";
-import { Section } from "@/components/section";
+import { Pager } from "@/components/pager";
+import { SearchForm } from "@/components/search-form";
+import { SelectField } from "@/components/select-field";
 import { EmptyState } from "@/components/states";
 import { Badge } from "@/components/ui/badge";
 import { formatDate, formatReference } from "@/lib/format";
-import { listDocumentsToReview } from "@/modules/document-intelligence/queries";
+import { listHref, pageParam, param, type SearchParams } from "@/lib/search-params";
+import {
+  DOCUMENT_PAGE_SIZE,
+  listDocuments,
+  listDocumentTypes,
+  PROCESSING_STATES,
+  REVIEW_STATES,
+  type DocumentFilters,
+  type DocumentRow,
+} from "@/modules/document-intelligence/list";
+import { listOfficeOptions } from "@/modules/identity/queries";
 import { OFFICE_ROLES } from "@/modules/identity/roles";
 import { requireMember } from "@/modules/identity/session";
 
 export const metadata: Metadata = { title: "Documents" };
 
-const READING = {
-  succeeded: { label: "Read, ready to review", variant: "success" },
-  running: { label: "Reading now", variant: "neutral" },
+const PROCESSING = {
+  uploaded: { label: "Uploaded, not read", variant: "neutral" },
+  processing: { label: "Reading now", variant: "neutral" },
+  extracted: { label: "Values ready", variant: "success" },
   failed: { label: "Reading failed", variant: "danger" },
-  not_started: { label: "Not read yet", variant: "neutral" },
-  not_needed: { label: "Needs a look", variant: "neutral" },
+  not_needed: { label: "No reading needed", variant: "neutral" },
+} as const;
+const REVIEW = {
+  pending_review: { label: "To review", variant: "warning" },
+  verified: { label: "Verified", variant: "success" },
+  rejected: { label: "Rejected", variant: "danger" },
+  superseded: { label: "Replaced", variant: "neutral" },
 } as const;
 
-export default async function DocumentsPage() {
+const reviewFilter = z.enum(["current", ...REVIEW_STATES]).catch("pending_review");
+const processingFilter = z.enum(["", ...PROCESSING_STATES]).catch("");
+const options = <T extends string>(states: readonly T[], labels: Record<T, { label: string }>) =>
+  states.map((value) => ({ value, label: labels[value].label }));
+
+function Attention({ document }: { document: DocumentRow }) {
+  if (document.attention === 0) {
+    const checked = document.processing === "extracted" || document.processing === "not_needed";
+    return <span className="text-muted-foreground">{checked ? "None" : "Not checked"}</span>;
+  }
+  if (document.serious > 0) return <Badge variant="danger">{`${document.serious} serious`}</Badge>;
+  if (document.other_problems > 0) return <Badge variant="warning">{`${document.other_problems} to check`}</Badge>;
+  return <Badge variant="warning">Type or read again</Badge>;
+}
+
+export default async function DocumentsPage({ searchParams }: { searchParams: SearchParams }) {
   await requireMember(OFFICE_ROLES);
-  const documents = await listDocumentsToReview();
+  const params = await searchParams;
+  const filters: DocumentFilters = {
+    search: param(params, "q"),
+    review: reviewFilter.parse(param(params, "review")),
+    processing: processingFilter.parse(param(params, "processing")),
+    type: param(params, "type"),
+    ownerId: z.uuid().or(z.literal("")).catch("").parse(param(params, "owner")),
+    needsAttention: param(params, "attention") === "1",
+    page: pageParam(params),
+  };
+  const [{ documents, total }, types, owners] = await Promise.all([
+    listDocuments(filters),
+    listDocumentTypes(),
+    listOfficeOptions(),
+  ]);
+  const filtered = Boolean(
+    filters.search || filters.processing || filters.type || filters.ownerId || filters.needsAttention || filters.review !== "pending_review",
+  );
   return (
     <>
-      <PageHeader title="Documents" description="Waiting for a person to verify or reject, oldest first" />
-      <Section id="queue" title="To review" note={`${documents.length} ${documents.length === 1 ? "document" : "documents"}`}>
+      <PageHeader
+        title="Documents"
+        description={`${total} ${filtered ? "found" : "waiting for a person to verify or reject"}, most urgent first`}
+      />
+      <div className="surface overflow-clip">
+        <SearchForm
+          label="Find a document"
+          placeholder="Customer, SF number, consumer number or file name"
+          value={filters.search}
+          clearHref={filtered ? "/documents" : undefined}
+        >
+          <div className="w-[calc(50%-0.375rem)] sm:w-36">
+            <SelectField
+              name="review"
+              label="Review"
+              defaultValue={filters.review}
+              options={[...options(REVIEW_STATES, REVIEW), { value: "current", label: "All current" }]}
+            />
+          </div>
+          <div className="w-[calc(50%-0.375rem)] sm:w-44">
+            <SelectField
+              name="processing"
+              label="AI reading"
+              placeholder="Any"
+              defaultValue={filters.processing}
+              options={options(PROCESSING_STATES, PROCESSING)}
+            />
+          </div>
+          <div className="w-[calc(50%-0.375rem)] sm:w-44">
+            <SelectField name="type" label="Type" placeholder="Any type" defaultValue={filters.type} options={types} />
+          </div>
+          <div className="w-[calc(50%-0.375rem)] sm:w-40">
+            <SelectField name="owner" label="Responsible" placeholder="Anyone" defaultValue={filters.ownerId} options={owners} />
+          </div>
+          <label className="flex h-11 items-center gap-2 md:h-9">
+            <input type="checkbox" name="attention" value="1" defaultChecked={filters.needsAttention} className="size-4 accent-primary" />
+            Needs attention
+          </label>
+        </SearchForm>
         {documents.length === 0 ? (
-          <EmptyState icon={FileCheck} title="Nothing to review">Newly uploaded documents appear here.</EmptyState>
+          <EmptyState icon={FileCheck} title={filtered ? "No document matches" : "Nothing to review"}>
+            {filtered ? "Change or clear the filters." : "Newly uploaded documents appear here."}
+          </EmptyState>
         ) : (
-          <DataTable columns={["Customer", "Document", "Uploaded", "AI reading", "Problems"]}>
+          <DataTable columns={["Document", "Customer", "Uploaded", "AI reading", "Review", "Problems", "Responsible"]}>
             {documents.map((document) => (
               <DataRow key={document.id}>
                 <DataCell>
-                  <RowLink href={`/applications/${document.applicationId}/documents?document=${document.id}`}>
-                    {document.customer}
+                  <RowLink href={`/applications/${document.application_id}/documents?document=${document.id}`}>
+                    {document.document_label}
                   </RowLink>
-                  <span className="block font-mono text-xs text-muted-foreground">{formatReference(document.reference)}</span>
+                  <span className="block max-w-52 truncate text-xs text-muted-foreground">{document.original_name}</span>
                 </DataCell>
-                <DataCell>{document.label}</DataCell>
-                <DataCell className="text-muted-foreground">
+                <DataCell>
+                  {document.customer_name}
+                  <span className="block font-mono text-xs text-muted-foreground">{formatReference(document.reference_no)}</span>
+                </DataCell>
+                <DataCell className="text-muted-foreground md:whitespace-nowrap">
                   <span className="md:hidden">Uploaded </span>
-                  {formatDate(document.uploadedAt)}
+                  {formatDate(document.uploaded_at)}
                 </DataCell>
                 <DataCell>
-                  <Badge variant={READING[document.reading].variant}>{READING[document.reading].label}</Badge>
+                  <Badge variant={PROCESSING[document.processing].variant}>
+                    {document.typed_by_hand ? "Typed by hand" : PROCESSING[document.processing].label}
+                  </Badge>
                 </DataCell>
                 <DataCell>
-                  {document.problems === 0 ? (
-                    <span className="text-muted-foreground">
-                      {document.reading === "succeeded" ? "No problems found" : "Not checked"}
-                    </span>
-                  ) : (
-                    <Badge variant={document.blockers > 0 ? "danger" : "warning"}>
-                      {document.blockers > 0 ? `${document.blockers} serious` : `${document.problems} to check`}
-                    </Badge>
-                  )}
+                  <Badge variant={REVIEW[document.review].variant}>{REVIEW[document.review].label}</Badge>
+                </DataCell>
+                <DataCell>
+                  <span className="md:hidden">Problems: </span>
+                  <Attention document={document} />
+                </DataCell>
+                <DataCell className="text-muted-foreground">
+                  <span className="md:hidden">Responsible: </span>
+                  {document.owner_name}
+                  {document.reviewer_name && <span className="block text-xs">Reviewed by {document.reviewer_name}</span>}
                 </DataCell>
                 <RowArrow />
               </DataRow>
             ))}
           </DataTable>
         )}
-      </Section>
+        <Pager
+          page={filters.page}
+          pageSize={DOCUMENT_PAGE_SIZE}
+          total={total}
+          hrefFor={(page) =>
+            listHref("/documents", {
+              q: filters.search,
+              review: filters.review,
+              processing: filters.processing,
+              type: filters.type,
+              owner: filters.ownerId,
+              attention: filters.needsAttention ? 1 : "",
+              page,
+            })
+          }
+        />
+      </div>
     </>
   );
 }

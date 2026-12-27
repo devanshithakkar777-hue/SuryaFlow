@@ -3,6 +3,302 @@
 -- It runs as one transaction: if anything fails, nothing is changed.
 begin;
 
+-- ===== 20261227001000_document_list.sql =====
+-- One row per document for the office list, and a fix for readings that a restarted server
+-- left open. Adds a view and replaces one function. No table, column or record changes.
+
+-- Processing (what the software did) and review (what a person decided) stay separate.
+-- A reading older than two minutes has been abandoned: start_extraction closes it at that age.
+create view public.document_list with (security_invoker = true) as
+select d.org_id, d.id, d.application_id, a.reference_no, a.customer_id, c.full_name as customer_name,
+       d.document_type, t.label as document_label, d.original_name, d.uploaded_at, d.status as review,
+       case
+         when not t.ai_extraction then 'not_needed'
+         when latest.status = 'running' and latest.started_at >= now() - interval '2 minutes' then 'processing'
+         when done.id is not null then 'extracted'
+         when latest.id is not null then 'failed'
+         else 'uploaded'
+       end as processing,
+       coalesce(done.provider = 'manual', false) as typed_by_hand,
+       (select count(*) from public.extracted_fields f
+         where f.org_id = d.org_id and f.run_id = done.id and f.review = 'pending') as unreviewed_values,
+       problems.serious, problems.other as other_problems,
+       case
+         when d.status in ('rejected', 'superseded') then 0
+         when problems.serious > 0 then 2
+         when d.status = 'pending_review' and (problems.other > 0
+              or (t.ai_extraction and done.id is null and latest.id is not null
+                  and not (latest.status = 'running' and latest.started_at >= now() - interval '2 minutes'))) then 1
+         else 0
+       end as attention,
+       d.reviewed_by, r.full_name as reviewer_name, d.reviewed_at, a.owner_id, o.full_name as owner_name,
+       lower(concat_ws(' ', 'sf-' || lpad(a.reference_no::text, greatest(4, length(a.reference_no::text)), '0'),
+         c.full_name, a.consumer_number, t.label, d.original_name)) as search_text
+from public.documents d
+join public.document_types t on t.code = d.document_type
+join public.applications a on a.org_id = d.org_id and a.id = d.application_id
+join public.customers c on c.org_id = a.org_id and c.id = a.customer_id
+join public.profiles o on o.org_id = a.org_id and o.id = a.owner_id
+left join public.profiles r on r.org_id = d.org_id and r.id = d.reviewed_by
+left join lateral (
+  select x.id, x.status, x.started_at from public.extraction_runs x
+  where x.org_id = d.org_id and x.document_id = d.id order by x.started_at desc limit 1) latest on true
+left join lateral (
+  select x.id, x.provider from public.extraction_runs x
+  where x.org_id = d.org_id and x.document_id = d.id and x.status = 'succeeded'
+  order by x.started_at desc limit 1) done on true
+cross join lateral (
+  select count(*) filter (where g.severity = 'blocker') as serious,
+         count(*) filter (where g.severity = 'warning') as other
+  from public.findings g
+  where g.org_id = d.org_id and g.document_id = d.id and g.status <> 'dismissed') problems;
+
+revoke all on public.document_list from public, anon, authenticated;
+grant select on public.document_list to authenticated, service_role;
+
+-- As before, but closes an abandoned reading first. An open one would block verification for good.
+-- A reading that is still going keeps its turn.
+create or replace function public.start_manual_entry(p_document_id uuid, p_contract_version text, p_field_keys text[])
+returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_org uuid := private.current_org();
+  v_type text;
+  v_run uuid;
+begin
+  if not private.is_office() then
+    raise exception 'Not allowed' using errcode = 'insufficient_privilege';
+  end if;
+  select d.document_type into v_type
+    from public.documents d join public.document_types t on t.code = d.document_type
+    where d.org_id = v_org and d.id = p_document_id and d.status = 'pending_review' and t.ai_extraction
+    for update of d;
+  if v_type is null then
+    raise exception 'Document cannot be reviewed' using errcode = 'no_data_found';
+  end if;
+
+  update public.extraction_runs
+    set status = 'failed', error_code = 'internal', finished_at = now()
+    where org_id = v_org and document_id = p_document_id and status = 'running'
+      and started_at < now() - interval '2 minutes';
+  if exists (select 1 from public.extraction_runs
+             where org_id = v_org and document_id = p_document_id and status = 'running') then
+    raise exception 'The document is still being read' using errcode = 'check_violation', hint = 'running';
+  end if;
+
+  insert into public.extraction_runs (org_id, document_id, status, provider, model, prompt_version, contract_version,
+                                      detected_type, finished_at, duration_ms, requested_by)
+  values (v_org, p_document_id, 'succeeded', 'manual', 'none', 'none', p_contract_version,
+          v_type, now(), 0, auth.uid())
+  returning id into v_run;
+  insert into public.extracted_fields (org_id, run_id, document_id, field_key, confidence)
+    select v_org, v_run, p_document_id, key, 'low' from unnest(p_field_keys) as key;
+end $$;
+
+-- ===== 20261227001100_ai_history.sql =====
+-- One history of AI use. Document reading keeps extraction_runs; every other AI feature records
+-- here, and ai_history shows both. No prompt, question, answer or personal data is stored.
+-- Adds one table, one view and one function. Changes nothing that exists.
+
+create type public.ai_outcome as enum ('used', 'edited', 'discarded');
+
+create table public.ai_runs (
+  id uuid primary key default gen_random_uuid(),
+  org_id uuid not null references public.organisations (id),
+  feature text not null check (feature ~ '^[a-z][a-z_]{2,39}$'),
+  application_id uuid,
+  requested_by uuid not null,
+  provider text not null,
+  model text not null,
+  prompt_version text not null,
+  status public.run_status not null check (status <> 'running'),
+  -- A short code. Provider messages can quote the input, so they are not stored.
+  error_code text check (error_code ~ '^[a-z][a-z_]{1,39}$'),
+  duration_ms int not null check (duration_ms >= 0),
+  input_tokens int check (input_tokens >= 0),
+  output_tokens int check (output_tokens >= 0),
+  cost_usd numeric(10, 6) check (cost_usd >= 0),
+  created_at timestamptz not null default now(),
+  -- What a person did with the result. Null until they decide.
+  outcome public.ai_outcome,
+  outcome_by uuid,
+  outcome_at timestamptz,
+  unique (org_id, id),
+  foreign key (org_id, application_id) references public.applications (org_id, id),
+  foreign key (org_id, requested_by) references public.profiles (org_id, id),
+  foreign key (org_id, outcome_by) references public.profiles (org_id, id),
+  check ((status = 'failed') = (error_code is not null)),
+  check ((outcome is null) = (outcome_by is null) and (outcome is null) = (outcome_at is null)),
+  check (outcome is null or status = 'succeeded')
+);
+create index ai_runs_recent_idx on public.ai_runs (org_id, created_at desc);
+create index ai_runs_application_idx on public.ai_runs (org_id, application_id) where application_id is not null;
+
+alter table public.ai_runs enable row level security;
+revoke all on public.ai_runs from public, anon, authenticated, service_role;
+-- Only the server records a run, so a person cannot invent one.
+grant select on public.ai_runs to authenticated;
+grant select, insert on public.ai_runs to service_role;
+create policy office_reads on public.ai_runs for select to authenticated
+  using (org_id = (select private.current_org()) and (select private.is_office()));
+
+create function public.record_ai_outcome(p_run_id uuid, p_outcome public.ai_outcome) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not private.is_office() then
+    raise exception 'Not allowed' using errcode = 'insufficient_privilege';
+  end if;
+  update public.ai_runs set outcome = p_outcome, outcome_by = auth.uid(), outcome_at = now()
+    where org_id = private.current_org() and id = p_run_id and status = 'succeeded' and outcome is null;
+  if not found then
+    raise exception 'No open AI result' using errcode = 'no_data_found';
+  end if;
+end $$;
+revoke all on function public.record_ai_outcome(uuid, public.ai_outcome) from public, anon, authenticated;
+grant execute on function public.record_ai_outcome(uuid, public.ai_outcome) to authenticated;
+
+create view public.ai_history with (security_invoker = true) as
+select h.*, a.reference_no, p.full_name as requester_name
+from (
+  select r.org_id, r.id, r.feature, r.application_id, null::uuid as document_id, r.requested_by, r.provider, r.model,
+         r.prompt_version, r.status, r.error_code, r.duration_ms, r.input_tokens, r.output_tokens, r.cost_usd,
+         r.created_at, r.outcome, null::bigint as values_reviewed, null::bigint as values_changed
+  from public.ai_runs r
+  union all
+  select e.org_id, e.id, 'document_reading', d.application_id, e.document_id, e.requested_by, e.provider, e.model,
+         e.prompt_version, e.status, e.error_code, e.duration_ms, e.input_tokens, e.output_tokens, e.cost_usd,
+         e.started_at, null::public.ai_outcome, f.reviewed, f.changed
+  from public.extraction_runs e
+  join public.documents d on d.org_id = e.org_id and d.id = e.document_id
+  cross join lateral (
+    -- "Not on the document" counts as a change only when the AI had proposed a value.
+    select count(*) filter (where x.review <> 'pending') as reviewed,
+           count(*) filter (where x.review <> 'pending' and x.final_value is distinct from x.ai_value) as changed
+    from public.extracted_fields x where x.org_id = e.org_id and x.run_id = e.id) f
+  where e.provider <> 'manual'
+) h
+left join public.applications a on a.org_id = h.org_id and a.id = h.application_id
+left join public.profiles p on p.org_id = h.org_id and p.id = h.requested_by;
+
+revoke all on public.ai_history from public, anon, authenticated;
+grant select on public.ai_history to authenticated, service_role;
+
+-- ===== 20261227002000_application_workspace.sql =====
+-- Phase 5: application list and case workspace. Only adds objects; nothing existing changes.
+
+-- ---------------------------------------------------------------------------
+-- Internal notes. Append-only: a correction is a new note.
+-- ---------------------------------------------------------------------------
+
+create table public.application_notes (
+  id uuid primary key,
+  org_id uuid not null references public.organisations (id),
+  application_id uuid not null,
+  body text not null check (length(trim(body)) between 2 and 2000),
+  created_by uuid not null,
+  created_at timestamptz not null default now(),
+  foreign key (org_id, application_id) references public.applications (org_id, id),
+  foreign key (org_id, created_by) references public.profiles (org_id, id)
+);
+create index application_notes_application_idx on public.application_notes (org_id, application_id, created_at desc);
+
+alter table public.application_notes enable row level security;
+create policy office_reads on public.application_notes for select to authenticated
+  using (org_id = (select private.current_org()) and (select private.is_office()));
+revoke all on public.application_notes from anon, authenticated;
+grant select on public.application_notes to authenticated, service_role;
+create trigger append_only before update or delete on public.application_notes
+  for each row execute function private.forbid_change();
+
+-- The page chooses the id, so sending the same form twice saves one note. Closed applications
+-- still take notes, because questions arrive after a case ends.
+create function public.add_application_note(p_id uuid, p_application_id uuid, p_body text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_org uuid := private.require_office();
+begin
+  if length(trim(coalesce(p_body, ''))) not between 2 and 2000 then
+    raise exception 'Write a note of 2 to 2000 characters.';
+  end if;
+  if not exists (select 1 from public.applications where org_id = v_org and id = p_application_id) then
+    raise exception 'That application was not found.';
+  end if;
+  insert into public.application_notes (id, org_id, application_id, body, created_by)
+    values (p_id, v_org, p_application_id, trim(p_body), auth.uid())
+    on conflict (id) do nothing;
+end $$;
+revoke all on function public.add_application_note(uuid, uuid, text) from public, anon;
+grant execute on function public.add_application_note(uuid, uuid, text) to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Status history, from the audit log
+-- ---------------------------------------------------------------------------
+
+create view public.application_status_history with (security_invoker = true) as
+select l.org_id, l.application_id, l.id, l.at, l.actor_id,
+       l.before ->> 'status' as from_status,
+       l.after ->> 'status' as to_status,
+       -- The log keeps only what changed, so a repeated reason stands on an earlier entry.
+       (select r.after ->> 'status_reason' from public.audit_log r
+         where r.entity = 'applications' and r.entity_id = l.entity_id and r.org_id = l.org_id
+           and r.application_id = l.application_id and r.id <= l.id and r.after ? 'status_reason'
+         order by r.id desc limit 1) as reason,
+       (select (r.after ->> 'status_evidence_id')::uuid from public.audit_log r
+         where r.entity = 'applications' and r.entity_id = l.entity_id and r.org_id = l.org_id
+           and r.application_id = l.application_id and r.id <= l.id and r.after ? 'status_evidence_id'
+         order by r.id desc limit 1) as evidence_document_id
+from public.audit_log l
+where l.entity = 'applications' and l.action = 'update' and l.after ? 'status';
+
+-- ---------------------------------------------------------------------------
+-- The application list, with document readiness, open work and the most urgent reason
+-- ---------------------------------------------------------------------------
+
+create view public.application_worklist with (security_invoker = true) as
+select l.org_id, l.id, l.reference_no, l.status, l.customer_name, l.site_city, l.utility_code,
+       l.stage_code, l.stage_label, l.owner_id, l.owner_name, l.search_text, l.needs_attention,
+       a.portal_application_no,
+       docs.needed as documents_needed,
+       docs.ready as documents_ready,
+       docs.ready = docs.needed as documents_complete,
+       work.unfinished as unfinished_tasks,
+       work.blocked as blocked_tasks,
+       work.overdue as overdue_tasks,
+       (select max(x.at) from public.application_activity x
+         where x.org_id = l.org_id and x.application_id = l.id) as last_activity_at,
+       q.priority,
+       q.reasons -> 0 as top_reason
+from public.application_list l
+join public.applications a on a.org_id = l.org_id and a.id = l.id
+join public.scheme_stages s on s.id = a.current_stage_id
+left join public.attention_queue q on q.org_id = l.org_id and q.application_id = l.id
+-- What must be verified by the next required stage. The same rule as the stage check.
+cross join lateral (
+  select count(*)::int as needed,
+         (count(*) filter (where exists (
+           select 1 from public.documents d
+           where d.org_id = a.org_id and d.application_id = a.id
+             and d.document_type = r.document_type and d.status = 'verified'
+             and not exists (select 1 from public.findings f
+                              where f.org_id = d.org_id and f.document_id = d.id
+                                and f.severity = 'blocker' and f.status <> 'dismissed'))))::int as ready
+  from public.scheme_document_requirements r
+  join public.scheme_stages rs on rs.scheme_version_id = r.scheme_version_id and rs.code = r.required_for_stage
+  where r.scheme_version_id = a.scheme_version_id
+    and rs.position <= coalesce((select min(n.position) from public.scheme_stages n
+                                  where n.scheme_version_id = a.scheme_version_id
+                                    and n.position > s.position and not n.is_skippable), s.position)
+) docs
+cross join lateral (
+  select count(*)::int as unfinished,
+         (count(*) filter (where t.status = 'blocked'))::int as blocked,
+         (count(*) filter (where t.due_on < (now() at time zone 'Asia/Kolkata')::date))::int as overdue
+  from public.tasks t
+  where t.org_id = a.org_id and t.application_id = a.id and t.status in ('open', 'in_progress', 'blocked')
+) work;
+
+revoke all on public.application_status_history, public.application_worklist from anon, authenticated;
+grant select on public.application_status_history, public.application_worklist to authenticated, service_role;
+
 -- ===== 20261227003000_monitoring.sql =====
 -- Starts from the attention views in 20261226001500 and keeps their columns, details and first ranks.
 -- Application monitoring: more attention rules, an explainable state, thresholds an owner can
@@ -962,6 +1258,9 @@ create table if not exists supabase_migrations.schema_migrations (version text n
 alter table supabase_migrations.schema_migrations add column if not exists statements text[];
 alter table supabase_migrations.schema_migrations add column if not exists name text;
 insert into supabase_migrations.schema_migrations (version, name) values
+  ('20261227001000', 'document_list'),
+  ('20261227001100', 'ai_history'),
+  ('20261227002000', 'application_workspace'),
   ('20261227003000', 'monitoring'),
   ('20261227090000', 'customer_messages'),
   ('20261227130000', 'analytics');
