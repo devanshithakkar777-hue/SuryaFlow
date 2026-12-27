@@ -4,16 +4,22 @@ import { useActionState } from "react";
 import { FormField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
 import { Section } from "@/components/section";
+import { ThemeChoice } from "@/components/theme-choice";
 import { Button } from "@/components/ui/button";
 import { idleForm } from "@/lib/form-state";
 import { changePassword } from "@/modules/identity/actions";
 
 export function AccountPanel({ email }: { email: string }) {
   return (
-    <div className="max-w-md">
+    <div className="max-w-md space-y-6">
       <Section id="password-heading" title="Change password" note={`Signed in as ${email}`}>
         <div className="p-5">
           <PasswordForm />
+        </div>
+      </Section>
+      <Section id="appearance-heading" title="Appearance" note="On this device only">
+        <div className="p-5">
+          <ThemeChoice />
         </div>
       </Section>
     </div>

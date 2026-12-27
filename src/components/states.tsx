@@ -1,4 +1,5 @@
 import { Inbox, TriangleAlert } from "lucide-react";
+import { MetricStrip } from "@/components/metric-strip";
 import { cn } from "@/lib/utils";
 
 type EmptyProps = {
@@ -12,7 +13,7 @@ type EmptyProps = {
 export function EmptyState({ title, children, icon: Icon = Inbox, action }: EmptyProps) {
   return (
     <div className="flex flex-col items-center px-6 py-12 text-center">
-      <span className="mb-4 flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground">
+      <span className="mb-4 flex size-11 items-center justify-center rounded-xl border bg-muted text-muted-foreground">
         <Icon className="size-5" aria-hidden />
       </span>
       <p className="font-medium">{title}</p>
@@ -52,7 +53,7 @@ export function ErrorState({
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("rounded-md bg-secondary motion-safe:animate-pulse", className)} />;
+  return <div className={cn("rounded-md bg-secondary/80 motion-safe:animate-pulse", className)} />;
 }
 
 /** Placeholder rows the same height as a real list, so the page does not jump. */
@@ -70,6 +71,34 @@ export function SkeletonRows({ rows }: { rows: number }) {
           <Skeleton className="h-5 w-16 rounded-full" />
         </div>
       ))}
+    </div>
+  );
+}
+
+/** Placeholder for a MetricStrip. */
+export function SkeletonMetrics({ count = 4 }: { count?: number }) {
+  return (
+    <MetricStrip>
+      {Array.from({ length: count }, (_, index) => (
+        <div key={index} className="space-y-3 bg-card px-5 py-4">
+          <Skeleton className="h-4 w-28" />
+          <Skeleton className="h-7 w-14" />
+          <Skeleton className="h-3 w-24" />
+        </div>
+      ))}
+    </MetricStrip>
+  );
+}
+
+/** Placeholder for a titled surface, for pages that are not lists. */
+export function SkeletonSection({ rows = 3 }: { rows?: number }) {
+  return (
+    <div className="surface">
+      <div className="flex items-center justify-between border-b px-5 py-4">
+        <Skeleton className="h-4 w-40" />
+        <Skeleton className="h-3 w-20" />
+      </div>
+      <SkeletonRows rows={rows} />
     </div>
   );
 }

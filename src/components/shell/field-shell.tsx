@@ -1,5 +1,6 @@
 import { BrandMark } from "@/components/brand";
 import type { Member } from "@/modules/identity/session";
+import { Toaster } from "@/components/ui/toast";
 import { DemoNotice } from "./demo-notice";
 import { FieldNav } from "./field-nav";
 import { SkipLink } from "./skip-link";
@@ -22,6 +23,7 @@ export function FieldShell({ member, children }: { member: Member; children: Rea
         {children}
       </main>
       <FieldNav />
+      <Toaster />
     </div>
   );
 }

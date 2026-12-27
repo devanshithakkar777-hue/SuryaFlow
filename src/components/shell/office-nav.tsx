@@ -30,10 +30,10 @@ export function OfficeNav({ isOwner, onNavigate }: { isOwner: boolean; onNavigat
                   onClick={onNavigate}
                   aria-current={href === active ? "page" : undefined}
                   className={cn(
-                    "group/link relative flex min-h-11 items-center gap-3 rounded-lg border border-transparent px-3 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-9",
+                    "group/link relative flex min-h-11 items-center gap-3 rounded-lg border border-transparent px-3 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring lg:min-h-9",
                     href === active
-                      ? "border-border bg-card font-medium before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full before:bg-solar"
-                      : "text-foreground/80 hover:bg-secondary hover:text-foreground",
+                      ? "bg-card font-medium before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full before:bg-solar"
+                      : "text-foreground/85 hover:bg-secondary hover:text-foreground",
                   )}
                 >
                   <Icon
