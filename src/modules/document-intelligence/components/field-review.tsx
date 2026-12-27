@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { reviewFields, type ReviewResult } from "../actions";
 import { attentionReasons, FIELD_LABELS } from "../checks";
+import { reviewCues } from "../comparison";
 import type { FieldKey } from "../extraction-contract";
 
 export type ReviewField = {
@@ -28,7 +29,7 @@ function FieldRow({ field, typed, editable }: { field: ReviewField; typed: boole
   const [value, setValue] = useState((field.review === "pending" ? field.ai_value : field.final_value) ?? "");
   const [changing, setChanging] = useState(false);
   const label = FIELD_LABELS[field.field_key as FieldKey] ?? field.field_key;
-  const reasons = typed ? [] : attentionReasons(field);
+  const cue = typed ? null : reviewCues(attentionReasons(field));
   const open = editable && (field.review === "pending" || changing);
   const text = value.trim();
   const decision = !text ? "rejected" : text === field.ai_value ? "accepted" : "corrected";
@@ -48,17 +49,12 @@ function FieldRow({ field, typed, editable }: { field: ReviewField; typed: boole
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Label htmlFor={field.id}>{label}</Label>
         {field.review === "pending" ? (
-          <span className="flex flex-wrap gap-1.5">
-            {reasons.map((reason) => (
-              <Badge key={reason} variant="warning">
-                {reason}
-              </Badge>
-            ))}
-          </span>
+          cue && <Badge variant="warning">{cue.label}</Badge>
         ) : (
           <Badge variant={field.review === "accepted" ? "success" : "neutral"}>{REVIEW_LABELS[field.review]}</Badge>
         )}
       </div>
+      {field.review === "pending" && cue && <p className="text-xs text-warning">{cue.detail}</p>}
       {open ? (
         <form
           className="flex gap-2"

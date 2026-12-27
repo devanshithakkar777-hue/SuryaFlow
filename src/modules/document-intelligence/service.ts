@@ -2,12 +2,13 @@ import "server-only";
 import { todayInIndia } from "@/lib/format";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { checkCase, type CaseDocument, type FieldValues } from "./checks";
+import { checkCase, type ApplicationRecord, type CaseDocument, type FieldValues } from "./checks";
 import { configuredModel } from "./configured-model";
 import { CONTRACT_VERSION, EXTRACTABLE_TYPES, type ExtractableType } from "./extraction-contract";
 import { ExtractionError, type ExtractionErrorCode } from "./model";
 import { extractDocument } from "./pipeline";
 import { PROMPT_VERSION } from "./prompt";
+import { safeCause } from "./safe-log";
 
 export function isExtractable(type: string): type is ExtractableType {
   return (EXTRACTABLE_TYPES as readonly string[]).includes(type);
@@ -16,6 +17,50 @@ export function isExtractable(type: string): type is ExtractableType {
 /** The value to rely on: a person's decision when there is one, otherwise the AI's reading. */
 export function effectiveValue(field: { review: string; ai_value: string | null; final_value: string | null }) {
   return field.review === "pending" ? field.ai_value : field.final_value;
+}
+
+type StoredApplication = {
+  consumer_number: string;
+  site_pincode: string;
+  utility_code: string;
+  customers: { full_name: string };
+  utilities: { name: string };
+};
+type StoredDocument = {
+  id: string;
+  document_type: string;
+  extraction_runs: {
+    id: string;
+    detected_type: string | null;
+    raw_output: unknown;
+    extracted_fields: { field_key: string; review: string; ai_value: string | null; final_value: string | null }[];
+  }[];
+};
+
+export const toRecord = (application: StoredApplication): ApplicationRecord => ({
+  customerName: application.customers.full_name,
+  consumerNumber: application.consumer_number,
+  utilityCode: application.utility_code,
+  utilityName: application.utilities.name,
+  sitePincode: application.site_pincode,
+});
+
+/** The newest successful reading of each document, as the checks need it. */
+export function toCheckedDocuments(documents: readonly StoredDocument[]) {
+  return documents.flatMap((document) => {
+    const run = document.extraction_runs[0];
+    if (!run || !isExtractable(document.document_type)) return [];
+    const legibility = (run.raw_output as { legibility?: CaseDocument["legibility"] } | null)?.legibility;
+    const checked: CaseDocument = {
+      type: document.document_type,
+      detectedType: run.detected_type && isExtractable(run.detected_type) ? run.detected_type : "other",
+      legibility: legibility ?? "clear",
+      values: Object.fromEntries(
+        run.extracted_fields.map((field) => [field.field_key, effectiveValue(field)]),
+      ) as FieldValues,
+    };
+    return [{ id: document.id, runId: run.id, checked }];
+  });
 }
 
 /** Reads what the checks need, as the signed-in member. */
@@ -53,29 +98,10 @@ export async function refreshFindings(applicationId: string): Promise<void> {
   // If another request changed the case while this one was saving, check once more.
   for (let attempt = 0; data && attempt < 3; attempt += 1) {
     const { application } = data;
-    const read = data.documents.flatMap((document) => {
-      const run = document.extraction_runs[0];
-      if (!run || !isExtractable(document.document_type)) return [];
-      const legibility = (run.raw_output as { legibility?: CaseDocument["legibility"] } | null)?.legibility;
-      const checked: CaseDocument = {
-        type: document.document_type,
-        detectedType: run.detected_type && isExtractable(run.detected_type) ? run.detected_type : "other",
-        legibility: legibility ?? "clear",
-        values: Object.fromEntries(
-          run.extracted_fields.map((field) => [field.field_key, effectiveValue(field)]),
-        ) as FieldValues,
-      };
-      return [{ id: document.id, runId: run.id, checked }];
-    });
+    const read = toCheckedDocuments(data.documents);
 
     const findings = checkCase(
-      {
-        customerName: application.customers.full_name,
-        consumerNumber: application.consumer_number,
-        utilityCode: application.utility_code,
-        utilityName: application.utilities.name,
-        sitePincode: application.site_pincode,
-      },
+      toRecord(application),
       read.map((document) => document.checked),
       todayInIndia(),
     ).flatMap((finding) => {
@@ -173,7 +199,7 @@ export async function runExtraction(documentId: string, memberId: string): Promi
     };
     if (!outcome.ok) {
       const { code, cause } = outcome.error;
-      if (code !== "not_configured") console.error("Extraction failed", runId, code, cause ?? "");
+      if (code !== "not_configured") console.error("Extraction failed", runId, code, safeCause(cause));
       return await fail(code, usage);
     }
     const { error: saveError } = await admin.rpc("complete_extraction", {
@@ -188,7 +214,7 @@ export async function runExtraction(documentId: string, memberId: string): Promi
     });
     if (saveError) throw new Error("Could not save the result", { cause: saveError });
   } catch (cause) {
-    console.error("Extraction failed", runId, cause);
+    console.error("Extraction failed", runId, safeCause(cause));
     return await fail(cause instanceof ExtractionError ? cause.code : "internal");
   }
   await refreshFindings(applicationId);
