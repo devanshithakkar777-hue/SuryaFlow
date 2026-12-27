@@ -33,7 +33,7 @@ export function TimeComparison({ manual, assisted, summary }: Props) {
             className="grid grid-cols-[6rem_minmax(0,1fr)_4.5rem] items-center gap-3"
           >
             <span>{label}</span>
-            <span className="flex h-5 gap-0.5" aria-hidden>
+            <span className="flex h-7 gap-0.5" aria-hidden>
               <span className="bg-chart-1 last:rounded-r" style={width(method.averageHumanMs)} />
               {method.averageAiMs > 0 && <span className="rounded-r bg-chart-2" style={width(method.averageAiMs)} />}
             </span>

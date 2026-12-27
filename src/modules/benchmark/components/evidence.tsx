@@ -19,19 +19,25 @@ export function Evidence({ kind }: { kind: keyof typeof KINDS }) {
 /** One labelled figure. A missing value is shown as not measured, never as zero. */
 export function MeasureRow({
   label,
+  how,
   value,
   kind = "measured",
 }: {
   label: string;
+  /** How the figure is worked out. */
+  how?: string;
   value: React.ReactNode;
   kind?: "measured" | "estimated";
 }) {
   const missing = value === null || value === undefined;
   return (
     <TableRow>
-      <TableCell className="whitespace-normal">{label}</TableCell>
-      <TableCell className="whitespace-normal tabular-nums">{missing ? "" : value}</TableCell>
-      <TableCell className="text-right">
+      <TableCell className="py-2.5 whitespace-normal">
+        {label}
+        {how && <span className="block text-xs text-muted-foreground">{how}</span>}
+      </TableCell>
+      <TableCell className="py-2.5 font-medium whitespace-normal tabular-nums">{missing ? "" : value}</TableCell>
+      <TableCell className="py-2.5 text-right">
         <Evidence kind={missing ? "missing" : kind} />
       </TableCell>
     </TableRow>
