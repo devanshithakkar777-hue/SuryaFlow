@@ -10,6 +10,9 @@ const ZOOM_LEVELS = [100, 150, 200, 300] as const;
 /** The original file. A PDF gets the browser's own page and zoom controls; an image gets ours. */
 export function DocumentPreview({ url, mimeType, label }: { url: string | null; mimeType: string; label: string }) {
   const [level, setLevel] = useState(0);
+  // Every save brings a new signed link. Showing the first one keeps the file from loading again,
+  // which would lose the reader's place and could take the keyboard from the value being typed.
+  const [shown] = useState(url);
   if (!url) {
     return <p className="p-10 text-center text-muted-foreground">The file for this document is not available.</p>;
   }
@@ -17,11 +20,11 @@ export function DocumentPreview({ url, mimeType, label }: { url: string | null; 
   return (
     <div className="space-y-3 bg-muted/60 p-4">
       {mimeType === "application/pdf" ? (
-        <iframe src={`${url}#navpanes=0`} title={label} className="h-[70vh] w-full rounded-lg border bg-card" />
+        <iframe src={`${shown ?? url}#navpanes=0`} title={label} className="h-[70vh] w-full rounded-lg border bg-card" />
       ) : (
         <div className="max-h-[70vh] overflow-auto rounded-lg border bg-card" tabIndex={0} role="group" aria-label={`${label}, scroll to move`}>
           <img
-            src={url}
+            src={shown ?? url}
             alt={label}
             className={zoom === 100 ? "mx-auto max-h-[70vh] object-contain" : "max-w-none"}
             style={zoom === 100 ? undefined : { width: `${zoom}%` }}

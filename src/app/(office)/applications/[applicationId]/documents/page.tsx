@@ -250,7 +250,7 @@ export default async function ReviewPage({
           <div className="grid items-start gap-5 xl:grid-cols-2">
             <div className="min-w-0 xl:sticky xl:top-20">
               <Section id="preview" title={selected.document_types.label} note={selected.original_name}>
-                <DocumentPreview url={url} mimeType={selected.mime_type} label={selected.document_types.label} />
+                <DocumentPreview key={selected.id} url={url} mimeType={selected.mime_type} label={selected.document_types.label} />
               </Section>
             </div>
             <DocumentReview
