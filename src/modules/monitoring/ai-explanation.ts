@@ -115,11 +115,12 @@ export function findProblem(answer: z.infer<typeof explanationSchema>, facts: Ex
   return null;
 }
 
+export type Completion = { text: string; inputTokens: number; outputTokens: number };
 export type ExplanationModel = {
   provider: string;
   model: string;
-  /** Returns the raw JSON text of one answer. */
-  complete(system: string, input: string, signal: AbortSignal): Promise<string>;
+  /** Returns the raw JSON text of one answer, with what it used. */
+  complete(system: string, input: string, signal: AbortSignal): Promise<Completion>;
 };
 
 export type Explanation = {
@@ -127,6 +128,8 @@ export type Explanation = {
   source: "rules" | "ai";
   /** Why the AI version was not used, for the execution history. */
   fallbackReason: string | null;
+  /** Set when the model was called, whether or not its answer was used. Tokens are unknown after a failed call. */
+  run: { durationMs: number; inputTokens: number | null; outputTokens: number | null } | null;
 };
 
 const TIMEOUT_MS = 10_000;
@@ -138,33 +141,39 @@ export async function explainWithModel(
   model: ExplanationModel | null,
   timeoutMs = TIMEOUT_MS,
 ): Promise<Explanation> {
+  let run: Explanation["run"] = null;
   const fallback = (fallbackReason: string | null): Explanation => ({
     text: explain(assessment),
     source: "rules",
     fallbackReason,
+    run,
   });
   if (assessment.conditions.length === 0) return fallback(null);
   if (!model) return fallback("not_configured");
 
   const facts = explanationFacts(assessment, today);
   const signal = AbortSignal.timeout(timeoutMs);
-  let raw: string;
+  const startedAt = performance.now();
+  let completion: Completion;
   try {
-    raw = await Promise.race([
+    completion = await Promise.race([
       model.complete(SYSTEM_INSTRUCTION, JSON.stringify(facts), signal),
       new Promise<never>((_, reject) => signal.addEventListener("abort", () => reject(signal.reason), { once: true })),
     ]);
+    const { inputTokens, outputTokens } = completion;
+    run = { durationMs: performance.now() - startedAt, inputTokens, outputTokens };
   } catch {
+    run = { durationMs: performance.now() - startedAt, inputTokens: null, outputTokens: null };
     return fallback(signal.aborted ? "timeout" : "unavailable");
   }
   let parsed;
   try {
-    parsed = explanationSchema.safeParse(JSON.parse(raw));
+    parsed = explanationSchema.safeParse(JSON.parse(completion.text));
   } catch {
     return fallback("invalid_output");
   }
   if (!parsed.success) return fallback("invalid_output");
   const problem = findProblem(parsed.data, facts);
   if (problem) return fallback(problem);
-  return { text: parsed.data.sentences.map((sentence) => sentence.text).join(" "), source: "ai", fallbackReason: null };
+  return { text: parsed.data.sentences.map((sentence) => sentence.text).join(" "), source: "ai", fallbackReason: null, run };
 }

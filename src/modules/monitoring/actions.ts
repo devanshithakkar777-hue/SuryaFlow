@@ -6,9 +6,11 @@ import { failedForm } from "@/lib/db-error";
 import { formText, invalidForm, type FormState } from "@/lib/form-state";
 import { todayInIndia } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+import { recordAiRun } from "@/modules/ai-history/record";
+import { estimateCostUsd } from "@/modules/document-intelligence/model";
 import { OFFICE_ROLES } from "@/modules/identity/roles";
 import { getMember } from "@/modules/identity/session";
-import { explainWithModel, type Explanation } from "./ai-explanation";
+import { EXPLANATION_PROMPT_VERSION, explainWithModel, type Explanation } from "./ai-explanation";
 import { createExplanationModel } from "./gemini";
 import { getAssessment } from "./queries";
 import { acknowledgeSchema, monitoringSettingsSchema } from "./schemas";
@@ -59,14 +61,30 @@ function maySummarise(memberId: string): boolean {
 }
 
 /** One case in plain words. Reads only what this member may see, and changes nothing. */
-export async function summariseCase(applicationId: string): Promise<Explanation | null> {
+export async function summariseCase(applicationId: string): Promise<Pick<Explanation, "text" | "source"> | null> {
   const member = await getMember();
   const id = z.uuid().safeParse(applicationId);
   if (!member || !OFFICE_ROLES.includes(member.role) || !id.success) return null;
-  const assessment = await getAssessment(id.data);
-  if (!assessment) return null;
+  const found = await getAssessment(id.data);
+  if (!found) return null;
   const model = maySummarise(member.id)
     ? createExplanationModel(process.env.GEMINI_API_KEY, process.env.GEMINI_MODEL || undefined)
     : null;
-  return explainWithModel(assessment, todayInIndia(), model);
+  const { text, source, fallbackReason, run } = await explainWithModel(found.assessment, todayInIndia(), model);
+  if (model && run) {
+    const { inputTokens, outputTokens } = run;
+    await recordAiRun({
+      orgId: found.orgId,
+      feature: "case_explanation",
+      applicationId: id.data,
+      requestedBy: member.id,
+      provider: model.provider,
+      model: model.model,
+      promptVersion: EXPLANATION_PROMPT_VERSION,
+      errorCode: fallbackReason,
+      ...run,
+      costUsd: inputTokens === null || outputTokens === null ? null : estimateCostUsd(model.model, inputTokens, outputTokens),
+    });
+  }
+  return { text, source };
 }

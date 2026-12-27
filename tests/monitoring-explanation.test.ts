@@ -19,7 +19,7 @@ const both = assess(rejected, overdue);
 
 const answers = (value: unknown): ExplanationModel => ({
   provider: "test", model: "stub",
-  complete: async () => (typeof value === "string" ? value : JSON.stringify(value)),
+  complete: async () => ({ text: typeof value === "string" ? value : JSON.stringify(value), inputTokens: 10, outputTokens: 5 }),
 });
 const say = (text: string, ...ids: string[]) => answers({ sentences: [{ text, condition_ids: ids }] });
 
@@ -67,7 +67,7 @@ describe("AI explanation", () => {
 
   it("uses an answer that cites its reasons and adds nothing", async () => {
     const text = "Our staff rejected the bank proof 3 days ago and a task due 20 Dec 2026 is still unfinished.";
-    expect(await explainWithModel(both, today, say(text, "c1", "c2"))).toEqual({ text, source: "ai", fallbackReason: null });
+    expect(await explainWithModel(both, today, say(text, "c1", "c2"))).toMatchObject({ text, source: "ai", fallbackReason: null });
   });
 
   it.each([
@@ -82,7 +82,7 @@ describe("AI explanation", () => {
     ["extra fields", answers({ sentences: [{ text: "The bank proof was rejected.", condition_ids: ["c1"] }], status: "closed" }), "invalid_output"],
     ["text that is not JSON", answers("The bank proof was rejected."), "invalid_output"],
   ])("falls back on %s", async (_name, model, fallbackReason) => {
-    expect(await explainWithModel(both, today, model)).toEqual({ text: explain(both), source: "rules", fallbackReason });
+    expect(await explainWithModel(both, today, model)).toMatchObject({ text: explain(both), source: "rules", fallbackReason });
   });
 
   it("falls back when the model fails, hangs or is not set up", async () => {

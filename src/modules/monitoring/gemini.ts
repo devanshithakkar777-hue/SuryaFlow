@@ -21,7 +21,11 @@ export function createExplanationModel(apiKey: string | undefined, model = DEFAU
         // Someone is waiting, and the built explanation is ready.
         { signal, retries: { strategy: "none" } },
       );
-      return interaction.status === "completed" ? (interaction.output_text ?? "") : "";
+      return {
+        text: interaction.status === "completed" ? (interaction.output_text ?? "") : "",
+        inputTokens: interaction.usage?.total_input_tokens ?? 0,
+        outputTokens: (interaction.usage?.total_output_tokens ?? 0) + (interaction.usage?.total_thought_tokens ?? 0),
+      };
     },
   };
 }
