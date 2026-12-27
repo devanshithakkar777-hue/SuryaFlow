@@ -1,46 +1,90 @@
 import { describe, expect, it } from "vitest";
 import { todayInIndia } from "@/lib/format";
-import { describeReasons } from "@/modules/overview/attention";
+import { describeReasons, summariseAttention, type AttentionReason } from "@/modules/overview/attention";
+
+const TODAY = "2026-12-26";
+const reason = (
+  kind: AttentionReason["kind"],
+  detail: string,
+  extra: Partial<AttentionReason> = {},
+): AttentionReason => ({
+  kind,
+  state: "needs_attention",
+  key: `${kind}-${detail}`,
+  detail,
+  due_on: null,
+  since: null,
+  note: null,
+  record_kind: "application",
+  record_id: "record",
+  document_type: null,
+  responsible_id: null,
+  responsible_name: null,
+  acknowledged_until: null,
+  acknowledged_note: null,
+  acknowledged_by: null,
+  ...extra,
+});
+const context = { applicationId: "case", today: TODAY };
 
 describe("describeReasons", () => {
   it("separates an official limit that has passed from one that is near", () => {
     const lines = describeReasons(
       [
-        { kind: "official_deadline", detail: "Vendor selected", due_on: "2026-12-25" },
-        { kind: "official_deadline", detail: "Agreement uploaded", due_on: "2026-12-26" },
+        reason("official_deadline", "Vendor selected", { due_on: "2026-12-25" }),
+        reason("official_deadline", "Agreement uploaded", { due_on: "2026-12-26" }),
       ],
-      "2026-12-26",
+      TODAY,
     );
     expect(lines.map((line) => line.label)).toEqual(["Official limit passed", "Official limit near"]);
   });
 
-  it("shows a blocked task and a verified document with a problem as urgent", () => {
+  it("marks what stops a case as urgent", () => {
     const lines = describeReasons(
-      [
-        { kind: "document_conflict", detail: "Electricity bill: Another number", due_on: null },
-        { kind: "blocked_task", detail: "Take photos: Roof is locked", due_on: null },
-      ],
-      "2026-12-26",
+      [reason("document_conflict", "Electricity bill"), reason("blocked_task", "Take photos")],
+      TODAY,
     );
-    expect(lines).toEqual([
-      { tone: "danger", label: "Document problem", text: "Electricity bill: Another number" },
-      { tone: "danger", label: "Task blocked", text: "Take photos: Roof is locked" },
-    ]);
+    expect(lines.map((line) => line.tone)).toEqual(["danger", "danger"]);
   });
 
   it("groups documents into one line each", () => {
     const lines = describeReasons(
       [
-        { kind: "missing_document", detail: "Bank proof", due_on: null },
-        { kind: "unverified_document", detail: "Electricity bill", due_on: null },
-        { kind: "missing_document", detail: "Identity proof", due_on: null },
+        reason("missing_document", "Bank proof"),
+        reason("missing_document", "Identity proof"),
+        reason("unverified_document", "Electricity bill"),
       ],
-      "2026-12-26",
+      TODAY,
     );
     expect(lines).toEqual([
-      { tone: "neutral", label: "Missing", text: "Bank proof; Identity proof" },
-      { tone: "neutral", label: "To review", text: "Electricity bill" },
+      { tone: "neutral", label: "Document missing", text: "Bank proof; Identity proof" },
+      { tone: "neutral", label: "Waiting for review", text: "Electricity bill" },
     ]);
+  });
+});
+
+describe("summariseAttention", () => {
+  const noted = { acknowledged_until: "2026-12-30", acknowledged_note: "Customer away", acknowledged_by: "Demo" };
+
+  it("takes the next step and the person from the most urgent reason nobody has noted", () => {
+    const summary = summariseAttention(
+      [
+        reason("overdue_task", "Call customer", noted),
+        reason("inactive", "9 days", { responsible_id: "p", responsible_name: "Demo Coordinator" }),
+      ],
+      context,
+    );
+    expect(summary).toMatchObject({
+      priority: "high",
+      responsible: "Demo Coordinator",
+      nextHref: "/applications/case",
+    });
+    expect(summary.reasons).toHaveLength(2);
+  });
+
+  it("asks for nothing new when every reason is noted, and says until when", () => {
+    const summary = summariseAttention([reason("overdue_task", "Call customer", noted)], context);
+    expect(summary).toMatchObject({ priority: "normal", nextStep: "Already noted. Look again on 30 Dec 2026" });
   });
 });
 

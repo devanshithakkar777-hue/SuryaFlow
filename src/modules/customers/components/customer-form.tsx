@@ -7,6 +7,7 @@ import { UnsavedChanges } from "@/components/unsaved-changes";
 import { Button } from "@/components/ui/button";
 import { idleForm } from "@/lib/form-state";
 import { saveCustomer, type CustomerFormState } from "../actions";
+import { DuplicateList } from "./duplicate-list";
 
 type Customer = { id: string; fullName: string; phone: string; email: string | null };
 
@@ -44,11 +45,14 @@ export function CustomerForm({ customer }: { customer?: Customer }) {
         errors={state.fieldErrors?.email}
       />
       <FormMessage state={state} />
-      {state.samePhone && (
-        <label className="flex min-h-11 items-center gap-2 md:min-h-0">
-          <input type="checkbox" name="samePhoneConfirmed" className="size-4 accent-primary" />
-          This is a different person who uses the same number
-        </label>
+      {state.duplicates && (
+        <div className="space-y-3 rounded-lg border border-warning/40 bg-warning-surface p-4">
+          <DuplicateList duplicates={state.duplicates} />
+          <label className="flex min-h-11 items-center gap-2 md:min-h-0">
+            <input type="checkbox" name="duplicateConfirmed" className="size-4 shrink-0 accent-primary" />
+            This is a different person. Save anyway
+          </label>
+        </div>
       )}
       <Button type="submit" disabled={pending}>
         {pending ? "Saving…" : customer ? "Save changes" : "Add customer"}

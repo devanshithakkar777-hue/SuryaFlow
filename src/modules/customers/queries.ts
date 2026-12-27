@@ -2,8 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { containsPattern } from "@/lib/search-params";
 import { createClient } from "@/lib/supabase/server";
-
-export const CUSTOMER_PAGE_SIZE = 25;
+import { CUSTOMER_PAGE_SIZE } from "./workspace";
 
 const customerRowSchema = z.object({
   id: z.string(),

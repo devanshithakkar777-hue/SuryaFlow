@@ -8,5 +8,6 @@ export const customerSchema = z.object({
     .transform((value) => value.replace(/[\s-]/g, "").replace(/^(\+91|91(?=\d{10}$)|0(?=\d{10}$))/, ""))
     .pipe(z.string().regex(/^[6-9]\d{9}$/, "Enter a 10-digit Indian mobile number")),
   email: z.union([z.literal(""), z.email("Enter a valid email address, or leave it empty")]),
-  samePhoneConfirmed: z.literal("on").optional(),
+  duplicateConfirmed: z.literal("on").optional(),
 });
+export type CustomerInput = z.infer<typeof customerSchema>;

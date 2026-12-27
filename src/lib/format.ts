@@ -27,6 +27,11 @@ export function todayInIndia(now = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(now);
 }
 
+/** A date-only value some days later. */
+export function addDays(date: string, days: number): string {
+  return new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
 /** The number staff use to refer to an application. */
 export function formatReference(referenceNo: number): string {
   return `SF-${String(referenceNo).padStart(4, "0")}`;
