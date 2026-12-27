@@ -1,9 +1,8 @@
 # Demo script, about 10 minutes
 
-> **Draft for the redesigned version.** Tried twice in a row, with the reset between, on 27 December 2026 on a local copy
-> of `36e0510`. A script did the clicking and a stand-in replaced Gemini, so the times are estimates and no AI wording
-> was seen. Labels may still change in the quality pass. Rehearse again on the final commit, then once yourself with
-> real Gemini and a clock.
+Rehearsed twice in a row, with the reset between, on 27 December 2026 on a local copy of the redesigned version after its
+quality pass (`a9b17f1`). A script did the clicking and a stand-in replaced Gemini, so the times are estimates and no AI
+wording was seen. Before the call, do it once yourself on the practice app with real Gemini and a clock.
 
 ## The day before
 

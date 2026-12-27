@@ -26,7 +26,7 @@ editor. Add a check for it in `src/lib/supabase/required-updates.ts`.
 
 ## Five likely exercises
 
-All were tried on a scratch copy of the redesigned version (`36e0510`) on 27 December 2026. Exercises 1, 2, 3 and 5 were
+All were tried on a scratch copy of the redesigned version (`36e0510`, before its quality pass) on 27 December 2026. Exercises 1, 2, 3 and 5 were
 built together: the type check and lint passed, and the only test that failed at the end is the one named in exercise 2. The SQL
 for 4 ran and was rolled back.
 

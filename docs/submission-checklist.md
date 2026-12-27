@@ -1,18 +1,18 @@
 # Submission checklist
 
-State on 27 December 2026 for the redesigned version, `claude/redesign-integration` at `36e0510`. It is not merged or deployed.
+State on 27 December 2026 for the redesigned version, `claude/redesign-integration` at `a9b17f1`. It is not merged or deployed.
 The planned submission date is 29 December; **Dev has not confirmed it**. The fallback is `claude/project-thread-9zs1nq` at `82c3b8d`.
 "Done" means checked, with the evidence beside it. **Repeat every check on the commit that you submit.**
 
 | Item | State | Evidence, or what is left |
 | --- | --- | --- |
 | Submission date | Open | The period agreed by email on 19 December has ended. Confirm 29 December with Dev |
-| Release version | Chosen | The redesigned version, after the quality pass. Otherwise the fallback |
-| Quality pass | In progress | Every page, role, width and theme |
+| Release version | Chosen | The redesigned version, if the hosted checks pass. Otherwise the fallback |
+| Quality pass | Done locally | [release-report.md](release-report.md) and [integration-report.md](integration-report.md) |
 | Git branch status | Open | Merging into `main` needs approval. Note the final commit |
-| Tests, type check, lint, build | Done locally for `36e0510` | 546 of 546 tests |
-| Browser checks, four roles | Done locally for `36e0510` | The 16-step walkthrough with a stand-in for Gemini, and `npm run test:smoke` without Gemini |
-| Dependency audit | Done for `36e0510` | `npm ci` reported 0 vulnerabilities |
+| Tests, type check, lint, build | Done locally for `a9b17f1` | 549 of 549 tests |
+| Browser checks, four roles | Done locally for `a9b17f1` | The 16-step walkthrough with a stand-in for Gemini, and `npm run test:smoke` without Gemini |
+| Dependency audit | Done | `npm audit` reported 0 vulnerabilities. The packages have not changed since |
 | Secrets | Open | Search the files and commits again on the final commit |
 | Feature register | Open | [SURYAFLOW_MASTER_CHECKLIST.md](SURYAFLOW_MASTER_CHECKLIST.md) must show the final state |
 | Practice app | Open | It runs an earlier version. With approval: `update-20261228.sql`, then the new app, then `scripts/hosted-check.ts`. See [smoke-test.md](smoke-test.md) |
@@ -26,9 +26,9 @@ The planned submission date is 29 December; **Dev has not confirmed it**. The fa
 | Suggested type, case summaries, AI wording of messages | Not tried with real Gemini | Try each once on the practice app and read the result |
 | Permissions | Tested locally | Check the technician account on the deployed app |
 | Real phone | Open | Do one field task on your phone |
-| README and technical documents | Written | Read again after the quality pass |
+| README and technical documents | Written | Read again when the final version is deployed |
 | One-page note | Written | Read it aloud once: it must sound like you |
-| Demo script | Draft, tried twice locally | Rehearse on the final commit, then yourself with real Gemini and a clock |
+| Demo script | Rehearsed twice locally on `a9b17f1` | Do it yourself on the practice app, with real Gemini and a clock |
 | Live changes | Guide tried on `36e0510` | Do exercises 1 and 5 yourself, once each |
 | "What I did" | Open | Confirm each line in [ai-collaboration.md](ai-collaboration.md), and name any other AI tool |
 | AI history | Open | Export, remove private parts, check, then share |

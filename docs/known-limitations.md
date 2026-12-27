@@ -11,8 +11,8 @@ State on 27 December 2026, for the redesigned version (`claude/redesign-integrat
 | The AI features, with a stand-in for Gemini | With real Gemini: document type suggestions, AI wording of messages, and the changed prompts of Ask SuryaFlow and the case summaries |
 
 An earlier version runs as a practice copy on Render. There, all four roles signed in and Gemini read a document. The
-real deployment has not been done. Nothing runs automatically on GitHub. The accessibility scan and the test with 1,000
-applications were run on the first version only.
+real deployment has not been done. Nothing runs automatically on GitHub. The automatic accessibility scan covers every
+page but finds only part of all problems. The test with 1,000 applications was run on the first version only.
 
 ## Government status
 

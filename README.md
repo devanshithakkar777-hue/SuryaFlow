@@ -129,7 +129,7 @@ What was assumed without interviewing an installer, what was left out and why, a
 | Ask SuryaFlow: design and limits | [docs/copilot.md](docs/copilot.md) |
 | Protection, and what is still open | [docs/security.md](docs/security.md) |
 | Checking each role by hand | [docs/smoke-test.md](docs/smoke-test.md) |
-| Whether this version is ready | [docs/release-report.md](docs/release-report.md) |
+| Whether this version is ready | [docs/release-report.md](docs/release-report.md), [docs/integration-report.md](docs/integration-report.md) |
 | What it cannot do | [docs/known-limitations.md](docs/known-limitations.md) |
 | Why it is built this way | [docs/engineering-note.md](docs/engineering-note.md), [docs/decisions.md](docs/decisions.md) |
 | Showing it, or changing it live | [docs/demo-script.md](docs/demo-script.md), [docs/live-change-guide.md](docs/live-change-guide.md) |
