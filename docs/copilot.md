@@ -109,7 +109,7 @@ prepares a proposal, the person confirms it, and the existing server action chec
 | Promises about subsidy, or posing as an authority | Phrases refused in code; stage names shown as our own record | New wording not on the list. Measured |
 | Personal data leaves for the AI service | Placeholders; no document contents; requests are sent with storage off | The typed question |
 | Private data in server logs | Logs hold the question type, outcome, time and tokens, never the question or answer | None known |
-| Cost or limits used up | 300-character questions, a per-person limit, at most two model calls, one short time limit | None known. The limit is kept in the database per workspace, so a restart does not clear it |
+| Cost or limits used up | 300-character questions, a per-person limit, at most two model calls, one short time limit | None known. The limits are kept in the database, so a restart does not clear them. After the daily limit, questions still read records, as any list page does |
 | Markup or links in an answer | Rendered as text; links are built by code from record ids | None known |
 | Silent changes to records | No write path to business records in the module, and a test that fails if one is added | None known |
 
@@ -118,6 +118,8 @@ prepares a proposal, the person confirms it, and the existing server action chec
 | Failure | What staff see |
 | --- | --- |
 | No key, refused key, busy, unreachable, too slow, unusable reply | The facts and links, with one line saying why there is no summary |
+| The daily AI limit is reached, or the use cannot be counted | The facts and links, and why there is no summary. The model is not called at all |
+| More than 20 questions in five minutes | A request to wait |
 | The question cannot be recognised without the model | Supported questions to choose from |
 | Several cases match a name | The matching cases to choose from |
 | No match, or not theirs to see | "Nothing matches that name or reference", with no hint that it exists elsewhere |

@@ -22,7 +22,7 @@ import {
   type Fact,
 } from "./facts";
 import { definitionOf, isAboutWork, suggestedIntents, type Intent } from "./intents";
-import { NO_SUMMARY, type AskModel, type ModelFailure, type TextModel } from "./model";
+import { NO_SUMMARY, type AiPause, type AskModel, type ModelFailure, type TextModel } from "./model";
 import { WORDING_INSTRUCTION, WORDING_SCHEMA } from "./prompt";
 import * as records from "./retrieval";
 import type { CopilotRequest } from "./schemas";
@@ -75,7 +75,13 @@ export type ModelCall = {
   outputTokens: number;
 };
 
-type ModelContext = { model: TextModel; applicationId?: string | null; onModelCall?: (call: ModelCall) => void };
+type ModelContext = {
+  model: TextModel;
+  /** Set when the AI must not be called. The answer is then made without it. */
+  aiPause?: AiPause | null;
+  applicationId?: string | null;
+  onModelCall?: (call: ModelCall) => void;
+};
 type Context = ModelContext & {
   client: records.MemberClient;
   member: Pick<Member, "id" | "role">;
@@ -88,11 +94,12 @@ type Attempt<T> = { ok: true; value: T } | { ok: false; failure: ModelFailure };
 
 /** Runs one model step: one attempt, one time limit, and every failure turned into a code. */
 async function attempt<T>(
-  { model, applicationId = null, onModelCall }: ModelContext,
+  { model, aiPause, applicationId = null, onModelCall }: ModelContext,
   purpose: ModelCall["purpose"],
   timeoutMs: number,
   step: (ask: AskModel) => Promise<Attempt<T>>,
 ): Promise<Attempt<T>> {
+  if (aiPause) return { ok: false, failure: aiPause };
   const signal = AbortSignal.timeout(timeoutMs);
   const startedAt = performance.now();
   const tokens = { inputTokens: 0, outputTokens: 0 };
@@ -360,7 +367,9 @@ export async function answerQuestion(context: Context, request: CopilotRequest):
 
   const understood = await understand(context, request);
   if (!understood.ok) {
-    const message = "I could not tell which question this is. Choose one from the list, or use its wording.";
+    const message = context.aiPause
+      ? `${NO_SUMMARY[context.aiPause]} Without it I only recognise the wording in the list. Choose a question there.`
+      : "I could not tell which question this is. Choose one from the list, or use its wording.";
     return { status: "unsupported", message, suggestions };
   }
   const { intent } = understood.value;

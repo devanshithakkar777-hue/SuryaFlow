@@ -208,6 +208,24 @@ describe("answers from the member's own records", () => {
     expect(JSON.stringify([stalled, overdue])).not.toContain("beta");
   });
 
+  it("answers from the records when the AI must not be called, and calls nothing", async () => {
+    const calls: string[] = [];
+    const model: TextModel = { ...noModel, complete: async () => { calls.push("model"); throw new Error("must not be called"); } };
+    const paused = (question: string, aiPause: "daily_limit" | "not_counted") =>
+      answerQuestion(
+        { client: a.people.owner.client, member: a.people.owner, model, aiPause, now: NOW, loadDraft, onModelCall: () => calls.push("recorded") },
+        { question, applicationId: a.applicationId },
+      );
+    const answer = await paused("Summarise this application", "daily_limit");
+    if (answer.status !== "answered") throw new Error(answer.status);
+    expect(JSON.stringify(answer.facts)).toContain("alpha late task");
+    expect([answer.summary, answer.note]).toEqual([null, "Your company has used up today's AI limit."]);
+    // A question in other words needs the model, so the person is pointed to the wording that works.
+    const other = await paused("Where are we with this one then", "not_counted");
+    expect(other).toMatchObject({ status: "unsupported", message: expect.stringContaining("AI is not available right now.") });
+    expect(calls).toEqual([]);
+  });
+
   it("leaves out contact, site and connection details", async () => {
     const answers = [
       await ask(a.people.owner, { question: "Summarise this application", applicationId: a.applicationId }),

@@ -19,7 +19,8 @@ export async function POST(request: Request) {
   const input = copilotRequestSchema.safeParse(await request.json().catch(() => null));
   if (!input.success) return refuse(400, input.error.issues[0]?.message ?? "Type a question.");
   const refusal = await claimAiUse(member.id, "question");
-  if (refusal) return refuse(429, describeRefusal(refusal, "Until then, use the lists and filters."));
+  // Too many at once is refused. Without AI for any other reason, the records can still answer.
+  if (refusal === "too_fast") return refuse(429, describeRefusal(refusal, "Until then, use the lists and filters."));
 
   const startedAt = performance.now();
   const calls: ModelCall[] = [];
@@ -31,6 +32,7 @@ export async function POST(request: Request) {
         member,
         loadDraft: loadCustomerDraft,
         model: createGeminiTextModel(process.env.GEMINI_API_KEY, process.env.GEMINI_MODEL || undefined),
+        aiPause: refusal,
         onModelCall: (call) => calls.push(call),
       },
       input.data,
