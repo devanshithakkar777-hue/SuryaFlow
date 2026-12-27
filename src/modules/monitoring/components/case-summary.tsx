@@ -34,7 +34,7 @@ export function CaseSummary({ applicationId, customerName }: { applicationId: st
       ) : (
         <Button variant="outline" size="sm" onClick={load} disabled={pending}>
           {pending ? "Summarising…" : "Summarise"}
-          <span className="sr-only"> the case of {customerName}</span>
+          <span className="sr-only"> the application of {customerName}</span>
         </Button>
       )}
     </div>
