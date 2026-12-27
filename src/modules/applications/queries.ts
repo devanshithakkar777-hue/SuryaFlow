@@ -129,7 +129,7 @@ const statusChangeSchema = z.object({
 /** Everything the workspace shows about one application, or null when it does not exist here. */
 export async function getApplication(id: string) {
   const supabase = await createClient();
-  const [application, documents, events, tasks, attention, notes, statusHistory] = await Promise.all([
+  const [application, documents, events, tasks, attention, notes, statusHistory, equipment] = await Promise.all([
     supabase
       .from("applications")
       .select(
@@ -175,8 +175,14 @@ export async function getApplication(id: string) {
       .select("id, at, actor_id, from_status, to_status, reason, evidence_document_id")
       .eq("application_id", id)
       .order("id", { ascending: false }),
+    supabase
+      .from("application_equipment")
+      .select("id, kind, make, model, quantity, serial_numbers, updated_at")
+      .eq("application_id", id)
+      .is("removed_at", null)
+      .order("created_at"),
   ]);
-  for (const { error } of [application, documents, events, tasks, attention, notes, statusHistory]) {
+  for (const { error } of [application, documents, events, tasks, attention, notes, statusHistory, equipment]) {
     if (error) throw new Error("Could not load the application", { cause: error });
   }
   if (!application.data) return null;
@@ -189,6 +195,7 @@ export async function getApplication(id: string) {
     attention: reasons,
     reasons: describeReasons(reasons, todayInIndia()),
     notes: notes.data ?? [],
+    equipment: equipment.data ?? [],
     statusHistory: z.array(statusChangeSchema).parse(statusHistory.data ?? []),
   };
 }

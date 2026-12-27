@@ -26,6 +26,14 @@ export const FINANCING_LABELS: Record<Enums["financing_type"], string> = {
   loan: "Bank loan",
 };
 
+export const EQUIPMENT_LABELS: Record<Enums["equipment_kind"], string> = {
+  solar_panel: "Solar panels",
+  inverter: "Inverter",
+  net_meter: "Net meter",
+  mounting_structure: "Mounting structure",
+  other: "Other equipment",
+};
+
 export const ACTOR_LABELS: Record<Enums["stage_actor"], string> = {
   installer: "Installer",
   customer: "Customer",

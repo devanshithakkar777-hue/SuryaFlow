@@ -15,6 +15,7 @@ import { ActivityList } from "@/modules/activity/components/activity-list";
 import { listActivity } from "@/modules/activity/queries";
 import { CaseOverview } from "@/modules/applications/components/case-overview";
 import { DocumentSection } from "@/modules/applications/components/document-section";
+import { EquipmentSection } from "@/modules/applications/components/equipment-section";
 import { NoteSection } from "@/modules/applications/components/note-section";
 import { StageSection } from "@/modules/applications/components/stage-section";
 import { StatusBadge } from "@/modules/applications/components/status-badge";
@@ -151,6 +152,7 @@ export default async function ApplicationPage({
             canChange={isLive}
             today={today}
           />
+          <EquipmentSection applicationId={applicationId} equipment={application.equipment} canChange={isLive} />
         </div>
         <div className="min-w-0 space-y-6">
           <Section id="customer" title="Customer and site">

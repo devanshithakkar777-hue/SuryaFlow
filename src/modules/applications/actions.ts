@@ -13,6 +13,8 @@ import {
   createApplicationSchema,
   DETAIL_FIELDS,
   recordStageSchema,
+  removeEquipmentSchema,
+  saveEquipmentSchema,
   updateApplicationSchema,
 } from "./schemas";
 
@@ -145,4 +147,37 @@ export async function addNote(_previous: FormState, form: FormData): Promise<For
   if (error) return failedForm("Add note", error, values);
   revalidatePath(`/applications/${input.data.applicationId}`);
   return { status: "success", message: "Note added." };
+}
+
+export async function saveEquipment(_previous: FormState, form: FormData): Promise<FormState> {
+  const values = formText(form, ["kind", "make", "model", "quantity", "serialNumbers"]);
+  const input = saveEquipmentSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) return invalidForm(input.error, values);
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("save_equipment", {
+    p_id: input.data.equipmentId,
+    p_application_id: input.data.applicationId,
+    p_kind: input.data.kind,
+    p_make: input.data.make,
+    p_model: input.data.model,
+    p_quantity: input.data.quantity,
+    p_serial_numbers: input.data.serialNumbers,
+    p_expected_updated_at: input.data.expectedUpdatedAt || undefined,
+  });
+  if (error) return failedForm("Save equipment", error, values);
+  revalidatePath("/", "layout");
+  return { status: "success", message: "Equipment saved." };
+}
+
+export async function removeEquipment(_previous: FormState, form: FormData): Promise<FormState> {
+  const values = formText(form, ["reason"]);
+  const input = removeEquipmentSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) return invalidForm(input.error, values);
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("remove_equipment", { p_id: input.data.equipmentId, p_reason: input.data.reason });
+  if (error) return failedForm("Remove equipment", error, values);
+  revalidatePath("/", "layout");
+  return { status: "success", message: "Entry removed." };
 }

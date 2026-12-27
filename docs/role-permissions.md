@@ -7,6 +7,7 @@ row, so a hidden button is never the only protection. Tests: `access-sweep`, `is
 | --- | --- | --- | --- | --- |
 | See customers, applications, documents, messages, monitoring | Yes | Yes | Yes | No |
 | Add or edit customers and applications, add notes | Yes | Yes | Yes | No |
+| Record, change or remove equipment, with a reason to remove | Yes | Yes | Yes | No |
 | Record an internal stage | Yes | Yes | Yes | No |
 | Record an official stage | Yes | Yes | **No** | No |
 | Hold, withdraw or reopen an application, with a reason | Yes | Yes | Yes | No |

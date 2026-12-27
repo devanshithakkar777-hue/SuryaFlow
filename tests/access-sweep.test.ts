@@ -37,7 +37,7 @@ const TECHNICIAN_SEES_OWN = [
   "application_activity", "documents", "notifications", "profiles", "task_checklist_items", "task_events", "tasks",
 ];
 const OFFICE_ONLY = [
-  "ai_history", "ai_runs", "application_attention", "application_list", "application_notes",
+  "ai_history", "ai_runs", "application_attention", "application_equipment", "application_list", "application_notes",
   "application_status_history", "application_worklist", "applications", "attention_acknowledgements",
   "attention_queue", "audit_log", "benchmark_trials", "checklist_templates", "customer_list",
   "customer_message_events", "customer_message_list", "customer_messages", "customers", "document_list",
@@ -55,7 +55,7 @@ const REFUSED =
 const people = {} as Record<Who, { id: string; client: SupabaseClient }>;
 const ids = {} as Record<
   "org" | "otherOrg" | "customer" | "application" | "stage" | "nextStage" | "task" | "finishedTask" | "item"
-  | "checklist" | "bill" | "receipt" | "verified" | "run" | "field" | "finding" | "aiRun" | "message" | "newAccount",
+  | "checklist" | "bill" | "receipt" | "verified" | "run" | "field" | "finding" | "aiRun" | "message" | "equipment" | "newAccount",
   string
 >;
 
@@ -191,6 +191,8 @@ beforeAll(async () => {
   );
   acknowledged = reason.condition_key!;
   await call("owner", "acknowledge_attention", ack());
+  ids.equipment = randomUUID();
+  await call("owner", "save_equipment", equipment("SWEEP-1"));
   ids.message = await call("owner", "save_reviewed_message", message());
   await call("owner", "record_message_event", { p_message_id: ids.message, p_kind: "copied" });
   await call("coordinator", "set_application_status", { p_id: ids.application, p_status: "on_hold", p_reason: "Sweep" });
@@ -200,6 +202,10 @@ beforeAll(async () => {
 let acknowledged = "";
 const ack = () => ({
   p_application_id: ids.application, p_condition_key: acknowledged, p_note: "Customer is away", p_look_again_on: today,
+});
+const equipment = (serial: string) => ({
+  p_id: ids.equipment, p_application_id: ids.application, p_kind: "inverter", p_make: "Sample", p_model: "S-3",
+  p_quantity: 1, p_serial_numbers: [serial],
 });
 const message = () => ({
   p_customer_id: ids.customer, p_application_id: ids.application, p_category: "general_follow_up", p_language: "en",
@@ -242,6 +248,7 @@ const FUNCTIONS: Record<string, { for: "office" | "owner" | "member" | "server";
   },
   register_document: { for: "member", args: () => file("site_photo_before", ids.task) },
   reopen_document_review: { for: "office", args: () => ({ p_document_id: ids.verified, p_reason: "Not mine" }) },
+  remove_equipment: { for: "office", args: () => ({ p_id: ids.equipment, p_reason: "Not mine" }) },
   review_document: { for: "office", args: () => ({ p_document_id: ids.receipt, p_decision: "verified" }) },
   review_field: { for: "office", args: () => ({ p_field_id: ids.field, p_decision: "corrected", p_final_value: "X" }) },
   review_finding: { for: "office", args: () => ({ p_finding_id: ids.finding, p_decision: "confirmed" }) },
@@ -251,6 +258,7 @@ const FUNCTIONS: Record<string, { for: "office" | "owner" | "member" | "server";
     args: () => ({ p_id: ids.checklist, p_name: "Not mine", p_items: [{ section: "handover", label: "Mine", required: true }] }),
   },
   save_customer: { for: "office", args: () => ({ p_id: ids.customer, p_full_name: "Not Mine", p_phone: "9876543211" }) },
+  save_equipment: { for: "office", args: () => equipment("SWEEP-2") },
   save_monitoring_settings: {
     for: "owner", own: true,
     args: () => ({ p_inactivity_days: 9, p_external_wait_days: 20, p_document_grace_days: 3, p_official_warning_days: 5 }),
