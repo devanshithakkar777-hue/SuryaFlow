@@ -1,7 +1,7 @@
 # Project context
 
 Read this first, then `docs/parallel-contract.md`. Edited only by the coordination thread; send checkpoints there.
-Updated 27 December 2026, 05:55 IST.
+Updated 27 December 2026, 06:10 IST.
 
 ## Product
 SuryaFlow is an operations platform for small rooftop solar installers in Gujarat, used by owners, coordinators, office staff and field technicians. PM Surya Ghar is its first scheme. It is not a government portal: official statuses are typed in by staff, with evidence. It is an assessment for Novixa Labs, due 27 December, 28 December at the latest. Synthetic data only.
@@ -28,14 +28,16 @@ Branch `claude/project-thread-9zs1nq`, never `main` (`83ffc4d`).
 | Field work: visits, checklists, blockers, photos, office review, task history | `modules/{field,tasks}` | working; no offline mode |
 | Automatic tasks from three fixed rules; task list | `modules/tasks` | working |
 | Case rules: replacing verified copies, closing and reopening | `modules/applications` | working |
+| Overview by person or company; customer list and customer page | `modules/{overview,customers}` | working |
+| Notifications and action centre, in the app only | `modules/notifications` | working |
 | Security fixes: file paths, cookies, headers, safe logs | `src/proxy.ts`, `src/lib` | working |
 | Document list, evaluation page, AI history | `modules/{document-intelligence,benchmark,ai-history}` | working |
 | Submission documents | `docs/engineering-note.md` and related files | describe release 1 |
 | Application workspace: list, readiness, status history, internal notes | `modules/applications` | working |
 
-Checked on 27 December, locally: 336 tests, type check, lint, build, the 16-step browser walkthrough with a stand-in for Gemini, and the SQL update on a database with demo data.
+Checked on 27 December, locally: 367 tests, type check, lint, build, the 16-step browser walkthrough with a stand-in for Gemini, and the SQL update (ten migrations) on a database with demo data. `npm run test:smoke` still expects the release 1 screens and fails here.
 
-Not on it yet: overview and customer redesign, notifications, final case timeline.
+Not on it yet: final case timeline.
 
 ## Decisions that stay fixed
 - Release 1 is `main`, Phase 1 and the security fixes. Release 2 adds whatever is merged and passing by 14:00 IST on 27 December.
@@ -56,5 +58,5 @@ Only after the timed cases and an approval: start the new code first, then run `
 
 ## Next
 1. Devanshi finishes the timed cases and approves release 1 (`feature/platform-quality`, `ef18eae`).
-2. Merge the redesigned overview and customer pages, the final case timeline and notifications.
-3. Visual pass, extended smoke test, then propose release 2.
+2. Merge the final case timeline and the updated smoke test.
+3. Visual pass, access tests for the new tables, then propose release 2.
