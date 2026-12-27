@@ -29,6 +29,8 @@ indexes the conversations. Times are India time, taken from the conversations an
 - 27 Dec, 00:49: building stopped for a read-only audit, which found five workflow gaps.
 - 27 Dec, 01:15: the work was split into six parallel workstreams, each on its own branch.
 - 27 Dec, 11:38: the full version was chosen after a comparison with the smaller release.
+- 27 Dec, 12:38: the submission was held back for a redesign of the whole product.
+- 27 Dec, 12:58: all 332 features of the checklist had to be completed, with evidence for each before it counts as proven.
 
 **Where Claude was wrong or challenged the plan**
 
@@ -37,6 +39,9 @@ indexes the conversations. Times are India time, taken from the conversations an
 - An early evaluation page showed expected answers during the test. Fixed in `5eea736` before any timed case.
 - Three pages failed on my computer because one database file had not been run, and the app did not say so. It now names the missing file (`61c09cd`).
 - The first timed case could not be saved, again because of a missing file. It was saved later with its original time, and `b348a1d` records how it is treated.
+
+- The first full version had gaps that its own feature register then listed, such as no consent record, no limit on AI readings and no way to
+  remove a file. All three were built on 27 December.
 
 ## Index of conversations
 
@@ -72,6 +77,17 @@ chat. The others are threads, listed by title.
 | 27 Dec | Document list and evaluation page | Build document intelligence and benchmark | `a6934ec`, `03a9428` |
 | 27 Dec, to 11:40 | Timed cases finished and results recorded | Main chat, and Build document intelligence and benchmark | `756c389` |
 | 27 Dec, from 11:32 | Choosing the full version, with the smaller release as a fallback | Coordinate six parallel workstreams | `docs/release-report.md` |
+| 27 Dec, from 12:38 | Redesign plan, ownership and merging | Coordinate six parallel workstreams | `docs/redesign-contract.md`, `9caaa71`, `139e8ca` |
+| 27 Dec | Feature register, role matrix and defect list | Audit SuryaFlow before the next build phase | `dba02b2`, `8387804` |
+| 27 Dec | New design foundation, Overview, Applications and equipment | Build the SuryaFlow assessment MVP | `fe310c8`, `f0b5562`, `b92224e` |
+| 27 Dec | Customers: notes, consent and contact changes | Audit SuryaFlow before the next build phase | `5f85f2b` |
+| 27 Dec | Suggested document type, AI limits and file removal | Build document intelligence and benchmark | `f4eba83`, `7307a5b` |
+| 27 Dec | Tasks, Action centre and technician view, redesigned | Build field work, tasks and notifications | `1d15357`, `8251811` |
+| 27 Dec | Monitoring history, loan dates and escalation | Build application monitoring workspace | `f43e9f4`, `ca25f4d` |
+| 27 Dec | Contact log, reminders and AI wording of messages | Build customer communication workspace | `0b91794` |
+| 27 Dec | More questions in Ask SuryaFlow, and the evaluation page | Build SuryaFlow operational copilot | `57a9eb7`, `56c3a28` |
+| 27 Dec | Analytics records and Settings | Build management analytics workspace | `cee20a7`, `dd09836` |
+| 27 Dec | Script policy and the check of the practice app | Prepare SuryaFlow release candidate | `2294097`, `08a7941` |
 | 27 Dec | Release checks and deployment | Prepare SuryaFlow release candidate | `e9600ab`, `ef18eae`. **[ADD DEPLOYMENT IF DONE]** |
 | 27 Dec | Final review and handover | Prepare Novixa Labs handover package | This page |
 | **[ADD, OR DELETE THIS ROW]** | Conversations in any other tool, such as ChatGPT | **[ADD]** | |

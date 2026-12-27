@@ -13,13 +13,15 @@ joined for the Supabase SQL editor. Nothing in this release deletes rows, column
 | `update-20261226001000.sql` | 001000 | Document reading, review and evaluation |
 | `update-20261226001500.sql` | 001500 | Blocked-task alert, stricter document, stage and closing rules |
 | `update-20261227.sql` | 20261227001000 to 140000, twelve files | Full version only: document list, AI history, application workspace, monitoring, field work, automatic tasks, customer messages, notifications, case rules and timeline, analytics |
+| `update-20261228.sql` | 20261228010000 to 090000, fourteen files | Customer notes, contact changes, consent, contact log and follow-ups, AI wording of messages, monitoring history, loan dates, escalation, company settings and stage targets, daily AI limits, removal of a stored file, equipment, records behind each figure |
 
 The smaller release (`feature/platform-quality`) ends at `update-20261226001500.sql`. **After `update-20261227.sql` has run
 on a database, do not use the smaller release or the older `main` with it.** That file replaces functions they call.
 
 ## New hosted database
 
-Tested on an empty local database on 27 December 2026: all files ran, `verify.sql` passed, and both seeds worked.
+Tested locally on 27 December 2026: all migrations on an empty database, and `update-20261228.sql` on a database with
+the earlier files and demo data. No row was lost, `verify.sql` passed, and the result equals a new database.
 Step by step for the practice project: [deployment.md](deployment.md).
 
 1. Open the SQL editor of an empty Supabase project. Run `setup.sql` once.
@@ -31,15 +33,22 @@ record what they applied, so you can switch to the CLI later.
 
 ## Updating an existing database
 
-The full version needs two files: first `update-20261226001500.sql`, then `update-20261227.sql`. Each file runs
-as one transaction: if anything fails, nothing is changed.
+Run the files the database does not have yet, in the order of the table. Each file runs as one transaction: if anything
+fails, nothing is changed.
+
+**The practice project** has everything up to `update-20261227.sql`. It needs only `update-20261228.sql`. Run that file
+first and start the new app after it. The previous app version keeps working in between: it passed the smoke test on the
+updated database.
+
+**The project with the timed results** ends at `update-20261226001000.sql`. It needs three files:
 
 1. Make a backup. See below.
 2. **Start the new version of the app first.** Until step 3, its pages name the missing files. This is expected.
-3. In the SQL editor, run `update-20261226001500.sql` once, then `update-20261227.sql` once. Never run `setup.sql` or an
+3. In the SQL editor, run `update-20261226001500.sql` once, then `update-20261227.sql` once,
+   then `update-20261228.sql` once. Never run `setup.sql` or an
    older update file again on a database that has it.
 4. Run `verify.sql`, then open the overview.
-5. Open **AI Evaluation** and check that every timed case is still there. Neither file touches that table.
+5. Open **AI Evaluation** and check that every timed case is still there. None of the files touches that table.
 
 The order matters. The app that is on `main` today does not know the new attention reasons, so its overview fails once
 the SQL has run.
@@ -65,7 +74,8 @@ command was not tested on the hosted project. The 12 timed results are also save
 
 1. Create a new file in `supabase/migrations` with a later number. Never edit one that has been applied.
 2. `npm run db:reset`, then `npm run db:types`, then `npm test`.
-3. `npm run db:bundle -- <version>` writes the update file for the SQL editor.
+3. `npm run db:bundle -- <day>` (for example `20261228`) writes that day's update file for the SQL editor. Once a file has
+   been run on a hosted project, use a new day.
 4. Add an entry to `src/lib/supabase/required-updates.ts`, so the app can name the file if someone skips it.
 5. Add the file to the table above.
 

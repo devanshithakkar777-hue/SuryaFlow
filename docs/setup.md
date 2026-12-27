@@ -31,7 +31,7 @@ The app does not start without the first two, and names what is missing.
 
 ## 3. Demo data and accounts
 
-`npm run seed:demo` creates a synthetic installer with 14 applications and four accounts.
+`npm run seed:demo` creates a synthetic installer with 16 applications and four accounts.
 `npm run seed:documents` adds two applications with documents to review. Both add only what is missing.
 
 | Account | Role | Opens |

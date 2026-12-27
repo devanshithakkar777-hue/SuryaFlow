@@ -1,10 +1,10 @@
 # Project context
 
 Read this first, then `docs/parallel-contract.md`. Edited only by the coordination thread; send checkpoints there.
-Updated 27 December 2026, 12:40 IST.
+Updated 27 December 2026, 16:45 IST.
 
 ## Product
-SuryaFlow is an operations platform for small rooftop solar installers in Gujarat, used by owners, coordinators, office staff and field technicians. PM Surya Ghar is its first scheme. It is not a government portal: official statuses are typed in by staff, with evidence. It is an assessment for Novixa Labs, due 27 December, 28 December at the latest. Synthetic data only.
+SuryaFlow is an operations platform for small rooftop solar installers in Gujarat, used by owners, coordinators, office staff and field technicians. PM Surya Ghar is its first scheme. It is not a government portal: official statuses are typed in by staff, with evidence. It is an assessment for Novixa Labs, planned for 29 December. Synthetic data only.
 
 ## Architecture
 - One Next.js 16 and TypeScript application, Tailwind, small shared components in `src/components`. Pages in `src/app`, business logic in `src/modules/<area>`.
@@ -14,48 +14,41 @@ SuryaFlow is an operations platform for small rooftop solar installers in Gujara
 - This Next.js version differs from older ones: see `AGENTS.md`.
 
 ## On the integration branch
-Branch `claude/project-thread-9zs1nq`, never `main` (`83ffc4d`).
+Branch `claude/redesign-integration`, never `main` (`83ffc4d`). It holds the redesigned product with every workstream merged.
 
-| Part | Where | State |
-|---|---|---|
-| Customers, applications, stages, tasks, documents | `modules/{customers,applications,tasks,document-intelligence}` | working |
-| Phase 1: blocked-task alert, document conflicts, reopening, closure evidence, task cancellation | same | working, approved by Devanshi |
-| Customer messages: templates, review, copy, history | `modules/communications` | working in English, Hindi and Gujarati; Devanshi checked the templates on 27 December |
-| Design system and shell | `components`, `docs/product/design-system.md` | working; pages adopt it one by one |
-| Management analytics, owners only | `modules/{metrics,analytics}` | working |
-| Monitoring rules, page and thresholds | `modules/monitoring` | working |
-| Copilot, read-only, nine questions, answers with links | `modules/copilot` | working; one run with real Gemini, see `docs/copilot.md` |
-| Field work: visits, checklists, blockers, photos, office review, task history | `modules/{field,tasks}` | working; no offline mode |
-| Automatic tasks from three fixed rules; task list | `modules/tasks` | working |
-| Case rules: replacing verified copies, closing and reopening | `modules/applications` | working |
-| Overview by person or company; customer list and customer page | `modules/{overview,customers}` | working |
-| Notifications and action centre, in the app only | `modules/notifications` | working |
-| Security fixes: file paths, cookies, headers, safe logs | `src/proxy.ts`, `src/lib` | working |
-| Document list, evaluation page, AI history | `modules/{document-intelligence,benchmark,ai-history}` | working |
-| Submission documents | `docs/engineering-note.md` and related files | describe the full version |
-| Application workspace: list, readiness, status history, internal notes, full case timeline | `modules/applications` | working |
+| Part | Where |
+|---|---|
+| Overview, header search, customers with notes, consent and contact changes | `modules/{overview,customers}` |
+| Applications, stages, equipment, status history, timeline | `modules/applications` |
+| Documents: upload, suggested type, AI reading, review, file removal | `modules/document-intelligence` |
+| Tasks, action centre, notifications (in the app only), technician phone view | `modules/{tasks,notifications,field}` |
+| Monitoring: fixed rules, history, loan dates, escalation | `modules/monitoring` |
+| Messages to customers, contact log, follow-ups, AI wording (English) | `modules/communications` |
+| Ask SuryaFlow, read-only, answers with links | `modules/copilot` |
+| Analytics for owners, each figure opens its records | `modules/{metrics,analytics}` |
+| AI evaluation, AI history, daily AI limits | `modules/{benchmark,ai-history}` |
+| Settings: company, team, targets, checklists, AI state | `src/app/(office)/settings` |
+| Script policy, cookies, headers, safe logs | `src/proxy.ts`, `src/lib` |
 
-Checked on 27 December, locally: 381 tests, including access by role and company, type check, lint, build, the 16-step browser walkthrough with a stand-in for Gemini, `npm run test:smoke`, and the SQL update (twelve migrations) on a database with demo data.
+The state of all 332 features is in `docs/SURYAFLOW_MASTER_CHECKLIST.md`, faults in `docs/defect-register.md`, both edited only by the audit thread. The plan is `docs/completion-plan.md`.
 
-Every planned part of the full version is on it.
+Checked locally on 27 December: 546 tests, type check, lint, build, the 16-step walkthrough with a stand-in for Gemini, `npm run test:smoke`, and `update-20261228.sql` on a database with demo data. **Not checked: this version on hosted Supabase or Render, a real phone, Safari, Firefox, a screen reader, and the new AI prompts with real Gemini.**
 
 ## Decisions that stay fixed
-- The full version (this branch) is the preferred submission. The smaller release (`feature/platform-quality`, `3b3422a`) is the fallback and stays unchanged. The choice is final at 20:00 IST on 27 December.
-- A visit is a field task. Only monitoring decides why a case needs attention. Counts come from `modules/metrics`.
+- The submission waits for the redesign. Fallback: `claude/project-thread-9zs1nq` at `82c3b8d`, which stays unchanged until Devanshi approves a practice update.
+- A visit is a field task. Only monitoring decides why an application needs attention. Counts come from `modules/metrics`.
 - Office admins cannot reopen a verified document. Closing an application cancels its open tasks.
-- Customer messages are templates that people send. No portal integration, automatic sending, offline mode or subsidy calculation.
+- No portal integration, automatic sending, offline mode or subsidy calculation.
 - Review branches may be pushed. `main`, merging to it, deployment and hosted SQL need Devanshi's approval each time.
+- The timed round is finished: 153.0 s saved per pair (84.3%), one participant, synthetic cases, directional only. Do not add a 13th case or change the hosted rows.
 
-## Blockers
-- The timed round is finished: 153.0 s saved per pair (84.3%), one participant, synthetic cases, directional only. Files are in `benchmark/results`, details in `docs/benchmark.md`. Do not add a 13th case or change the hosted rows.
-- Nothing after `83ffc4d` has been checked on hosted Supabase or Render.
-
-## Installing the update
-Only after the timed results are saved, a backup and an approval: start the new code first, then run `update-20261226001500.sql`, then `update-20261227.sql`. The old code cannot show the new attention reasons.
+## Installing an update
+See `docs/migrations.md`. The practice project needs only `update-20261228.sql`, before the new app.
 
 ## Local checks
 `npx supabase start`, `npx supabase db reset`, then `npm run check`. In cloud containers, set `SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io`.
 
 ## Next
-1. Rehearse on a second Supabase project and Render, with real Gemini and a real phone.
-2. Ask Devanshi for the merge, the hosted SQL and the deployment, each separately.
+1. Quality pass on the merged version (release thread), then the readiness report.
+2. Devanshi's approval to update the practice app, then the hosted check and a real phone.
+3. Merge, real SQL and deployment, each with its own approval.

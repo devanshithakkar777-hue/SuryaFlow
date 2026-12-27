@@ -1,33 +1,36 @@
 # Submission checklist
 
-State on 27 December 2026, 12:00 IST, for the full version on `claude/project-thread-9zs1nq`. It is not merged or
-deployed. The fallback is `feature/platform-quality` at `3b3422a`. "Done" means checked, with the evidence beside it.
-**Repeat every check on the commit that you submit.**
+State on 27 December 2026 for the redesigned version, `claude/redesign-integration` at `36e0510`. It is not merged or deployed.
+The planned submission date is 29 December; **Dev has not confirmed it**. The fallback is `claude/project-thread-9zs1nq` at `82c3b8d`.
+"Done" means checked, with the evidence beside it. **Repeat every check on the commit that you submit.**
 
 | Item | State | Evidence, or what is left |
 | --- | --- | --- |
-| Release version | Chosen | Full version, if the gates in [release-report.md](release-report.md) pass by 20:00 IST. Otherwise the fallback |
+| Submission date | Open | The period agreed by email on 19 December has ended. Confirm 29 December with Dev |
+| Release version | Chosen | The redesigned version, after the quality pass. Otherwise the fallback |
+| Quality pass | In progress | Every page, role, width and theme |
 | Git branch status | Open | Merging into `main` needs approval. Note the final commit |
-| Tests | Done for `7591ede` | 381 of 381 passed on a local database |
-| Type checking, lint, build | Done for `7591ede` | No errors |
-| Browser journey, four roles | Done for `b3f11d0` | 11 of 11 steps, in the release report |
-| Dependency audit | Done for `7591ede` | `npm audit`, 0 vulnerabilities |
-| Secrets | Done for this branch | No key patterns in the files or in the commits since `main`. `.env.local` is ignored by Git |
-| Practice deployment | Open | A second Supabase project and Render: [deployment.md](deployment.md), part 1 |
+| Tests, type check, lint, build | Done locally for `36e0510` | 546 of 546 tests |
+| Browser checks, four roles | Done locally for `36e0510` | The 16-step walkthrough with a stand-in for Gemini, and `npm run test:smoke` without Gemini |
+| Dependency audit | Done for `36e0510` | `npm ci` reported 0 vulnerabilities |
+| Secrets | Open | Search the files and commits again on the final commit |
+| Feature register | Open | [SURYAFLOW_MASTER_CHECKLIST.md](SURYAFLOW_MASTER_CHECKLIST.md) must show the final state |
+| Practice app | Open | It runs an earlier version. With approval: `update-20261228.sql`, then the new app, then `scripts/hosted-check.ts`. See [smoke-test.md](smoke-test.md) |
+| Real project | Open | After a backup and approval: the files and order in [migrations.md](migrations.md), then deploy |
 | Environment settings | Open | Never put `SEED_PASSWORD` on Render |
-| Database files | Open | After a backup and approval: start the new code, then `update-20261226001500.sql`, then `update-20261227.sql` |
-| Demo data | Open | Works on a fresh local database. Only `suryaflow-rehearsal` may be reset or seeded, **never the real project, which holds the timed results** |
+| Demo data | Open | Only `suryaflow-rehearsal` or a local copy may be reset or seeded, **never the real project, which holds the timed results** |
 | Demo accounts | Open | Sign in as all four roles on the deployed app |
-| Document extraction | Open | Run "Read with AI" once on the deployed app |
-| Ask SuryaFlow with real Gemini | Measured once | 42 of 44 questions recognised, 12 of 16 summaries shown, no unsupported sentence among 21. Left: a trick question, which got a failed call |
-| AI evaluation, AI alone | Done | 144 of 144 values. [benchmark.md](benchmark.md) |
-| AI evaluation, time saved | Done | 12 of 12 cases, 6 by hand and 6 with AI help. 153.0 s saved per pair |
+| Document reading with real Gemini | Measured | 144 of 144 values, AI alone. [benchmark.md](benchmark.md). Run it once on the deployed app |
+| Time saved | Measured | 12 of 12 cases, 6 by hand and 6 with AI help. 153.0 s saved per pair |
+| Ask SuryaFlow with real Gemini | Measured once, on an earlier prompt | Repeat with `npm run eval:copilot`, or keep the note as it is |
+| Suggested type, case summaries, AI wording of messages | Not tried with real Gemini | Try each once on the practice app and read the result |
 | Permissions | Tested locally | Check the technician account on the deployed app |
 | Real phone | Open | Do one field task on your phone |
-| README and technical documents | Done | Updated in `9056185` |
+| README and technical documents | Written | Read again after the quality pass |
 | One-page note | Written | Read it aloud once: it must sound like you |
-| Demo script | Rehearsed locally | Rehearse on the deployed app with the real AI, and time it |
-| Live changes | Open | Do exercises 1 and 5 yourself, once each |
+| Demo script | Draft, tried twice locally | Rehearse on the final commit, then yourself with real Gemini and a clock |
+| Live changes | Guide tried on `36e0510` | Do exercises 1 and 5 yourself, once each |
+| "What I did" | Open | Confirm each line in [ai-collaboration.md](ai-collaboration.md), and name any other AI tool |
 | AI history | Open | Export, remove private parts, check, then share |
 | Access for Dev | Open | The repository is private. Invite Dev on GitHub or send a ZIP. It contains the evaluation answers, which is fine now that the round is finished |
 | Submission email | Drafted | Fill the gaps, open every link in a private window, then send |

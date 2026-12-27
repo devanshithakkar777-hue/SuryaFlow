@@ -35,8 +35,10 @@ or plain facts.
 | Feature | Sent | Not sent |
 | --- | --- | --- |
 | Reading a document | The whole file, when a person uploads one of the three types that are read or chooses **Read with AI** | What the application says, other documents |
+| Suggesting a document type, before the upload | The whole file, only when a person chooses **Suggest the type** | Records, other documents |
 | Ask SuryaFlow, recognising a question | The typed question, unless it matches a fixed phrase. **It holds a customer's name if staff type one** | Any record |
 | Ask SuryaFlow, wording the summary | Stage names, document types, statuses, dates and counts, with `[CUSTOMER_1]` style placeholders | Names, phone numbers, addresses, task titles, notes, the question, documents |
+| Wording a customer message | The recorded facts of that message: stage names, dates, names of missing documents | Name, reference, phone numbers, notes, and the fixed sentences about dates and promises |
 | Case summary in monitoring | State, reason codes, document types, due dates and days waiting | Names, phone numbers, addresses, task titles, notes |
 
 Code rejects a summary with an unknown number, date or placeholder, or a claim about approval, eligibility or payment.
@@ -54,21 +56,22 @@ The AI history keeps the feature, person, time, model, tokens and result code. I
 | P2 | Page scripts could read the session cookie, and it was not limited to HTTPS | Both closed. `tests/session-security.test.ts` checks the flags on a renewed session |
 | P2 | A script that slipped into a page could run | Each response has its own script policy with a nonce, set in `src/proxy.ts`. The rules are in `src/lib/content-security.ts`. An added script did not run in a browser test |
 
+| P2 | AI limits were kept in memory, and document readings had none | Every use of AI counts against a daily limit per company and a five-minute limit per person, both in the database. At the limit, people type the values, use the template or see the plain facts |
+
 ## Still open
 
 | Level | Risk | Suggested next step |
 | --- | --- | --- |
 | P1 before real customers | Google may use free Gemini content to improve its products | Use synthetic documents only, or move to a paid plan after a privacy review |
-| P1 before real customers | Customer consent is not recorded, and files are never deleted automatically | Add both |
+| P1 before real customers | Consent can be recorded, but it is not a legal agreement and does not stop any work by itself. An owner can delete a stored file with a reason. A whole customer cannot be erased, and nothing is deleted automatically | Agree the consent text and the storage periods with a lawyer |
 | P3 | The policy still allows style attributes, because menus and bars set their size that way. They cannot run code | Move them to classes |
-| P2 | No limit on document readings. Questions and case summaries have a limit per person, kept in memory, so a restart clears it | Add a daily limit in the database |
 | P2 | An access token that was already copied works until it expires, up to an hour after signing out. Turning off a member's access takes effect at once | Shorten the token life in Supabase |
 | P2 | Sign-in limits count the server's address, so one attacker could slow sign-in for everyone | Add a limit per person |
 | P2 | Two-step sign-in is not offered | Add it for owners first |
 | P3 | Uploaded files are not scanned for viruses | Add a scanner before opening uploads to customers |
 
 Instructions hidden inside a document were not tested against the live model. The protection is in the design: the model
-has no tools, its answer is checked, and a person decides. The two summary features never receive text that a person
+has no tools, its answer is checked, and a person decides. The summary and wording features never receive text that a person
 wrote in a record, so hidden instructions there cannot reach the model.
 
 `tests/access-sweep.test.ts` tries every table, view and function as a technician without the task, another company's
