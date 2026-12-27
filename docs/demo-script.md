@@ -1,7 +1,7 @@
 # Demo script: one case, about 9 minutes
 
-Rehearsed twice in a row, with a reset between, on 27 December 2026. This was a local copy of `88ac9ed` (`main` plus
-Phase 1) with fresh demo data and a stand-in for Gemini, so run the AI step once with the real key before the call.
+Rehearsed twice in a row, with a reset between, on 27 December 2026. This was a local copy of `ef18eae`, the
+release 1 candidate, with fresh demo data and a stand-in for Gemini, so run the AI step once with the real key before the call.
 The clicks were run by a script. The times below are estimates, so read it aloud once with a clock.
 
 ## The day before
