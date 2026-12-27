@@ -1,7 +1,7 @@
 # Project context
 
 Read this first, then `docs/parallel-contract.md`. Edited only by the coordination thread; send checkpoints there.
-Updated 27 December 2026, 16:45 IST.
+Updated 27 December 2026, 21:30 IST.
 
 ## Product
 SuryaFlow is an operations platform for small rooftop solar installers in Gujarat, used by owners, coordinators, office staff and field technicians. PM Surya Ghar is its first scheme. It is not a government portal: official statuses are typed in by staff, with evidence. It is an assessment for Novixa Labs, planned for 29 December. Synthetic data only.
@@ -32,7 +32,7 @@ Branch `claude/redesign-integration`, never `main` (`83ffc4d`). It holds the red
 
 The state of all 332 features is in `docs/SURYAFLOW_MASTER_CHECKLIST.md`, faults in `docs/defect-register.md`, both edited only by the audit thread. The plan is `docs/completion-plan.md`.
 
-Checked locally on 27 December: 546 tests, type check, lint, build, the 16-step walkthrough with a stand-in for Gemini, `npm run test:smoke`, and `update-20261228.sql` on a database with demo data. **Not checked: this version on hosted Supabase or Render, a real phone, Safari, Firefox, a screen reader, and the new AI prompts with real Gemini.**
+Checked locally on 27 December: 549 tests, type check, lint, build, the 16-step walkthrough with a stand-in for Gemini, `npm run test:smoke`, and `update-20261228.sql` on a database with demo data. **Not checked: this version on hosted Supabase or Render, a real phone, Safari, Firefox, a screen reader, and the new AI prompts with real Gemini.**
 
 ## Decisions that stay fixed
 - The submission waits for the redesign. Fallback: `claude/project-thread-9zs1nq` at `82c3b8d`, which stays unchanged until Devanshi approves a practice update.
@@ -49,6 +49,6 @@ See `docs/migrations.md`. The practice project needs only `update-20261228.sql`,
 `npx supabase start`, `npx supabase db reset`, then `npm run check`. In cloud containers, set `SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io`.
 
 ## Next
-1. Quality pass on the merged version (release thread), then the readiness report.
+1. The quality pass is merged: `docs/release-report.md` and `docs/integration-report.md`.
 2. Devanshi's approval to update the practice app, then the hosted check and a real phone.
 3. Merge, real SQL and deployment, each with its own approval.

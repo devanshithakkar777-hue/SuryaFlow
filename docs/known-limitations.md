@@ -1,12 +1,12 @@
 # Known limitations
 
-State on 27 December 2026, for the redesigned version (`36e0510`). Security risks are in [security.md](security.md).
+State on 27 December 2026, for the redesigned version (`claude/redesign-integration`). Security risks are in [security.md](security.md).
 
 ## What has been checked, and what has not
 
 | Checked on a local copy, with synthetic data | Not checked |
 | --- | --- |
-| 546 automated tests, type check, lint and build | This version on hosted Supabase and Render |
+| 549 automated tests, type check, lint and build | This version on hosted Supabase and Render |
 | The 16-step walkthrough and the browser test of all four roles | A physical phone, Safari, Firefox and a screen reader |
 | The AI features, with a stand-in for Gemini | With real Gemini: document type suggestions, AI wording of messages, and the changed prompts of Ask SuryaFlow and the case summaries |
 

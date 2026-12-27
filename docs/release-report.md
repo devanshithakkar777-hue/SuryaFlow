@@ -1,7 +1,7 @@
 # Release readiness: redesigned version
 
-27 December 2026. Branch `claude/redesign-quality`, made from `claude/redesign-integration` at `bb8c382`. It is not
-merged into `main` and not deployed. The smaller release, `feature/platform-quality` at `3b3422a`, stays unchanged as
+27 December 2026. Branch `claude/redesign-integration`, with the quality pass merged. It is not merged into `main` and
+not deployed. The smaller release, `feature/platform-quality` at `3b3422a`, stays unchanged as
 the fallback.
 
 ## Recommendation
@@ -32,7 +32,8 @@ place of Gemini.
 | Known vulnerabilities: `npm audit` | 0 |
 
 The page checks used axe-core, which finds only part of all accessibility problems. The full test and browser runs were
-made just before the colour fix of Q-4. After it, the type check, lint, build and 112 affected views were repeated.
+made just before the colour fix of Q-4. After it, 112 affected
+views were repeated, and after the merge all tests, the 16-step walkthrough, the smoke test and the build.
 
 ## Failed
 

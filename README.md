@@ -45,7 +45,7 @@ Every permission, row by row: [docs/role-permissions.md](docs/role-permissions.m
 
 | | |
 | --- | --- |
-| Checked on a local copy, 27 December 2026 | 546 tests, type check, lint, build, a 16-step walkthrough with a stand-in for Gemini, and a browser test in all four roles without Gemini |
+| Checked on a local copy, 27 December 2026 | 549 tests, type check, lint, build, a 16-step walkthrough with a stand-in for Gemini, and a browser test in all four roles without Gemini |
 | Not checked yet | This version on hosted Supabase and Render, a real phone, and its newer AI prompts with real Gemini |
 
 Each feature and its proof: [the feature register](docs/SURYAFLOW_MASTER_CHECKLIST.md).
