@@ -1,11 +1,11 @@
 import { isUnfinished, type TaskStatus } from "@/modules/tasks/labels";
 
-type Work = { status: TaskStatus; due_on: string | null; visit_on: string | null };
+type Work = { status: TaskStatus; due_on: string | null; visit_on: string | null; visit_from?: string | null };
 
 const SECTIONS = [
+  { key: "today", title: "Today" },
   { key: "overdue", title: "Overdue" },
   { key: "blocked", title: "Blocked" },
-  { key: "today", title: "Today" },
   { key: "upcoming", title: "Upcoming" },
   { key: "undated", title: "No date" },
 ] as const;
@@ -20,16 +20,22 @@ function sectionOf({ status, due_on: dueOn, visit_on: visitOn }: Work, today: st
   return planned <= today ? "today" : "upcoming";
 }
 
+/** When to be there today. Work without a time comes after the visits with one. */
+const clockOf = (task: Work, today: string) => (task.visit_on === today && task.visit_from) || "24:00";
+
 /**
- * A technician's unfinished work, most pressing first. Each task appears once, in the first
- * section that fits, and keeps the order it came in. Empty sections are left out.
+ * A technician's unfinished work: today first, then what is late or stuck, then what comes later.
+ * Each task appears once and keeps the order it came in, except that today's visits go by the clock.
+ * A late task is listed as late even when its visit is today. Empty sections are left out.
  * Dates are YYYY-MM-DD in Indian time.
  */
 export function groupWork<T extends Work>(tasks: readonly T[], today: string) {
   const unfinished = tasks.filter((task) => isUnfinished(task.status));
   return SECTIONS.map((section) => ({
     ...section,
-    tasks: unfinished.filter((task) => sectionOf(task, today) === section.key),
+    tasks: unfinished
+      .filter((task) => sectionOf(task, today) === section.key)
+      .sort((a, b) => (section.key === "today" ? clockOf(a, today).localeCompare(clockOf(b, today)) : 0)),
   })).filter((section) => section.tasks.length > 0);
 }
 

@@ -27,12 +27,18 @@ describe("groupWork", () => {
       today,
     );
     expect(sections.map(({ key, tasks }) => [key, tasks.map(({ id }) => id)])).toEqual([
+      ["today", ["now", "visit-today", "missed-visit"]],
       ["overdue", ["late-and-stuck", "late"]],
       ["blocked", ["stuck", "stuck-undated"]],
-      ["today", ["now", "visit-today", "missed-visit"]],
       ["upcoming", ["later", "visit-later"]],
       ["undated", ["none"]],
     ]);
+  });
+
+  it("puts today's visits in the order of the clock, before work without a time", () => {
+    const visit = (id: string, visit_from: string | null) => ({ ...task(id, "open", today, today), visit_from });
+    const [section] = groupWork([visit("any-time", null), visit("two", "14:00:00"), visit("ten", "10:00:00")], today);
+    expect(section.tasks.map(({ id }) => id)).toEqual(["ten", "two", "any-time"]);
   });
 
   it("leaves out finished tasks and empty sections", () => {

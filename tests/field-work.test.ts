@@ -102,6 +102,31 @@ beforeAll(async () => {
   ]);
 }, 60_000);
 
+describe("office phone number", () => {
+  it("reaches technicians of the same company only, who cannot change it", async () => {
+    const phones = async (client: Client) => must(await client.from("organisations").select("id, contact_phone"));
+    must(await admin.from("organisations").update({ contact_phone: "0265 234567" }).eq("id", orgId).select("id"));
+    expect(await phones(people.field.client)).toEqual([{ id: orgId, contact_phone: "0265 234567" }]);
+    // A technician of another company sees their own row, never this one, even when asking for it.
+    expect((await phones(people.outsiderField.client)).map((row) => row.contact_phone)).toEqual([null]);
+    const asked = await people.outsiderField.client.from("organisations").select("contact_phone").eq("id", orgId);
+    expect(asked.data).toEqual([]);
+    const signedOut = createClient<Database>(url, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "", options);
+    expect((await signedOut.from("organisations").select("contact_phone")).data ?? []).toEqual([]);
+
+    expect((await people.field.client.rpc("set_contact_phone", { p_phone: "9876543210" })).error?.code).toBe("42501");
+    await people.field.client.from("organisations").update({ contact_phone: "9876543210" }).eq("id", orgId);
+    expect((await phones(people.field.client))[0].contact_phone).toBe("0265 234567");
+  });
+
+  it("is lost as soon as the technician's access is switched off", async () => {
+    await admin.from("profiles").update({ is_active: false }).eq("id", people.field2.id).throwOnError();
+    const { data } = await people.field2.client.from("organisations").select("contact_phone");
+    await admin.from("profiles").update({ is_active: true }).eq("id", people.field2.id).throwOnError();
+    expect(data).toEqual([]);
+  });
+});
+
 describe("planning", () => {
   it("checks dates, the visit window and who may be assigned", async () => {
     const applicationId = await newApplication();
