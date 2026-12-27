@@ -80,7 +80,7 @@ published accuracy belongs to the current version, so a change means measuring a
 | Question | Short answer |
 | --- | --- |
 | Where are the agents? | Three narrow uses of Gemini: reading documents, wording answers and wording case summaries. None can act alone, because a wrong status or promise harms a customer |
-| Which part did you measure? | Document reading only. The wording of answers and summaries is not measured |
+| Which part did you measure? | Document reading, on 12 synthetic cases, with timing. Ask SuryaFlow had one smaller run: 42 of 44 questions recognised, 12 of 16 summaries shown. The case summaries on the monitoring page are not measured |
 | Why does a case need attention? | `src/modules/monitoring/rules.ts`, the only place that decides it |
 | Why rules and not AI for mismatches? | They give the same answer every time, cost nothing and can be explained |
 | How do you stop one installer seeing another's data? | Row-level security on every table, plus tests that sign in as a second installer |

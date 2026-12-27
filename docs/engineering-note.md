@@ -19,7 +19,7 @@ required documents are versioned data, because the scheme's rules changed severa
 **AI automation.** Gemini reads bills, identity proofs and bank proofs into values. Fixed rules, not the model, then
 compare names, numbers and dates, and a person accepts or corrects every value. Gemini also words short answers in
 Ask SuryaFlow and short case summaries. Code chooses those facts first and shows them if Gemini fails. AI never sends
-a message, records a status or judges eligibility. **I measured the document reading only.**
+a message, records a status or judges eligibility.
 
 **Evaluation.** 12 synthetic cases with answers fixed in advance, in 6 matched pairs: one of each pair by hand,
 one with AI help.
@@ -33,6 +33,9 @@ one with AI help.
 That is 153 seconds, or 84%, saved per pair. Alone, the AI read 144 of 144 values correctly on all 12 cases. I was
 the only participant and I directed the product, so this is a direction, not proof. The AI made no mistakes in the
 assisted cases, so I did not test whether a person would catch one. Real scans will be harder.
+
+Ask SuryaFlow had one smaller run: it recognised 42 of 44 questions and showed 12 of 16 summaries. All 21 sentences
+shown matched the records, as checked by Claude, not by an independent person. I did not measure the case summaries.
 
 **What I assumed.** I interviewed no installer. I used MNRE, GERC and DISCOM documents and public installer material.
 I assumed that one person looks after each application and that staff can learn the portal status from the customer.

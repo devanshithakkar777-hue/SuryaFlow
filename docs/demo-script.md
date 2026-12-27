@@ -6,7 +6,8 @@ Before the call, do it once yourself with the real key and a clock.
 
 ## The day before
 
-1. Run `npm run seed:demo`, then `npm run seed:documents`.
+1. In the rehearsal folder only, run `npm run seed:demo`, then `npm run seed:documents`.
+   **Never reset or seed the real project. It holds the timed results.** [Deployment](deployment.md) explains the two.
 2. Do the full demo once, then follow **Reset** below.
 3. In **Settings > Team**, check that all four demo accounts are active.
 
@@ -41,8 +42,8 @@ Before the call, do it once yourself with the real key and a clock.
 | 5:15 | Window 2: reload and open the task. **I cannot do this now**, "Customer is away", "House locked. Customer is back on Tuesday.", **Report to office** | "Technicians see only their own tasks and those sites. The database enforces that." |
 | 6:00 | Window 1: wait up to 10 seconds for the **Task blocked** notice, then **Open the application** | "The office knows without a phone call." |
 | 6:30 | **Write a message**. Read it, tick the confirmation, **Save as reviewed**, **Copy message** | "It asks for the bank proof and promises no dates or money. Staff read it and send it themselves." |
-| 7:15 | **Ask SuryaFlow**, then "Which applications need attention today?" | "Code picks the facts and links them. Gemini only words the summary. I have not measured this part." |
-| 7:45 | **AI Evaluation** | "This part I measured: 181 seconds by hand, 28 with AI help and review. One person, 12 synthetic cases, so it is a direction, not proof." |
+| 7:15 | **Ask SuryaFlow**, then "Which applications need attention today?" | "Code picks the facts and links them. Gemini only words the summary. In one small test, 12 of 16 summaries were shown and the rest fell back to the plain facts." |
+| 7:45 | **AI Evaluation** | "This is the main test: 181 seconds by hand, 28 with AI help and review. One person, 12 synthetic cases, so it is a direction, not proof." |
 
 Optional: sign in as `owner@demo.suryaflow.test` to show **Analytics**, which only owners can open. This was not part of the rehearsal.
 
@@ -57,6 +58,8 @@ Optional: sign in as `owner@demo.suryaflow.test` to show **Analytics**, which on
 | The hosted app is down | Run it on your computer against the same database |
 
 ## Reset, about 2 minutes
+
+Only on the rehearsal project or a local copy.
 
 1. Check that Varsha's application now shows consumer number `20387169425`. If you stopped the demo early, correct it
    first. Otherwise step 3 finds the old number and adds nothing.
