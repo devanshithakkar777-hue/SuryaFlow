@@ -8,10 +8,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { reviewFinding, type ReviewResult } from "../actions";
 import type { Severity } from "../checks";
+import { suggestedAction } from "../comparison";
 
 export type ReviewableFinding = {
   id: string;
   severity: Severity;
+  code: string;
   message: string;
   status: "open" | "confirmed" | "dismissed";
   resolution_note: string | null;
@@ -46,7 +48,12 @@ function FindingRow({ finding }: { finding: ReviewableFinding }) {
     <li className="space-y-3 px-5 py-4">
       <div className="flex items-start gap-3">
         <Badge variant={severity.variant}>{severity.label}</Badge>
-        <p>{finding.message}</p>
+        <div className="space-y-1">
+          <p>{finding.message}</p>
+          {finding.status !== "dismissed" && suggestedAction(finding.code) && (
+            <p className="text-xs text-muted-foreground">Suggested: {suggestedAction(finding.code)}</p>
+          )}
+        </div>
       </div>
       {finding.status !== "open" && (
         <p className="text-xs text-muted-foreground">

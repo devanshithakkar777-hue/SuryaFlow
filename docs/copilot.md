@@ -1,0 +1,157 @@
+# Operational copilot: architecture and threat model
+
+Status: 27 December 2026, for Devanshi's review. The five questions marked "Built" work through
+`POST /api/copilot` on a separate branch. There is no page yet. Nothing here is merged or deployed.
+
+## In short
+
+- Staff ask a question in their own words. Code decides what they may see, reads it, and works out the answer.
+- The model has two small jobs: recognise which supported question was asked, and word a short summary of facts
+  that code has already chosen. It never queries the database, never sees customer details and cannot change anything.
+- Every answer is complete without the model. If Gemini is missing, slow or wrong, staff get the same facts and
+  links without the summary.
+
+## Supported questions
+
+| Question | Answered from | State |
+| --- | --- | --- |
+| Summarise this application | Application, stage history, documents, tasks | Built |
+| Summarise this customer | Customer's applications | Built |
+| Which documents are missing? | The existing document checklist | Built |
+| What work is open? | Unfinished tasks | Built |
+| Which tasks are overdue? | Unfinished tasks past their due date | Built |
+| What needs attention today? | Phase 11 rules | Waits for Phase 11 |
+| Why is this case blocked? | Phase 11 rules | Waits for Phase 11 |
+| What should we do next? | Phase 11 rules | Waits for Phase 11 |
+| Draft a customer update | Phase 9 templates, then optional AI wording with the template as fallback | Waits for Phase 9 |
+
+A waiting question gets a plain "not available yet". The copilot does not carry its own version of these rules,
+because two screens could then disagree about the same case. Anything else is declined, with the supported questions shown.
+
+## Flow
+
+```mermaid
+flowchart LR
+  Q[Question and current page] --> A{Signed in,<br/>active, office role?}
+  A -->|no| X[Refused]
+  A -->|yes| I[Recognise the question<br/>fixed phrases, then model]
+  I --> P{Supported, and<br/>allowed for this role?}
+  P -->|no| S[Decline and show<br/>supported questions]
+  P -->|yes| R[Read records as the<br/>signed-in member]
+  R --> F[Facts, next steps and gaps<br/>built by code]
+  F --> M[Model words a summary<br/>from placeholders]
+  M --> V{Every sentence<br/>passes the checks?}
+  V -->|yes| D[Summary, facts and links]
+  V -->|no, or no model| E[Facts and links only]
+```
+
+1. **Authorisation.** The server reads the member and role from the session on every question. The browser sends
+   only the question and, optionally, the id of the open case. Both are validated. Neither is trusted.
+2. **Recognising the question.** Fixed phrases cover the suggested questions, with no model call. Otherwise the
+   model picks one name from a closed list. It may also copy out the customer name or reference that was mentioned.
+   Code checks that the copied text really is in the question.
+3. **Reading records.** One hand-written function per question, using the member's own session, so the database's
+   row-level security applies as well as the role check. Row limits are fixed. There is no generated SQL.
+4. **Facts.** Code turns records into numbered facts, each linked to the record it came from. Facts are grouped as
+   confirmed information, recommended next step, and missing or uncertain information. The model does not choose the group.
+5. **Wording.** The model receives facts with placeholders in place of anything a person typed, and returns up to
+   four sentences. Each must name the facts it relies on.
+6. **Checking.** Code rejects the whole summary if any sentence fails, then shows the facts alone.
+7. **Display.** Code puts the real names back, after the check and on our own server.
+
+## What is sent to Gemini
+
+| Sent | Never sent |
+| --- | --- |
+| The question, for recognition only | Customer names, phone numbers, emails, addresses |
+| Stage names, document types, statuses, dates, counts | Consumer, identity and bank numbers |
+| Placeholders such as `[TASK_1]`, `[CUSTOMER_1]` | Task titles and notes, rejection reasons, staff names |
+| | Uploaded documents and values read from them |
+
+The step that writes the summary does not receive the question. So someone else's text in a task, note, customer
+name or document cannot reach the model at all, and the text a user types can only change which question is recognised.
+
+Staff may type a customer's name in a question, and the recognition step then sends it. On Gemini's free tier Google
+may use submitted content, so real customer data needs the paid tier. The same limit already applies to document reading.
+
+## What the summary must pass
+
+- The reply matches a strict schema: at most four sentences, each with at least one known fact number.
+- Every number, date and placeholder in a sentence appears in the facts that sentence names.
+- No claim about approval, eligibility, guarantee, payment or amount of subsidy, and no speaking for an authority.
+- No links, markup or contact details.
+
+These checks catch invented names, numbers, dates and references. They cannot prove that the meaning is right: a
+sentence could join two true facts wrongly. That is why the facts always stay visible beside it, and why unsupported
+claims are measured rather than assumed to be zero.
+
+## Actions
+
+Version one is read-only. The copilot module imports no server action and no server key. Its answers link to the
+page where a person does the work, under the permissions that already exist. If actions come later, the copilot
+prepares a proposal, the person confirms it, and the existing server action checks permission again and records the history.
+
+## Threat model
+
+| Threat | Defence | What remains |
+| --- | --- | --- |
+| A user sees another installer's records | Session client with row-level security; never the server key; ids from the browser are looked up, not trusted | A mistake in a database policy. Covered by isolation tests |
+| A technician reaches office data | Office-only in version one, checked on the server for every question | None known |
+| A deactivated member keeps asking | Member and role are read again on every question | None known |
+| Instructions hidden in a document, note, task or name | That text is replaced by placeholders before the model is called | None through the model. The text still shows on screen as plain text |
+| A user tries to make the assistant do something else | Closed list of questions, strict schema, no tools | A wrong question may be recognised. The answer names the question it answered |
+| Invented facts | Sentence checks, facts shown beside the summary | Wrong meaning built from true facts. Measured |
+| Promises about subsidy, or posing as an authority | Phrases refused in code; stage names shown as our own record | New wording not on the list. Measured |
+| Personal data leaves for the AI service | Placeholders; no document contents; requests are sent with storage off | The typed question |
+| Private data in server logs | Logs hold the question type, outcome, time and tokens, never the question or answer | None known |
+| Cost or limits used up | 300-character questions, a per-person limit, at most two model calls, one short time limit | The limit is kept in memory, so a restart clears it and it is per server |
+| Markup or links in an answer | Rendered as text; links are built by code from record ids | None known |
+| Silent changes to records | No write path in the module, and a test that fails if one is added | None known |
+
+## When something fails
+
+| Failure | What staff see |
+| --- | --- |
+| No key, refused key, busy, unreachable, too slow, unusable reply | The facts and links, with one line saying why there is no summary |
+| The question cannot be recognised without the model | Supported questions to choose from |
+| Several cases match a name | The matching cases to choose from |
+| No match, or not theirs to see | "No matching case found", with no hint that it exists elsewhere |
+| No case selected | A request for the reference or name |
+| Records cannot be read | An error with a retry. Never a guess |
+
+## Evaluation
+
+A synthetic set, separate from the document benchmark, with expected results written by hand before any run.
+
+| Measure | How |
+| --- | --- |
+| Question recognised correctly | Share of labelled questions, including unsupported ones, reported apart for fixed phrases and model |
+| Retrieval correct | Facts and links compared with the expected records for each case |
+| Grounded | Share of summary sentences that pass the checks |
+| Unsupported claims | Share of shown sentences a person marks as not supported by the facts |
+| Response time | Median and slowest, per step |
+| Failures | Calls that returned no usable summary, by cause |
+
+Retrieval and the checks can be measured without a key. Recognition by the model, wording, response time and failure
+rate need a real run with the Gemini key. A stand-in model is used in tests only, and its results are not reported as performance.
+
+Results so far, without a key (`npm run eval:copilot -- rules`, 27 December 2026):
+
+- Fixed phrases recognised 11 of 44 questions, all 11 correctly. The other 33 go to the model.
+- 67 of 67 expected statements about the facts were right, across 11 cases. This checks how facts are built from
+  records. Reading the right records is covered by `tests/copilot-access.test.ts`, not by a score.
+
+The questions, expected facts and code have the same author, so these show the code does what was intended. They do
+not predict how staff will phrase things. Everything that needs the model is **not measured yet**. To measure it:
+`npm run eval:copilot`. It takes about 6 minutes and makes 55 Gemini requests.
+
+## Decisions for review
+
+| Choice | Alternative | Why |
+| --- | --- | --- |
+| The model gets placeholders, not names | Send full records with a warning not to obey them | A warning can be ignored. Text that is never sent cannot act |
+| Fixed list of questions | Natural language to SQL | Each answer can be tested and explained |
+| Customer drafts start from the template | Drafts written freely by AI | The template always works. AI wording comes on top, is checked the same way, and staff review it |
+| Office staff only at first | Include technicians | Their screen already shows their few tasks |
+| No table of its own | Store each question and answer | Model calls go to the shared AI execution history once it exists, without the question or answer |
+| No database change | New tables or views | Nothing to migrate or coordinate |

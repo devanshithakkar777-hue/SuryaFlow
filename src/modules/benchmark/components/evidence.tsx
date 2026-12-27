@@ -1,0 +1,37 @@
+import { Badge } from "@/components/ui/badge";
+import { TableCell, TableRow } from "@/components/ui/table";
+
+const KINDS = {
+  measured: { variant: "success", label: "Measured" },
+  estimated: { variant: "warning", label: "Estimated" },
+  missing: { variant: "neutral", label: "Not measured" },
+  small: { variant: "warning", label: "Small sample" },
+  synthetic: { variant: "neutral", label: "Synthetic data" },
+} as const;
+
+/** Says where a figure comes from. Every figure on the evaluation page has one. */
+export function Evidence({ kind }: { kind: keyof typeof KINDS }) {
+  return <Badge variant={KINDS[kind].variant}>{KINDS[kind].label}</Badge>;
+}
+
+/** One labelled figure. A missing value is shown as not measured, never as zero. */
+export function MeasureRow({
+  label,
+  value,
+  kind = "measured",
+}: {
+  label: string;
+  value: React.ReactNode;
+  kind?: "measured" | "estimated";
+}) {
+  const missing = value === null || value === undefined;
+  return (
+    <TableRow>
+      <TableCell className="whitespace-normal">{label}</TableCell>
+      <TableCell className="whitespace-normal tabular-nums">{missing ? "" : value}</TableCell>
+      <TableCell className="text-right">
+        <Evidence kind={missing ? "missing" : kind} />
+      </TableCell>
+    </TableRow>
+  );
+}

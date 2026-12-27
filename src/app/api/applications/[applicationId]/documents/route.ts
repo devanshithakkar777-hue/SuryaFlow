@@ -4,6 +4,7 @@ import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { detectFileType, MAX_FILE_BYTES } from "@/modules/document-intelligence/file-check";
+import { isTruncated } from "@/modules/document-intelligence/file-integrity";
 import { getMember } from "@/modules/identity/session";
 import { isExtractable, refreshFindings } from "@/modules/document-intelligence/service";
 import { OFFICE_ROLES } from "@/modules/identity/roles";
@@ -37,6 +38,9 @@ export async function POST(
   const bytes = new Uint8Array(await file.arrayBuffer());
   const type = detectFileType(bytes);
   if (!type) return refuse(415, "Use a PDF, JPEG, PNG or WebP file. On an iPhone, share the photo as JPEG.");
+  if (isTruncated(bytes, type.mimeType)) {
+    return refuse(422, "This file is incomplete. Open it to check, then upload it again.");
+  }
 
   const { applicationId, documentType, taskId } = input.data;
   const supabase = await createClient();

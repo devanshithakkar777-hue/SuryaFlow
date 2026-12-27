@@ -65,20 +65,33 @@ Copy these from the **AI Evaluation** page after case 12. Write only what was me
 
 | Measure | By hand | With AI help | AI alone |
 | --- | --- | --- | --- |
-| Cases | | | |
-| AI time per case | None | | |
+| Cases | | | 12 |
+| AI time per case | None | | 5.8 s average, 3.6 s median, 1.7 to 28.3 s |
 | Person's time per case | | | None |
-| Total time per case | | | |
-| Values correct | | | |
-| Problems: precision | | | |
-| Problems: recall | | | |
-| Missing documents: precision | | | |
-| Missing documents: recall | | | |
-| False positives | | | |
-| False negatives | | | |
+| Total time per case | | | 5.8 s, with no review |
+| Values correct | | | 144 of 144 |
+| Problems: precision | | | 18 of 18 |
+| Problems: recall | | | 18 of 18 |
+| Missing documents: precision | | | 4 of 4 |
+| Missing documents: recall | | | 4 of 4 |
+| False positives | | | 0 |
+| False negatives | | | 0 |
 | AI values the person changed | None | | None |
-| Failed AI readings | None | | |
+| Failed AI readings | None | | 0 of 32 documents |
 
 Average time saved per matched pair: not measured yet.
 
 The same without the pair of case 1: not measured yet.
+
+### Reading the "AI alone" column
+
+First and only complete run, 27 December 2026, `gemini-3.5-flash-lite`, prompt `2026-12-26.1`. Nothing was
+changed because of it.
+
+- **All values correct does not mean the AI is always right.** The documents are synthetic, printed in English and
+  follow a few simple layouts. The scans and photos are simulated: 2 clean cases, 4 scans and 6 photos. The team
+  that built the product also made the documents. This is not evidence of accuracy on real bills, handwriting,
+  Gujarati text or poor photographs, so a person still reviews every value.
+- **One case took 28.3 s;** the other 11 took 1.7 to 7.2 s. The cause is not known. It stays in the average.
+- The problems are found by fixed rules. They are correct here because every value they compared was read correctly.
+- Gemini's paid price for the whole run would be USD 0.0425.

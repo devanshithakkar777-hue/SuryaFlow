@@ -14,6 +14,7 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { setTimeout } from "node:timers/promises";
+import { SCORING_VERSION } from "@/modules/benchmark/analysis";
 import { loadDataset } from "@/modules/benchmark/dataset";
 import { runCase } from "@/modules/benchmark/run-case";
 import { scoreCase, totalScores } from "@/modules/benchmark/scoring";
@@ -65,6 +66,7 @@ async function main() {
   const report = {
     measuredAt: new Date().toISOString(),
     datasetVersion: dataset.version,
+    scoringVersion: SCORING_VERSION,
     provider: model.provider,
     model: model.model,
     promptVersion: PROMPT_VERSION,

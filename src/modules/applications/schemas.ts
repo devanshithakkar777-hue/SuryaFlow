@@ -45,6 +45,12 @@ export const recordStageSchema = z
     message: "Say why you are making this entry",
   });
 
+export const addNoteSchema = z.object({
+  applicationId: z.uuid(),
+  noteId: z.uuid(),
+  body: z.string().trim().min(2, "Write the note").max(2000, "Use at most 2000 characters"),
+});
+
 export const changeStatusSchema = z
   .object({
     applicationId: z.uuid(),
