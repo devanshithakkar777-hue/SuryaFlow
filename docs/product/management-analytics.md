@@ -46,7 +46,7 @@ A3 to A5 use the shared attention rules from Phase 11, so this page, the dashboa
 | **A1 Active applications.** Cases the company is still responsible for | Count of applications with status Open or On hold | Every scheme and stage | Closed applications | Now | Says nothing about progress |
 | **A2 Applications by status.** How the whole book divides | Count per status. Each application has one status, so the parts add up to the total | All applications | None | Now | Lifetime totals, not a conversion rate |
 | **A3 Need attention.** Cases with a recorded reason to act | Count of distinct applications with at least one attention reason | Every application the shared rules raise | Closed applications | Now | Reasons are fixed rules. They miss problems nobody recorded |
-| **A4 Blocked.** Cases that cannot move until something is fixed. **Not built yet** | Count of distinct applications the Phase 11 rules class as Blocked. Part of A3 | Open applications | On hold and closed | Now | Added when the Phase 11 rules are merged. Blocked tasks (T3, F3) are shown today |
+| **A4 Blocked.** Cases that cannot move until something is fixed | Count of distinct active applications with at least one monitoring reason in the state Blocked. The same rule as `application_list.attention_state`. Part of A3 | Every application the shared rules raise as Blocked | Closed applications | Now | Depends on people reporting what blocks them. A blocked task (T3, F3) is one of the reasons |
 | **A5 No recent progress.** Cases that have gone quiet | Count of open applications whose last recorded progress is older than the company’s limit, 7 days by default. Part of A3 | Open applications | On hold and closed | Now, against the last recorded stage, verified document or finished task | Phone calls and uploads do not count as progress. Moving a stage back does |
 | **A6 Completed in the period.** Cases closed successfully | Count of distinct applications that are Completed now and whose latest change to Completed falls in the period | Dated status changes in the audit log | Completed cases with no dated change, shown separately as “date not recorded”. Cases reopened since | Time the status was changed | Follows when staff recorded it, not when the subsidy arrived |
 | **A7 Waiting by stage.** Where cases stand and for how long | Open applications per current stage. Days waiting = today minus the date that stage was reached. Shows count, average and longest | Open applications | On hold, counted in a separate column | Now, from the typed stage date | Depends on correct dates. “Waiting for” is whoever acts in the next required stage, so optional stages are not named |
@@ -84,8 +84,33 @@ Field tasks are tasks given to a technician. They are part of the task figures a
 | **F1 Assigned field tasks.** Site work under way | Count of unfinished tasks marked as field tasks, split by status | Active applications | Site work nobody is assigned to, which is not marked as field work today | Now | A task becomes a field task through its assignee’s role |
 | **F2 Finished field tasks.** Site work completed | T4 for field tasks | As T4 | As T4 | Finish time | No figure per technician |
 | **F3 Blocked field tasks.** Site work that needs the office | T3 for field tasks | As T3 | As T3 | Now | As T3 |
-| **F4 Upcoming field work.** What is due soon | Count of unfinished field tasks due from today to 7 days ahead | Tasks with a due date | Overdue and undated tasks | Now, against the due date | A due date is a deadline. Visit dates exist since Phase 7 but are not counted here |
+| **F4 Field work due soon.** Used in the shared counts | Count of unfinished field tasks due from today to 7 days ahead | Tasks with a due date | Overdue and undated tasks | Now, against the due date | A due date is a deadline. The page shows planned visits instead (V1 to V5) |
 | **F5 Site evidence pending.** Photos the case needs next | Count of distinct application and photo type pairs required by the next stage without a verified file. Split into not uploaded, rejected and waiting for review | Open applications, required types a technician can upload | Optional files and later stages | Now | Shows missing evidence, not who failed to send it |
+
+## Planned visits
+
+A visit is a field task with a visit date. Each unfinished field task is in exactly one of V1 to V5, so they add up to F1.
+
+| Metric and meaning | Exact calculation | Included | Excluded | Time basis | Limits |
+| --- | --- | --- | --- | --- | --- |
+| **V1 Visit date has passed.** Missed visits, or results nobody recorded | Count of unfinished field tasks with a visit date before today | Active applications | Finished, cancelled and office tasks | Now, against the visit date | Cannot tell a missed visit from an unrecorded one |
+| **V2 Visits today** | Visit date is today | As V1 | As V1 | Now | A plan, not proof that the visit took place |
+| **V3 Visits in the next 7 days** | Visit date from tomorrow to 7 days ahead | As V1 | As V1 | Now | As V2 |
+| **V4 Later visits** | Visit date more than 7 days ahead | As V1 | As V1 | Now | As V2 |
+| **V5 No visit date yet.** Site work that still needs a date | Unfinished field tasks without a visit date | As V1 | As V1 | Now | Some field tasks need no visit |
+| **V6 Waiting for an office check** | Finished field tasks whose office review is still waiting | All applications, closed ones too | Finished work with no review asked for | Now | None |
+
+## Customer messages
+
+SuryaFlow sends nothing. “Sent” is what staff recorded, on the day they entered. It is never proof of delivery.
+
+| Metric and meaning | Exact calculation | Included | Excluded | Time basis | Limits |
+| --- | --- | --- | --- | --- | --- |
+| **M1 Reviewed by a person** | Count of messages saved after review in the period | All kinds and languages | Drafts nobody saved | Review time | Says nothing about sending |
+| **M2 Recorded as sent** | Count of messages whose sending date is in the period | Messages that stand as sent now | Entries that were withdrawn | Date entered by staff | Calls and messages outside SuryaFlow are unknown |
+| **M3 Reviewed, not recorded as sent** | Messages from M1 with no sending date now | Copied messages too | Messages from M2 | Review time | Perhaps sent, but not recorded |
+| **M4 Customers with a message** | Count of distinct customers in M2 | Customers without an application too | Repeat messages | As M2 | None |
+| **M5 Open applications with no message** | Open applications with no message from M2 | Open applications | On hold and closed | Now, against the period | A message about the customer in general does not count |
 
 ## Trend
 
@@ -97,26 +122,25 @@ W1 appears once there are four whole weeks of records. Past counts of overdue, b
 
 ## Communication, AI and figures left out
 
-- **Communication** waits until Phase 9 works. The likely figures are messages prepared, messages staff recorded as sent, and follow-ups due. Each gets a full entry here before it is built.
-- **Pending communication review is left out.** Phase 9 saves a message only after a person has reviewed it, so nothing waits.
+- **Pending communication review is left out.** SuryaFlow saves a message only after a person has reviewed it, so nothing waits.
 - **Delivery and reply rates are left out.** SuryaFlow sends nothing, so it cannot know them.
 - **AI impact is a labelled link to AI Evaluation, with no copied figures.** Timed scores stay hidden until all 12 cases are done, and a second copy could reveal or contradict them.
-- **Installations scheduled is left out.** No installation date is recorded, and planned visits, added in Phase 7, are not counted yet. F4 is the nearest honest figure.
+- **Installations scheduled is not a figure of its own.** No official installation date is recorded. Planned visits (V1 to V5) are the honest measure.
 
 ## Filters, access and empty states
 
 | Filter | Choices | Applies to |
 | --- | --- | --- |
-| Period | Own dates up to one year. The last 90 days by default | A6, A8, D4, D5, T4, T6, F2 and W1 only |
-| Person | Any member | Applications and documents by the case’s responsible person. Tasks by the person assigned |
-| Status | All active, Open, On hold | Figures under Now, except A2 |
-| DISCOM | The companies in use | Everything |
+| Period | Own dates up to one year. The last 90 days by default | A6, A8, D4, D5, T4, T6, F2, M1 to M5 and W1. Shown under “Over a period” |
+| Person | Any member | Applications and documents by the case’s responsible person. Tasks and visits by the person assigned. Messages by the person who reviewed them |
+| Status | All active, Open, On hold | Figures under Now, except A2. Not offered under “Over a period” |
+| DISCOM | The companies in use | Everything. A message without an application has none |
 
 - **Application type is not offered yet.** Only PM Surya Ghar exists, so the filter would have one choice.
 - **Access is checked twice.** The page allows only the owner role, and the database function refuses every other caller. Other office roles can still read the underlying cases they already work on.
-- **No customer details.** The function returns counts, durations, stage names and staff names. It returns no customer name, phone, address, consumer number or document value.
+- **No customer details in the figures.** `management_analytics()` returns counts, durations, stage names and staff names. Only the list behind a figure names customers, for the owner alone.
 - **Invalid filters are refused on the server.** Examples are an end before the start, more than one year, or a person from another company.
-- **Links open the records behind a figure** only where the list can show exactly the same set.
+- **Every figure opens its records.** `/analytics/records` lists one row for each thing counted, under the same filters, with the definition above it. A zero has nothing to open.
 
 | Situation | What the page says |
 | --- | --- |
@@ -124,16 +148,15 @@ W1 appears once there are four whole weeks of records. Past counts of overdue, b
 | Nothing in the period | “No tasks were finished between these dates” |
 | Fewer than five records | “3 of 5 records so far”, with no duration |
 | Missing or impossible dates | How many records were left out and why |
-| On hold chosen | “Attention is not checked for cases on hold” instead of zero |
+| On hold chosen | Attention shows only official limits, because monitoring watches nothing else while a case is on hold. Figures that are never checked on hold show “–” |
 
 ## How it is built
 
 - `supabase/migrations/20261227130000_analytics.sql` adds six views with one row per record and the owner-only function `management_analytics()`. It changes no record.
 - `src/modules/metrics/queries.ts` gives any office page the same current counts.
 - `src/modules/analytics/` holds the filters, the rules for durations and “Where to look first”, and the tables.
-- The page is `/analytics`.
-
-Still to do: A4 after Phase 11 is merged, communication figures after Phase 9 is merged, and the Overview counts through `src/modules/metrics`.
+- The page is `/analytics`. The records are at `/analytics/records`.
+- `supabase/migrations/20261228070000_analytics_records.sql` adds A4, V1 to V6, M1 to M5 and `analytics_records()`, which returns the rows behind each figure. It changes no record.
 
 ### Tests
 
@@ -147,7 +170,7 @@ Still to do: A4 after Phase 11 is merged, communication figures after Phase 9 is
 | Roles | Office admin, coordinator, technician, disabled owner and signed-out caller are all refused |
 | Double counting | A case with every problem at once counts once. Groups add up to their totals |
 | History | Completed, reopened and completed again counts once. Caught-up and moved-back stages are left out |
-| Agreement | Dashboard, analytics and list counts match on the same records |
+| Agreement | The rows behind every figure are as many as the figure says, for each filter. Dashboard counts match too |
 | Size | Load time is measured with 1,000 applications before release |
 
 ### Risks

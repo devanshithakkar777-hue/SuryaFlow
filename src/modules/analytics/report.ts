@@ -28,6 +28,7 @@ export const reportSchema = z.object({
   current: z.object({
     active: count,
     needs_attention: count,
+    blocked: count,
     no_recent_progress: count,
     awaiting_documents: count,
     awaiting_official_update: count,
@@ -66,6 +67,7 @@ export const reportSchema = z.object({
   }),
   tasks: z.object({ unfinished: count, to_do: count, in_progress: count, blocked: count, overdue: count, undated: count }),
   field: z.object({ unfinished: count, to_do: count, in_progress: count, blocked: count, overdue: count, due_soon: count }),
+  visits: z.object({ today: count, next_week: count, later: count, passed: count, unplanned: count, to_check: count }),
   site_evidence: z.object({ missing: count, rejected: count, waiting: count }),
   period: z.object({
     completed: count,
@@ -79,9 +81,27 @@ export const reportSchema = z.object({
     tasks_without_valid_time: count,
     stages: z.array(z.object({ ...stage, time: timeSchema })),
   }),
+  messages: z.object({ reviewed: count, sent: count, not_sent: count, customers: count, cases_without: count }),
   weeks: z.array(z.object({ starts_on: z.iso.date(), added: count, completed: count })),
 });
 export type Report = z.infer<typeof reportSchema>;
+
+/** One record behind a figure. */
+export const recordsSchema = z.array(
+  z.object({
+    kind: z.enum(["application", "document", "task", "evidence", "message", "customer"]),
+    record_id: z.string(),
+    application_id: z.string().nullable(),
+    reference_no: z.number().nullable(),
+    customer_name: z.string(),
+    title: z.string(),
+    person: z.string().nullable(),
+    happened_on: z.iso.date().nullable(),
+    days: z.number().nullable(),
+    total: count,
+  }),
+);
+export type FigureRecord = z.infer<typeof recordsSchema>[number];
 
 export type Duration =
   | { kind: "measured"; count: number; average: number; median: number; longest: number }
@@ -124,7 +144,7 @@ export function findFocus(report: Report): Focus[] {
     focus.push({
       target: "stage",
       value: fullest.stage_code,
-      title: `Most open cases are at “${fullest.label}”: ${fullest.open_count} of ${report.stages.reduce((sum, item) => sum + item.open_count, 0)}`,
+      title: `Most open applications are at “${fullest.label}”: ${fullest.open_count} of ${report.stages.reduce((sum, item) => sum + item.open_count, 0)}`,
       detail: [
         fullest.next_label && `Next step: ${fullest.next_label}.`,
         longest !== null && `The longest has been there ${formatDays(longest)}.`,
@@ -144,8 +164,8 @@ export function findFocus(report: Report): Focus[] {
     focus.push({
       target: "slow",
       value: slowest.stage_code,
-      title: `Slowest measured step in this period: after “${slowest.label}”`,
-      detail: `Average ${formatDays(slowest.time.average)} over ${slowest.time.count} records. Cases still waiting are not included.`,
+      title: `Slowest measured stage in the chosen period: “${slowest.label}”`,
+      detail: `Average ${formatDays(slowest.time.average)} over ${slowest.time.count} records. Applications still waiting there are not included.`,
     });
   }
   const overdue = most(report.workload, (item) => item.overdue);
