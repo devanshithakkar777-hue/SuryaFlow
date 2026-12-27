@@ -8,12 +8,13 @@ import { DetailList } from "@/components/detail-list";
 import { PageHeader } from "@/components/page-header";
 import { Section } from "@/components/section";
 import { Button } from "@/components/ui/button";
-import { formatDate, formatReference, todayInIndia } from "@/lib/format";
+import { formatReference, todayInIndia } from "@/lib/format";
 import { param, type SearchParams } from "@/lib/search-params";
-import { cn } from "@/lib/utils";
 import { ActivityList } from "@/modules/activity/components/activity-list";
 import { listActivity } from "@/modules/activity/queries";
+import { CaseNav } from "@/modules/applications/components/case-nav";
 import { CaseOverview } from "@/modules/applications/components/case-overview";
+import { CaseSummaryBar } from "@/modules/applications/components/case-summary-bar";
 import { DocumentSection } from "@/modules/applications/components/document-section";
 import { EquipmentSection } from "@/modules/applications/components/equipment-section";
 import { NoteSection } from "@/modules/applications/components/note-section";
@@ -29,6 +30,7 @@ import { listTeam } from "@/modules/identity/queries";
 import { OFFICE_ROLES } from "@/modules/identity/roles";
 import { requireMember } from "@/modules/identity/session";
 import { TaskSection } from "@/modules/tasks/components/task-section";
+import { isUnfinished } from "@/modules/tasks/labels";
 
 const HISTORY_SIZE = 50;
 
@@ -64,9 +66,6 @@ export default async function ApplicationPage({
     .map((person) => ({ value: person.id, label: person.full_name }));
   const checklist = documentChecklist(application);
 
-  const stages = application.scheme_versions.scheme_stages;
-  const current = stages.find((stage) => stage.id === application.current_stage_id)!;
-  const next = stages.find((stage) => stage.position > current.position && !stage.is_skippable);
   const facts: [label: string, value: React.ReactNode][] = [
     [
       "Consumer number",
@@ -79,19 +78,24 @@ export default async function ApplicationPage({
     ["Paid for by", FINANCING_LABELS[application.financing]],
     ["Scheme rules", `${application.scheme_versions.schemes.code} version ${application.scheme_versions.version}`],
   ];
-  const highlights: [label: string, value: string][] = [
-    ["System size", `${application.capacity_kwp} kWp`],
-    ["DISCOM", application.utilities.name],
-    ["Looked after by", nameById.get(application.owner_id) ?? "Former member"],
-    ["Last progress", formatDate(application.last_progress_at)],
+  const parts = [
+    { id: "stages", label: "Progress" },
+    { id: "documents", label: "Documents", count: application.documents.length },
+    { id: "tasks", label: "Tasks", count: application.tasks.filter((task) => isUnfinished(task.status)).length },
+    { id: "equipment", label: "Equipment", count: application.equipment.length },
+    { id: "customer", label: "Customer" },
+    { id: "status", label: "Status" },
+    { id: "notes", label: "Notes", count: application.notes.length },
+    { id: "messages", label: "Messages" },
+    { id: "history", label: "History" },
   ];
-  const step = stages.indexOf(current) + 1;
 
   return (
     <>
       <PageHeader
         back={{ href: "/applications", label: "Applications" }}
         title={customer.full_name}
+        leading={<Avatar name={customer.full_name} className="size-11" />}
         description={
           <span className="flex flex-wrap items-center gap-2">
             <span className="font-mono">{reference}</span>
@@ -109,31 +113,10 @@ export default async function ApplicationPage({
           )
         }
       />
-      <div className="surface mb-6 overflow-clip">
-        <div className="px-5 py-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-            <p className="text-base font-semibold">{current.label}</p>
-            <p className="text-xs text-muted-foreground">
-              Stage {step} of {stages.length}
-              {next && <>, next: {next.label}</>}
-            </p>
-          </div>
-          <div className="mt-3 flex gap-1" aria-hidden>
-            {stages.map((stage, index) => (
-              <span
-                key={stage.id}
-                className={cn(
-                  "h-1.5 flex-1 rounded-full",
-                  index + 1 < step ? "bg-chart-1" : index + 1 === step ? "bg-solar" : "bg-secondary",
-                )}
-              />
-            ))}
-          </div>
-        </div>
-        <DetailList items={highlights} columns className="border-t bg-muted/50" />
-      </div>
+      <CaseSummaryBar application={application} ownerName={nameById.get(application.owner_id) ?? "Former member"} />
       <CaseOverview readiness={caseReadiness({ application, checklist, team, today })} />
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
+      <CaseNav items={parts} />
+      <div className="grid items-start gap-6 [&_h2]:scroll-mt-36 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="min-w-0 space-y-6">
           <StageSection application={application} canRecordOfficial={canRecordOfficial} today={today} />
           <DocumentSection
@@ -157,7 +140,6 @@ export default async function ApplicationPage({
         <div className="min-w-0 space-y-6">
           <Section id="customer" title="Customer and site">
             <div className="flex items-center gap-3 border-b px-5 py-4">
-              <Avatar name={customer.full_name} className="size-10" />
               <Link href={`/customers/${customer.id}`} className="link min-w-0 flex-1">
                 {customer.full_name}
               </Link>

@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { FormField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
 import { SelectField } from "@/components/select-field";
 import { TextareaField } from "@/components/textarea-field";
+import { UnsavedChanges } from "@/components/unsaved-changes";
 import { Button } from "@/components/ui/button";
 import { idleForm } from "@/lib/form-state";
 import { createApplication, updateApplication } from "../actions";
@@ -30,6 +32,7 @@ export function ApplicationForm({ target, initial, utilities, owners }: Props) {
   });
   return (
     <form action={action} className="max-w-3xl space-y-8" noValidate>
+      <UnsavedChanges />
       <input type="hidden" name={idName} value={id} />
       <fieldset className="grid gap-4 sm:grid-cols-2">
         <legend className="mb-4 w-full border-b pb-2 text-[0.9375rem] font-semibold">Electricity connection</legend>
@@ -68,9 +71,14 @@ export function ApplicationForm({ target, initial, utilities, owners }: Props) {
         />
       </fieldset>
       <FormMessage state={state} />
-      <Button type="submit" disabled={pending}>
-        {pending ? "Saving…" : editing ? "Save changes" : "Create application"}
-      </Button>
+      <div className="flex flex-wrap gap-2 border-t pt-5">
+        <Button type="submit" disabled={pending}>
+          {pending ? "Saving…" : editing ? "Save changes" : "Create application"}
+        </Button>
+        <Button asChild variant="ghost">
+          <Link href={editing ? `/applications/${id}` : `/customers/${id}`}>Cancel</Link>
+        </Button>
+      </div>
     </form>
   );
 }

@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Check, Landmark } from "lucide-react";
 import Link from "next/link";
 import { Disclosure } from "@/components/disclosure";
 import { Section } from "@/components/section";
@@ -74,6 +74,12 @@ export function StageSection({ application, canRecordOfficial, today }: Props) {
                 <p className={cn(isCurrent ? "font-semibold" : !event && "text-muted-foreground")}>
                   {stage.label}
                   {isCurrent && <span className="font-normal text-muted-foreground"> (current)</span>}
+                  {stage.is_official && (
+                    <span className="ml-2 inline-flex items-center gap-1 text-xs font-normal text-info">
+                      <Landmark className="size-3" aria-hidden />
+                      Official
+                    </span>
+                  )}
                 </p>
                 <p className="shrink-0 text-xs leading-5 text-muted-foreground">
                   {event

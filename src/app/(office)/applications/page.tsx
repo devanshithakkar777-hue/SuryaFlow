@@ -1,4 +1,4 @@
-import { FolderOpen, Plus } from "lucide-react";
+import { CircleAlert, CircleDot, FolderOpen, Plus, TriangleAlert } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DataCell, DataRow, DataTable, RowArrow, RowLink } from "@/components/data-table";
@@ -6,8 +6,8 @@ import { PageHeader } from "@/components/page-header";
 import { Pager } from "@/components/pager";
 import { SearchForm } from "@/components/search-form";
 import { SelectField } from "@/components/select-field";
+import { StageTrack } from "@/components/stage-track";
 import { EmptyState } from "@/components/states";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatDate, formatReference } from "@/lib/format";
 import { listHref, pageParam, param, type SearchParams } from "@/lib/search-params";
@@ -156,8 +156,23 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
                   )}
                 </DataCell>
                 <DataCell>
-                  <span className="block">{application.stage_label}</span>
-                  {application.status !== "open" && <StatusBadge status={application.status} />}
+                  <span className="mb-1.5 block">
+                    {application.stage_label}
+                    {application.status !== "open" && (
+                      <span className="ml-2 align-middle">
+                        <StatusBadge status={application.status} />
+                      </span>
+                    )}
+                  </span>
+                  {stages.some((stage) => stage.value === application.stage_code) && (
+                    <StageTrack
+                      bare
+                      step={stages.findIndex((stage) => stage.value === application.stage_code) + 1}
+                      total={stages.length}
+                      label={application.stage_label}
+                      className="max-w-44"
+                    />
+                  )}
                 </DataCell>
                 <DataCell className="lg:whitespace-nowrap">
                   <span className="text-muted-foreground lg:hidden">Documents: </span>
@@ -172,7 +187,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
                 </DataCell>
                 <DataCell className={cn(!application.topReason && "hidden")}>
                   {application.topReason && (
-                    <Badge variant={application.topReason.tone}>{application.topReason.label}</Badge>
+                    <Reason tone={application.topReason.tone} label={application.topReason.label} />
                   )}
                 </DataCell>
                 <DataCell className="text-muted-foreground lg:whitespace-nowrap">
@@ -214,4 +229,21 @@ function TaskProblems({ blocked, overdue }: { blocked: number; overdue: number }
   const parts = [blocked > 0 && `${blocked} blocked`, overdue > 0 && `${overdue} overdue`].filter(Boolean);
   if (parts.length === 0) return null;
   return <span className="whitespace-nowrap text-destructive lg:block lg:text-xs">{` ${parts.join(", ")}`}</span>;
+}
+
+const REASON_TONES = {
+  danger: { icon: TriangleAlert, tone: "text-destructive" },
+  warning: { icon: CircleAlert, tone: "text-warning" },
+  neutral: { icon: CircleDot, tone: "text-muted-foreground" },
+} as const;
+
+/** The most pressing reason only. The application page has them all. */
+function Reason({ tone: name, label }: { tone: keyof typeof REASON_TONES; label: string }) {
+  const { icon: Icon, tone } = REASON_TONES[name];
+  return (
+    <span className="inline-flex items-start gap-1.5 font-medium">
+      <Icon className={cn("mt-0.5 size-4 shrink-0", tone)} aria-hidden />
+      {label}
+    </span>
+  );
 }

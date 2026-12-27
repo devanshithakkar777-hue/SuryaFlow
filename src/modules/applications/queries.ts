@@ -44,6 +44,7 @@ const applicationRowSchema = z.object({
   customer_name: z.string(),
   site_city: z.string(),
   utility_code: z.string(),
+  stage_code: z.string(),
   stage_label: z.string(),
   owner_name: z.string(),
   portal_application_no: z.string().nullable(),
@@ -62,7 +63,7 @@ export async function listApplications(filters: ApplicationFilters) {
   let query = supabase
     .from("application_worklist")
     .select(
-      `id, reference_no, status, customer_name, site_city, utility_code, stage_label, owner_name, portal_application_no,
+      `id, reference_no, status, customer_name, site_city, utility_code, stage_code, stage_label, owner_name, portal_application_no,
        documents_needed, documents_ready, unfinished_tasks, blocked_tasks, overdue_tasks, last_activity_at, top_reason`,
       { count: "exact" },
     )
