@@ -16,14 +16,17 @@ export default async function FieldUpdatesPage({ searchParams }: { searchParams:
   return (
     <>
       <PageHeader back={{ href: "/field", label: "My tasks" }} title="Updates from the office" />
-      <MessageList
-        path="/field/updates"
-        messages={messages}
-        total={total}
-        unread={unread}
-        unreadOnly={unreadOnly}
-        page={page}
-      />
+      {/* The office uses the same list with smaller controls. */}
+      <div className="[&_nav_a]:min-h-11">
+        <MessageList
+          path="/field/updates"
+          messages={messages}
+          total={total}
+          unread={unread}
+          unreadOnly={unreadOnly}
+          page={page}
+        />
+      </div>
     </>
   );
 }

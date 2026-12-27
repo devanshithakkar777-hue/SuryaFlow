@@ -20,13 +20,13 @@ export default async function FieldHistoryPage() {
       <div className="surface overflow-clip">
         {tasks.length === 0 ? (
           <EmptyState icon={History} title="Nothing finished yet">
-            Tasks you finish are kept here.
+            Tasks you finish are kept here, with what the office said about them.
           </EmptyState>
         ) : (
           <ul className="divide-y">
             {tasks.map((task) => (
               <li key={task.id}>
-                <Link href={`/field/tasks/${task.id}`} className="focus-ring flex items-center gap-3 px-4 py-3.5 hover:bg-muted">
+                <Link href={`/field/tasks/${task.id}`} className="flex items-center gap-3 px-4 py-3.5 transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
                   <span className="min-w-0 flex-1 space-y-1">
                     <span className="block font-medium">{task.title}</span>
                     <span className="block text-xs text-muted-foreground">
