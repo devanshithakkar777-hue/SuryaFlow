@@ -39,12 +39,12 @@ const TECHNICIAN_SEES_OWN = [
 const OFFICE_ONLY = [
   "ai_history", "ai_runs", "application_attention", "application_list", "application_loans", "application_notes",
   "application_status_history", "application_worklist", "applications", "attention_acknowledgements",
-    "attention_history", "attention_log", "attention_queue", "audit_log", "benchmark_trials",
-    "checklist_templates", "customer_consents", "customer_list", "customer_message_events",
-    "customer_message_list", "customer_messages", "customer_notes", "customers", "document_list", "escalations",
-    "extracted_fields", "extraction_runs", "findings", "loan_events", "loan_steps", "metric_applications",
-    "metric_document_decisions", "metric_documents", "metric_messages", "metric_requirements",
-    "metric_stage_visits", "metric_tasks", "scheme_intake_status",
+  "attention_history", "attention_log", "attention_queue", "audit_log", "benchmark_trials",
+  "checklist_templates", "customer_consents", "customer_list", "customer_message_events",
+  "customer_message_list", "customer_messages", "customer_notes", "customers", "document_list", "escalations",
+  "extracted_fields", "extraction_runs", "findings", "loan_events", "loan_steps", "metric_applications",
+  "metric_document_decisions", "metric_documents", "metric_messages", "metric_requirements",
+  "metric_stage_visits", "metric_tasks", "scheme_intake_status",
   "stage_events", "task_list",
 ];
 /** No company column, so each has its own test. */

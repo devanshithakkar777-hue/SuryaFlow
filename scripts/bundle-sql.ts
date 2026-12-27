@@ -3,6 +3,7 @@
  * The bundle also records each migration as applied, so `supabase db push` keeps working later.
  *
  *   npm run db:bundle -- 20261226000006      that version and later -> supabase/update-20261226000006.sql
+ *   npm run db:bundle -- 20261228            that day's migrations only -> supabase/update-20261228.sql
  *   npm run db:bundle                        everything -> supabase/setup.sql
  *
  * setup.sql is what the hosted database was created from. Once it has been run, ship later
@@ -12,8 +13,10 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const directory = "supabase/migrations";
 const from = process.argv[2];
+// A day alone stops at the end of that day, so a file that has already been run never gains newer migrations.
+const wanted = (name: string) => !from || (/^\d{8}$/.test(from) ? name.startsWith(from) : name >= from);
 const files = readdirSync(directory)
-  .filter((name) => name.endsWith(".sql") && (!from || name >= from))
+  .filter((name) => name.endsWith(".sql") && wanted(name))
   .sort();
 if (files.length === 0) throw new Error(`No migrations found from ${from}.`);
 const target = from ? `supabase/update-${from}.sql` : "supabase/setup.sql";
