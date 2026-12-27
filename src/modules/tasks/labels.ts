@@ -52,6 +52,13 @@ export const REVIEW_LABELS = {
   returned: "Sent back by office",
 } as const;
 
+/** Why a fixed rule added a task. */
+export const RULE_LABELS = {
+  collect_documents: "Added automatically when the application was created. It closes when every document is added.",
+  replace_document: "Added automatically because a document was rejected. It closes when a new file is added.",
+  resolve_problem: "Added automatically because a document has a serious problem. It closes when the problem is gone.",
+} as const;
+
 export const SECTION_LABELS = {
   site_preparation: "Site preparation",
   installation: "Installation work",

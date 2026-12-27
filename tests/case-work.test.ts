@@ -292,7 +292,8 @@ describe("tasks", () => {
     expect(await progress()).toBe(old);
     expect(await move("office_admin", id, "done")).toBeUndefined();
     expect(await progress()).not.toBe(old);
-    expect(await move("coordinator", id, "open")).toBeUndefined();
+    expect(await move("coordinator", id, "open")).toContain("opened again");
+    expect(await move("coordinator", id, "open", "Customer called back")).toBeUndefined();
     const row = must(await admin.from("tasks").select("status, completed_at").eq("id", id).single());
     expect(row).toEqual({ status: "open", completed_at: null });
   });

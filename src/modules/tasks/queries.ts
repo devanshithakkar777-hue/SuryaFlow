@@ -1,32 +1,97 @@
 import "server-only";
+import { z } from "zod";
 import { todayInIndia } from "@/lib/format";
+import { containsPattern } from "@/lib/search-params";
 import { createClient } from "@/lib/supabase/server";
-import { UNFINISHED } from "./labels";
+import { addDays } from "@/modules/analytics/filters";
+import { UNFINISHED, type TaskStatus } from "./labels";
+
+/** Today and the next two days. task_counts uses the same number. */
+const DUE_SOON_DAYS = 2;
+
+// A view has no "not null" in its generated types, so the columns that always have a value are checked here.
+const text = z.string().nullable();
+const taskRow = z.object({
+  id: z.string(),
+  title: z.string(),
+  status: z.custom<TaskStatus>((value) => typeof value === "string"),
+  priority: z.string(),
+  due_on: text,
+  visit_on: text,
+  visit_from: text,
+  visit_to: text,
+  review: text,
+  rule: text,
+  progress_note: text,
+  completion_note: text,
+  assignee_name: text,
+  needs_owner: z.boolean(),
+  completed_at: text,
+  reference_no: z.number(),
+  customer_name: z.string(),
+  site_city: z.string(),
+});
 
 export const TASK_PAGE_SIZE = 25;
-export type TaskFilters = { show: "unfinished" | "blocked" | "overdue" | "review" | "done"; assigneeId: string; page: number };
+export const TASK_VIEWS = ["unfinished", "mine", "needs_owner", "overdue", "due_soon", "blocked", "review", "done"] as const;
+export type TaskView = (typeof TASK_VIEWS)[number];
+export const TASK_SORTS = ["due", "priority", "newest"] as const;
+export type TaskFilters = {
+  view: TaskView;
+  memberId: string;
+  search: string;
+  assigneeId: string;
+  category: string;
+  highOnly: boolean;
+  sort: (typeof TASK_SORTS)[number];
+  page: number;
+};
 
-/** Tasks across applications, for the office. */
-export async function listTasks({ show, assigneeId, page }: TaskFilters) {
+/** Tasks across applications, for the office. The views match task_counts in the database. */
+export async function listTasks(filters: TaskFilters) {
+  const { view, page } = filters;
   const supabase = await createClient();
   let query = supabase
-    .from("tasks")
+    .from("task_list")
     .select(
-      `id, title, due_on, status, progress_note, completion_note, completed_at, assignee_id, priority, visit_on, visit_from, visit_to, outcome, review,
-       applications(id, reference_no, customers(full_name))`,
+      "id, title, status, priority, due_on, visit_on, visit_from, visit_to, review, rule, progress_note, completion_note, assignee_name, needs_owner, completed_at, reference_no, customer_name, site_city",
       { count: "exact" },
     )
     .range((page - 1) * TASK_PAGE_SIZE, page * TASK_PAGE_SIZE - 1);
-  if (show === "done") query = query.eq("status", "done").order("completed_at", { ascending: false });
-  else if (show === "review") query = query.eq("review", "waiting").order("completed_at").order("id");
-  else query = query.in("status", UNFINISHED).order("due_on", { nullsFirst: false }).order("id");
-  if (show === "blocked") query = query.eq("status", "blocked");
-  if (show === "overdue") query = query.lt("due_on", todayInIndia());
-  if (assigneeId) query = query.eq("assignee_id", assigneeId);
-  const { data, error, count } = await query;
+  if (view === "done") query = query.eq("status", "done");
+  else if (view === "review") query = query.eq("review", "waiting");
+  else query = query.eq("is_unfinished", true);
+  if (view === "mine") query = query.eq("assignee_id", filters.memberId);
+  if (view === "needs_owner") query = query.eq("needs_owner", true);
+  if (view === "blocked") query = query.eq("status", "blocked");
+  const today = todayInIndia();
+  if (view === "overdue") query = query.lt("due_on", today);
+  if (view === "due_soon") query = query.gte("due_on", today).lte("due_on", addDays(today, DUE_SOON_DAYS));
+
+  if (filters.search) query = query.like("search_text", containsPattern(filters.search));
+  if (filters.assigneeId) query = query.eq("assignee_id", filters.assigneeId);
+  if (filters.category) query = query.eq("category", filters.category);
+  if (filters.highOnly) query = query.eq("priority", "high");
+
+  if (filters.sort === "newest") query = query.order("created_at", { ascending: false });
+  else if (view === "done") query = query.order("completed_at", { ascending: false });
+  else {
+    // "high" sorts before "normal".
+    if (filters.sort === "priority") query = query.order("priority");
+    query = query.order("due_on", { nullsFirst: false });
+  }
+  const { data, error, count } = await query.order("id");
   // PGRST103: the page is past the end, for example after a filter change.
   if (error && error.code !== "PGRST103") throw new Error("Could not load tasks", { cause: error });
-  return { tasks: data ?? [], total: count ?? 0 };
+  return { tasks: z.array(taskRow).parse(data ?? []), total: count ?? 0 };
+}
+
+/** How many tasks each view holds, before any filter. */
+export async function countTasks() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("task_counts").select("*").single();
+  if (error) throw new Error("Could not count tasks", { cause: error });
+  return data;
 }
 
 /** High enough to hold every blocked task of a small installer, so an old one is never announced as new. */
