@@ -33,11 +33,11 @@ Branch `claude/project-thread-9zs1nq`, never `main` (`83ffc4d`).
 | Security fixes: file paths, cookies, headers, safe logs | `src/proxy.ts`, `src/lib` | working |
 | Document list, evaluation page, AI history | `modules/{document-intelligence,benchmark,ai-history}` | working |
 | Submission documents | `docs/engineering-note.md` and related files | describe release 1 |
-| Application workspace: list, readiness, status history, internal notes | `modules/applications` | working |
+| Application workspace: list, readiness, status history, internal notes, full case timeline | `modules/applications` | working |
 
-Checked on 27 December, locally: 367 tests, type check, lint, build, the 16-step browser walkthrough with a stand-in for Gemini, and the SQL update (ten migrations) on a database with demo data. `npm run test:smoke` still expects the release 1 screens and fails here.
+Checked on 27 December, locally: 370 tests, type check, lint, build, the 16-step browser walkthrough with a stand-in for Gemini, and the SQL update (first ten of eleven migrations) on a database with demo data. `npm run test:smoke` still expects the release 1 screens and fails here.
 
-Not on it yet: final case timeline.
+Not on it yet: accepting finished field work after an application closes, extra demo visits, the updated smoke test and access tests.
 
 ## Decisions that stay fixed
 - Release 1 is `main`, Phase 1 and the security fixes. Release 2 adds whatever is merged and passing by 14:00 IST on 27 December.
@@ -58,5 +58,5 @@ Only after the timed cases and an approval: start the new code first, then run `
 
 ## Next
 1. Devanshi finishes the timed cases and approves release 1 (`feature/platform-quality`, `ef18eae`).
-2. Merge the final case timeline and the updated smoke test.
+2. Merge the open items above.
 3. Visual pass, access tests for the new tables, then propose release 2.
