@@ -33,6 +33,8 @@ const WORDING_TIMEOUT_MS = 10_000;
 /** Fewer facts than this are as quick to read as a summary of them. */
 const MIN_FACTS_FOR_SUMMARY = 3;
 
+/** What an answer is about. `applicationId` is set for a case, so more can be asked about the same one. */
+type Subject = { label: string; href: string; applicationId?: string };
 type Suggestion = { intent: Intent; question: string };
 type Choice = { intent: Intent; subjectId: string; label: string };
 
@@ -42,7 +44,7 @@ export type CopilotAnswer =
       intent: Intent;
       question: string;
       /** The case or customer the answer is about. Null for the whole workspace. */
-      subject: { label: string; href: string } | null;
+      subject: Subject | null;
       summary: string | null;
       /** Why there is no summary, when one was attempted. */
       note: string | null;
@@ -51,7 +53,7 @@ export type CopilotAnswer =
   | {
       /** A template filled with recorded facts. No model is involved, and a person reviews it at href. */
       status: "draft";
-      subject: { label: string; href: string };
+      subject: Subject;
       text: string;
       warnings: string[];
       href: string;
@@ -233,11 +235,12 @@ async function findPersonOrCase(
   return asked.intent === "team_work" ? null : findCase({ client }, request, asked);
 }
 
-type Retrieved = { book: FactBook; subject: { label: string; href: string } | null; applicationId?: string };
+type Retrieved = { book: FactBook; subject: Subject | null; applicationId?: string; question?: string };
 
 const caseSubject = (record: records.CaseRecord) => ({
   label: `${formatReference(record.reference_no)}, ${record.customers.full_name}`,
   href: `/applications/${record.id}`,
+  applicationId: record.id,
 });
 
 /** An answer across every case the member can see. */
@@ -283,7 +286,7 @@ async function personAnswer({ client, member }: Context, intent: Intent, person:
     const page = overdueOnly ? overdue : await records.loadTasks(client, tasks);
     return { book: workspaceTasks(page, today, { overdueOnly, mine }), subject };
   }
-  return { book: personTasks(person, await records.loadTasks(client, tasks), overdue.total, today), subject };
+  return { book: personTasks(person, await records.loadTasks(client, tasks), overdue.total, today), subject, question: "What is this person working on?" };
 }
 
 async function retrieve(
@@ -291,7 +294,7 @@ async function retrieve(
   request: CopilotRequest,
   asked: Understood & { intent: Intent },
 ): Promise<Retrieved | { answer: CopilotAnswer } | null> {
-  const { client, member } = context;
+  const { client } = context;
   const today = todayInIndia(context.now);
   const overdueOnly = asked.intent === "overdue_tasks";
 
@@ -352,12 +355,12 @@ async function retrieve(
  */
 export async function answerQuestion(context: Context, request: CopilotRequest): Promise<CopilotAnswer> {
   const suggestions = suggestedIntents(context.member.role);
-  const declined: CopilotAnswer = { status: "unsupported", message: "I can only help with these questions.", suggestions };
+  const declined: CopilotAnswer = { status: "unsupported", message: "I can only help with the questions listed on this page.", suggestions };
   if (suggestions.length === 0) return declined;
 
   const understood = await understand(context, request);
   if (!understood.ok) {
-    const message = "I could not tell which question this is. Choose one of these, or try the wording shown.";
+    const message = "I could not tell which question this is. Choose one from the list, or use its wording.";
     return { status: "unsupported", message, suggestions };
   }
   const { intent } = understood.value;
@@ -372,12 +375,12 @@ export async function answerQuestion(context: Context, request: CopilotRequest):
   }
   if ("answer" in retrieved) return retrieved.answer;
 
-  const { book, subject, applicationId } = retrieved;
+  const { book, subject, applicationId, question = definition.question } = retrieved;
   const wording = book.facts.length >= MIN_FACTS_FOR_SUMMARY ? await wordSummary({ ...context, applicationId }, intent, book.facts) : null;
   return {
     status: "answered",
     intent,
-    question: definition.question,
+    question,
     subject,
     summary: wording?.ok ? book.reveal(wording.value) : null,
     note: wording && !wording.ok ? NO_SUMMARY[wording.failure] : null,

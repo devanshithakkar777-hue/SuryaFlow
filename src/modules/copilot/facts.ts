@@ -42,7 +42,9 @@ export class FactBook {
   }
 
   /** The placeholder for one typed value. The same value gets the same placeholder. */
-  hide(kind: NameKind, value: string): string {
+  hide(kind: NameKind, typed: string): string {
+    // Notes end a sentence here, so their own full stop would be doubled.
+    const value = kind === "NOTE" ? typed.replace(/\.(”?)$/, "$1") : typed;
     const key = `${kind}:${value}`;
     let token = this.tokens.get(key);
     if (!token) {

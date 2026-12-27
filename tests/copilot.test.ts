@@ -5,6 +5,7 @@ import { answerQuestion, wordSummary, type ModelCall } from "@/modules/copilot/a
 import { checkSummary, findProblem } from "@/modules/copilot/check-summary";
 import { applicationSummary, FactBook, missingDocuments, type Fact } from "@/modules/copilot/facts";
 import { createGeminiTextModel } from "@/modules/copilot/gemini";
+import { INTENT_GROUPS, INTENT_NAMES } from "@/modules/copilot/intents";
 import { createLimiter } from "@/modules/copilot/limit";
 import type { TextModel } from "@/modules/copilot/model";
 import type { MemberClient } from "@/modules/copilot/retrieval";
@@ -223,6 +224,10 @@ describe("when the model fails", () => {
 });
 
 describe("limits and boundaries", () => {
+  it("shows every supported question once", () => {
+    expect(INTENT_GROUPS.flatMap((group) => group.intents).sort()).toEqual([...INTENT_NAMES].sort());
+  });
+
   it("accepts only the documented fields", () => {
     const ok = (value: unknown) => copilotRequestSchema.safeParse(value).success;
     expect(ok({ question: "Which tasks are overdue?" })).toBe(true);

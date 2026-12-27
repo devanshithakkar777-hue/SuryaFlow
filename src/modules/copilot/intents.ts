@@ -97,6 +97,16 @@ export type Intent = keyof typeof INTENTS;
 export const INTENT_NAMES = Object.keys(INTENTS) as [Intent, ...Intent[]];
 export const definitionOf = (intent: Intent): IntentDefinition => INTENTS[intent];
 
+/** How the questions are grouped on the page. Together the groups hold every question once. */
+export const INTENT_GROUPS: { title: string; intents: Intent[] }[] = [
+  { title: "All applications", intents: ["needs_attention", "overdue_applications", "stalled_applications", "next_actions"] },
+  {
+    title: "One application or customer",
+    intents: ["application_summary", "case_blockers", "missing_documents", "customer_summary", "customer_draft"],
+  },
+  { title: "Work and visits", intents: ["open_tasks", "overdue_tasks", "team_work", "upcoming_visits"] },
+];
+
 /** Questions about someone's work. A name in one can be a colleague or a customer, and code looks up both. */
 const ABOUT_WORK: ReadonlySet<Intent> = new Set(["open_tasks", "overdue_tasks", "team_work", "upcoming_visits"]);
 export const isAboutWork = (intent: Intent) => ABOUT_WORK.has(intent);
