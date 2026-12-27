@@ -14,7 +14,7 @@ export function LinkTabs({ label, tabs }: { label: string; tabs: LinkTab[] }) {
           aria-current={tab.active ? "page" : undefined}
           className={cn(
             "flex min-h-9 items-center rounded-md border border-transparent px-3 text-[0.8125rem] font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-7",
-            tab.active ? "bg-card text-foreground shadow-card" : "text-muted-foreground hover:text-foreground",
+            tab.active ? "bg-card text-foreground shadow-card dark:bg-border-strong" : "text-muted-foreground hover:text-foreground",
           )}
         >
           {tab.label}

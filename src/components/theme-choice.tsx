@@ -1,6 +1,7 @@
 "use client";
 
 import { Monitor, Moon, Sun } from "lucide-react";
+import { DropdownMenu } from "radix-ui";
 import { useSyncExternalStore } from "react";
 import { parseTheme, THEME_COOKIE, THEMES, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -24,33 +25,72 @@ function choose(theme: Theme) {
   document.documentElement.dataset.theme = theme;
 }
 
-/** Light, dark, or whatever the device uses. Remembered on this device only. */
-export function ThemeChoice({ className }: { className?: string }) {
-  const current = useSyncExternalStore(
+const FRAME = "grid grid-cols-3 gap-0.5 rounded-lg bg-secondary p-0.5";
+
+const option = (active: boolean) =>
+  cn(
+    "focus-ring flex min-h-11 items-center justify-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors md:min-h-8",
+    active ? "bg-card text-foreground shadow-card dark:bg-border-strong" : "text-muted-foreground hover:text-foreground",
+  );
+
+function useTheme() {
+  return useSyncExternalStore(
     subscribe,
     () => parseTheme(document.documentElement.dataset.theme),
     () => null,
   );
+}
+
+function OptionText({ theme }: { theme: Theme }) {
+  const { label, icon: Icon } = OPTIONS[theme];
   return (
-    <div role="group" aria-label="Colour theme" className={cn("grid grid-cols-3 gap-0.5 rounded-lg bg-secondary p-0.5", className)}>
-      {THEMES.map((theme) => {
-        const { label, icon: Icon } = OPTIONS[theme];
-        return (
-          <button
-            key={theme}
-            type="button"
-            aria-pressed={theme === current}
-            onClick={() => choose(theme)}
-            className={cn(
-              "focus-ring flex min-h-11 items-center justify-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors md:min-h-8",
-              theme === current ? "bg-card text-foreground shadow-card" : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            <Icon className="size-3.5" aria-hidden />
-            {label}
-          </button>
-        );
-      })}
+    <>
+      <Icon className="size-3.5" aria-hidden />
+      {label}
+    </>
+  );
+}
+
+/** Light, dark, or whatever the device uses. Remembered on this device only. */
+export function ThemeChoice({ className }: { className?: string }) {
+  const current = useTheme();
+  return (
+    <div role="group" aria-label="Colour theme" className={cn(FRAME, className)}>
+      {THEMES.map((theme) => (
+        <button
+          key={theme}
+          type="button"
+          aria-pressed={theme === current}
+          onClick={() => choose(theme)}
+          className={option(theme === current)}
+        >
+          <OptionText theme={theme} />
+        </button>
+      ))}
     </div>
+  );
+}
+
+/** The same choice inside a menu, where the arrow keys have to reach it. The menu stays open to compare. */
+export function ThemeMenuChoice({ className }: { className?: string }) {
+  const current = useTheme();
+  return (
+    <DropdownMenu.RadioGroup
+      aria-label="Colour theme"
+      value={current ?? ""}
+      onValueChange={(value) => choose(parseTheme(value))}
+      className={cn(FRAME, className)}
+    >
+      {THEMES.map((theme) => (
+        <DropdownMenu.RadioItem
+          key={theme}
+          value={theme}
+          onSelect={(event) => event.preventDefault()}
+          className={cn(option(theme === current), "cursor-default data-highlighted:ring-2 data-highlighted:ring-ring")}
+        >
+          <OptionText theme={theme} />
+        </DropdownMenu.RadioItem>
+      ))}
+    </DropdownMenu.RadioGroup>
   );
 }

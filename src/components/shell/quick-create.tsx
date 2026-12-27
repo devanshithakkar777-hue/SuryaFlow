@@ -5,7 +5,10 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
-/** Only what every office role may start. A task is added from its application. */
+/**
+ * Only what every office role may start. A task is added from its application. Phones leave it out: the search
+ * box needs the room there, and each list has its own button.
+ */
 const ITEMS = [
   { href: "/applications/new", label: "New application", icon: FolderPlus },
   { href: "/customers/new", label: "Add customer", icon: UserPlus },
@@ -16,10 +19,10 @@ export function QuickCreate() {
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <Button aria-label="Create" className="max-md:size-11 max-md:px-0">
+        <Button variant="outline" className="max-sm:hidden">
           <Plus aria-hidden />
-          <span className="max-md:sr-only">Create</span>
-          <ChevronDown className="max-md:hidden" aria-hidden />
+          Create
+          <ChevronDown className="text-muted-foreground" aria-hidden />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-52">
