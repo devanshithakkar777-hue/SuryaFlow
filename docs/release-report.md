@@ -1,8 +1,8 @@
 # Release readiness: redesigned version
 
 27 December 2026. Branch `claude/redesign-integration`, with the quality pass merged. It is not merged into `main` and
-not deployed. The smaller release, `feature/platform-quality` at `3b3422a`, stays unchanged as
-the fallback.
+not deployed. The fallback is the full version before the redesign,
+commit `82c3b8d`. The older, smaller release (`feature/platform-quality`, `3b3422a`) also stays unchanged.
 
 ## Recommendation
 
@@ -69,7 +69,7 @@ Nothing fails now. This pass found and fixed these faults:
 ## Remaining risks
 
 1. Hosted settings may differ from the local copy, mainly sign-in limits, storage and keys.
-2. After the SQL update there is no way back to the smaller release on that database.
+2. After the SQL update there is no way back to the smaller release on that database. The fallback `82c3b8d` works with it.
 3. The free Render plan sleeps. Open the app before a demonstration.
 4. Accuracy and time were measured on synthetic documents, by one person who helped build the product.
 
