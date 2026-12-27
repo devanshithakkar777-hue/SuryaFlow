@@ -2,6 +2,14 @@
 
 Owner: the coordination thread. 27 December 2026. Page work starts only when the foundation is handed over (section 4).
 
+## The experience every page serves
+
+> An installer opens SuryaFlow in the morning and immediately knows which applications are stuck, why they are stuck, who
+> needs to act, what documents are missing, what the field team needs to do, and what can safely be communicated to
+> customers. (Devanshi, 27 December 2026)
+
+Each page answers its part of that and links to the next step. Prefer one complete path over more features.
+
 ## 1. Base and rules
 
 - **Base:** commit `82c3b8d` of `claude/project-thread-9zs1nq`. It is fully checked and stays unchanged as the fallback.
@@ -132,6 +140,28 @@ Branch and commit, files changed, texts that changed, results of the checks, scr
 `/mnt/project-files/redesign/screens/<letter>/`), each view covered (main, detail, loading, empty, error), and what is not done.
 
 Send the same note to the thread "Audit SuryaFlow before the next build phase". It is the only editor of the master
-completion checklist (`docs/SURYAFlow_MASTER_COMPLETION_CHECKLIST.md`). For each checklist item of your module, say: where it is
+completion checklist (`docs/SURYAFLOW_MASTER_CHECKLIST.md`). For each checklist item of your module, say: where it is
 implemented, which test or browser check actually ran, what is still open, and what it depends on. A page that renders is
 not proof. Before you start, read only your module's section of that checklist.
+
+| Checklist module | Workstream |
+| --- | --- |
+| B Dashboard | Foundation and Overview |
+| C Customers | A2 |
+| D Applications, M Activity history | A1 |
+| E Documents, F Document intelligence | B |
+| G Tasks | C1 |
+| H Field operations | G |
+| I Customer communication | D |
+| J Monitoring | C2 |
+| K Ask SuryaFlow | E1 |
+| L Analytics | F |
+| N Settings | H |
+| O Design system | Foundation, then the quality pass |
+| R Evaluation | E2 |
+
+## 8. Functional gaps
+
+The audit thread lists critical gaps. The coordination thread gives each one to the owner of the page, who fixes it together
+with the redesign, so no page is worked on twice. A gap fix may change behaviour, which section 1 otherwise forbids, but
+only with its own commit and test. If it needs a migration, the coordination thread assigns the number first.
