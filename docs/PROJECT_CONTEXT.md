@@ -24,7 +24,7 @@ Branch `claude/project-thread-9zs1nq`, never `main` (`83ffc4d`).
 | Design system and shell | `components`, `docs/product/design-system.md` | working; pages adopt it one by one |
 | Management analytics, owners only | `modules/{metrics,analytics}` | working |
 | Monitoring rules, page and thresholds | `modules/monitoring` | working |
-| Copilot, read-only, nine questions, answers with links | `modules/copilot` | working; not measured with real Gemini |
+| Copilot, read-only, nine questions, answers with links | `modules/copilot` | working; one run with real Gemini, see `docs/copilot.md` |
 | Field work: visits, checklists, blockers, photos, office review, task history | `modules/{field,tasks}` | working; no offline mode |
 | Automatic tasks from three fixed rules; task list | `modules/tasks` | working |
 | Case rules: replacing verified copies, closing and reopening | `modules/applications` | working |
@@ -57,6 +57,5 @@ Only after the timed results are saved, a backup and an approval: start the new 
 `npx supabase start`, `npx supabase db reset`, then `npm run check`. In cloud containers, set `SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io`.
 
 ## Next
-1. Finish the copilot check with real Gemini.
-2. Rehearse on a second Supabase project and Render, with real Gemini and a real phone.
-3. Ask Devanshi for the merge, the hosted SQL and the deployment, each separately.
+1. Rehearse on a second Supabase project and Render, with real Gemini and a real phone.
+2. Ask Devanshi for the merge, the hosted SQL and the deployment, each separately.
