@@ -27,7 +27,7 @@ async function ContactReceived({ customerId, customerName, applicationId }: Prop
   const { contacts, total } = await listContacts({ customerId, applicationId, pageSize: 3 });
   return (
     <Section
-      id="contact"
+      id="customer-contact"
       title="Contact from the customer"
       action={
         <Button asChild variant="outline" size="sm">

@@ -396,7 +396,7 @@ const STEPS: Step[] = [
       await openDocument("Electricity bill");
       if (!readByAi) await decideValues(BILL);
       const compared = section("Compared with the application").getByRole("row").filter({ hasText: "Consumer number" });
-      await compared.getByText("Mismatch").waitFor();
+      await compared.getByText("Mismatch").filter({ visible: true }).first().waitFor();
       await section("Problems found").getByText("Serious").first().waitFor();
       expect(await page.getByRole("button", { name: "Mark as verified" }).isDisabled(), "the bill to wait for a decision");
       if (!readByAi) return "With values typed by hand, because the AI reading did not work.";
@@ -509,7 +509,7 @@ const STEPS: Step[] = [
     async run() {
       as("field");
       await go(`/field/tasks/${taskId}`);
-      await section("Your update").getByRole("button").first().click();
+      await page.getByRole("button", { name: "Resume work" }).click();
       await page.getByRole("button", { name: "Finish and send to office" }).waitFor();
       await page.locator("select[name=documentType]").selectOption("site_photo_before");
       const picture = await page.screenshot({ type: "png" });
@@ -672,7 +672,7 @@ const STEPS: Step[] = [
       await form.getByLabel("New status").selectOption({ label: "Withdrawn" });
       await form.getByLabel("Reason").fill("Automatic check finished");
       await form.getByRole("button", { name: "Change status" }).click();
-      await page.getByText("Open to Withdrawn").waitFor();
+      await page.getByText("Open to Withdrawn").first().waitFor();
     },
   },
   {

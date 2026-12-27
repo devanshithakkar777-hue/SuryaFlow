@@ -46,9 +46,12 @@ function StartForm({ taskId, label }: { taskId: string; label: string }) {
 function FinishForm({ taskId, missing }: { taskId: string; missing: string[] }) {
   const { state, action, pending, hidden } = useUpdate(taskId, "done");
   const questions = useRef<HTMLFieldSetElement>(null);
+  /** Set by the first answer. After that a photo that loads above and moves the page must not cost another tap. */
+  const answered = useRef(false);
 
   /** The button is always on screen. Nobody should send an answer they have not seen, so it first shows the questions. */
   function showQuestionsFirst(event: React.MouseEvent) {
+    if (answered.current) return;
     const top = questions.current?.getBoundingClientRect().top ?? 0;
     if (top < window.innerHeight - 200) return;
     event.preventDefault();
@@ -57,7 +60,7 @@ function FinishForm({ taskId, missing }: { taskId: string; missing: string[] }) 
   }
 
   return (
-    <form action={action} className="space-y-4 p-5" noValidate>
+    <form action={action} onInput={() => (answered.current = true)} className="space-y-4 p-5" noValidate>
       {hidden}
       {missing.length > 0 && (
         <div className="rounded-lg bg-warning-surface px-3 py-2 text-warning">
