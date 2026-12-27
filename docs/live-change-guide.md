@@ -26,16 +26,18 @@ editor. Add a check for it in `src/lib/supabase/required-updates.ts`.
 
 ## Five likely exercises
 
-All were tried on a scratch copy of the full version on 27 December 2026. Exercises 1, 2, 3 and 5 were built together:
-the type check and lint passed, and the only tests that failed at the end are the two named below. The SQL for 4 ran and was rolled back.
+All were tried on a scratch copy of the redesigned version (`36e0510`) on 27 December 2026. Exercises 1, 2, 3 and 5 were
+built together: the type check and lint passed, and the only test that failed at the end is the one named in exercise 2. The SQL
+for 4 ran and was rolled back.
 
 ### 1. Add a line to the customer message (easiest)
 
 - Change `src/modules/communications/templates.ts`: add the phrase to the `Phrases` type and to all three languages,
   use it in the right case of `paragraphs`, and raise `TEMPLATE_VERSION`. The type check fails if a language is left out.
-- `tests/messages.test.ts` compares a full message, so it fails until you add the line there. Say so before you
-  run it: the test exists because customers read this text.
-- If asked for an AI-written message: explain that a template cannot invent a date or an amount.
+- `tests/messages.test.ts` compares the full progress update. If you add the line to that message, the test fails until you add it
+  there too. Say so before you run it: the test exists because customers read this text.
+- **Suggest wording with AI** builds its fixed sentences separately, in `ai-wording.ts`. Add the line there too, or the AI version
+  leaves it out. AI words only recorded facts, a person reviews the result, and the template always works.
 
 ### 2. Add a "Due today" tab to Tasks
 
@@ -52,7 +54,8 @@ the type check and lint passed, and the only tests that failed at the end are th
    dropping leaves two versions, and calls become ambiguous. Repeat its `revoke` and `grant` lines.
 2. `npm run db:types`.
 3. In `src/modules/customers`: `schemas.ts`, `actions.ts`, `components/customer-form.tsx`, and `getCustomerWorkspace`
-   in `workspace.ts`. Leave the list query alone: it reads the view `customer_list`, which does not have the column.
+   in `workspace.ts`. Leave `listCustomerRows` in the same file alone: it reads the view `customer_list`, which does not
+   have the column, so the Customers page would stop loading.
 4. `src/app/(office)/customers/[customerId]/page.tsx` passes the value to the form.
 
 Use `.default("")` for the new schema field, because other callers do not send it.
@@ -71,6 +74,7 @@ Use `.default("")` for the new schema field, because other callers do not send i
   reason and the database refuses it. This shows why the rule sits in both places.
 
 **If asked to warn after 3 days instead of 7:** no code is needed. An owner changes it in **Settings > Monitoring**.
+Checklists are edited in **Settings > Checklists**. Try settings first, before you offer to write code.
 
 **If asked to change a document check or the prompt:** the code is in `checks.ts` and `prompt.ts`. Say first that the
 published accuracy belongs to the current version, so a change means measuring again and reporting both results.
@@ -79,10 +83,11 @@ published accuracy belongs to the current version, so a change means measuring a
 
 | Question | Short answer |
 | --- | --- |
-| Where are the agents? | Three narrow uses of Gemini: reading documents, wording answers and wording case summaries. None can act alone, because a wrong status or promise harms a customer |
-| Which part did you measure? | Document reading, on 12 synthetic cases, with timing. Ask SuryaFlow had one smaller run: 42 of 44 questions recognised, 12 of 16 summaries shown. The case summaries on the monitoring page are not measured |
+| Where are the agents? | Narrow uses of Gemini: reading documents, suggesting a document's type, and wording answers, case summaries and message drafts. None can act alone, because a wrong status or promise harms a customer |
+| Which part did you measure? | Document reading, on 12 synthetic cases, with timing. An earlier version of Ask SuryaFlow had one smaller run: 42 of 44 questions recognised, 12 of 16 summaries shown. Its present prompt, the type suggestions, case summaries and message wording are not measured |
 | Why does a case need attention? | `src/modules/monitoring/rules.ts`, the only place that decides it |
 | Why rules and not AI for mismatches? | They give the same answer every time, cost nothing and can be explained |
 | How do you stop one installer seeing another's data? | Row-level security on every table, plus tests that sign in as a second installer |
 | Is 100% accuracy believable? | Only for these 12 synthetic cases. Real scans are the first thing I would test |
+| What stops the AI bill from growing? | Limits per company and per person, counted in the database (`ai_limits`). When one is reached, staff go on without AI |
 | What did the AI write and what did you do? | See `ai-collaboration.md` |

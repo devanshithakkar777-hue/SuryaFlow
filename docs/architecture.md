@@ -1,6 +1,6 @@
 # SuryaFlow architecture
 
-Status: 27 December 2026, full version. What was tested, and where: [release-report.md](release-report.md).
+Status: 27 December 2026, redesigned version. What was tested, and what was not: [known-limitations.md](known-limitations.md).
 
 One Next.js application on Render, with Supabase for PostgreSQL, sign-in and private file storage. There is no
 separate AI service: every AI call runs on the server. If long documents or queues ever need one, the boundary
@@ -63,12 +63,15 @@ key and short-lived file links. What Google receives: [security.md](security.md#
 
 | Use | AI does | Code or a person does |
 | --- | --- | --- |
+| Suggesting a document's type | Names the likely type of a new file | The person chooses the type |
 | Reading a document | Copies printed values | Fixed rules compare them. A person decides |
 | Ask SuryaFlow | Recognises the question, and words a summary of chosen facts | Code reads the records, picks the facts and refuses unsupported sentences |
 | Case summary in monitoring | Words the reasons that the rules found | The rules decide the state, reasons and next step |
+| Wording a message | Words recorded facts, in English | Greeting, dates, promises and phone number stay fixed text. Code checks it and a person reviews it |
 
-Customer messages, automatic tasks, notifications and analytics use no AI. If AI fails, the first use falls back to
-typing and the other two to plain facts. Each call is recorded in the AI history without its text.
+Automatic tasks, notifications and analytics use no AI. If AI fails or a limit is reached, staff choose the type, type the
+values, read the plain facts or use the fixed template. Each call is recorded in the AI history without its text, and the
+database counts use per company and person (`ai_limits`).
 
 ### One owner for each rule
 
@@ -78,6 +81,7 @@ typing and the other two to plain facts. Each call is recorded in the AI history
 - **Visits:** a visit is a task with a day, a time window, a checklist and an office check. There is no second table.
 - **Automatic tasks:** three causes (documents to collect, a rejected document, a serious mismatch), one task per cause.
   A task closes by itself when its cause is gone.
+- **Escalation:** a record of who, when and why, plus a task for an owner. It changes no status.
 - **Notifications:** written from the task history, one per person and event.
 
 ## 1. Database
@@ -105,6 +109,12 @@ erDiagram
   applications ||--o{ application_notes : has
   applications ||--o{ attention_acknowledgements : "reason set aside"
   customers ||--o{ customer_messages : "written to"
+  customers ||--o{ customer_notes : has
+  customers ||--o{ customer_consents : "agreed to"
+  applications ||--o{ application_equipment : "installed with"
+  customers ||--o{ customer_contacts : "calls and visits"
+  applications ||--o{ escalations : "raised to an owner"
+  applications ||--o{ loan_events : "loan dates"
   customer_messages ||--o{ customer_message_events : history
   organisations ||--o{ ai_runs : "AI calls"
   organisations ||--o{ checklist_templates : keeps
@@ -137,7 +147,7 @@ src/app/                    routes only: load data, compose components
     overview, action-centre
     customers, applications, documents, tasks, communications
     monitoring, copilot (Ask SuryaFlow), analytics (owner), evaluation
-    settings/{team,scheme,monitoring,contact,checklists,account}
+    settings/{company,team,contact,scheme,monitoring,checklists,ai,account}
   field/                    technician: visits and tasks, updates, history, account
   api/                      uploads, AI reading, copilot, blocked tasks, notifications, benchmark
 src/modules/<name>/         queries, actions, schemas and components of one area
@@ -155,8 +165,8 @@ A navigation item is shown only when its page works (`src/components/shell/nav.t
 | --- | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | No | All database access |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | No | Access as the signed-in person |
-| `SUPABASE_SECRET_KEY` | Yes | Creating accounts, signing file links, saving AI results |
-| `GEMINI_API_KEY` | Yes | Document reading, Ask SuryaFlow and case summaries |
+| `SUPABASE_SECRET_KEY` | Yes | Creating accounts, resetting passwords, signing file links, saving AI results |
+| `GEMINI_API_KEY` | Yes | All AI features |
 | `GEMINI_MODEL` | No | Optional. The default is `gemini-3.5-flash-lite` |
 | `SEED_PASSWORD` | Yes | Local demo seed only. Do not set it on Render |
 
@@ -165,7 +175,8 @@ The two `NEXT_PUBLIC_` values are fixed when the app is built, so changing them 
 ## 4. State and rules
 
 Modules 1 to 7 of the first plan and all parts of the full version are built: monitoring, field work, automatic tasks,
-messages, notifications, analytics, Ask SuryaFlow and AI history. Open: deployment and the submission package.
+messages, notifications, analytics, Ask SuryaFlow and AI history. The redesign added the parts listed in
+[PROJECT_CONTEXT.md](PROJECT_CONTEXT.md). Open: the hosted check, deployment and the submission.
 
 ### Rules for recording a stage
 
@@ -208,7 +219,8 @@ From `20261226001500_operational_correctness.sql`, extended by `20261227110000_c
 5. `SUPABASE_SECRET_KEY` is read only in `src/lib/supabase/admin.ts`, which cannot be imported by browser code.
 6. Only the last four digits of identity and account numbers are stored as text. Demo files are synthetic.
 7. No portal password or OTP is requested or stored. Staff record every official status with its source.
-8. Turning off a member's access takes effect on their next request, even in an open session.
+8. Each response has its own script policy, so a script that slips into a page does not run (`src/proxy.ts`).
+9. Turning off a member's access takes effect on their next request, even in an open session.
 
 What was tested and what is still open: [security.md](security.md).
 
@@ -236,12 +248,12 @@ Defined in `src/modules/document-intelligence/extraction-contract.ts` and owned 
 | 7 | A technician completes a task with a photo on a phone | Tested |
 | 8 | A customer message uses recorded facts only and is copied by staff | Tested |
 | 9 | A real benchmark run reports time and accuracy with its limits | Done: [benchmark.md](benchmark.md) |
-| 10 | The app runs on Render from a clean clone | Clean build tested locally. Not deployed |
+| 10 | The app runs on Render from a clean clone | Clean build tested locally. A practice copy of an earlier version runs on Render. This version is not deployed |
 
 ## Assumptions to know about
 
 - Official day limits are counted as calendar days from the recorded date. The MNRE memorandum does not state the
   day type, or how it treats applications that were already open on 22 December 2026.
-- Loan cases use a different installation limit that starts at loan disbursement. SuryaFlow does not record
-  disbursement yet, so it raises no official installation limit for them.
+- Loan cases use a different installation limit that starts at the first loan payment. It runs only after staff record that
+  date. The 15 days for the bank's decision bind the bank, so SuryaFlow shows them as our own target.
 - The seven-day inactivity limit and all "our target" values are SuryaFlow defaults, not rules.
