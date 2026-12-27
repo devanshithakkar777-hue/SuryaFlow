@@ -26,7 +26,7 @@ At the start of a session, read this summary and the module you work on, not the
 | E. Document management | 0 | 17 | 0 | 0 | 0 |
 | F. AI document intelligence | 9 | 14 | 1 | 0 | 0 |
 | G. Tasks and team | 0 | 17 | 0 | 0 | 0 |
-| H. Field operations | 0 | 13 | 1 | 0 | 0 |
+| H. Field operations | 0 | 14 | 0 | 0 | 0 |
 | I. Customer communication | 0 | 14 | 2 | 2 | 0 |
 | J. Application monitoring | 0 | 14 | 1 | 0 | 0 |
 | K. Ask SuryaFlow | 0 | 15 | 0 | 0 | 0 |
@@ -38,7 +38,7 @@ At the start of a session, read this summary and the module you work on, not the
 | Q. Hosted production verification | 4 | 16 | 0 | 0 | 0 |
 | R. AI evaluation and assessment evidence | 14 | 1 | 0 | 0 | 0 |
 | S. Novixa handover | 1 | 19 | 4 | 1 | 2 |
-| **Total: 332** | 38 | 237 | 49 | 6 | 2 |
+| **Total: 332** | 38 | 238 | 48 | 6 | 2 |
 
 "Existing, not fully verified" holds three statuses: hosted verification pending, locally tested and implemented. The
 count shows breadth, not readiness. Readiness is judged by area:
@@ -77,7 +77,7 @@ nothing was checked. Priorities: P0 is needed for the submission, P1 makes the p
 | 1 | The hosted app is checked for sign-in, one AI reading and Ask SuryaFlow only, and on no real phone | Practice app | A fault in sign-in, storage or keys would first show in front of Dev | P0 | No |
 | 2 | The Overview does not say which customers can be updated today | `(office)/overview` | The office still waits for customers to call. The defining morning view is incomplete | P1 | Probably not: a new read query |
 | 3 | **Closed locally in `5f85f2b`.** The customer page has no planned installation date, technician or list of messages | `(office)/customers/[customerId]` | Staff open several cases to answer one call | P1 | No |
-| 4 | The technician sees whom to contact, but no phone number | `src/app/field` | A blocked technician has to look for the number | P1 | No: the office number is stored, and technicians may read it |
+| 4 | **Closed locally in `d4d37fc`.** The technician sees whom to contact, but no phone number | `src/app/field` | A blocked technician has to look for the number | P1 | No: the office number is stored, and technicians may read it |
 | 5 | **Closed locally in `5f85f2b`.** Changes to a customer's contact details are not in the history | Customer history | Nobody sees who changed a number. The change is stored in `audit_log` | P1 | Yes, one that only adds. Devanshi asked for it if it is safe and leaves a record |
 | 6 | **Closed locally in `27e93f3`.** The practice project still has demo data without a rejected file, blocked task or saved message | `scripts/demo-data.ts` | Those screens look empty in a demo there | P1 | No. Adding it to the practice project needs Devanshi's yes |
 | 7 | Settings does not show whether AI is available | `(office)/settings` | The owner finds out only when a reading fails | P2 | No |
@@ -183,7 +183,7 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 | Local | Smoke test: a scripted browser step covers it. Page only: its page was opened in a walkthrough, but no step proves this feature |
 | Hosted, Phone, Roles | As in the status table above. Roles: Tested means that wrong roles and companies were tried |
 | UI | Review against the new design. Open until the page is redesigned and reviewed |
-| Regr. | Pass: still passes in the last full run: 382 tests at `27e93f3`, 397 at `5f85f2b` for Customers, 396 at `cee20a7` for Analytics, 401 at `ffc96d4` for Ask SuryaFlow without the smoke test 410 at `ca25f4d` for Monitoring (smoke test only at `f43e9f4`) 387 at `56c3a28` for AI Evaluation 415 at `66cee75` for Documents (all five run by their threads) |
+| Regr. | Pass: still passes in the last full run: 382 tests at `27e93f3`, 397 at `5f85f2b` for Customers, 396 at `cee20a7` for Analytics, 401 at `ffc96d4` for Ask SuryaFlow without the smoke test 410 at `ca25f4d` for Monitoring (smoke test only at `f43e9f4`) 387 at `56c3a28` for AI Evaluation 415 at `66cee75` for Documents 397 at `d4d37fc` for Tasks and Technician (all six run by their threads) |
 | Evidence | Test files in `tests/`, and step numbers of `scripts/smoke-test.ts` |
 | Hosted | Seen by Devanshi on the practice app at `0962e7c`, before the redesign. The cell names the role or page that was seen |
 | Final | Complete only when the status is Fully verified |
@@ -361,23 +361,23 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 
 | ID | Feature | Priority | Status | Tests | Local | Hosted | Roles | Phone | UI | Regr. | Blocker | Owner | Evidence | Final | Remaining work and limits |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| G01 | Manual task creation | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | C1 | `field-work`; smoke 7 | Open | From an application only |
-| G02 | Automatic or recommended task creation | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C1 | `task-automation` | Open | Three fixed triggers: collect, replace, resolve a serious problem |
-| G03 | Task assignment | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | C1 | `field-work`; smoke 7 | Open |  |
-| G04 | Due dates | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | C1 | `field-work`; smoke 7 | Open |  |
-| G05 | Priority levels | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C1 | `metrics` | Open |  |
-| G06 | Personal task list | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | C1 | `field-work-list`; smoke 8 | Open |  |
-| G07 | Organisation task list | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C1 | `task-automation` | Open |  |
-| G08 | Task status updates | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | C1 | `field-work`, `case-work`; smoke 8 | Open |  |
-| G09 | Blocked-task reporting | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C1 | `field-work` | Open |  |
-| G10 | Immediate office notification when blocked | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C1 | `operational-correctness`, `notifications` | Open | Within 10 seconds while the app is open. Nothing outside the app |
-| G11 | Task reassignment | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C1 | `field-work` | Open |  |
-| G12 | Task completion history | P1 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | C1 | `field-work`; smoke 9 | Open |  |
-| G13 | Overdue task detection | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C1 | `metrics`, `monitoring-rules` | Open |  |
-| G14 | Application-linked tasks | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | C1 | `field-work`; smoke 7 | Open |  |
-| G15 | Task cancellation or closure when appropriate | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C1 | `operational-correctness` | Open |  |
-| G16 | Technician-specific view | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | C1 | `field-work`, `access-sweep`; smoke 8 | Open |  |
-| G17 | Mobile-friendly task workflow | P0 | Hosted verification pending | None | Smoke test | Pending | Tested | Emulated | Open | – | – | C1 | smoke 8 | Open | Real phone open |
+| G01 | Manual task creation | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C1 | `field-work`; smoke 7 | Open | From an application only |
+| G02 | Automatic or recommended task creation | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C1 | `task-automation` | Open | Three fixed triggers: collect, replace, resolve a serious problem |
+| G03 | Task assignment | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C1 | `field-work`; smoke 7 | Open |  |
+| G04 | Due dates | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C1 | `field-work`; smoke 7 | Open |  |
+| G05 | Priority levels | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C1 | `metrics`; `field-work` | Open | High priority seen in the browser; the filter was not used |
+| G06 | Personal task list | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C1 | `field-work-list`; smoke 8 | Open | The view of own tasks was not opened after the redesign |
+| G07 | Organisation task list | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C1 | `task-automation` | Open |  |
+| G08 | Task status updates | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C1 | `field-work`, `case-work`; smoke 8 | Open | After the redesign tried from the technician side only, not on the office form |
+| G09 | Blocked-task reporting | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C1 | `field-work`; browser check at `d4d37fc`, reported by the tasks thread | Open |  |
+| G10 | Immediate office notification when blocked | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C1 | `operational-correctness`, `notifications`; `action-items` | Open | Within 10 seconds while the app is open. Nothing outside the app. The pop-up was not watched after the redesign |
+| G11 | Task reassignment | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C1 | `field-work`; browser check at `d4d37fc`, reported by the tasks thread | Open |  |
+| G12 | Task completion history | P1 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C1 | `field-work`; smoke 9 | Open |  |
+| G13 | Overdue task detection | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C1 | `metrics`, `monitoring-rules` | Open |  |
+| G14 | Application-linked tasks | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C1 | `field-work`; smoke 7 | Open |  |
+| G15 | Task cancellation or closure when appropriate | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C1 | `operational-correctness` | Open | Not tried in a browser after the redesign |
+| G16 | Technician-specific view | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C1 | `field-work`, `access-sweep`; smoke 8 | Open |  |
+| G17 | Mobile-friendly task workflow | P0 | Hosted verification pending | None | Smoke test | Pending | Tested | Emulated | Redesigned, review open | – | – | C1 | smoke 8; `scripts/phone-check.ts` at 360, 390 and 430 px, started by hand, not part of `npm test` | Open | Emulated phone only. Real phone open |
 
 ### H. Field operations
 
@@ -388,20 +388,20 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 
 | ID | Feature | Priority | Status | Tests | Local | Hosted | Roles | Phone | UI | Regr. | Blocker | Owner | Evidence | Final | Remaining work and limits |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| H01 | Technician-specific dashboard | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | G | `field-work-list`; smoke 8 | Open |  |
-| H02 | Assigned site visits | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | G | `field-work`; smoke 8 | Open |  |
-| H03 | Installation-related tasks | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | G | `field-work`; smoke 8 | Open |  |
-| H04 | Inspection preparation | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | G | `field-work` | Open | A checklist template. The installer's own list, not an official one |
-| H05 | Visit date and time | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | G | `field-work` | Open |  |
-| H06 | Site address visibility | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | G | `case-work`; smoke 8 | Open |  |
-| H07 | Visit status | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | G | `field-work` | Open |  |
-| H08 | On-site observations | P1 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | G | `field-work`; smoke 8 | Open | Notes and checklist |
-| H09 | Completion notes | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | G | `field-work`; smoke 8 | Open |  |
-| H10 | Issue/blocker reporting | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | G | `field-work` | Open | Photos attach to the task, not to the blocker |
-| H11 | Evidence/photo upload | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | G | `field-work`; smoke 8 | Open | Phone camera and weak signal not tried |
-| H12 | Office-field coordination | P1 | Partially implemented | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | G | `notifications`; smoke 9 | Open | **Gap 4.** The technician sees a name to contact, but no phone number |
-| H13 | Responsive phone interface | P0 | Hosted verification pending | None | Smoke test | Pending | Tested | Emulated | Open | – | – | G | smoke 8 | Open | Real phone open |
-| H14 | Appropriate restricted customer information | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | G | `case-work`, `access-sweep`; smoke 8 | Open |  |
+| H01 | Technician-specific dashboard | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | G | `field-work-list`; smoke 8 | Open |  |
+| H02 | Assigned site visits | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | G | `field-work`; smoke 8 | Open |  |
+| H03 | Installation-related tasks | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | G | `field-work`; smoke 8 | Open |  |
+| H04 | Inspection preparation | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | G | `field-work`; browser check at `d4d37fc`, reported by the tasks thread | Open | A checklist template. The installer's own list, not an official one |
+| H05 | Visit date and time | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | G | `field-work`; browser check at `d4d37fc`, reported by the tasks thread | Open |  |
+| H06 | Site address visibility | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | G | `case-work`; smoke 8 | Open | Address seen; the map link was not opened after the redesign |
+| H07 | Visit status | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | G | `field-work`; browser check at `d4d37fc`, reported by the tasks thread | Open |  |
+| H08 | On-site observations | P1 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | G | `field-work`; smoke 8 | Open | Notes and checklist. "Add a note" was not submitted after the redesign |
+| H09 | Completion notes | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | G | `field-work`; smoke 8 | Open |  |
+| H10 | Issue/blocker reporting | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | G | `field-work`; browser check at `d4d37fc`, reported by the tasks thread | Open | Photos attach to the task, not to the blocker |
+| H11 | Evidence/photo upload | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | G | `field-work`; smoke 8 | Open | Phone camera and weak signal not tried |
+| H12 | Office-field coordination | P1 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | G | `notifications`; smoke 9; `field-work` "office phone number", 2 tests; browser check at `d4d37fc`, reported by the tasks thread | Open | The technician sees the office phone number with a call link. Open: a real call, and an office number in the demo data |
+| H13 | Responsive phone interface | P0 | Hosted verification pending | None | Smoke test | Pending | Tested | Emulated | Redesigned, review open | – | – | G | smoke 8; `scripts/phone-check.ts` at 360, 390 and 430 px, started by hand, not part of `npm test` | Open | Emulated phone only. Real phone open |
+| H14 | Appropriate restricted customer information | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | G | `case-work`, `access-sweep`; smoke 8 | Open |  |
 
 ### I. Customer communication
 
