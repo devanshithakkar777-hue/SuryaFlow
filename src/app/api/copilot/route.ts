@@ -1,10 +1,11 @@
 import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { claimAiUse } from "@/modules/ai-history/limits";
+import { describeRefusal } from "@/modules/ai-history/refusal";
 import { answerQuestion, type ModelCall } from "@/modules/copilot/answer";
 import { loadCustomerDraft } from "@/modules/copilot/customer-draft";
 import { createGeminiTextModel } from "@/modules/copilot/gemini";
 import { recordCalls } from "@/modules/copilot/history";
-import { mayAsk } from "@/modules/copilot/limit";
 import { copilotRequestSchema } from "@/modules/copilot/schemas";
 import { OFFICE_ROLES } from "@/modules/identity/roles";
 import { getMember } from "@/modules/identity/session";
@@ -17,7 +18,8 @@ export async function POST(request: Request) {
   if (!member || !OFFICE_ROLES.includes(member.role)) return refuse(403, "Only office members can do this.");
   const input = copilotRequestSchema.safeParse(await request.json().catch(() => null));
   if (!input.success) return refuse(400, input.error.issues[0]?.message ?? "Type a question.");
-  if (!mayAsk(member.id)) return refuse(429, "That is a lot of questions. Try again in a few minutes.");
+  const refusal = await claimAiUse(member.id, "question");
+  if (refusal) return refuse(429, describeRefusal(refusal, "Until then, use the lists and filters."));
 
   const startedAt = performance.now();
   const calls: ModelCall[] = [];

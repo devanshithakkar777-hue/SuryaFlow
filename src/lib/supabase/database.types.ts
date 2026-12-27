@@ -23,7 +23,21 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "ai_runs": {
+            "ai_limits": {
+                  Row: {
+                    "kind": string,"label": string,"per_day": number,"per_five_minutes": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "kind": string,"label": string,"per_day": number,"per_five_minutes": number
+                  }
+                  Update: {
+                    "kind"?: string,"label"?: string,"per_day"?: number,"per_five_minutes"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"ai_runs": {
                   Row: {
                     "application_id": string | null,"cost_usd": number | null,"created_at": string,"duration_ms": number,"error_code": string | null,"feature": string,"id": string,"input_tokens": number | null,"model": string,"org_id": string,"outcome": Database["public"]['Enums']["ai_outcome"] | null,"outcome_at": string | null,"outcome_by": string | null,"output_tokens": number | null,"prompt_version": string,"provider": string,"requested_by": string,"status": Database["public"]['Enums']["run_status"]
                   }
@@ -86,6 +100,38 @@ isOneToOne: false
     },{
       foreignKeyName: "ai_runs_org_id_requested_by_fkey"
       columns: ["org_id","requested_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["org_id","id"]
+    }
+                  ]
+                },"ai_uses": {
+                  Row: {
+                    "id": number,"kind": string,"member_id": string,"org_id": string,"used_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: never,"kind": string,"member_id": string,"org_id": string,"used_at"?: string
+                  }
+                  Update: {
+                    "id"?: never,"kind"?: string,"member_id"?: string,"org_id"?: string,"used_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_uses_kind_fkey"
+      columns: ["kind"]
+isOneToOne: false
+      referencedRelation: "ai_limits"
+      referencedColumns: ["kind"]
+    },{
+      foreignKeyName: "ai_uses_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_uses_org_id_member_id_fkey"
+      columns: ["org_id","member_id"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["org_id","id"]
@@ -491,14 +537,14 @@ isOneToOne: false
                   ]
                 },"documents": {
                   Row: {
-                    "application_id": string,"document_type": string,"id": string,"mime_type": string,"org_id": string,"original_name": string,"rejection_reason": string | null,"reopen_reason": string | null,"replace_reason": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"sha256": string,"size_bytes": number,"status": Database["public"]['Enums']["document_status"],"storage_path": string,"supersedes_id": string | null,"task_id": string | null,"uploaded_at": string,"uploaded_by": string
+                    "application_id": string,"document_type": string,"file_deleted_at": string | null,"file_removal_at": string | null,"file_removal_by": string | null,"file_removal_reason": string | null,"id": string,"mime_type": string,"org_id": string,"original_name": string,"rejection_reason": string | null,"reopen_reason": string | null,"replace_reason": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"sha256": string,"size_bytes": number,"status": Database["public"]['Enums']["document_status"],"storage_path": string,"supersedes_id": string | null,"task_id": string | null,"uploaded_at": string,"uploaded_by": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "application_id": string,"document_type": string,"id"?: string,"mime_type": string,"org_id": string,"original_name": string,"rejection_reason"?: string | null,"reopen_reason"?: string | null,"replace_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"sha256": string,"size_bytes": number,"status"?: Database["public"]['Enums']["document_status"],"storage_path": string,"supersedes_id"?: string | null,"task_id"?: string | null,"uploaded_at"?: string,"uploaded_by": string
+                    "application_id": string,"document_type": string,"file_deleted_at"?: string | null,"file_removal_at"?: string | null,"file_removal_by"?: string | null,"file_removal_reason"?: string | null,"id"?: string,"mime_type": string,"org_id": string,"original_name": string,"rejection_reason"?: string | null,"reopen_reason"?: string | null,"replace_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"sha256": string,"size_bytes": number,"status"?: Database["public"]['Enums']["document_status"],"storage_path": string,"supersedes_id"?: string | null,"task_id"?: string | null,"uploaded_at"?: string,"uploaded_by": string
                   }
                   Update: {
-                    "application_id"?: string,"document_type"?: string,"id"?: string,"mime_type"?: string,"org_id"?: string,"original_name"?: string,"rejection_reason"?: string | null,"reopen_reason"?: string | null,"replace_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"sha256"?: string,"size_bytes"?: number,"status"?: Database["public"]['Enums']["document_status"],"storage_path"?: string,"supersedes_id"?: string | null,"task_id"?: string | null,"uploaded_at"?: string,"uploaded_by"?: string
+                    "application_id"?: string,"document_type"?: string,"file_deleted_at"?: string | null,"file_removal_at"?: string | null,"file_removal_by"?: string | null,"file_removal_reason"?: string | null,"id"?: string,"mime_type"?: string,"org_id"?: string,"original_name"?: string,"rejection_reason"?: string | null,"reopen_reason"?: string | null,"replace_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"sha256"?: string,"size_bytes"?: number,"status"?: Database["public"]['Enums']["document_status"],"storage_path"?: string,"supersedes_id"?: string | null,"task_id"?: string | null,"uploaded_at"?: string,"uploaded_by"?: string
                   }
                   Relationships: [
                     {
@@ -507,6 +553,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "document_types"
       referencedColumns: ["code"]
+    },{
+      foreignKeyName: "documents_file_removal_by_fkey"
+      columns: ["org_id","file_removal_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["org_id","id"]
     },{
       foreignKeyName: "documents_org_id_application_id_fkey"
       columns: ["org_id","application_id"]
@@ -1290,6 +1342,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"ai_use_today": {
+                  Row: {
+                    "kind": string,"label": string,"org_id": string,"per_day": number,"used": number
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_uses_kind_fkey"
+      columns: ["kind"]
+isOneToOne: false
+      referencedRelation: "ai_limits"
+      referencedColumns: ["kind"]
+    },{
+      foreignKeyName: "ai_uses_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"application_activity": {
                   Row: {
                     "actor_id": string | null,"application_id": string | null,"at": string | null,"detail": string | null,"kind": string | null,"org_id": string | null
@@ -1476,7 +1548,7 @@ isOneToOne: false
                   ]
                 },"document_list": {
                   Row: {
-                    "application_id": string,"attention": number | null,"customer_id": string,"customer_name": string,"document_label": string,"document_type": string,"id": string,"org_id": string,"original_name": string,"other_problems": number,"owner_id": string,"owner_name": string,"processing": string | null,"reference_no": number,"review": Database["public"]['Enums']["document_status"],"reviewed_at": string | null,"reviewed_by": string | null,"reviewer_name": string | null,"search_text": string | null,"serious": number,"typed_by_hand": boolean,"unreviewed_values": number | null,"uploaded_at": string
+                    "application_id": string,"attention": number | null,"customer_id": string,"customer_name": string,"document_label": string,"document_type": string,"file_removed": boolean | null,"id": string,"org_id": string,"original_name": string,"other_problems": number,"owner_id": string,"owner_name": string,"processing": string | null,"reference_no": number,"review": Database["public"]['Enums']["document_status"],"reviewed_at": string | null,"reviewed_by": string | null,"reviewer_name": string | null,"search_text": string | null,"serious": number,"typed_by_hand": boolean,"unreviewed_values": number | null,"uploaded_at": string
                   }
                   ComputedFields: never
                   Relationships: [
@@ -1858,8 +1930,14 @@ isOneToOne: false
 "add_team_member":
 { Args: { "p_full_name": string,"p_role": Database["public"]['Enums']["staff_role"],"p_user_id": string }; Returns: undefined
                            },
+"claim_ai_use":
+{ Args: { "p_kind": string,"p_member_id": string }; Returns: string
+                           },
 "complete_extraction":
 { Args: { "p_result": Json,"p_run_id": string }; Returns: undefined
+                           },
+"confirm_file_deleted":
+{ Args: { "p_document_id": string }; Returns: undefined
                            },
 "create_application":
 { Args: { "p_capacity_kwp": number,"p_consumer_number": string,"p_customer_id": string,"p_financing": Database["public"]['Enums']["financing_type"],"p_owner_id": string,"p_portal_application_no"?: string,"p_scheme_code": string,"p_site_address": string,"p_site_city": string,"p_site_pincode": string,"p_utility_code": string }; Returns: string
@@ -1897,6 +1975,9 @@ isOneToOne: false
                            },
 "register_document":
 { Args: { "p_application_id": string,"p_document_type": string,"p_id": string,"p_mime_type": string,"p_original_name": string,"p_replace_reason"?: string,"p_sha256": string,"p_size_bytes": number,"p_storage_path": string,"p_task_id"?: string }; Returns: undefined
+                           },
+"remove_document_file":
+{ Args: { "p_document_id": string,"p_reason": string }; Returns: undefined
                            },
 "reopen_document_review":
 { Args: { "p_document_id": string,"p_reason": string }; Returns: undefined

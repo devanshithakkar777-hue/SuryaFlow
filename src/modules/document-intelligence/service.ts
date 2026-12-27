@@ -3,6 +3,7 @@ import { isDocumentPath } from "@/lib/document-path";
 import { todayInIndia } from "@/lib/format";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import type { AiRefusal } from "@/modules/ai-history/refusal";
 import { checkCase, type ApplicationRecord, type CaseDocument, type FieldValues } from "./checks";
 import { configuredModel } from "./configured-model";
 import { CONTRACT_VERSION, EXTRACTABLE_TYPES, type ExtractableType } from "./extraction-contract";
@@ -143,7 +144,8 @@ export async function refreshFindings(applicationId: string): Promise<void> {
 export type ExtractionResult =
   | { status: "done"; applicationId: string }
   | { status: "failed"; applicationId: string; code: ExtractionErrorCode }
-  | { status: "not_found" | "already_running" };
+  | { status: "not_found" | "already_running" | "just_read" }
+  | { status: "refused"; refusal: AiRefusal };
 
 /** Reads one document with AI and stores the run. The caller must be an office member. */
 export async function runExtraction(documentId: string, memberId: string): Promise<ExtractionResult> {
@@ -171,6 +173,10 @@ export async function runExtraction(documentId: string, memberId: string): Promi
   if (startError) {
     if (startError.code === "23505") return { status: "already_running" };
     if (startError.code === "P0002") return { status: "not_found" };
+    if (startError.hint === "just_read") return { status: "just_read" };
+    if (startError.hint === "daily_limit" || startError.hint === "too_fast") {
+      return { status: "refused", refusal: startError.hint };
+    }
     throw new Error("Could not start reading the document", { cause: startError });
   }
 

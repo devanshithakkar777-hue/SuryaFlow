@@ -30,14 +30,14 @@ const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).for
 
 /** The same for every company, and readable by any signed-in member. */
 const REFERENCE = [
-  "document_types", "scheme_document_requirements", "scheme_stages", "scheme_versions", "schemes", "utilities",
+  "ai_limits", "document_types", "scheme_document_requirements", "scheme_stages", "scheme_versions", "schemes", "utilities",
 ];
 /** Company records a technician can see a part of: their own profile, tasks and messages. */
 const TECHNICIAN_SEES_OWN = [
   "application_activity", "documents", "notifications", "profiles", "task_checklist_items", "task_events", "tasks",
 ];
 const OFFICE_ONLY = [
-  "ai_history", "ai_runs", "application_attention", "application_list", "application_notes",
+  "ai_history", "ai_runs", "ai_use_today", "ai_uses", "application_attention", "application_list", "application_notes",
   "application_status_history", "application_worklist", "applications", "attention_acknowledgements",
   "attention_queue", "audit_log", "benchmark_trials", "checklist_templates", "customer_list",
   "customer_message_events", "customer_message_list", "customer_messages", "customers", "document_list",
@@ -55,7 +55,7 @@ const REFUSED =
 const people = {} as Record<Who, { id: string; client: SupabaseClient }>;
 const ids = {} as Record<
   "org" | "otherOrg" | "customer" | "application" | "stage" | "nextStage" | "task" | "finishedTask" | "item"
-  | "checklist" | "bill" | "receipt" | "verified" | "run" | "field" | "finding" | "aiRun" | "message" | "newAccount",
+  | "checklist" | "bill" | "receipt" | "misfiled" | "verified" | "run" | "field" | "finding" | "aiRun" | "message" | "newAccount",
   string
 >;
 
@@ -153,6 +153,7 @@ beforeAll(async () => {
   await call("field", "set_task_status", { p_id: ids.finishedTask, p_status: "done", p_note: "All done" });
 
   ids.receipt = await addFile("stage_evidence");
+  ids.misfiled = await addFile("other");
   ids.verified = await addFile("stage_evidence");
   await call("owner", "review_document", { p_document_id: ids.verified, p_decision: "verified" });
   ids.bill = await addFile("electricity_bill");
@@ -178,6 +179,7 @@ beforeAll(async () => {
     familiarity: "test", sequence_no: 1, started_at: new Date(Date.now() - 1000).toISOString(),
     finished_at: new Date().toISOString(), human_ms: 1000, submitted: {}, recorded_by: people.owner.id,
   }).throwOnError();
+  await admin.rpc("claim_ai_use", { p_member_id: people.owner.id, p_kind: "question" }).throwOnError();
   await call("owner", "add_application_note", { p_id: randomUUID(), p_application_id: ids.application, p_body: "Sweep" });
   await call("owner", "record_intake_status", {
     p_scheme_code: "PMSG", p_status: "observed_open", p_effective_on: today, p_source_title: "Sweep",
@@ -217,7 +219,9 @@ const FUNCTIONS: Record<string, { for: "office" | "owner" | "member" | "server";
     for: "office", args: () => ({ p_id: randomUUID(), p_application_id: ids.application, p_body: "Not mine" }),
   },
   add_team_member: { for: "owner", own: true, args: () => ({ p_user_id: ids.newAccount, p_full_name: "Not Mine", p_role: "owner" }) },
+  claim_ai_use: { for: "server", args: () => ({ p_member_id: people.owner.id, p_kind: "question" }) },
   complete_extraction: { for: "server", args: () => ({ p_run_id: ids.run, p_result: {} }) },
+  confirm_file_deleted: { for: "server", args: () => ({ p_document_id: ids.receipt }) },
   create_application: { for: "office", args: () => application(ids.customer, people.owner.id, connection + 1) },
   management_analytics: { for: "owner", own: true, args: () => ({ p_from: today, p_to: today }) },
   mark_notifications_read: { for: "member", own: true, args: () => ({}) },
@@ -241,6 +245,7 @@ const FUNCTIONS: Record<string, { for: "office" | "owner" | "member" | "server";
     }),
   },
   register_document: { for: "member", args: () => file("site_photo_before", ids.task) },
+  remove_document_file: { for: "owner", args: () => ({ p_document_id: ids.misfiled, p_reason: "Not mine" }) },
   reopen_document_review: { for: "office", args: () => ({ p_document_id: ids.verified, p_reason: "Not mine" }) },
   review_document: { for: "office", args: () => ({ p_document_id: ids.receipt, p_decision: "verified" }) },
   review_field: { for: "office", args: () => ({ p_field_id: ids.field, p_decision: "corrected", p_final_value: "X" }) },
