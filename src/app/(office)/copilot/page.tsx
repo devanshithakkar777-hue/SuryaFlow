@@ -23,7 +23,7 @@ export default async function CopilotPage({ searchParams }: { searchParams: Sear
     <>
       <PageHeader
         title="Ask SuryaFlow"
-        description="Answers come from your own records, with links to check them. Nothing is changed or sent from here."
+        description="Ask about applications, documents, work and visits. Answers come from your own records."
       />
       {/* A new case starts with an empty panel, so an answer is never shown beside another case's name. */}
       <CopilotPanel key={about?.id ?? "all"} about={about} suggestions={suggestions} />

@@ -4,7 +4,11 @@ import { randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import { addDays, todayInIndia } from "@/lib/format";
 import type { Database } from "@/lib/supabase/database.types";
+import { installationPlan, type InstallationTask } from "@/modules/customers/installation";
+import { currentConsent, describeRecords, getCustomerRecords, listCustomerChanges } from "@/modules/customers/records";
+import { consentSchema } from "@/modules/customers/schemas";
 import {
+  countCustomerViews,
   findPossibleDuplicates,
   getCustomerWorkspace,
   installedOn,
@@ -161,6 +165,16 @@ describe("customer list", () => {
     expect(chetna).toMatchObject({ live: [], attention: 0, blocked: 0 });
   });
 
+  it("counts the customers of each view, for the caller only", async () => {
+    const { client } = people.owner;
+    const counts = await countCustomerViews(client);
+    for (const view of ["all", "active", "attention", "none"] as const) {
+      expect([view, counts[view]]).toEqual([view, (await listCustomerRows(client, filters({ view }))).total]);
+    }
+    expect(await countCustomerViews(people.outsider.client)).toEqual({ all: 1, active: 0, attention: 0, none: 1 });
+    expect(await countCustomerViews(people.field.client)).toEqual({ all: 0, active: 0, attention: 0, none: 0 });
+  });
+
   it("shows nothing of another company, and nothing to a technician", async () => {
     const other = await listCustomerRows(people.outsider.client, filters());
     expect(other.customers.map((row) => row.id)).toEqual([customers.twin]);
@@ -171,9 +185,9 @@ describe("customer list", () => {
 describe("customer page", () => {
   it("brings together installations, open tasks and what needs attention", async () => {
     const asha = await getCustomerWorkspace(people.coordinator.client, customers.asha);
-    expect(asha!.applications.map((item) => [item.site_city, item.owner.full_name, item.installedOn])).toEqual([
-      ["Surat", "Customers owner", null],
-      ["Anand", "Customers coordinator", null],
+    expect(asha!.applications.map((item) => [item.site_city, item.owner.full_name, item.installation.state])).toEqual([
+      ["Surat", "Customers owner", "none"],
+      ["Anand", "Customers coordinator", "none"],
     ]);
     // Both open applications also carry the task the system creates for the documents they need.
     expect(asha!.tasks.map((item) => item.title)).toEqual([
@@ -238,5 +252,134 @@ describe("possible duplicates", () => {
   it("reads % and _ as plain characters", async () => {
     expect(await look({ fullName: "%", email: "asha_test.local" })).toEqual([]);
     expect(await look({ fullName: undefined, phone: undefined, email: "" })).toEqual([]);
+  });
+});
+
+describe("planned installation", () => {
+  const today = "2026-12-27";
+  const task = (extra: Partial<InstallationTask>): InstallationTask => ({
+    id: "t",
+    application_id: "a",
+    status: "open",
+    due_on: null,
+    visit_on: null,
+    visit_from: null,
+    visit_to: null,
+    completed_at: null,
+    assignee: { full_name: "Tara" },
+    ...extra,
+  });
+
+  it("names the day and the technician of the next installation task", () => {
+    const later = task({ id: "later", visit_on: "2027-01-04" });
+    const next = task({ id: "next", visit_on: "2026-12-28", visit_from: "10:00:00", assignee: { full_name: "Uma" } });
+    expect(installationPlan([later, next], null, today)).toEqual({
+      state: "planned", on: "2026-12-28", from: "10:00:00", to: null, technician: "Uma", taskId: "next",
+    });
+  });
+
+  it("says when the day has passed, is missing, or the work is blocked, finished or not planned", () => {
+    const state = (extra: Partial<InstallationTask>) => installationPlan([task(extra)], null, today).state;
+    expect(state({ visit_on: "2026-12-26" })).toBe("late");
+    expect(state({ visit_on: today })).toBe("planned");
+    expect(state({ due_on: "2026-12-30", assignee: null })).toBe("no_date");
+    expect(state({ status: "blocked", visit_on: "2026-12-30" })).toBe("blocked");
+    expect(state({ status: "done", completed_at: "2026-12-20T10:00:00Z" })).toBe("finished");
+    expect(state({ status: "cancelled", visit_on: "2026-12-30" })).toBe("none");
+    expect(installationPlan([], null, today)).toMatchObject({ state: "none", technician: null, taskId: null });
+  });
+
+  it("goes by the recorded stage once the system is installed", () => {
+    const open = task({ visit_on: "2026-12-30" });
+    expect(installationPlan([open], "2026-12-20", today)).toMatchObject({ state: "installed", on: "2026-12-20", taskId: null });
+  });
+
+  it("reaches the customer page from a real task", async () => {
+    const day = addDays(todayInIndia(), 3);
+    must(
+      await people.owner.client.rpc("save_task", {
+        p_application_id: cases.surat, p_title: "Install the system", p_category: "installation",
+        p_assignee_id: people.field.id, p_visit_on: day,
+      }),
+    );
+    const asha = await getCustomerWorkspace(people.coordinator.client, customers.asha);
+    const surat = asha!.applications.find((item) => item.id === cases.surat)!;
+    expect(surat.installation).toMatchObject({ state: "planned", on: day, technician: "Customers field" });
+    expect(surat).toMatchObject({ step: 1, stepCount: 15 });
+  });
+});
+
+describe("customer records", () => {
+  const note = (p_customer_id: string, p_body = "Call after 6 pm") => ({ p_id: randomUUID(), p_customer_id, p_body });
+  const consent = (extra: Record<string, string> = {}) => ({
+    p_id: randomUUID(), p_customer_id: customers.bharat, p_purpose: "messages", p_decision: "agreed",
+    p_decided_on: todayInIndia(), p_method: "phone", ...extra,
+  });
+
+  it("shows coordinators who changed the contact details, from what to what", async () => {
+    const { client } = people.coordinator;
+    const id = await save("owner", "Esha Test Rao", "9876555555");
+    await client.rpc("save_customer", { p_id: id, p_full_name: "Esha Test Rao", p_phone: "9876555556", p_email: "e@test.local" }).throwOnError();
+    // Saving without a change adds nothing.
+    await client.rpc("save_customer", { p_id: id, p_full_name: "Esha Test Rao", p_phone: "9876555556", p_email: "e@test.local" }).throwOnError();
+    const changes = await listCustomerChanges(client, id);
+    expect(changes.map(({ field, old_value, new_value, actor_id }) => [field, old_value, new_value, actor_id])).toEqual([
+      ["email", null, "e@test.local", people.coordinator.id],
+      ["phone", "9876555555", "9876555556", people.coordinator.id],
+      ["added", null, null, people.owner.id],
+    ]);
+    expect(describeRecords(await getCustomerRecords(client, id)).map((event) => `${event.author} ${event.text}`)).toEqual([
+      "Customers coordinator changed the email from empty to e@test.local",
+      "Customers coordinator changed the mobile number from 9876555555 to 9876555556",
+      "Customers owner added the customer",
+    ]);
+  });
+
+  it("keeps the changes from a technician and another company", async () => {
+    for (const who of ["field", "outsider"] as const) {
+      await expect(listCustomerChanges(people[who].client, customers.asha)).rejects.toThrow("Could not load");
+    }
+  });
+
+  it("saves a note once, for the office only, and never edits it", async () => {
+    const { client } = people.coordinator;
+    const args = note(customers.bharat);
+    expect((await Promise.all([client.rpc("add_customer_note", args), client.rpc("add_customer_note", args)])).map((r) => r.error)).toEqual([null, null]);
+    expect((await getCustomerRecords(client, customers.bharat)).notes).toMatchObject([{ body: "Call after 6 pm", author: "Customers coordinator" }]);
+    expect((await client.rpc("add_customer_note", note(customers.bharat, " "))).error?.message).toContain("2 to 2000");
+    for (const who of ["field", "outsider"] as const) {
+      expect((await people[who].client.rpc("add_customer_note", note(customers.bharat))).error).not.toBeNull();
+      expect(must(await people[who].client.from("customer_notes").select("id").eq("customer_id", customers.bharat))).toEqual([]);
+    }
+    expect((await client.from("customer_notes").delete().eq("id", args.p_id)).error).not.toBeNull();
+    expect((await admin.from("customer_notes").update({ body: "Changed" }).eq("id", args.p_id)).error?.message).toContain("append-only");
+  });
+
+  it("keeps every answer about consent and counts the newest", async () => {
+    const { client } = people.coordinator;
+    const current = async () =>
+      currentConsent((await getCustomerRecords(client, customers.bharat)).consents).map(({ purpose, latest }) => [purpose, latest?.decision ?? null]);
+    expect(await current()).toEqual([["details", null], ["ai_reading", null], ["messages", null]]);
+    expect((await client.rpc("record_customer_consent", consent({ p_decision: "withdrawn" }))).error?.message).toContain("Only a recorded agreement");
+    await client.rpc("record_customer_consent", consent()).throwOnError();
+    await client.rpc("record_customer_consent", consent({ p_decision: "withdrawn", p_note: "Asked us to stop" })).throwOnError();
+    expect(await current()).toEqual([["details", null], ["ai_reading", null], ["messages", "withdrawn"]]);
+    const records = await getCustomerRecords(client, customers.bharat);
+    expect(records.consents).toHaveLength(2);
+    expect(describeRecords(records)[0].text).toContain('"Send updates about the application": withdrawn on');
+  });
+
+  it("refuses consent from the wrong people, for a future day or without a method", async () => {
+    const { client } = people.owner;
+    const tomorrow = addDays(todayInIndia(), 1);
+    expect((await client.rpc("record_customer_consent", consent({ p_decided_on: tomorrow }))).error?.message).toContain("future");
+    expect((await client.rpc("record_customer_consent", consent({ p_method: "guess" }))).error?.message).toContain("how they told you");
+    for (const who of ["field", "outsider"] as const) {
+      expect((await people[who].client.rpc("record_customer_consent", consent())).error).not.toBeNull();
+      expect(must(await people[who].client.from("customer_consents").select("id").eq("customer_id", customers.bharat))).toEqual([]);
+    }
+    const form = { customerId: customers.bharat, consentId: randomUUID(), purpose: "details", decision: "agreed", method: "phone", note: "" };
+    expect(consentSchema.safeParse({ ...form, decidedOn: todayInIndia() }).success).toBe(true);
+    expect(consentSchema.safeParse({ ...form, decidedOn: tomorrow }).success).toBe(false);
   });
 });

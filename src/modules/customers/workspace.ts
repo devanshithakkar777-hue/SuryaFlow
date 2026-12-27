@@ -6,6 +6,7 @@ import type { Database } from "@/lib/supabase/database.types";
 import { isLiveStatus, keysOf, STATUS_LABELS } from "@/modules/applications/labels";
 import { attentionReasonSchema, summariseAttention } from "@/modules/overview/attention";
 import { UNFINISHED } from "@/modules/tasks/labels";
+import { installationPlan } from "./installation";
 
 // Every query runs with the member's own session, so row-level security decides what is visible.
 type Db = SupabaseClient<Database>;
@@ -98,6 +99,23 @@ export async function listCustomerRows(db: Db, { search, view, town, ownerId, so
   return { customers: z.array(customerRowSchema).parse(data ?? []), total: count ?? 0 };
 }
 
+/** How many customers each view holds, whatever the other filters say. */
+export async function countCustomerViews(db: Db): Promise<Record<keyof typeof CUSTOMER_VIEWS, number>> {
+  const all = () => db.from("customer_list").select("id", { count: "exact", head: true });
+  const results = await Promise.all([
+    all(),
+    all().gt("live_count", 0),
+    db
+      .from("customer_list")
+      .select("id, match:application_list!inner(id)", { count: "exact", head: true })
+      .is("match.needs_attention", true),
+    all().eq("application_count", 0),
+  ]);
+  for (const { error } of results) if (error) throw new Error("Could not count the customers", { cause: error });
+  const [total, active, attention, none] = results.map((result) => result.count ?? 0);
+  return { all: total, active, attention, none };
+}
+
 /** Towns that have a site, for the filter. */
 export async function listTowns(db: Db): Promise<string[]> {
   const { data, error } = await db.from("applications").select("site_city").order("site_city");
@@ -112,7 +130,8 @@ export async function getCustomerWorkspace(db: Db, id: string) {
     .select(
       `id, full_name, phone, email, created_at,
        applications(id, reference_no, status, utility_code, consumer_number, portal_application_no, site_address,
-         site_city, site_pincode, capacity_kwp, financing, last_progress_at, scheme_stages(label), utilities(name),
+         site_city, site_pincode, capacity_kwp, financing, last_progress_at, scheme_version_id,
+         scheme_stages(label, position), utilities(name),
          owner:profiles!applications_org_id_owner_id_fkey(full_name),
          stage_events(kind, occurred_on, recorded_at, stage:scheme_stages!stage_events_to_stage_id_fkey(code)))`,
     )
@@ -123,7 +142,7 @@ export async function getCustomerWorkspace(db: Db, id: string) {
   if (!customer.data) return null;
 
   const ids = customer.data.applications.map((application) => application.id);
-  const [documents, tasks, attention] = await Promise.all([
+  const [documents, tasks, installations, stages, attention] = await Promise.all([
     db
       .from("documents")
       .select("id, application_id, original_name, status, uploaded_at, rejection_reason, document_types(label)")
@@ -141,6 +160,15 @@ export async function getCustomerWorkspace(db: Db, id: string) {
       .order("due_on", { nullsFirst: false })
       .order("created_at"),
     db
+      .from("tasks")
+      .select(
+        `id, application_id, status, due_on, visit_on, visit_from, visit_to, completed_at,
+         assignee:profiles!tasks_org_id_assignee_id_fkey(full_name)`,
+      )
+      .in("application_id", ids)
+      .eq("category", "installation"),
+    db.from("scheme_stages").select("scheme_version_id, position"),
+    db
       .from("attention_queue")
       .select("application_id, reasons")
       .in("application_id", ids)
@@ -148,17 +176,26 @@ export async function getCustomerWorkspace(db: Db, id: string) {
       .order("priority")
       .order("earliest_due_on", { nullsFirst: false }),
   ]);
-  for (const { error } of [documents, tasks, attention]) {
+  for (const { error } of [documents, tasks, installations, stages, attention]) {
     if (error) throw new Error("Could not load the customer's work", { cause: error });
   }
   const today = todayInIndia();
   return {
     ...customer.data,
-    applications: customer.data.applications.map(({ stage_events, ...application }) => ({
-      ...application,
-      reference: formatReference(application.reference_no),
-      installedOn: installedOn(stage_events),
-    })),
+    applications: customer.data.applications.map(({ stage_events, ...application }) => {
+      const steps = (stages.data ?? []).filter((stage) => stage.scheme_version_id === application.scheme_version_id);
+      return {
+        ...application,
+        reference: formatReference(application.reference_no),
+        step: steps.filter((stage) => stage.position <= application.scheme_stages.position).length,
+        stepCount: steps.length,
+        installation: installationPlan(
+          (installations.data ?? []).filter((task) => task.application_id === application.id),
+          installedOn(stage_events),
+          today,
+        ),
+      };
+    }),
     documents: documents.data ?? [],
     tasks: tasks.data ?? [],
     attention: (attention.data ?? []).flatMap((row) => {

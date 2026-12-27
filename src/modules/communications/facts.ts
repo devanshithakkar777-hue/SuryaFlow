@@ -40,7 +40,14 @@ export function firstName(fullName: string): string {
   return named[0].replace(/\./g, "").length > 1 ? named[0] : named.join(" ");
 }
 
-export function applicationFacts(application: ApplicationDetail): ApplicationFacts {
+/** Only what the facts read, so a list of applications can use them too. */
+type FactsSource = Pick<ApplicationDetail, "reference_no" | "status" | "current_stage_id"> & {
+  scheme_versions: Pick<ApplicationDetail["scheme_versions"], "scheme_stages" | "scheme_document_requirements">;
+  documents: Pick<ApplicationDetail["documents"][number], "document_type" | "status" | "findings">[];
+  events: Pick<ApplicationDetail["events"][number], "to_stage_id" | "occurred_on" | "evidence_document_id">[];
+};
+
+export function applicationFacts(application: FactsSource): ApplicationFacts {
   const stages = application.scheme_versions.scheme_stages;
   const current = stages.find((stage) => stage.id === application.current_stage_id)!;
   const next = stages.find((stage) => stage.position > current.position && !stage.is_skippable);

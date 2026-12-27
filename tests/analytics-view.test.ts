@@ -5,17 +5,19 @@ import { findFocus, formatDays, toDuration, type Report, type TimeStats } from "
 const none: TimeStats = { count: 0, average: null, median: null, longest: null };
 const empty: Report = {
   applications: { total: 0, open: 0, on_hold: 0, completed: 0, withdrawn: 0, closed_by_authority: 0 },
-  current: { active: 0, needs_attention: 0, no_recent_progress: 0, awaiting_documents: 0, awaiting_official_update: 0 },
+  current: { active: 0, needs_attention: 0, blocked: 0, no_recent_progress: 0, awaiting_documents: 0, awaiting_official_update: 0 },
   stages: [],
   workload: [],
   documents: { waiting: 0, verified: 0, mismatched: 0, rejected: 0, need_replacement: 0, applications_with_problems: 0, oldest_waiting_days: null },
   tasks: { unfinished: 0, to_do: 0, in_progress: 0, blocked: 0, overdue: 0, undated: 0 },
   field: { unfinished: 0, to_do: 0, in_progress: 0, blocked: 0, overdue: 0, due_soon: 0 },
+  visits: { today: 0, next_week: 0, later: 0, passed: 0, unplanned: 0, to_check: 0 },
   site_evidence: { missing: 0, rejected: 0, waiting: 0 },
   period: {
     completed: 0, completed_without_date: 0, documents_verified: 0, documents_rejected: 0, review_wait: none,
     tasks_finished: 0, field_tasks_finished: 0, task_time: none, tasks_without_valid_time: 0, stages: [],
   },
+  messages: { reviewed: 0, sent: 0, not_sent: 0, customers: 0, cases_without: 0 },
   weeks: [],
 };
 

@@ -11,7 +11,10 @@ export default async function FieldAccountPage() {
   return (
     <>
       <PageHeader title={member.fullName} description={member.organisationName} actions={<SignOutButton />} />
-      <AccountPanel email={member.email} />
+      {/* The office uses the same panel with smaller controls. */}
+      <div className="[&_form_button]:h-12 [&_form_button]:w-full [&_input]:h-12">
+        <AccountPanel email={member.email} />
+      </div>
     </>
   );
 }

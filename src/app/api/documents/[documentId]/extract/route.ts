@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { describeRefusal } from "@/modules/ai-history/refusal";
 import { describeExtractionError } from "@/modules/document-intelligence/model";
 import { runExtraction } from "@/modules/document-intelligence/service";
 import { OFFICE_ROLES } from "@/modules/identity/roles";
@@ -23,6 +24,10 @@ export async function POST(_request: Request, { params }: RouteContext<"/api/doc
       return refuse(502, describeExtractionError(result.code));
     case "already_running":
       return refuse(409, "This document is already being read.");
+    case "just_read":
+      return refuse(409, "This document was read a moment ago. Check the values below.");
+    case "refused":
+      return refuse(429, describeRefusal(result.refusal, "You can type the values by hand."));
     case "not_found":
       return refuse(404, "This document can no longer be read. Reload the page.");
   }

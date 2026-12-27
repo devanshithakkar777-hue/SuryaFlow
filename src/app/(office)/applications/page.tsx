@@ -21,6 +21,8 @@ import {
   SORT_LABELS,
   type ApplicationFilters,
 } from "@/modules/applications/queries";
+import { FoundCustomers } from "@/modules/applications/components/found-customers";
+import { listCustomers } from "@/modules/customers/queries";
 import { listOfficeOptions } from "@/modules/identity/queries";
 import { OFFICE_ROLES } from "@/modules/identity/roles";
 import { requireMember } from "@/modules/identity/session";
@@ -47,8 +49,11 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
     sort: sortChoice.parse(param(params, "sort")),
     page: pageParam(params),
   } satisfies ApplicationFilters;
-  const [{ applications, total }, stages, owners] = await Promise.all([
+  // The header search covers every application, and customers too, because some have no application yet.
+  const findsCustomers = filters.search !== "" && filters.status === "all" && filters.page === 1;
+  const [{ applications, total }, found, stages, owners] = await Promise.all([
     listApplications(filters),
+    findsCustomers ? listCustomers({ search: filters.search, page: 1 }) : null,
     listStageOptions(),
     listOfficeOptions(),
   ]);
@@ -74,6 +79,11 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
           </Button>
         }
       />
+      {found && found.total > 0 && (
+        <div className="mb-6">
+          <FoundCustomers customers={found.customers} total={found.total} search={filters.search} />
+        </div>
+      )}
       <div className="surface overflow-clip">
         <SearchForm
           label="Find an application"

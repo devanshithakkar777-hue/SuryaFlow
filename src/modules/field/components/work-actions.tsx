@@ -1,8 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useRef } from "react";
+import { TriangleAlert } from "lucide-react";
 import { Disclosure } from "@/components/disclosure";
 import { FormMessage } from "@/components/form-message";
+import { Section } from "@/components/section";
 import { SelectField } from "@/components/select-field";
 import { TextareaField } from "@/components/textarea-field";
 import { Button } from "@/components/ui/button";
@@ -10,6 +12,7 @@ import { idleForm } from "@/lib/form-state";
 import { updateTaskStatus } from "@/modules/tasks/actions";
 import { BLOCKER_LABELS, OUTCOME_LABELS, toOptions, type TaskStatus } from "@/modules/tasks/labels";
 import { mainAction } from "../work-list";
+import { ActionBar } from "./action-bar";
 
 const BIG = "h-12 w-full text-base";
 
@@ -28,32 +31,48 @@ function useUpdate(taskId: string, status: TaskStatus) {
 function StartForm({ taskId, label }: { taskId: string; label: string }) {
   const { state, action, pending, hidden } = useUpdate(taskId, "in_progress");
   return (
-    <form action={action} className="space-y-3 p-5">
+    <form action={action}>
       {hidden}
-      <Button type="submit" disabled={pending} className={BIG}>
-        {pending ? "Saving…" : label}
-      </Button>
-      <FormMessage state={state} />
+      <ActionBar>
+        <FormMessage state={state} />
+        <Button type="submit" disabled={pending} className={BIG}>
+          {pending ? "Saving…" : label}
+        </Button>
+      </ActionBar>
     </form>
   );
 }
 
 function FinishForm({ taskId, missing }: { taskId: string; missing: string[] }) {
   const { state, action, pending, hidden } = useUpdate(taskId, "done");
+  const questions = useRef<HTMLFieldSetElement>(null);
+
+  /** The button is always on screen. Nobody should send an answer they have not seen, so it first shows the questions. */
+  function showQuestionsFirst(event: React.MouseEvent) {
+    const top = questions.current?.getBoundingClientRect().top ?? 0;
+    if (top < window.innerHeight - 200) return;
+    event.preventDefault();
+    questions.current?.scrollIntoView({ block: "center" });
+    questions.current?.querySelector<HTMLInputElement>("input:checked")?.focus({ preventScroll: true });
+  }
+
   return (
     <form action={action} className="space-y-4 p-5" noValidate>
       {hidden}
       {missing.length > 0 && (
         <div className="rounded-lg bg-warning-surface px-3 py-2 text-warning">
-          <p className="font-medium">Before you finish</p>
-          <ul className="list-disc pl-5">
+          <p className="flex items-center gap-2 font-medium">
+            <TriangleAlert className="size-4 shrink-0" aria-hidden />
+            Before you finish
+          </p>
+          <ul className="list-disc pl-11">
             {missing.map((text) => (
               <li key={text}>{text}</li>
             ))}
           </ul>
         </div>
       )}
-      <fieldset className="space-y-2">
+      <fieldset ref={questions} className="space-y-2">
         <legend className="mb-1.5 font-medium">How did it go?</legend>
         {toOptions(OUTCOME_LABELS).map(({ value, label }) => (
           <label
@@ -80,10 +99,12 @@ function FinishForm({ taskId, missing }: { taskId: string; missing: string[] }) 
         defaultValue={state.values?.note}
         errors={state.fieldErrors?.note}
       />
-      <FormMessage state={state} />
-      <Button type="submit" disabled={pending} className={BIG}>
-        {pending ? "Saving…" : "Finish and send to office"}
-      </Button>
+      <ActionBar>
+        <FormMessage state={state} />
+        <Button type="submit" disabled={pending} onClick={showQuestionsFirst} className={BIG}>
+          {pending ? "Saving…" : "Finish and send to office"}
+        </Button>
+      </ActionBar>
     </form>
   );
 }
@@ -145,27 +166,34 @@ function NoteForm({ taskId }: { taskId: string }) {
 
 type Props = { taskId: string; status: TaskStatus; blocker: string | null; /** What still stops the task from being finished. */ missing: string[] };
 
-/** The updates a technician can make now, with the usual next one first. The database applies the same rules. */
+/**
+ * The updates a technician can make now. The usual next one is a button fixed at the bottom of the
+ * screen. The database applies the same rules.
+ */
 export function WorkActions({ taskId, status, blocker, missing }: Props) {
   const main = mainAction(status);
   if (!main) return null;
   return (
     <>
       {main.status === "done" ? (
-        <FinishForm taskId={taskId} missing={missing} />
+        <Section id="update" title="Finish the work">
+          <FinishForm taskId={taskId} missing={missing} />
+        </Section>
       ) : (
         <StartForm taskId={taskId} label={main.label} />
       )}
-      <div className="divide-y border-t">
-        {status === "in_progress" && (
-          <Disclosure label="Add a note">
-            <NoteForm taskId={taskId} />
+      <Section id="problem" title={status === "in_progress" ? "Something else to tell the office" : "Is something in the way?"}>
+        <div className="divide-y">
+          {status === "in_progress" && (
+            <Disclosure label="Add a note">
+              <NoteForm taskId={taskId} />
+            </Disclosure>
+          )}
+          <Disclosure label={status === "blocked" ? "Change what is in the way" : "I cannot do this now"}>
+            <BlockerForm taskId={taskId} blocker={blocker} />
           </Disclosure>
-        )}
-        <Disclosure label={status === "blocked" ? "Change what is in the way" : "I cannot do this now"}>
-          <BlockerForm taskId={taskId} blocker={blocker} />
-        </Disclosure>
-      </div>
+        </div>
+      </Section>
     </>
   );
 }

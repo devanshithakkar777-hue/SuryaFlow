@@ -37,6 +37,7 @@ const rowSchema = z.object({
   attention: z.number(),
   reviewer_name: z.string().nullable(),
   owner_name: z.string(),
+  file_removed: z.boolean(),
 });
 export type DocumentRow = z.infer<typeof rowSchema>;
 
@@ -60,6 +61,21 @@ export async function listDocuments(filters: DocumentFilters) {
   // PGRST103: the page is past the end, for example after a filter change.
   if (error && error.code !== "PGRST103") throw new Error("Could not load the documents", { cause: error });
   return { documents: z.array(rowSchema).parse(data ?? []), total: count ?? 0 };
+}
+
+/** The figures above the list. Each counts exactly what its link shows. */
+export async function countDocuments() {
+  const supabase = await createClient();
+  const count = () => supabase.from("document_list").select("id", { count: "exact", head: true });
+  const results = await Promise.all([
+    count().eq("review", "pending_review"),
+    count().neq("review", "superseded").gt("attention", 0),
+    count().eq("review", "pending_review").eq("processing", "uploaded"),
+    count().eq("review", "rejected"),
+  ]);
+  for (const { error } of results) if (error) throw new Error("Could not count the documents", { cause: error });
+  const [toReview, needAttention, notRead, rejected] = results.map((result) => result.count ?? 0);
+  return { toReview, needAttention, notRead, rejected };
 }
 
 export async function listDocumentTypes(): Promise<{ value: string; label: string }[]> {

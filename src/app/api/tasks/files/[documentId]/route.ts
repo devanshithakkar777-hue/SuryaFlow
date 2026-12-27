@@ -14,6 +14,7 @@ export async function GET(_request: Request, { params }: RouteContext<"/api/task
   const { data, error } = await supabase
     .from("documents")
     .select("storage_path")
+    .is("file_removal_at", null)
     .eq("id", documentId)
     .not("task_id", "is", null)
     .maybeSingle();

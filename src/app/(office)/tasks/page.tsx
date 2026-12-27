@@ -1,38 +1,61 @@
-import { ListTodo, Zap } from "lucide-react";
+import { CircleCheck, ListTodo, SearchX, Zap } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { z } from "zod";
 import { Avatar } from "@/components/avatar";
 import { DataCell, DataRow, DataTable, RowArrow, RowLink } from "@/components/data-table";
 import { LinkTabs } from "@/components/link-tabs";
+import { Metric, MetricStrip } from "@/components/metric-strip";
 import { PageHeader } from "@/components/page-header";
 import { Pager } from "@/components/pager";
 import { PriorityBadge } from "@/components/priority-badge";
 import { SearchForm } from "@/components/search-form";
 import { SelectField } from "@/components/select-field";
 import { EmptyState } from "@/components/states";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { formatDate, formatReference, todayInIndia } from "@/lib/format";
 import { listHref, pageParam, param, type SearchParams } from "@/lib/search-params";
+import { cn } from "@/lib/utils";
 import { listTeam } from "@/modules/identity/queries";
 import { OFFICE_ROLES } from "@/modules/identity/roles";
 import { requireMember } from "@/modules/identity/session";
 import { DueDate } from "@/modules/tasks/components/due-date";
 import { TaskBadge } from "@/modules/tasks/components/task-badge";
 import { formatVisit } from "@/modules/tasks/history";
-import { CATEGORY_LABELS, toOptions } from "@/modules/tasks/labels";
+import { CATEGORY_LABELS, REVIEW_LABELS, toOptions } from "@/modules/tasks/labels";
 import { countTasks, listTasks, TASK_PAGE_SIZE, TASK_SORTS, TASK_VIEWS, type TaskView } from "@/modules/tasks/queries";
 
 export const metadata: Metadata = { title: "Tasks" };
 
-const VIEWS: Record<TaskView, { label: string; empty: string }> = {
-  unfinished: { label: "All open", empty: "No open tasks" },
-  mine: { label: "Mine", empty: "Nothing is assigned to you" },
-  needs_owner: { label: "Needs an owner", empty: "Every open task has an owner" },
-  overdue: { label: "Overdue", empty: "Nothing is overdue" },
-  due_soon: { label: "Due soon", empty: "Nothing is due today or in the next two days" },
-  blocked: { label: "Blocked", empty: "Nothing is blocked" },
-  review: { label: "To check", empty: "No finished field work to check" },
-  done: { label: "Done", empty: "No finished tasks yet" },
+const VIEWS: Record<TaskView, { label: string; empty: string; hint: string }> = {
+  unfinished: { label: "All open", empty: "No open tasks", hint: "Add a task from an application, and it appears here." },
+  mine: { label: "Mine", empty: "Nothing is assigned to you", hint: "Tasks given to you appear here." },
+  needs_owner: {
+    label: "Needs an owner",
+    empty: "Every open task has an owner",
+    hint: "A task appears here when nobody is assigned, or when that person can no longer sign in.",
+  },
+  overdue: { label: "Overdue", empty: "Nothing is overdue", hint: "Open tasks appear here the day after their due date." },
+  due_soon: {
+    label: "Due soon",
+    empty: "Nothing is due today or in the next two days",
+    hint: "Tasks appear here as their due date comes closer.",
+  },
+  blocked: {
+    label: "Blocked",
+    empty: "Nothing is blocked",
+    hint: "A task appears here as soon as a technician or the office reports what is in the way.",
+  },
+  review: {
+    label: "To check",
+    empty: "No finished field work to check",
+    hint: "Work a technician finishes waits here until the office accepts it or sends it back.",
+  },
+  done: { label: "Done", empty: "No finished tasks yet", hint: "Finished tasks stay here with their notes and photos." },
 };
+/** Views where an empty list is good news. */
+const GOOD_WHEN_EMPTY: readonly TaskView[] = ["needs_owner", "overdue", "blocked", "review"];
 const SORT_LABELS = { due: "Due date", priority: "Priority", newest: "Newest" };
 const viewParam = z.enum(TASK_VIEWS).catch("unfinished");
 const sortParam = z.enum(TASK_SORTS).catch("due");
@@ -66,7 +89,39 @@ export default async function TasksPage({ searchParams }: { searchParams: Search
   };
   return (
     <>
-      <PageHeader title="Tasks" description="Open a task to update it. New tasks are added from an application." />
+      <PageHeader
+        title="Tasks"
+        description="Open a task to update it. New tasks are added from an application."
+        actions={
+          <Button asChild variant="outline">
+            <Link href="/applications">Choose an application</Link>
+          </Button>
+        }
+      />
+      <MetricStrip className="mb-6">
+        <Metric
+          label="Overdue"
+          value={counts.overdue ?? 0}
+          note="Past their due date"
+          tone={counts.overdue ? "danger" : "neutral"}
+          href="/tasks?show=overdue"
+        />
+        <Metric
+          label="Blocked"
+          value={counts.blocked ?? 0}
+          note="Something is in the way"
+          tone={counts.blocked ? "danger" : "neutral"}
+          href="/tasks?show=blocked"
+        />
+        <Metric
+          label="To check"
+          value={counts.review ?? 0}
+          note="Finished field work"
+          tone={counts.review ? "warning" : "neutral"}
+          href="/tasks?show=review"
+        />
+        <Metric label="Due soon" value={counts.due_soon ?? 0} note="Today or the next two days" href="/tasks?show=due_soon" />
+      </MetricStrip>
       <div className="surface overflow-clip">
         <div className="border-b px-5 py-4">
           <LinkTabs
@@ -119,17 +174,34 @@ export default async function TasksPage({ searchParams }: { searchParams: Search
           </label>
         </SearchForm>
         {tasks.length === 0 ? (
-          <EmptyState icon={ListTodo} title={filtered ? "No task matches" : VIEWS[view].empty}>
-            {filtered ? "Change or clear the filters." : "Tasks are added from an application."}
+          <EmptyState
+            icon={filtered ? SearchX : GOOD_WHEN_EMPTY.includes(view) ? CircleCheck : ListTodo}
+            title={filtered ? "No task matches" : VIEWS[view].empty}
+            action={
+              filtered && (
+                <Button asChild variant="outline">
+                  <Link href={listHref("/tasks", { show: view })}>Clear the filters</Link>
+                </Button>
+              )
+            }
+          >
+            {filtered ? "Try another word, or clear the filters to see every task in this view." : VIEWS[view].hint}
           </EmptyState>
         ) : (
           <DataTable columns={["Task", "Application", "Assigned to", "When", "Status"]}>
             {tasks.map((task) => (
               <DataRow key={task.id}>
-                <DataCell className="md:max-w-sm">
+                <DataCell className="lg:max-w-sm">
                   <RowLink href={`/tasks/${task.id}`}>{task.title}</RowLink>
                   {(task.completion_note ?? task.progress_note) && (
-                    <p className="text-xs text-muted-foreground">{task.completion_note ?? task.progress_note}</p>
+                    <p
+                      className={cn(
+                        "line-clamp-2 text-[0.8125rem] break-words",
+                        task.status === "blocked" ? "text-destructive" : "text-muted-foreground",
+                      )}
+                    >
+                      {task.completion_note ?? task.progress_note}
+                    </p>
                   )}
                   {task.rule && (
                     <p className="flex items-center gap-1 text-xs text-muted-foreground">
@@ -157,7 +229,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Search
                     <span className="text-muted-foreground">Not assigned</span>
                   )}
                 </DataCell>
-                <DataCell className="md:whitespace-nowrap">
+                <DataCell className="lg:whitespace-nowrap">
                   {task.completed_at ? (
                     <span className="text-muted-foreground">Done {formatDate(task.completed_at)}</span>
                   ) : (
@@ -171,7 +243,11 @@ export default async function TasksPage({ searchParams }: { searchParams: Search
                 </DataCell>
                 <DataCell>
                   <span className="flex flex-wrap items-center gap-2">
-                    <TaskBadge status={task.status} />
+                    {task.review === "waiting" ? (
+                      <Badge variant="warning">{REVIEW_LABELS.waiting}</Badge>
+                    ) : (
+                      <TaskBadge status={task.status} />
+                    )}
                     {task.priority === "high" && <PriorityBadge level="high" />}
                   </span>
                 </DataCell>

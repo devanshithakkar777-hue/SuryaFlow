@@ -45,10 +45,10 @@ function phrases(conditions: Condition[]): string[] {
 }
 
 export function explain({ state, conditions }: Assessment): string {
-  if (state === "on_track") return "No attention rule applies to this case.";
-  if (state === "needs_attention") return `This case needs attention because ${join(phrases(conditions))}.`;
+  if (state === "on_track") return "No attention rule applies to this application.";
+  if (state === "needs_attention") return `This application needs attention because ${join(phrases(conditions))}.`;
   const blocking = phrases(conditions.filter((condition) => condition.state === "blocked"));
   const others = phrases(conditions.filter((condition) => condition.state !== "blocked"));
-  const first = `This case is blocked because ${join(blocking)}.`;
+  const first = `This application is blocked because ${join(blocking)}.`;
   return others.length > 0 ? `${first} Also, ${join(others)}.` : first;
 }

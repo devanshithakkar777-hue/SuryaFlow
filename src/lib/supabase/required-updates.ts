@@ -34,6 +34,11 @@ const PROBES: readonly Probe[] = [
     file: "update-20261227.sql",
     run: (db) => db.from("metric_applications").select("id").limit(1),
   },
+  {
+    // One file for every 20261228 migration. The probe asks for something the last of them creates.
+    file: "update-20261228.sql",
+    run: (db) => db.from("metric_messages").select("id").limit(1),
+  },
 ];
 
 /** Codes for a table, view, column or function that does not exist. */

@@ -23,9 +23,9 @@ export function Breakdown({ columns, groups }: { columns: string[]; groups: Brea
           </TableRow>
           {group.rows.map(({ label, values }) => (
             <TableRow key={label}>
-              <TableCell className="whitespace-normal">{label}</TableCell>
+              <TableCell className="py-2.5 whitespace-normal">{label}</TableCell>
               {values.map((value, index) => (
-                <TableCell key={columns[index]} className="whitespace-normal tabular-nums">
+                <TableCell key={columns[index]} className="py-2.5 font-medium whitespace-normal tabular-nums">
                   {value ?? <span className="text-muted-foreground">Not measured</span>}
                 </TableCell>
               ))}

@@ -43,7 +43,6 @@ Checked on 27 December 2026 against the full version. Security risks are in [sec
   promises, know English phrases only, so staff must read each message.
 - Notifications appear inside the app only. The blocked-task alert checks every 10 seconds, while the office has the
   app open.
-- Customer consent is not recorded yet. It is needed before real customer data is used.
 - There is no Excel import, customer login or offline use. A technician needs a signal to save.
 - Photos are not checked for location or content.
 - Closing an application cancels its unfinished tasks. Reopening it does not bring them back.

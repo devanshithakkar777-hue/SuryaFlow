@@ -6,7 +6,7 @@
 | Team, and one page per member | Owner | Add a member, access, role, password, history of changes |
 | Scheme reference | Office reads, owner changes targets | Official stages and limits (read-only), the company's own targets |
 | Checklists | Office | Field checklists |
-| AI | Office reads | Whether the server has a key, the last answer and failure, what works without AI |
+| AI | Office reads | Whether the server has a key, the last answer and failure, use today, what works without AI |
 
 ## Rules the database keeps
 

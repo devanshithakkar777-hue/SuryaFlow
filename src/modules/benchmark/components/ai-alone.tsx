@@ -1,5 +1,6 @@
 import { Bot } from "lucide-react";
 import { Disclosure } from "@/components/disclosure";
+import { Metric } from "@/components/metric-strip";
 import { Section } from "@/components/section";
 import { EmptyState } from "@/components/states";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -9,6 +10,7 @@ import { accuracyByDocument, missingDocumentMatrix } from "../analysis";
 import { documentLabel, precision, recall, seconds, share, subjectLabel, usd } from "../format";
 import type { ExtractionReport } from "../reports";
 import { MeasureRow } from "./evidence";
+import { Headline } from "./headline";
 
 /** The AI without a person, from the first complete run, and every run saved since. */
 export function AiAlone({ reports, invalid }: { reports: ExtractionReport[]; invalid: number }) {
@@ -32,6 +34,16 @@ export function AiAlone({ reports, invalid }: { reports: ExtractionReport[]; inv
         title="AI alone, before any human review"
         note={`First complete run, ${formatDate(baseline.measuredAt)}, ${baseline.model}, prompt ${baseline.promptVersion}`}
       >
+        <Headline>
+          <Metric label="Values read correctly" value={`${totals.fieldsCorrect} of ${totals.fieldsTotal}`} note="Without a person" />
+          <Metric
+            label="Real problems found"
+            value={`${totals.findings.found} of ${totals.findings.found + totals.findings.missed}`}
+            note="By fixed rules, from what the AI read"
+          />
+          <Metric label="Documents not read" value={`${baseline.failedDocuments} of ${baseline.documents}`} note="AI failure rate" />
+          <Metric label="AI time per case" value={seconds(baseline.averageCaseMs)} note="Average, without any review" />
+        </Headline>
         <Table>
           <TableBody>
             <MeasureRow label="Values correct" value={share(totals.fieldsCorrect, totals.fieldsTotal)} />
@@ -43,8 +55,15 @@ export function AiAlone({ reports, invalid }: { reports: ExtractionReport[]; inv
             <MeasureRow label="Missing documents: precision" value={precision(totals.missingDocuments)} />
             <MeasureRow label="Missing documents: recall" value={recall(totals.missingDocuments)} />
             <MeasureRow
-              label="Missing documents: true positives, false positives, true negatives, false negatives"
-              value={`${missing.truePositives}, ${missing.falsePositives}, ${missing.trueNegatives}, ${missing.falseNegatives}`}
+              label="Missing documents: every decision"
+              value={
+                <ul>
+                  <li>{missing.truePositives} true positives</li>
+                  <li>{missing.falsePositives} false positives</li>
+                  <li>{missing.trueNegatives} true negatives</li>
+                  <li>{missing.falseNegatives} false negatives</li>
+                </ul>
+              }
             />
             <MeasureRow label="AI processing time per case" value={seconds(baseline.averageCaseMs)} />
           </TableBody>

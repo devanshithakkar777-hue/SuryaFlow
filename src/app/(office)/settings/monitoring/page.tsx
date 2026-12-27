@@ -13,7 +13,7 @@ export default async function MonitoringSettingsPage() {
   return (
     <div className="max-w-3xl space-y-4">
       <p className="text-muted-foreground">
-        When a case is raised for attention. These are your company&apos;s own working limits, not government rules.
+        When an application is raised for attention. These are your company&apos;s own working limits, not government rules.
       </p>
       <Section id="limits" title="Limits" note="Every change is kept in the audit log">
         <MonitoringSettingsForm

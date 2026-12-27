@@ -5,8 +5,9 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { todayInIndia } from "@/lib/format";
 import type { Database } from "@/lib/supabase/database.types";
 import type { StaffRole } from "@/modules/identity/roles";
+import { FIGURES, type FigureName } from "@/modules/analytics/figures";
 import { addDays } from "@/modules/analytics/filters";
-import { reportSchema } from "@/modules/analytics/report";
+import { recordsSchema, reportSchema } from "@/modules/analytics/report";
 
 type Client = SupabaseClient<Database>;
 type Tables = Database["public"]["Tables"];
@@ -140,17 +141,46 @@ async function report(client: Client, args: Partial<Args> = {}) {
   return reportSchema.parse(must(await client.rpc("management_analytics", { p_from: day(-60), p_to: today, ...args })));
 }
 
+type RecordArgs = Database["public"]["Functions"]["analytics_records"]["Args"];
+async function records(client: Client, figure: FigureName, args: Partial<RecordArgs> = {}) {
+  return recordsSchema.parse(
+    must(await client.rpc("analytics_records", { p_figure: figure, p_from: day(-60), p_to: today, p_limit: 100, ...args })),
+  );
+}
+
+/** A reviewed message, with the day it was recorded as sent and whether that entry was withdrawn. */
+async function addMessage(company: Company, extra: { application?: string; customer?: string; ago: number; sent?: number; withdrawn?: boolean }) {
+  const id = randomUUID();
+  const owner = company.members.owner.id;
+  ok(
+    await admin.from("customer_messages").insert({
+      id, org_id: company.orgId, customer_id: extra.customer ?? company.customerId, application_id: extra.application ?? null,
+      category: "general_follow_up", language: "en", template_version: "test", body: "A test message for the customer.",
+      reviewed_by: owner, reviewed_at: at(-extra.ago),
+    }),
+  );
+  const entry = { org_id: company.orgId, message_id: id, recorded_by: owner };
+  if (extra.sent !== undefined) {
+    ok(await admin.from("customer_message_events").insert({ ...entry, kind: "recorded_sent", channel: "whatsapp", sent_on: day(-extra.sent) }));
+  }
+  if (extra.withdrawn) ok(await admin.from("customer_message_events").insert({ ...entry, kind: "sent_withdrawn", note: "Wrong customer" }));
+}
+
 let a: Company;
 let b: Company;
+let c: Company;
+let d: Company;
 let blank: Company;
 let onboarding: string;
 
 beforeAll(async () => {
   const rows = must(await admin.from("scheme_stages").select("id, code, scheme_version_id"));
   stages = new Map(rows.map((row) => [row.code, { id: row.id, version: row.scheme_version_id }]));
-  [a, b, blank] = await Promise.all([
+  [a, b, c, d, blank] = await Promise.all([
     createCompany("metric-a", ["owner", "office_admin", "coordinator", "field"]),
     createCompany("metric-b", ["owner"]),
+    createCompany("metric-c", ["owner", "field"]),
+    createCompany("metric-d", ["owner"]),
     createCompany("metric-blank", ["owner"]),
   ]);
   const { coordinator, field } = a.members;
@@ -210,7 +240,188 @@ beforeAll(async () => {
   const other = await addCase(b, [["onboarded", 3], ["documents_ready", 2]]);
   await addDocument(b, other, "electricity_bill");
   await addTask(b, other, { status: "blocked", due_on: day(-3) });
+
+  // Company C: visits and messages. Its automatic document task is not field work.
+  const visited = await addCase(c, [["onboarded", 9]], { last_progress_at: at(-1) });
+  const quiet = await addCase(c, [["onboarded", 5]], { last_progress_at: at(-1), utility_code: "DGVCL" });
+  const visit = { status: "open" as const, assignee_id: c.members.field.id, is_field_task: true, due_on: day(20) };
+  for (const offset of [-3, -1, 0, 1, 7, 8]) await addTask(c, visited, { ...visit, visit_on: day(offset) });
+  await addTask(c, visited, visit);
+  await addTask(c, visited, { ...visit, status: "blocked", progress_note: "Nobody home" });
+  // Office work with a date is not a visit. Neither is a cancelled one.
+  await addTask(c, visited, { ...visit, is_field_task: false, visit_on: today });
+  await addTask(c, visited, { ...visit, status: "cancelled", visit_on: today });
+  const finished = { ...visit, status: "done" as const, completed_by: c.members.field.id, completed_at: at(-1), visit_on: day(-1) };
+  await addTask(c, visited, { ...finished, review: "waiting" });
+  await addTask(c, visited, { ...finished, review: "accepted", reviewed_by: c.members.owner.id, reviewed_at: at(-1) });
+  const second = must(
+    await admin.from("customers").insert({ org_id: c.orgId, full_name: "metric-c second", phone: "9876543211" }).select("id").single(),
+  );
+  await addMessage(c, { application: visited, ago: 6, sent: 5 });
+  await addMessage(c, { application: visited, ago: 4, sent: 4 });
+  await addMessage(c, { application: quiet, ago: 3, sent: 3, withdrawn: true });
+  await addMessage(c, { customer: second.id, ago: 2, sent: 2 });
+  await addMessage(c, { customer: second.id, ago: 1 });
+
+  // Company D: installed, with one site photo rejected or waiting and the other missing.
+  for (const status of ["rejected", "pending_review"] as const) {
+    const installed = await addCase(d, [["onboarded", 30], ["installed", 4]]);
+    await addDocument(d, installed, "site_photo_before", { status });
+    const bill = await addDocument(d, installed, "electricity_bill", { status: "verified" });
+    ok(
+      await admin.from("findings").insert({
+        org_id: d.orgId, application_id: installed, document_id: bill, source: "model", code: "late", severity: "blocker", message: "Name differs",
+      }),
+    );
+  }
 }, 90_000);
+
+describe("visits and messages", () => {
+  it("sort unfinished field work by its visit date, and leave office and cancelled work out", async () => {
+    const { visits, field } = await report(c.members.owner.client);
+    expect(visits).toEqual({ passed: 2, today: 1, next_week: 2, later: 1, unplanned: 2, to_check: 1 });
+    const { to_check, ...unfinished } = visits;
+    expect(to_check).toBe(1);
+    expect(Object.values(unfinished).reduce((sum, value) => sum + value, 0)).toBe(field.unfinished);
+  });
+
+  it("count messages by the day staff sent them, and forget a withdrawn entry", async () => {
+    const { client } = c.members.owner;
+    expect((await report(client)).messages).toEqual({ reviewed: 5, sent: 3, not_sent: 2, customers: 2, cases_without: 1 });
+    expect((await report(client, { p_from: day(-5), p_to: day(-5) })).messages).toEqual({
+      reviewed: 0, sent: 1, not_sent: 0, customers: 1, cases_without: 1,
+    });
+    // A message without an application belongs to no DISCOM.
+    expect((await report(client, { p_utility: "DGVCL" })).messages).toEqual({
+      reviewed: 1, sent: 0, not_sent: 1, customers: 0, cases_without: 1,
+    });
+  });
+
+  it("call an application blocked when monitoring does", async () => {
+    const { client } = c.members.owner;
+    const blocked = await records(client, "blocked");
+    const states = must(await client.from("application_list").select("id").eq("attention_state", "blocked"));
+    expect(blocked.map((row) => row.record_id)).toEqual(states.map((row) => row.id));
+    expect(blocked).toHaveLength(1);
+    expect((await report(client)).current.blocked).toBe(1);
+  });
+});
+
+describe("site photos", () => {
+  it("are missing, rejected or waiting, each once", async () => {
+    const { site_evidence, documents } = await report(d.members.owner.client);
+    expect(site_evidence).toEqual({ missing: 2, rejected: 1, waiting: 1 });
+    expect(documents.mismatched).toBe(2);
+  });
+});
+
+describe("the records behind each figure", () => {
+  /** Every figure of the page with the value the report gives it. */
+  function expected(r: Awaited<ReturnType<typeof report>>): Partial<Record<FigureName, number>> {
+    const { current, documents: d, tasks: t, field: f, visits: v, site_evidence: e, period: p, messages: m } = r;
+    return {
+      active: current.active, needs_attention: current.needs_attention, blocked: current.blocked,
+      no_recent_progress: current.no_recent_progress, awaiting_documents: current.awaiting_documents,
+      awaiting_official_update: current.awaiting_official_update, cases_without_message: m.cases_without,
+      open: r.stages.reduce((sum, stage) => sum + stage.open_count, 0),
+      on_hold: r.stages.reduce((sum, stage) => sum + stage.on_hold_count, 0),
+      document_problems: d.applications_with_problems, documents_waiting: d.waiting, documents_verified: d.verified,
+      documents_mismatched: d.mismatched, documents_rejected: d.rejected, documents_to_replace: d.need_replacement,
+      tasks_unfinished: t.unfinished, tasks_blocked: t.blocked, tasks_overdue: t.overdue, tasks_undated: t.undated,
+      tasks_due_soon: r.workload.reduce((sum, person) => sum + person.due_soon, 0),
+      field_unfinished: f.unfinished, field_overdue: f.overdue, field_blocked: f.blocked,
+      visits_today: v.today, visits_next_week: v.next_week, visits_later: v.later, visits_passed: v.passed,
+      visits_unplanned: v.unplanned, work_to_check: v.to_check,
+      photos_missing: e.missing, photos_rejected: e.rejected, photos_waiting: e.waiting,
+      completed: p.completed, completed_without_date: p.completed_without_date,
+      period_verified: p.documents_verified, period_rejected: p.documents_rejected,
+      tasks_finished: p.tasks_finished, field_finished: p.field_tasks_finished,
+      review_time: p.review_wait.count, task_time: p.task_time.count, task_time_invalid: p.tasks_without_valid_time,
+      messages_reviewed: m.reviewed, messages_sent: m.sent, messages_not_sent: m.not_sent, customers_messaged: m.customers,
+    };
+  }
+
+  it("are as many as the figure says, for every figure and filter", async () => {
+    const cases: [Company, Partial<Args>][] = [
+      [a, {}], [b, {}], [c, {}], [d, {}], [blank, {}],
+      [a, { p_status: "on_hold" }], [a, { p_utility: "DGVCL" }], [a, { p_person: a.members.coordinator.id }],
+      [a, { p_from: day(-35), p_to: day(-9) }], [b, { p_from: day(-26), p_to: day(-24) }],
+      [c, { p_person: c.members.field.id }], [c, { p_utility: "DGVCL", p_status: "open" }], [c, { p_from: day(-5), p_to: day(-3) }],
+    ];
+    const seen = new Set<string>();
+    for (const [company, args] of cases) {
+      const { client } = company.members.owner;
+      const figures = expected(await report(client, args));
+      for (const [figure, value] of Object.entries(figures) as [FigureName, number][]) {
+        const rows = await records(client, figure, args);
+        expect(rows.length, `${figure} ${JSON.stringify(args)}`).toBe(value);
+        expect(rows[0]?.total ?? 0).toBe(value);
+        expect(new Set(rows.map((row) => `${row.record_id} ${row.title}`)).size, figure).toBe(value);
+        if (value > 0) seen.add(figure);
+      }
+      // "added" and "stage_time" are checked below.
+      expect(Object.keys(FIGURES).filter((name) => !(name in figures)).sort()).toEqual(["added", "stage_time"]);
+    }
+    // Zero equals zero proves little, so every figure must have had records at least once.
+    expect(Object.keys(FIGURES).filter((name) => !seen.has(name)).sort()).toEqual(["added", "stage_time"]);
+  }, 60_000);
+
+  it("match the stages, the people and the weeks", async () => {
+    const { client } = a.members.owner;
+    const { stages: rows, workload, period, weeks } = await report(client);
+    for (const row of rows) {
+      const p_stage = row.stage_code;
+      expect(await records(client, "open", { p_stage })).toHaveLength(row.open_count);
+      expect(await records(client, "on_hold", { p_stage })).toHaveLength(row.on_hold_count);
+      expect(await records(client, "needs_attention", { p_stage })).toHaveLength(row.attention_count);
+    }
+    for (const person of workload) {
+      const who = person.id ? { p_person: person.id } : { p_unassigned: true };
+      expect(await records(client, "tasks_unfinished", who)).toHaveLength(person.unfinished);
+      expect(await records(client, "tasks_overdue", who)).toHaveLength(person.overdue);
+      if (person.id) expect(await records(client, "active", who)).toHaveLength(person.applications);
+    }
+    for (const stage of period.stages) {
+      const times = await records(client, "stage_time", { p_stage: stage.stage_code });
+      expect(times).toHaveLength(stage.time.count);
+      expect(Math.max(...times.map((row) => row.days ?? 0))).toBe(stage.time.longest);
+    }
+    for (const week of weeks) {
+      const only = { p_from: week.starts_on, p_to: addDays(week.starts_on, 6) };
+      expect(await records(client, "added", only)).toHaveLength(week.added);
+      expect(await records(client, "completed", only)).toHaveLength(week.completed);
+    }
+    expect(weeks.some((week) => week.added > 0)).toBe(true);
+  }, 30_000);
+
+  it("come in pages that keep the total", async () => {
+    const { client } = a.members.owner;
+    const all = await records(client, "tasks_unfinished");
+    const page = await records(client, "tasks_unfinished", { p_limit: 2, p_offset: 2 });
+    expect(page.map((row) => row.record_id)).toEqual(all.slice(2, 4).map((row) => row.record_id));
+    expect(page[0].total).toBe(all.length);
+  });
+
+  it("are refused to every role but an owner, and an owner sees only their own company", async () => {
+    const args = { p_figure: "active", p_from: day(-5), p_to: today };
+    for (const role of ["office_admin", "coordinator", "field"] as const) {
+      expect((await a.members[role].client.rpc("analytics_records", args)).error?.code, role).toBe("42501");
+    }
+    const visitor = createClient<Database>(url, publishableKey, options);
+    expect((await visitor.rpc("analytics_records", args)).error?.code).toBe("42501");
+    expect(await records(blank.members.owner.client, "tasks_unfinished", { p_person: a.members.field.id })).toEqual([]);
+    const names = new Set((await records(b.members.owner.client, "active")).map((row) => row.customer_name));
+    expect(names).toEqual(new Set(["metric-b customer"]));
+  });
+
+  it("refuse an unknown figure and an impossible page", async () => {
+    const { client } = a.members.owner;
+    const base = { p_figure: "active", p_from: day(-5), p_to: today };
+    for (const args of [{ p_figure: "nonsense" }, { p_figure: "stage_time" }, { p_limit: 0 }, { p_limit: 5000 }, { p_offset: -1 }, { p_from: day(1) }]) {
+      expect((await client.rpc("analytics_records", { ...base, ...args })).error?.code, JSON.stringify(args)).toBe("22023");
+    }
+  });
+});
 
 describe("current figures", () => {
   it("count each case once, whatever number of problems it has", async () => {
@@ -219,7 +430,7 @@ describe("current figures", () => {
     const { total, ...parts } = applications;
     expect(Object.values(parts).reduce((sum, value) => sum + value, 0)).toBe(total);
     expect(current).toEqual({
-      active: 3, needs_attention: 1, no_recent_progress: 1, awaiting_documents: 1, awaiting_official_update: 1,
+      active: 3, needs_attention: 1, blocked: 1, no_recent_progress: 1, awaiting_documents: 1, awaiting_official_update: 1,
     });
     expect(rows.reduce((sum, row) => sum + row.open_count + row.on_hold_count, 0)).toBe(current.active);
     expect(rows[0]).toMatchObject({

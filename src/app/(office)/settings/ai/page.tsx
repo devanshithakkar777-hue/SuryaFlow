@@ -3,6 +3,7 @@ import { DetailList } from "@/components/detail-list";
 import { Section } from "@/components/section";
 import { Badge } from "@/components/ui/badge";
 import { formatDateTime } from "@/lib/format";
+import { listAiUseToday } from "@/modules/ai-history/limits";
 import { OFFICE_ROLES } from "@/modules/identity/roles";
 import { requireMember } from "@/modules/identity/session";
 import { getLastAiUse, isAiSetUp } from "@/modules/settings/queries";
@@ -14,6 +15,11 @@ const FEATURES = [
     name: "Reading documents",
     use: "Suggests the values it finds in a document. A person checks each one before it counts.",
     without: "Staff type the values by hand.",
+  },
+  {
+    name: "Suggesting a document type",
+    use: "Proposes what kind of document a new file is. A person confirms or changes it.",
+    without: "Staff choose the type.",
   },
   {
     name: "Application summaries and questions",
@@ -30,7 +36,7 @@ const FEATURES = [
 export default async function AiPage() {
   await requireMember(OFFICE_ROLES);
   const setUp = isAiSetUp();
-  const last = await getLastAiUse();
+  const [last, today] = await Promise.all([getLastAiUse(), listAiUseToday()]);
   return (
     <div className="space-y-6">
       <Section
@@ -50,6 +56,13 @@ export default async function AiPage() {
             : "The person who runs the server adds the key there. Everything else in SuryaFlow works without it."}{" "}
           The key is never shown in the app.
         </p>
+      </Section>
+      <Section id="ai-today" title="Used today" note="Whole company, with a daily limit for each kind">
+        {today.length === 0 ? (
+          <p className="px-5 py-4 text-muted-foreground">AI has not been used today.</p>
+        ) : (
+          <DetailList items={today.map((kind) => [kind.label ?? "Other", `${kind.used} of ${kind.per_day}`] as const)} />
+        )}
       </Section>
       <Section id="ai-features" title="What uses AI">
         <ul className="divide-y">

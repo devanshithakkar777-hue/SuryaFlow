@@ -47,7 +47,7 @@ function FindingRow({ finding }: { finding: ReviewableFinding }) {
   return (
     <li className="space-y-3 px-5 py-4">
       <div className="flex items-start gap-3">
-        <Badge variant={severity.variant}>{severity.label}</Badge>
+        <Badge variant={finding.status === "dismissed" ? "neutral" : severity.variant}>{severity.label}</Badge>
         <div className="space-y-1">
           <p>{finding.message}</p>
           {finding.status !== "dismissed" && suggestedAction(finding.code) && (
