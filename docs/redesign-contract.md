@@ -134,6 +134,14 @@ One at a time, with type check, lint, tests and build after each step, and the b
 A finished workstream can go earlier if the ones before it are late. An unfinished one stays out, and its page keeps the
 present layout on the new foundation. So the product can be submitted after any step.
 
+**Dates (IST).** Devanshi asked Dev for submission by 29 December; Dev has not confirmed yet. The coordination thread plans:
+
+| When | What |
+| --- | --- |
+| 28 December, 14:00 | Last workstream handover for merging |
+| 28 December, 19:00 | Pages frozen. After that only corrections from the quality pass |
+| 29 December | Hosted checks, phone check, demo rehearsal, submission. Deployment and merging need Devanshi's yes |
+
 ## 7. Handover note for each workstream
 
 Branch and commit, files changed, texts that changed, results of the checks, screenshots at 1440 and 390 px (saved in
