@@ -214,11 +214,13 @@ async function ChooseCase({ search, notFound }: { search: string; notFound: bool
               <li key={row.key}>
                 <Link
                   href={row.href}
-                  className="flex min-h-14 flex-wrap items-center gap-x-3 px-5 py-2 transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                  className="flex min-h-14 items-center gap-x-3 px-5 py-2 transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                 >
                   <Avatar name={row.name} />
-                  <span className="flex-1 font-medium">{row.name}</span>
-                  <span className="text-xs text-muted-foreground">{row.detail}</span>
+                  <span className="min-w-0 flex-1 sm:flex sm:items-center sm:justify-between sm:gap-4">
+                    <span className="block font-medium">{row.name}</span>
+                    <span className="block text-xs text-muted-foreground">{row.detail}</span>
+                  </span>
                 </Link>
               </li>
             ))}

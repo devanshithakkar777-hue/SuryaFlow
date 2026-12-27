@@ -64,7 +64,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
     <>
       <PageHeader
         title="Applications"
-        description={`${total} ${filtered ? "found" : "live"}`}
+        description={`${total} ${filtered ? "found" : "active"}`}
         actions={
           <Button asChild>
             <Link href="/applications/new">
@@ -97,7 +97,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
             <SelectField name="stage" label="Stage" placeholder="Any stage" defaultValue={filters.stage} options={stages} />
           </div>
           <div className="w-[calc(50%-0.375rem)] sm:w-44">
-            <SelectField name="owner" label="Owner" placeholder="Anyone" defaultValue={ownerId} options={owners} />
+            <SelectField name="owner" label="Responsible" placeholder="Anyone" defaultValue={ownerId} options={owners} />
           </div>
           <div className="w-[calc(50%-0.375rem)] sm:w-44">
             <SelectField
@@ -126,11 +126,11 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
           </label>
         </SearchForm>
         {applications.length === 0 ? (
-          <EmptyState icon={FolderOpen} title={filtered ? "No application matches" : "No live applications"}>
+          <EmptyState icon={FolderOpen} title={filtered ? "No application matches" : "No active applications"}>
             {filtered ? "Change or clear the filters." : "Start one from a customer's page."}
           </EmptyState>
         ) : (
-          <DataTable columns={["Application", "Stage", "Documents", "Tasks", "Needs attention", "Last activity", "Owner"]}>
+          <DataTable columns={["Application", "Stage", "Documents", "Tasks", "Needs attention", "Last activity", "Responsible"]}>
             {applications.map((application) => (
               <DataRow key={application.id}>
                 <DataCell>
@@ -170,7 +170,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
                   {application.last_activity_at ? formatDate(application.last_activity_at) : "None"}
                 </DataCell>
                 <DataCell className="text-muted-foreground">
-                  <span className="lg:hidden">Owner: </span>
+                  <span className="lg:hidden">Responsible: </span>
                   {application.owner_name}
                 </DataCell>
                 <RowArrow />
