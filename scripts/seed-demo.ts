@@ -9,6 +9,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "../src/lib/supabase/database.types";
+import { STARTER_CHECKLISTS } from "../src/modules/tasks/checklist";
 import { findMissingUpdates } from "../src/lib/supabase/required-updates";
 import { DEMO_APPLICATIONS, type DemoApplication } from "./demo-data";
 
@@ -164,6 +165,7 @@ async function seedApplication(demo: DemoApplication, context: SeedContext) {
   const tasks = (demo.tasks ?? []).map((task) => {
     const done = task.doneDaysAgo !== undefined;
     return {
+      id: randomUUID(),
       org_id: orgId,
       application_id: applicationId,
       title: task.title,
@@ -175,9 +177,30 @@ async function seedApplication(demo: DemoApplication, context: SeedContext) {
       completed_at: done ? timestamp(task.doneDaysAgo!) : null,
       completed_by: done ? staff[task.assignee] : null,
       created_by: staff.coordinator,
+      category: task.category ?? "other",
+      visit_on: task.visit ? dateOnly(-task.visit.inDays) : null,
+      visit_from: task.visit?.from ?? null,
+      visit_to: task.visit?.to ?? null,
+      completion_note: task.waitingForCheck ?? null,
+      outcome: task.waitingForCheck ? "completed" : null,
+      review: task.waitingForCheck ? "waiting" : null,
     };
   });
   if (tasks.length > 0) check((await db.from("tasks").insert(tasks)).error, `Tasks for ${demo.customer}`);
+  const checklistItems = (demo.tasks ?? []).flatMap((task, index) =>
+    (STARTER_CHECKLISTS.find((checklist) => checklist.name === task.checklist)?.items ?? []).map((item, position) => ({
+      org_id: orgId,
+      application_id: applicationId,
+      task_id: tasks[index].id,
+      position: position + 1,
+      section: item.section,
+      label: item.label,
+      is_required: item.required,
+    })),
+  );
+  if (checklistItems.length > 0) {
+    check((await db.from("task_checklist_items").insert(checklistItems)).error, `Checklist for ${demo.customer}`);
+  }
 }
 
 type SeedContext = {

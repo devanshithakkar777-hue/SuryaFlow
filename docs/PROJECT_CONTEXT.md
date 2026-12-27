@@ -35,9 +35,9 @@ Branch `claude/project-thread-9zs1nq`, never `main` (`83ffc4d`).
 | Submission documents | `docs/engineering-note.md` and related files | describe release 1 |
 | Application workspace: list, readiness, status history, internal notes, full case timeline | `modules/applications` | working |
 
-Checked on 27 December, locally: 370 tests, type check, lint, build, the 16-step browser walkthrough with a stand-in for Gemini, and the SQL update (first ten of eleven migrations) on a database with demo data. `npm run test:smoke` still expects the release 1 screens and fails here.
+Checked on 27 December, locally: 371 tests, type check, lint, build, the 16-step browser walkthrough with a stand-in for Gemini, and the SQL update (first ten of twelve migrations) on a database with demo data. `npm run test:smoke` still expects the release 1 screens and fails here.
 
-Not on it yet: accepting finished field work after an application closes, extra demo visits, the updated smoke test and access tests.
+Not on it yet: the updated smoke test and access tests.
 
 ## Decisions that stay fixed
 - Release 1 is `main`, Phase 1 and the security fixes. Release 2 adds whatever is merged and passing by 14:00 IST on 27 December.

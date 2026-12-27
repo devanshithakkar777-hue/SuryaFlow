@@ -58,7 +58,8 @@ export const reviewTaskSchema = z
   .object({
     taskId: z.uuid(),
     decision: z.enum(["accept", "return"]),
-    reason: z.string().trim().max(500, "Use at most 500 characters"),
+    // Not on the form when the application is closed.
+    reason: z.string().trim().max(500, "Use at most 500 characters").default(""),
     version,
   })
   .refine((value) => value.decision === "accept" || value.reason.length >= 3, {
