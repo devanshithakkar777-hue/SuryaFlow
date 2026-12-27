@@ -1,5 +1,6 @@
 import {
   Activity,
+  Bell,
   ChartColumn,
   ChartNoAxesColumn,
   ClipboardList,
@@ -29,7 +30,13 @@ export type NavGroup = { label: string; items: readonly OfficeNavItem[] };
 
 /** Grouped by the kind of work. */
 const OFFICE_NAV: readonly NavGroup[] = [
-  { label: "Workspace", items: [{ href: "/overview", label: "Overview", icon: LayoutList, ready: true }] },
+  {
+    label: "Workspace",
+    items: [
+      { href: "/overview", label: "Overview", icon: LayoutList, ready: true },
+      { href: "/action-centre", label: "Action centre", icon: Bell, ready: true },
+    ],
+  },
   {
     label: "Operations",
     items: [
