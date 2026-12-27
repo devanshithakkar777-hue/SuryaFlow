@@ -12,7 +12,7 @@ joined for the Supabase SQL editor. Nothing in this release deletes rows, column
 | `update-20261226000008.sql` | 000008 | Application list and workspace |
 | `update-20261226001000.sql` | 001000 | Document reading, review and evaluation |
 | `update-20261226001500.sql` | 001500 | Blocked-task alert, stricter document, stage and closing rules |
-| `update-20261227.sql` | 20261227001000 to 130000, ten files | Release 2 only: document list, AI history, application workspace, monitoring, field work, automatic tasks, customer messages, notifications, case rules, analytics |
+| `update-20261227.sql` | 20261227001000 to 140000, twelve files | Release 2 only: document list, AI history, application workspace, monitoring, field work, automatic tasks, customer messages, notifications, case rules and timeline, analytics |
 
 Release 1 ends at `update-20261226001500.sql`. Do not run `update-20261227.sql` with the release 1 app.
 
