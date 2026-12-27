@@ -27,18 +27,18 @@ At the start of a session, read this summary and the module you work on, not the
 | F. AI document intelligence | 9 | 14 | 1 | 0 | 0 |
 | G. Tasks and team | 0 | 17 | 0 | 0 | 0 |
 | H. Field operations | 0 | 14 | 0 | 0 | 0 |
-| I. Customer communication | 0 | 17 | 0 | 1 | 0 |
+| I. Customer communication | 0 | 18 | 0 | 0 | 0 |
 | J. Application monitoring | 0 | 15 | 0 | 0 | 0 |
 | K. Ask SuryaFlow | 0 | 15 | 0 | 0 | 0 |
 | L. Analytics | 0 | 16 | 0 | 0 | 0 |
 | M. Activity history and accountability | 0 | 11 | 0 | 0 | 0 |
-| N. Settings and administration | 1 | 4 | 3 | 1 | 0 |
+| N. Settings and administration | 1 | 8 | 0 | 0 | 0 |
 | O. Product UI and UX redesign | 0 | 0 | 28 | 0 | 0 |
 | P. Engineering quality and security | 8 | 12 | 3 | 0 | 0 |
 | Q. Hosted production verification | 4 | 16 | 0 | 0 | 0 |
 | R. AI evaluation and assessment evidence | 14 | 1 | 0 | 0 | 0 |
 | S. Novixa handover | 1 | 19 | 4 | 1 | 2 |
-| **Total: 332** | 38 | 249 | 40 | 3 | 2 |
+| **Total: 332** | 38 | 254 | 37 | 1 | 2 |
 
 "Existing, not fully verified" holds three statuses: hosted verification pending, locally tested and implemented. The
 count shows breadth, not readiness. Readiness is judged by area:
@@ -80,7 +80,7 @@ nothing was checked. Priorities: P0 is needed for the submission, P1 makes the p
 | 4 | **Closed locally in `d4d37fc`.** The technician sees whom to contact, but no phone number | `src/app/field` | A blocked technician has to look for the number | P1 | No: the office number is stored, and technicians may read it |
 | 5 | **Closed locally in `5f85f2b`.** Changes to a customer's contact details are not in the history | Customer history | Nobody sees who changed a number. The change is stored in `audit_log` | P1 | Yes, one that only adds. Devanshi asked for it if it is safe and leaves a record |
 | 6 | **Closed locally in `27e93f3`.** The practice project still has demo data without a rejected file, blocked task or saved message | `scripts/demo-data.ts` | Those screens look empty in a demo there | P1 | No. Adding it to the practice project needs Devanshi's yes |
-| 7 | Settings does not show whether AI is available | `(office)/settings` | The owner finds out only when a reading fails | P2 | No |
+| 7 | **Closed locally in `afc641b`.** Settings does not show whether AI is available | `(office)/settings` | The owner finds out only when a reading fails | P2 | No |
 | 8 | **Closed locally in `f0b5562`.** The header search finds applications only | Header | A customer without an application seems to be missing | P1 | No |
 | 9 | No backup of the real database, and no way back after `update-20261227.sql` | Real Supabase project | A failed update could not be undone | P0 before that step | No |
 
@@ -167,7 +167,7 @@ Nothing below has been changed, merged or taken out of the 332.
 | E06, F04, J04 | Missing documents, missing values and missing-document alerts | Keep. F04 is about values inside a document |
 | A07, A08, A09, A11 with P09, P10 | The same protection, seen as a feature and as engineering quality | Keep, with shared evidence |
 | F18 to F23 with R04, R05, R06, R09 | The same benchmark results | Keep, with shared evidence |
-| B12 | Loading, empty and error states, also asked for in the redesign module | Keep. B12 is the Overview only |  |  |  |  |  |  | Redesigned, review open |  |  |  |  |  |  |
+| B12 | Loading, empty and error states, also asked for in the redesign module | Keep. B12 is the Overview only |
 | S24, S26, S27 | Only Devanshi can do these. No code completes them | Keep as Blocked or Not started until done |
 | I14 | Fixed templates were chosen first. The target of 332 brings AI-worded drafts back | Built behind the wording check and staff review; not run with real Gemini yet |
 | Part 2, items marked Deferred or Not applicable | They are outside the 332. Leaving them out for good needs an approval | Approve for this submission. They stay on the roadmap |
@@ -183,7 +183,7 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 | Local | Smoke test: a scripted browser step covers it. Page only: its page was opened in a walkthrough, but no step proves this feature |
 | Hosted, Phone, Roles | As in the status table above. Roles: Tested means that wrong roles and companies were tried |
 | UI | Review against the new design. Open until the page is redesigned and reviewed |
-| Regr. | Pass: still passes in the last full run: 382 tests at `27e93f3`, 397 at `5f85f2b` for Customers, 396 at `cee20a7` for Analytics, 401 at `ffc96d4` for Ask SuryaFlow without the smoke test, 410 at `ca25f4d` for Monitoring (smoke test only at `f43e9f4`), 387 at `56c3a28` for AI Evaluation, 415 at `66cee75` for Documents, 397 at `d4d37fc` for Tasks and Technician, 395 at `f0b5562` for the Overview, 429 at `db90a06` for Applications, 499 at `0b91794` merged with `fbf5ce1` for Messages (all but Customers run by their threads) |
+| Regr. | Pass: still passes in the last full run: 382 tests at `27e93f3`, 397 at `5f85f2b` for Customers, 396 at `cee20a7` for Analytics, 401 at `ffc96d4` for Ask SuryaFlow without the smoke test, 410 at `ca25f4d` for Monitoring (smoke test only at `f43e9f4`), 387 at `56c3a28` for AI Evaluation, 415 at `66cee75` for Documents, 397 at `d4d37fc` for Tasks and Technician, 395 at `f0b5562` for the Overview, 429 at `db90a06` for Applications, 499 at `0b91794` merged with `fbf5ce1` for Messages, 498 at `afc641b` for Settings (all but Customers run by their threads) |
 | Evidence | Test files in `tests/`, and step numbers of `scripts/smoke-test.ts` |
 | Hosted | Seen by Devanshi on the practice app at `0962e7c`, before the redesign. The cell names the role or page that was seen |
 | Final | Complete only when the status is Fully verified |
@@ -197,7 +197,7 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 
 | ID | Feature | Priority | Status | Tests | Local | Hosted | Roles | Phone | UI | Regr. | Blocker | Owner | Evidence | Final | Remaining work and limits |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A01 | Secure login and logout | P0 | Hosted verification pending | Pass | Smoke test | Sign-in page only | Tested | Emulated | Open | Pass | – | Foundation | `access-rules`; smoke 1,2,11 | Open | No password reset in the app |
+| A01 | Secure login and logout | P0 | Hosted verification pending | Pass | Smoke test | Sign-in page only | Tested | Emulated | Open | Pass | – | Foundation | `access-rules`; smoke 1,2,11 | Open | An owner can reset a colleague's password in Settings (`afc641b`). No "forgot password" on the sign-in page |
 | A02 | Owner dashboard | P0 | Hosted verification pending | Pass | Smoke test | Start page only | Tested | Emulated | Open | Pass | – | Foundation | `overview`; smoke 11; Devanshi's report, 27 Dec 13:05 IST | Open |  |
 | A03 | Office administrator workspace | P0 | Hosted verification pending | Pass | Smoke test | Start page only | Tested | Emulated | Open | Pass | – | Foundation | `case-work`; smoke 2 to 5; Devanshi's report, 27 Dec 13:05 IST | Open |  |
 | A04 | Application coordinator workspace | P0 | Hosted verification pending | Pass | Smoke test | Coordinator only | Tested | Emulated | Open | Pass | – | Foundation | `case-work`; smoke 6,7; hosted screenshot, 27 Dec 12:59 IST | Open | Sees all applications of the company. "Yours" is a filter |
@@ -230,7 +230,7 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 | B09 | Personal workload view | P1 | Hosted verification pending | Pass | Page only | Coordinator only | Tested | Emulated | Redesigned, review open | Pass | – | Foundation | `overview`; hosted screenshot, 27 Dec 12:59 IST | Open |  |
 | B10 | Organisation-wide view | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | Foundation | `overview` | Open |  |
 | B11 | Clickable actionable metrics | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | Foundation | `metrics` | Open |  |
-| B12 | Meaningful loading, empty and error states | P1 | Hosted verification pending | None | Page only | Pending | Tested | Emulated | Open | – | – | Foundation | – | Open |  |
+| B12 | Meaningful loading, empty and error states | P1 | Hosted verification pending | None | Page only | Pending | Tested | Emulated | Redesigned, review open | – | – | Foundation | – | Open |  |
 | B13 | Dashboard prioritisation based on urgency | P0 | Hosted verification pending | Pass | Page only | Coordinator only | Tested | Emulated | Redesigned, review open | Pass | – | Foundation | `attention`, `overview`; hosted screenshot, 27 Dec 12:59 IST | Open |  |
 | B14 | Customer updates that can be sent today | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | – | Redesigned, review open | Pass | – | Foundation | `overview`; `f0b5562` on `claude/redesign-overview`, reported by the Overview thread | Open | Closes gap 2. **Flag:** Added by the audit from the wish for a morning view, not in the list of 27 December |
 
@@ -425,7 +425,7 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 | I11 | English communication support | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `messages`; smoke 10 | Open |  |
 | I12 | Human approval before sending | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `messages-access`; smoke 10 | Open |  |
 | I13 | Copy-ready WhatsApp messages | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `messages-access`; smoke 10 | Open |  |
-| I14 | AI-generated drafts | P2 | Not started | – | – | – | – | – | Open | – | – | D | – | Open | **Your decision.** You chose templates first; a later brief asked for AI drafts |
+| I14 | AI-generated drafts | P2 | Implemented | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `message-wording`, `customer-contacts`; browser check at `0b91794`, reported by the messages thread, with a stand-in for Gemini | Open | AI rewords an English template, and staff review it. Refused or failed wording falls back to the template. Never run with real Gemini (migration `20261228023000`) |
 | I15 | Fact-grounded communication | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `messages`; smoke 10 | Open |  |
 | I16 | No invented subsidy promises or timelines | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `messages` | Open |  |
 | I17 | Fluent Hindi and Gujarati review | P1 | Locally tested | None | Your report | n/a | n/a | n/a | n/a | n/a | – | D | Your report | Open | You reported on 27 December that you checked the templates |
@@ -537,15 +537,15 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 
 | ID | Feature | Priority | Status | Tests | Local | Hosted | Roles | Phone | UI | Regr. | Blocker | Owner | Evidence | Final | Remaining work and limits |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| N01 | Organisation information | P2 | Partially implemented | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | F (settings) | `messages-access` | Open | Name in the menu and the office phone number. No company page |
-| N02 | User and role visibility | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | F (settings) | `access-rules` | Open |  |
-| N03 | Staff management | P1 | Partially implemented | Pass | Page only | Pending | Tested | Emulated | Open | Pass | Probably needs a migration | F (settings) | `access-rules` | Open | Add a person, turn access off or on. No role change or password reset |
-| N04 | Workflow configuration | P2 | Partially implemented | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | F (settings) | `field-work` | Open | Checklists can be edited. Stages come from a published version, on purpose |
-| N05 | Operational threshold settings | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | F (settings) | `monitoring-rules`, `monitoring-page` | Open | Owner only |
-| N06 | AI availability indication | P2 | Not started | – | – | – | – | – | Open | – | – | F (settings) | – | Open | **Gap 7.** Each feature says so when AI is off. Settings does not |
-| N07 | Safe handling of configuration | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | F (settings) | `access-rules` | Open |  |
+| N01 | Organisation information | P2 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | F (settings) | `settings`; browser check at `afc641b`, reported by the settings thread | Open | A company page: the owner edits, the office reads. Changes are in the history (migration `20261228040000`) |
+| N02 | User and role visibility | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | F (settings) | `access-rules` | Open |  |
+| N03 | Staff management | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | F (settings) | `settings`, `access-rules`; browser check at `afc641b`, reported by the settings thread | Open | Add a person, change a role, reset a password, turn access off. The last owner is protected. After a reset an open session can last up to an hour; turning off access works at once |
+| N04 | Workflow configuration | P2 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | F (settings) | `settings`, `field-work`; browser check at `afc641b`, reported by the settings thread | Open | Checklists and company time targets. Official stages are read-only, on purpose. Loan steps keep fixed targets |
+| N05 | Operational threshold settings | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | F (settings) | `monitoring-rules`, `monitoring-page` | Open | Owner only |
+| N06 | AI availability indication | P2 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | F (settings) | `settings`; browser check at `afc641b`, reported by the settings thread | Open | Shows set up or not set up, the last answer and failure, and the use today. Seen only without a key; not tried with a real one |
+| N07 | Safe handling of configuration | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | F (settings) | `access-rules`; `settings`; browser check at `afc641b`, reported by the settings thread | Open |  |
 | N08 | No exposed API keys or privileged credentials | P0 | Fully verified | None | Search | n/a | n/a | n/a | n/a | n/a | – | F (settings) | Search | Complete | Search of files, history and browser code at `7591ede` |
-| N09 | Settings permission enforcement | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | F (settings) | `access-rules`, `messages-access` | Open |  |
+| N09 | Settings permission enforcement | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | F (settings) | `access-rules`, `messages-access`; `settings`; browser check at `afc641b`, reported by the settings thread | Open |  |
 
 ### O. Product UI and UX redesign
 
