@@ -39,6 +39,7 @@ export function StatusForm({ applicationId, status, canRecordOfficial, evidence,
       <input type="hidden" name="expectedStatus" value={status} />
       <SelectField
         key={status}
+        id="new-status"
         name="status"
         label="New status"
         placeholder="Choose"
