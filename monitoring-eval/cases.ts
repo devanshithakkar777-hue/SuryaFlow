@@ -32,6 +32,8 @@ export type EvalCase = {
   lastProgressDaysAgo?: number;
   status?: "open" | "on_hold" | "withdrawn";
   financing?: "self" | "loan";
+  /** Loan dates staff recorded, in days ago. */
+  loan?: Partial<Record<"applied" | "approved" | "rejected" | "first_payment", number>>;
   owner?: "active" | "former";
   documents?: EvalDocument[];
   tasks?: EvalTask[];
@@ -149,9 +151,11 @@ export const MONITORING_CASES: EvalCase[] = [
     expected: { state: "needs_attention", reasons: ["official_deadline"] },
   },
   {
-    id: "M20", what: "Loan case 35 days after vendor selection: no official limit is known, our target passed",
+    id: "M20", what: "Loan approved but nothing paid 35 days after vendor selection: no official limit runs yet, our target passed",
     stages: [["onboarded", 45], ["documents_ready", 42], ["applied", 38], ["vendor_selected", 35], ["agreement_uploaded", 32], ["agreement_approved", 2]],
     financing: "loan", documents: [...intake, ...held("vendor_agreement")],
+    // Added with the loan rules. Without these dates the case would also be behind on the loan itself.
+    loan: { applied: 37, approved: 30 },
     expected: { state: "needs_attention", reasons: ["internal_target"] },
   },
   {
@@ -165,6 +169,55 @@ export const MONITORING_CASES: EvalCase[] = [
     stages: [["onboarded", 40], ["documents_ready", 38], ["applied", 34], ["vendor_selected", 31], ["agreement_uploaded", 28], ["agreement_approved", 26], ["installed", 12], ["installation_submitted", 10]],
     documents: [...intake, ...held("vendor_agreement", "site_photo_before", "site_photo_after", "dcr_certificate")],
     expected: { state: "needs_attention", reasons: ["internal_target"] },
+  },
+  // Loans. Written with the loan rules on 27 December 2026.
+  {
+    id: "M40", what: "Loan not applied for five days after the portal application, limit in two days", financing: "loan",
+    stages: [["onboarded", 7], ["documents_ready", 6], ["applied", 5], ["vendor_selected", 1]], documents: intake,
+    expected: { state: "needs_attention", reasons: ["official_deadline"] },
+  },
+  {
+    id: "M41", what: "Loan not applied for three days after the portal application", financing: "loan",
+    stages: [["onboarded", 7], ["documents_ready", 6], ["applied", 3], ["vendor_selected", 1]], documents: intake,
+    expected: onTrack,
+  },
+  {
+    id: "M42", what: "Loan applied for in time", financing: "loan", loan: { applied: 1 },
+    stages: [["onboarded", 7], ["documents_ready", 6], ["applied", 5], ["vendor_selected", 1]], documents: intake,
+    expected: onTrack,
+  },
+  {
+    id: "M43", what: "Bank silent for 20 days: our cue to ask, not an official limit on us", financing: "loan", loan: { applied: 20 },
+    stages: [["onboarded", 25], ["documents_ready", 24], ["applied", 22], ["vendor_selected", 20], ["agreement_uploaded", 18], ["agreement_approved", 2]],
+    documents: [...intake, ...held("vendor_agreement")],
+    expected: { state: "needs_attention", reasons: ["internal_target"] },
+  },
+  {
+    id: "M44", what: "First loan payment 28 days ago, installation not submitted", financing: "loan",
+    loan: { applied: 37, approved: 32, first_payment: 28 },
+    stages: [["onboarded", 45], ["documents_ready", 42], ["applied", 38], ["vendor_selected", 35], ["agreement_uploaded", 32], ["agreement_approved", 2]],
+    documents: [...intake, ...held("vendor_agreement")],
+    expected: { state: "needs_attention", reasons: ["official_deadline"] },
+  },
+  {
+    id: "M45", what: "Vendor selected 35 days ago, first loan payment 10 days ago: the clock starts at the payment", financing: "loan",
+    loan: { applied: 37, approved: 32, first_payment: 10 },
+    stages: [["onboarded", 45], ["documents_ready", 42], ["applied", 38], ["vendor_selected", 35], ["agreement_uploaded", 32], ["agreement_approved", 2]],
+    documents: [...intake, ...held("vendor_agreement")],
+    expected: onTrack,
+  },
+  {
+    id: "M46", what: "First loan payment 31 days ago, installation already submitted", financing: "loan",
+    loan: { applied: 37, approved: 32, first_payment: 31 },
+    stages: [["onboarded", 45], ["documents_ready", 42], ["applied", 38], ["vendor_selected", 35], ["agreement_uploaded", 32], ["agreement_approved", 26], ["installed", 5], ["installation_submitted", 2]],
+    documents: [...intake, ...held("vendor_agreement", "site_photo_before", "site_photo_after", "dcr_certificate")],
+    expected: onTrack,
+  },
+  {
+    id: "M47", what: "Already installed, but nobody recorded the loan: an old loan limit is not raised", financing: "loan",
+    stages: [["onboarded", 20], ["documents_ready", 19], ["applied", 18], ["vendor_selected", 15], ["agreement_uploaded", 12], ["agreement_approved", 10], ["installed", 2]],
+    documents: [...intake, ...held("vendor_agreement", "site_photo_before", "site_photo_after", "dcr_certificate")],
+    expected: onTrack,
   },
   // Tasks
   {

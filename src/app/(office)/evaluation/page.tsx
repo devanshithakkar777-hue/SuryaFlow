@@ -35,6 +35,16 @@ const LIMITS = [
   "Nothing here shows what a company would save in a month or a year.",
 ];
 
+function PlainList({ lines }: { lines: string[] }) {
+  return (
+    <ul className="list-disc space-y-2 py-4 pr-5 pl-9 text-pretty marker:text-muted-foreground">
+      {lines.map((line) => (
+        <li key={line}>{line}</li>
+      ))}
+    </ul>
+  );
+}
+
 export default async function EvaluationPage() {
   const member = await requireMember(OFFICE_ROLES);
   const [{ reports, invalid }, trials, dataset] = await Promise.all([listExtractionReports(), listTrials(), loadDataset()]);
@@ -58,7 +68,11 @@ export default async function EvaluationPage() {
     <>
       <PageHeader
         title="AI Evaluation"
-        description="How accurate the AI is and how much time it saves, measured on synthetic documents with known answers"
+        description={
+          <p className="max-w-lg text-pretty">
+            How accurate the AI is and how much time it saves, measured on synthetic documents with known answers
+          </p>
+        }
         actions={
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline">
@@ -85,22 +99,6 @@ export default async function EvaluationPage() {
         }
       />
       <div className="space-y-6">
-        <Section id="scope" title="What is measured and how" note={<Evidence kind="synthetic" />}>
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-b px-5 py-5 sm:grid-cols-3 lg:grid-cols-6">
-            {scope.map(([label, value]) => (
-              <div key={label}>
-                <dt className="text-xs text-muted-foreground">{label}</dt>
-                <dd className="mt-0.5 font-semibold tabular-nums">{value}</dd>
-              </div>
-            ))}
-          </dl>
-          <ul className="grid list-disc gap-x-10 gap-y-2 py-5 pr-5 pl-9 text-muted-foreground marker:text-solar lg:grid-cols-2">
-            {METHOD.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        </Section>
-
         {rounds.map((summary, index) => (
           <RoundResult key={`${summary.participant}-${summary.round}`} summary={summary} analysis={analyses[index]} />
         ))}
@@ -119,13 +117,22 @@ export default async function EvaluationPage() {
 
         <AiAlone reports={reports} invalid={invalid} />
 
-        <Section id="limits" title="What these numbers do not show">
-          <ul className="grid list-disc gap-x-10 gap-y-2 py-5 pr-5 pl-9 text-muted-foreground marker:text-solar lg:grid-cols-2">
-            {LIMITS.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        </Section>
+        <div className="grid items-start gap-6 xl:grid-cols-2">
+          <Section id="limits" title="What these numbers do not show">
+            <PlainList lines={LIMITS} />
+          </Section>
+          <Section id="scope" title="What is measured and how" note={<Evidence kind="synthetic" />}>
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-b px-5 py-4 sm:grid-cols-3">
+              {scope.map(([label, value]) => (
+                <div key={label}>
+                  <dt className="eyebrow">{label}</dt>
+                  <dd className="mt-0.5 font-semibold tabular-nums">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <PlainList lines={METHOD} />
+          </Section>
+        </div>
       </div>
     </>
   );

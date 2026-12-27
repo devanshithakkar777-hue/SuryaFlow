@@ -7,7 +7,7 @@ import { LinkTabs } from "@/components/link-tabs";
 import { PageHeader } from "@/components/page-header";
 import { Section } from "@/components/section";
 import { EmptyState } from "@/components/states";
-import { formatReference } from "@/lib/format";
+import { formatDate, formatReference } from "@/lib/format";
 import { param, type SearchParams } from "@/lib/search-params";
 import { cn } from "@/lib/utils";
 import { keysOf } from "@/modules/applications/labels";
@@ -62,6 +62,11 @@ export default async function NewMessagePage({ searchParams }: { searchParams: S
   const unavailable = keysOf(CATEGORY_LABELS).filter((option) => !available.includes(option));
   const draft = renderDraft(category, language, context.facts);
   const warnings = draft === null ? [] : draftWarnings(category, context.facts);
+  if (context.declinedOn) {
+    warnings.unshift(
+      `The customer said on ${formatDate(context.declinedOn)} that they do not want messages. Speak to them before you send one.`,
+    );
+  }
 
   return (
     <>

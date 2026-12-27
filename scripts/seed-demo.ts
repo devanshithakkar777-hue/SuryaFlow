@@ -27,6 +27,7 @@ const db = createClient<Database>(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SEC
 });
 
 const ORGANISATION = "Demo Solar Installer (synthetic)";
+const OFFICE_PHONE = "9000000100";
 const STAFF = [
   { email: "owner@demo.suryaflow.test", name: "Demo Owner", role: "owner" },
   { email: "admin@demo.suryaflow.test", name: "Demo Office Admin", role: "office_admin" },
@@ -304,6 +305,9 @@ async function prepareInstaller() {
     : await db.from("organisations").insert({ name: ORGANISATION, is_demo: true }).select("id, name").single();
   if (organisation.error) throw organisation.error;
   const orgId = organisation.data.id;
+  // Technicians call this number. One the company has already entered is kept.
+  const phone = await db.from("organisations").update({ contact_phone: OFFICE_PHONE }).eq("id", orgId).is("contact_phone", null);
+  if (phone.error) throw phone.error;
 
   const missing = STAFF.flatMap((person, index) =>
     profileByEmail.has(person.email)

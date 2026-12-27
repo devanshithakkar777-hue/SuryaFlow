@@ -25,6 +25,8 @@ export type MessageContext = {
   /** For the staff panel only. Templates read `facts`, never this. */
   application: ApplicationDetail | null;
   facts: MessageFacts;
+  /** The day the customer said they want no messages, when that is their latest recorded decision. */
+  declinedOn: string | null;
 };
 
 async function getInstaller() {
@@ -35,6 +37,20 @@ async function getInstaller() {
 }
 
 export const getContactPhone = async () => (await getInstaller()).contact_phone;
+
+async function getDeclinedOn(customerId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("customer_consents")
+    .select("decision, decided_on")
+    .eq("customer_id", customerId)
+    .eq("purpose", "messages")
+    .order("recorded_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw new Error("Could not load what the customer agreed to", { cause: error });
+  return data && data.decision !== "agreed" ? data.decided_on : null;
+}
 
 /** The case a message is about, or null when the caller cannot see it. */
 export async function getMessageContext(
@@ -49,6 +65,7 @@ export async function getMessageContext(
   const customer = application?.customers ?? onlyCustomer;
   if (!customer) return null;
   return {
+    declinedOn: await getDeclinedOn(customer.id),
     customer: { id: customer.id, fullName: customer.full_name, phone: customer.phone },
     application,
     facts: {

@@ -1,10 +1,11 @@
-import { CircleCheckBig, SearchX } from "lucide-react";
+import { CircleCheckBig, History, SearchX } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { FilterToolbar } from "@/components/filter-toolbar";
 import { LinkTabs } from "@/components/link-tabs";
+import { Metric, MetricStrip } from "@/components/metric-strip";
 import { PageHeader } from "@/components/page-header";
 import { Pager } from "@/components/pager";
 import { SelectField } from "@/components/select-field";
@@ -21,6 +22,7 @@ import {
   getMonitoringCounts,
   listMonitoredCases,
   MONITORING_PAGE_SIZE,
+  refreshReasonLog,
   VIEWS,
   type MonitoringFilters,
 } from "@/modules/monitoring/queries";
@@ -30,8 +32,8 @@ export const metadata: Metadata = { title: "Monitoring" };
 
 const DAY = 86_400_000;
 const EMPTY: Record<MonitoringFilters["view"], { title: string; text: string }> = {
-  act: { title: "Nothing needs attention", text: "Cases appear here as soon as one of the rules applies." },
-  blocked: { title: "No case is blocked", text: "A case shows here when a task, document or problem stops it." },
+  act: { title: "Nothing needs attention", text: "Applications appear here as soon as one of the rules applies." },
+  blocked: { title: "No application is blocked", text: "An application shows here when a task, document or problem stops it." },
   aside: { title: "Nothing is set aside", text: "Reasons you set aside stay here until their date." },
 };
 
@@ -55,6 +57,8 @@ export default async function MonitoringPage({ searchParams }: { searchParams: S
     listMonitoredCases(filters),
     listStageOptions(),
     listPeopleOptions(),
+    // Time alone can start a reason. Writes down what is new since the last look.
+    refreshReasonLog(),
   ]);
   // A page past the end must not read as "nothing needs attention".
   const query = { view: filters.view, reason: filters.reason, person: filters.responsibleId, stage: filters.stage };
@@ -72,20 +76,46 @@ export default async function MonitoringPage({ searchParams }: { searchParams: S
     <>
       <PageHeader
         title="Monitoring"
-        description={`${counts.act} ${counts.act === 1 ? "case needs" : "cases need"} attention, ${counts.onTrack} on track. Checked ${formatDateTime(now.toISOString())}`}
+        description={`What needs someone, why, and what to do next. Checked ${formatDateTime(now.toISOString())}`}
+        actions={
+          <Button asChild variant="outline">
+            <Link href="/monitoring/history">
+              <History aria-hidden />
+              Reasons over time
+            </Link>
+          </Button>
+        }
       />
+      <MetricStrip className="mb-6">
+        <Metric
+          label="To act on"
+          value={counts.act}
+          note="Applications that need someone"
+          tone={counts.act > 0 ? "warning" : "neutral"}
+          href="/monitoring"
+        />
+        <Metric
+          label="Blocked"
+          value={counts.blocked}
+          note="Cannot go on until solved"
+          tone={counts.blocked > 0 ? "danger" : "neutral"}
+          href="/monitoring?view=blocked"
+        />
+        <Metric label="Set aside" value={counts.aside} note="Comes back on its date" href="/monitoring?view=aside" />
+        <Metric label="On track" value={counts.onTrack} note="Open, and no rule applies" />
+      </MetricStrip>
       <div className="mb-4 flex">
         <LinkTabs
-          label="Cases to show"
+          label="Applications to show"
           tabs={[
-            tab("act", `To act on (${counts.act})`),
-            tab("blocked", `Blocked (${counts.blocked})`),
-            tab("aside", `Set aside (${counts.aside})`),
+            tab("act", "To act on"),
+            tab("blocked", "Blocked"),
+            tab("aside", "Set aside"),
           ]}
         />
       </div>
-      <div className="surface overflow-clip">
-        <FilterToolbar action="/monitoring" label="Filter the cases">
+      <div className="surface mb-4 overflow-clip">
+        <FilterToolbar action="/monitoring" label="Filter the applications">
           <input type="hidden" name="view" value={filters.view} />
           <div className="w-full sm:w-56">
             <SelectField
@@ -113,9 +143,9 @@ export default async function MonitoringPage({ searchParams }: { searchParams: S
             </Button>
           )}
         </FilterToolbar>
-        {cases.length === 0 ? (
+        {cases.length === 0 && (
           filtered ? (
-            <EmptyState icon={SearchX} title="No case matches">
+            <EmptyState icon={SearchX} title="No application matches">
               Change or clear the filters.
             </EmptyState>
           ) : (
@@ -123,8 +153,10 @@ export default async function MonitoringPage({ searchParams }: { searchParams: S
               {EMPTY[filters.view].text}
             </EmptyState>
           )
-        ) : (
-          <ul className="divide-y">
+        )}
+      </div>
+      {cases.length > 0 && (
+        <ul className="space-y-4">
             {cases.map((item) => (
               <CaseCard
                 key={item.id}
@@ -141,8 +173,9 @@ export default async function MonitoringPage({ searchParams }: { searchParams: S
                 }
               />
             ))}
-          </ul>
-        )}
+        </ul>
+      )}
+      <div className="surface mt-4 overflow-clip empty:hidden">
         <Pager
           page={filters.page}
           pageSize={MONITORING_PAGE_SIZE}
@@ -151,9 +184,9 @@ export default async function MonitoringPage({ searchParams }: { searchParams: S
         />
       </div>
       <p className="mt-4 max-w-3xl text-xs text-muted-foreground">
-        Fixed rules find these cases from what your team recorded. SuryaFlow cannot see the National Portal, so nothing
-        here is an official decision. Loan cases have no official installation limit here, because the loan payment date
-        is not recorded.{" "}
+        Fixed rules find these applications from what your team recorded. SuryaFlow cannot see the National Portal, so nothing
+        here is an official decision. For applications with a loan
+        the installation limit starts with the first loan payment, once somebody records it.{" "}
         <Link href="/settings/monitoring" className="underline">
           See the limits
         </Link>

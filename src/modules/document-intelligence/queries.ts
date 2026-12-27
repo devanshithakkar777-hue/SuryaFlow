@@ -18,7 +18,7 @@ export async function getReviewCase(applicationId: string) {
     supabase
       .from("documents")
       .select(
-        "id, document_type, original_name, mime_type, storage_path, status, uploaded_at, reviewed_at, reviewer:profiles!documents_org_id_reviewed_by_fkey(full_name), rejection_reason, reopen_reason, document_types(label), extraction_runs(id, status, provider, model, detected_type, started_at, duration_ms, error_code, raw_output, extracted_fields(id, field_key, ai_value, confidence, evidence, page, review, final_value))",
+        "id, document_type, original_name, mime_type, storage_path, status, uploaded_at, reviewed_at, reviewer:profiles!documents_org_id_reviewed_by_fkey(full_name), rejection_reason, reopen_reason, file_removal_reason, file_removal_at, file_deleted_at, remover:profiles!documents_file_removal_by_fkey(full_name), document_types(label), extraction_runs(id, status, provider, model, detected_type, started_at, duration_ms, error_code, raw_output, extracted_fields(id, field_key, ai_value, confidence, evidence, page, review, final_value))",
       )
       .eq("application_id", applicationId)
       .neq("status", "superseded")
@@ -86,7 +86,7 @@ export async function getDocumentHistory(applicationId: string, documentId: stri
       .eq("document_id", documentId),
     supabase
       .from("documents")
-      .select("id, original_name, uploaded_at, storage_path")
+      .select("id, original_name, uploaded_at, storage_path, file_removal_at, file_deleted_at")
       .eq("application_id", applicationId)
       .eq("document_type", document.document_type)
       .eq("status", "superseded")
@@ -107,7 +107,10 @@ export async function getDocumentHistory(applicationId: string, documentId: stri
       findings: findings.data ?? [],
     }).map(({ actorId, ...event }) => ({ ...event, actor: actorId ? (names.get(actorId) ?? "A former member") : "SuryaFlow" })),
     earlier: await Promise.all(
-      (earlier.data ?? []).map(async ({ storage_path, ...copy }) => ({ ...copy, url: await createFileLink(storage_path) })),
+      (earlier.data ?? []).map(async ({ storage_path, ...copy }) => ({
+        ...copy,
+        url: copy.file_removal_at ? null : await createFileLink(storage_path),
+      })),
     ),
   };
 }

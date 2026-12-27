@@ -1,10 +1,12 @@
 import "server-only";
+import { z } from "zod";
 import { formatReference, todayInIndia } from "@/lib/format";
-import { listHref } from "@/lib/search-params";
 import { createClient } from "@/lib/supabase/server";
+import { reasonSchema } from "@/modules/monitoring/rules";
 import { UNFINISHED } from "@/modules/tasks/labels";
+import { toActionItems } from "./action-items";
 
-export const MESSAGE_PAGE_SIZE = 25;
+export const MESSAGE_PAGE_SIZE = 10;
 
 /** The caller's own messages, newest first. */
 export async function listMessages({ unreadOnly, page }: { unreadOnly: boolean; page: number }) {
@@ -40,42 +42,80 @@ export async function countUnread(): Promise<number> {
   return count ?? 0;
 }
 
-export type OpenWork = { label: string; count: number; href: string };
-
-/** Work that waits for this person now, counted from the records themselves, so reading a message never clears it. */
-export async function listOpenWork(memberId: string): Promise<OpenWork[]> {
+/** How much work waits now, counted from the records themselves, so reading a message never clears it. */
+export async function countOpenWork(memberId: string) {
   const supabase = await createClient();
-  const exact = { count: "exact", head: true } as const;
-  const [overdue, applications, counts] = await Promise.all([
+  const [overdue, counts] = await Promise.all([
     supabase
       .from("tasks")
-      .select("id", exact)
+      .select("id", { count: "exact", head: true })
       .eq("assignee_id", memberId)
       .in("status", UNFINISHED)
       .lt("due_on", todayInIndia()),
-    supabase
-      .from("application_list")
-      .select("id", exact)
-      .eq("owner_id", memberId)
-      .in("status", ["open", "on_hold"])
-      .eq("needs_attention", true),
     supabase.from("task_counts").select("blocked, review, needs_owner").single(),
   ]);
-  const failed = [overdue, applications, counts].find((result) => result.error);
-  if (failed) throw new Error("Could not load your open work", { cause: failed.error });
-  return [
-    {
-      label: "Your overdue tasks",
-      count: overdue.count ?? 0,
-      href: listHref("/tasks", { show: "overdue", person: memberId }),
-    },
-    { label: "Blocked tasks", count: counts.data?.blocked ?? 0, href: "/tasks?show=blocked" },
-    { label: "Finished field work to check", count: counts.data?.review ?? 0, href: "/tasks?show=review" },
-    { label: "Tasks that need an owner", count: counts.data?.needs_owner ?? 0, href: "/tasks?show=needs_owner" },
-    {
-      label: "Your applications that need attention",
-      count: applications.count ?? 0,
-      href: listHref("/applications", { owner: memberId, attention: "1" }),
-    },
-  ].filter((item) => item.count > 0);
+  const error = overdue.error ?? counts.error;
+  if (error) throw new Error("Could not count your open work", { cause: error });
+  return {
+    overdue: overdue.count ?? 0,
+    blocked: counts.data?.blocked ?? 0,
+    review: counts.data?.review ?? 0,
+    needsOwner: counts.data?.needs_owner ?? 0,
+  };
+}
+
+/** More than a small office can act on in a day. The page says when there is more. */
+const WORK_LIMIT = 100;
+const caseSchema = z.object({
+  application_id: z.string(),
+  owner_id: z.string().nullable(),
+  reference_no: z.number(),
+  customer_name: z.string(),
+  site_city: z.string(),
+  reasons: z.array(reasonSchema),
+});
+const aboutCase = (row: { customer_name: string | null; reference_no: number | null; site_city: string | null }) =>
+  `${row.customer_name}, ${formatReference(row.reference_no ?? 0)}, ${row.site_city}`;
+
+/** Each thing that waits for this person or for the whole office, most urgent first. */
+export async function listOpenWork(memberId: string) {
+  const supabase = await createClient();
+  const [cases, finished] = await Promise.all([
+    supabase
+      .from("attention_queue")
+      .select("application_id, owner_id, reference_no, customer_name, site_city, reasons", { count: "exact" })
+      .or(`owner_id.eq.${memberId},responsible_ids.cs.{${memberId}},kinds.ov.{blocked_task,unassigned_task}`)
+      .order("all_acknowledged")
+      .order("priority")
+      .order("earliest_due_on", { nullsFirst: false })
+      .order("last_progress_at")
+      .limit(WORK_LIMIT),
+    supabase
+      .from("task_list")
+      .select("id, title, completion_note, customer_name, reference_no, site_city", { count: "exact" })
+      .eq("review", "waiting")
+      .order("completed_at")
+      .limit(WORK_LIMIT),
+  ]);
+  const error = cases.error ?? finished.error;
+  if (error) throw new Error("Could not load your open work", { cause: error });
+  return {
+    ...toActionItems({
+      cases: z.array(caseSchema).parse(cases.data).map((row) => ({
+        applicationId: row.application_id,
+        ownerId: row.owner_id,
+        about: aboutCase(row),
+        reasons: row.reasons,
+      })),
+      finished: finished.data!.map((row) => ({
+        taskId: row.id!,
+        title: row.title!,
+        note: row.completion_note,
+        about: aboutCase(row),
+      })),
+      memberId,
+      today: todayInIndia(),
+    }),
+    cut: (cases.count ?? 0) > WORK_LIMIT || (finished.count ?? 0) > WORK_LIMIT,
+  };
 }

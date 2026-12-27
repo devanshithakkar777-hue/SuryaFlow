@@ -1,11 +1,16 @@
+import { Zap } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { AttentionItem } from "@/components/attention-item";
+import { DetailList } from "@/components/detail-list";
 import { Disclosure } from "@/components/disclosure";
 import { PageHeader } from "@/components/page-header";
+import { PriorityBadge } from "@/components/priority-badge";
 import { Section } from "@/components/section";
-import { formatDateTime, formatReference, todayInIndia } from "@/lib/format";
+import { formatDate, formatDateTime, formatReference, todayInIndia } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { listTeam } from "@/modules/identity/queries";
 import { OFFICE_ROLES } from "@/modules/identity/roles";
 import { requireMember } from "@/modules/identity/session";
@@ -16,7 +21,9 @@ import { TaskFiles } from "@/modules/tasks/components/task-files";
 import { TaskForm } from "@/modules/tasks/components/task-form";
 import { TaskHistory } from "@/modules/tasks/components/task-history";
 import { TaskStatusForm } from "@/modules/tasks/components/task-status-form";
-import { BLOCKER_LABELS, CATEGORY_LABELS, isUnfinished, labelOf, OUTCOME_LABELS, RULE_LABELS } from "@/modules/tasks/labels";
+import { formatVisit } from "@/modules/tasks/history";
+import { CATEGORY_LABELS, isUnfinished, labelOf, OUTCOME_LABELS, RULE_LABELS } from "@/modules/tasks/labels";
+import { nextStepOf } from "@/modules/tasks/next-step";
 import { getTask, getTaskCase, listChecklists } from "@/modules/tasks/queries";
 
 export const metadata: Metadata = { title: "Task" };
@@ -38,65 +45,38 @@ export default async function TaskPage({ params }: { params: Promise<{ taskId: s
   const holder = task.assignee_id ? personById.get(task.assignee_id) : undefined;
   const live = application.status === "open" || application.status === "on_hold";
   const open = isUnfinished(task.status);
+  const today = todayInIndia();
   const { files, events, ...details } = task;
-  const note = task.completion_note ?? task.progress_note;
+  const step = nextStepOf(task, {
+    today,
+    live,
+    holder: holder?.is_active ? holder.full_name : null,
+    caseOwner: nameOf(application.owner_id),
+  });
   return (
     <>
       <PageHeader
         back={{ href: "/tasks", label: "Tasks" }}
         title={task.title}
-        description={<TaskFacts task={task} today={todayInIndia()} />}
+        description={<TaskFacts task={task} today={today} />}
       />
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="min-w-0 space-y-6">
-          {task.review === "waiting" && (
-            <Section id="review" title="Check finished work">
-              <ReviewForm taskId={task.id} version={task.version} canReturn={live} />
-            </Section>
-          )}
-          <Section id="details" title="Details" note={labelOf(CATEGORY_LABELS, task.category)}>
-            {task.rule && (
-              <p className="border-b px-5 py-3 text-muted-foreground">{labelOf(RULE_LABELS, task.rule)}</p>
+          <Section id="now" title="Where it stands">
+            <ul>
+              <AttentionItem tone={step.tone} title={step.title} who={step.who ? `Next: ${step.who}` : undefined}>
+                <p>{step.text}</p>
+                {step.quote && (
+                  <blockquote className="mt-2 border-l-2 border-border-strong pl-3 text-foreground">{step.quote}</blockquote>
+                )}
+              </AttentionItem>
+            </ul>
+            {task.review === "waiting" && (
+              <div className="border-t">
+                <h3 className="-mb-3 px-5 pt-4 font-semibold">Check finished work</h3>
+                <ReviewForm taskId={task.id} version={task.version} canReturn={live} />
+              </div>
             )}
-            <dl className="grid gap-4 p-5 sm:grid-cols-2">
-              <div>
-                <dt className="text-xs text-muted-foreground">Application</dt>
-                <dd>
-                  <Link href={`/applications/${application.id}`} className="link">
-                    {application.customers.full_name}
-                  </Link>
-                  , {formatReference(application.reference_no)}, {application.site_city}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs text-muted-foreground">Assigned to</dt>
-                <dd>
-                  {holder?.full_name ?? "Not assigned"}
-                  {holder && !holder.is_active && open && (
-                    <span className="block text-destructive">Access is off. Give this task to someone else.</span>
-                  )}
-                </dd>
-              </div>
-              {task.instructions && (
-                <div className="sm:col-span-2">
-                  <dt className="text-xs text-muted-foreground">Instructions</dt>
-                  <dd className="whitespace-pre-line">{task.instructions}</dd>
-                </div>
-              )}
-              {(note || task.blocker || task.outcome) && (
-                <div className="border-l-2 border-solar pl-3 sm:col-span-2">
-                  <dt className="text-xs text-muted-foreground">
-                    {task.status === "blocked" ? "Blocked" : task.completed_at ? "Finished" : "Latest note"}
-                    {task.completed_at && `, ${formatDateTime(task.completed_at)}`}
-                  </dt>
-                  <dd className="break-words">
-                    {task.blocker && <p className="font-medium">{labelOf(BLOCKER_LABELS, task.blocker)}</p>}
-                    {task.outcome && <p className="font-medium">{labelOf(OUTCOME_LABELS, task.outcome)}</p>}
-                    {note}
-                  </dd>
-                </div>
-              )}
-            </dl>
             {live ? (
               <div className="divide-y border-t">
                 <Disclosure label={open ? "Update status" : "Reopen"}>
@@ -124,14 +104,59 @@ export default async function TaskPage({ params }: { params: Promise<{ taskId: s
               </p>
             )}
           </Section>
+          <Section id="instructions" title="What to do" note={labelOf(CATEGORY_LABELS, task.category)}>
+            <p className={cn("p-5 break-words whitespace-pre-line", !task.instructions && "text-muted-foreground")}>
+              {task.instructions ?? "No instructions were written."}
+            </p>
+            {task.rule && (
+              <p className="flex items-start gap-2 border-t px-5 py-3 text-muted-foreground">
+                <Zap className="mt-0.5 size-4 shrink-0" aria-hidden />
+                {labelOf(RULE_LABELS, task.rule)}
+              </p>
+            )}
+          </Section>
           <Checklist items={task.checklist} canChange={live && open} />
           <Section id="files" title="Photos and files" note={task.evidence_required ? "Needed to finish" : undefined}>
             <div className="p-5">
-              <TaskFiles files={files} nameOf={nameOf} />
+              <TaskFiles files={files} nameOf={nameOf} previews />
             </div>
           </Section>
         </div>
-        <TaskHistory events={events} nameOf={nameOf} />
+        <div className="grid min-w-0 gap-6 md:max-xl:grid-cols-2 md:max-xl:items-start">
+          <Section id="details" title="Details">
+            <DetailList
+              items={[
+                [
+                  "Application",
+                  <>
+                    <Link href={`/applications/${application.id}`} className="link">
+                      {application.customers.full_name}
+                    </Link>
+                    <span className="block text-xs text-muted-foreground">
+                      <span className="font-mono">{formatReference(application.reference_no)}</span>, {application.site_city}
+                    </span>
+                  </>,
+                ],
+                [
+                  "Assigned to",
+                  <>
+                    {holder?.full_name ?? "Not assigned"}
+                    {holder && !holder.is_active && open && (
+                      <span className="block text-destructive">Access is off. Give this task to someone else.</span>
+                    )}
+                  </>,
+                ],
+                ["Due", task.due_on ? formatDate(task.due_on) : "No due date"],
+                ["Visit", task.visit_on ? formatVisit(task.visit_on, task.visit_from, task.visit_to) : "Not planned"],
+                ["Priority", <PriorityBadge key="priority" level={task.priority === "high" ? "high" : "normal"} />],
+                ["To finish", task.evidence_required ? "Needs a photo or file" : "No photo needed"],
+                ...(task.completed_at ? [["Finished", formatDateTime(task.completed_at)] as const] : []),
+                ...(task.outcome ? [["Result", labelOf(OUTCOME_LABELS, task.outcome)] as const] : []),
+              ]}
+            />
+          </Section>
+          <TaskHistory events={events} nameOf={nameOf} />
+        </div>
       </div>
     </>
   );

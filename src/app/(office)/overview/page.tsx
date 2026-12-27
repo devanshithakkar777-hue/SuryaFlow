@@ -15,13 +15,19 @@ import { listActivity } from "@/modules/activity/queries";
 import { OFFICE_ROLES } from "@/modules/identity/roles";
 import { requireMember } from "@/modules/identity/session";
 import { AttentionList } from "@/modules/overview/components/attention-list";
-import { Pipeline } from "@/modules/overview/components/pipeline";
-import { ReviewQueue, UpcomingTasks } from "@/modules/overview/components/short-lists";
+import { CustomerUpdates } from "@/modules/overview/components/customer-updates";
+import { DeadlineAlerts } from "@/modules/overview/components/deadline-alerts";
+import { Pipeline, PipelineLegend } from "@/modules/overview/components/pipeline";
+import { Agenda, RecentApplications, ReviewQueue } from "@/modules/overview/components/short-lists";
+import { listCustomersToUpdate } from "@/modules/overview/customer-updates";
 import {
   getOverviewCounts,
   getPipeline,
   listApplicationsNeedingAction,
+  listDeadlineAlerts,
   listOldestReviews,
+  listOverdueTasks,
+  listRecentlyUpdated,
   listUpcomingTasks,
 } from "@/modules/overview/queries";
 import { summarise, viewFor } from "@/modules/overview/scope";
@@ -49,13 +55,17 @@ export default async function OverviewPage({ searchParams }: { searchParams: Sea
   const person = scope.memberId ?? "";
   const today = todayInIndia();
   const db = await createClient();
-  const [counts, queue, upcoming, reviews, pipeline, activity] = await Promise.all([
+  const [counts, deadlines, queue, overdue, upcoming, reviews, pipeline, customers, recent, activity] = await Promise.all([
     attempt(getOverviewCounts(db, scope)),
+    attempt(listDeadlineAlerts(db, scope)),
     attempt(listApplicationsNeedingAction(db, scope)),
+    attempt(listOverdueTasks(db, scope)),
     attempt(listUpcomingTasks(db, scope)),
     attempt(listOldestReviews(db, scope)),
     attempt(getPipeline(db, scope)),
-    attempt(listActivity({ limit: 8 })),
+    attempt(listCustomersToUpdate(db, scope)),
+    attempt(listRecentlyUpdated(db, scope)),
+    attempt(listActivity({ limit: 6 })),
   ]);
   const attentionHref = listHref("/applications", { attention: 1, owner: person });
   const reviewSection = (
@@ -64,6 +74,24 @@ export default async function OverviewPage({ searchParams }: { searchParams: Sea
       {counts && reviews && counts.pendingReviews > reviews.length && (
         <Link href="/documents" className={MORE}>
           {mine ? "Open the company's review list" : `See all ${counts.pendingReviews}`}
+        </Link>
+      )}
+    </Section>
+  );
+  const upcomingSection = (
+    <Section id="upcoming" title="Coming up" note="Tasks and visits, next 7 days">
+      {upcoming && overdue ? (
+        <Agenda
+          overdue={overdue}
+          tasks={upcoming.tasks.filter((task) => !overdue.some((late) => late.id === task.id))}
+          today={today}
+        />
+      ) : (
+        <SectionFailed />
+      )}
+      {upcoming && upcoming.total > upcoming.tasks.length && (
+        <Link href={listHref("/tasks", { person })} className={MORE}>
+          {upcoming.total - upcoming.tasks.length} more, see all tasks
         </Link>
       )}
     </Section>
@@ -80,7 +108,15 @@ export default async function OverviewPage({ searchParams }: { searchParams: Sea
         }
         actions={
           <>
-            <Button variant="outline" asChild>
+            <LinkTabs
+              label="What to show"
+              tabs={[
+                { label: "My work", href: "/overview?view=mine", active: mine },
+                { label: "Whole company", href: "/overview?view=company", active: !mine },
+              ]}
+            />
+            {/* The Create menu in the header has this too, from the width where that menu is shown. */}
+            <Button variant="outline" className="sm:hidden" asChild>
               <Link href="/customers/new">
                 <UserPlus aria-hidden />
                 Add customer
@@ -95,16 +131,14 @@ export default async function OverviewPage({ searchParams }: { searchParams: Sea
           </>
         }
       />
-      <div className="space-y-6">
-        <div className="flex">
-          <LinkTabs
-            label="What to show"
-            tabs={[
-              { label: "My work", href: "/overview?view=mine", active: mine },
-              { label: "Whole company", href: "/overview?view=company", active: !mine },
-            ]}
-          />
-        </div>
+      <div className="flex flex-col gap-6">
+        {deadlines ? (
+          <DeadlineAlerts alerts={deadlines} />
+        ) : (
+          <div className="surface">
+            <SectionFailed />
+          </div>
+        )}
         {counts ? (
           <MetricStrip>
             <Metric
@@ -139,40 +173,62 @@ export default async function OverviewPage({ searchParams }: { searchParams: Sea
             <SectionFailed />
           </div>
         )}
-        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
+        {/* On a phone the work comes first and this picture of all applications last. */}
+        <div className="max-md:order-last">
           <Section
-            id="needs-action"
-            title="Action required"
+            id="pipeline"
+            title="Applications by stage"
             note={
-              counts && queue && counts.needAttention > queue.length
-                ? `The ${queue.length} most urgent of ${counts.needAttention}`
-                : "Most urgent first"
+              <span className="flex flex-wrap gap-x-4 gap-y-1">
+                {mine ? "Yours, active" : "Active"}
+                <PipelineLegend />
+              </span>
             }
           >
-            {queue ? <AttentionList items={queue} /> : <SectionFailed />}
-            {counts && queue && counts.needAttention > queue.length && (
-              <Link href={attentionHref} className={MORE}>
-                See all {counts.needAttention}
-              </Link>
-            )}
+            {pipeline ? <Pipeline stages={pipeline} ownerId={person} /> : <SectionFailed />}
           </Section>
-          <div className="grid min-w-0 gap-6 md:max-xl:grid-cols-2 md:max-xl:items-start">
-            {member.role === "office_admin" && reviewSection}
-            <Section id="upcoming" title="Coming up" note="Tasks and visits in the next 7 days">
-              {upcoming ? <UpcomingTasks tasks={upcoming.tasks} today={today} /> : <SectionFailed />}
-              {upcoming && upcoming.total > upcoming.tasks.length && (
-                <Link href={listHref("/tasks", { person })} className={MORE}>
-                  {upcoming.total - upcoming.tasks.length} more, see all tasks
+        </div>
+        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_23rem]">
+          <div className="grid min-w-0 gap-6">
+            <Section
+              id="needs-action"
+              title="Action required"
+              note={
+                counts && queue && counts.needAttention > queue.length
+                  ? `The ${queue.length} most urgent of ${counts.needAttention}`
+                  : "Most urgent first"
+              }
+            >
+              {queue ? (
+                <AttentionList items={queue} stageCodes={pipeline?.map((stage) => stage.code) ?? []} />
+              ) : (
+                <SectionFailed />
+              )}
+              {counts && queue && counts.needAttention > queue.length && (
+                <Link href={attentionHref} className={MORE}>
+                  See all {counts.needAttention}
                 </Link>
               )}
             </Section>
-            {member.role !== "office_admin" && reviewSection}
-            <Section id="pipeline" title="Applications by stage" note={mine ? "Yours, active" : "Active"}>
-              {pipeline ? <Pipeline stages={pipeline} ownerId={person} /> : <SectionFailed />}
+            <Section
+              id="customer-updates"
+              title="Customers to update"
+              note={customers?.updates.length ? `${customers.updates.length} today. Staff send every message` : undefined}
+            >
+              {customers ? <CustomerUpdates {...customers} /> : <SectionFailed />}
             </Section>
-            <Section id="activity" title="Recent activity" note="Whole company">
-              {activity ? <ActivityList items={activity} showApplication /> : <SectionFailed />}
+            <Section id="recent" title="Recently updated applications" note={mine ? "Yours" : "Whole company"}>
+              {recent ? <RecentApplications applications={recent} /> : <SectionFailed />}
             </Section>
+          </div>
+          <div className="grid min-w-0 gap-6 md:max-xl:grid-cols-2 md:max-xl:items-start">
+            {member.role === "office_admin" ? reviewSection : upcomingSection}
+            <div className="grid min-w-0 gap-6">
+              {member.role === "office_admin" ? upcomingSection : reviewSection}
+              <Section id="activity" title="Recent activity" note="Whole company">
+                {activity ? <ActivityList items={activity} showApplication /> : <SectionFailed />}
+              </Section>
+            </div>
           </div>
         </div>
       </div>

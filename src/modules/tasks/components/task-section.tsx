@@ -1,9 +1,11 @@
-import { ListTodo } from "lucide-react";
+import { ListTodo, UserRound } from "lucide-react";
 import Link from "next/link";
+import { Avatar } from "@/components/avatar";
 import { Disclosure } from "@/components/disclosure";
 import { Section } from "@/components/section";
 import { EmptyState } from "@/components/states";
 import { formatDate } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { isUnfinished, type TaskStatus } from "../labels";
 import { listChecklists } from "../queries";
 import { DueDate } from "./due-date";
@@ -42,46 +44,72 @@ type Props = {
 export async function TaskSection({ applicationId, tasks, people, nameById, canChange, today }: Props) {
   const checklists = canChange ? (await listChecklists()).filter((checklist) => checklist.is_active) : [];
   const sorted = [...tasks].sort((a, b) => Number(isUnfinished(b.status)) - Number(isUnfinished(a.status)));
+  const open = tasks.filter((task) => isUnfinished(task.status)).length;
   return (
-    <Section id="tasks" title="Tasks">
+    <Section id="tasks" title="Tasks" note={tasks.length > 0 ? `${open} open of ${tasks.length}` : undefined}>
       {tasks.length === 0 && (
         <EmptyState icon={ListTodo} title="No tasks yet">
           Add one to give someone the next piece of work.
         </EmptyState>
       )}
       <ul className="divide-y">
-        {sorted.map((task) => (
-          <li key={task.id}>
-            <div className="space-y-1.5 px-5 pt-4 pb-2">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <Link href={`/tasks/${task.id}`} className="link font-medium">
-                  {task.title}
-                </Link>
-                <TaskBadge status={task.status} />
-              </div>
-              {task.instructions && <p>{task.instructions}</p>}
-              <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                <span>{task.assignee_id ? nameById.get(task.assignee_id) : "Not assigned"}</span>
-                {task.completed_at ? (
-                  <span>Done {formatDate(task.completed_at)}</span>
+        {sorted.map((task) => {
+          const person = task.assignee_id ? nameById.get(task.assignee_id) : undefined;
+          const note = task.completion_note ?? task.progress_note;
+          return (
+            <li key={task.id}>
+              <div className="flex gap-3 px-5 pt-4 pb-2">
+                {person ? (
+                  <Avatar name={person} className="mt-0.5 size-7 text-[0.6875rem]" />
                 ) : (
-                  <DueDate dueOn={task.due_on} status={task.status} today={today} />
+                  <span
+                    className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border border-dashed border-border-strong text-muted-foreground"
+                    aria-hidden
+                  >
+                    <UserRound className="size-3.5" />
+                  </span>
                 )}
-                {!task.completed_at && <PlannedVisit task={task} />}
-              </p>
-              {(task.completion_note ?? task.progress_note) && (
-                <p className="border-l-2 border-solar pl-3 text-muted-foreground">
-                  {task.completion_note ?? task.progress_note}
-                </p>
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                    <Link href={`/tasks/${task.id}`} className="link min-w-0 font-medium break-words">
+                      {task.title}
+                    </Link>
+                    <TaskBadge status={task.status} />
+                  </div>
+                  <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                    <span>{person ?? "Not assigned"}</span>
+                    {task.completed_at ? (
+                      <span>Done {formatDate(task.completed_at)}</span>
+                    ) : (
+                      <DueDate dueOn={task.due_on} status={task.status} today={today} />
+                    )}
+                    {!task.completed_at && <PlannedVisit task={task} />}
+                  </p>
+                  {task.instructions && isUnfinished(task.status) && (
+                    <p className="line-clamp-3 break-words">{task.instructions}</p>
+                  )}
+                  {note && (
+                    <p
+                      className={cn(
+                        "border-l-2 pl-3 break-words",
+                        task.status === "blocked"
+                          ? "border-destructive text-foreground"
+                          : "border-border-strong text-muted-foreground",
+                      )}
+                    >
+                      {note}
+                    </p>
+                  )}
+                </div>
+              </div>
+              {canChange && (
+                <Disclosure label={isUnfinished(task.status) ? "Update" : "Reopen"}>
+                  <TaskStatusForm key={task.status} taskId={task.id} status={task.status} isOffice />
+                </Disclosure>
               )}
-            </div>
-            {canChange && (
-              <Disclosure label={isUnfinished(task.status) ? "Update" : "Reopen"}>
-                <TaskStatusForm key={task.status} taskId={task.id} status={task.status} isOffice />
-              </Disclosure>
-            )}
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ul>
       {canChange && (
         <div className="border-t">

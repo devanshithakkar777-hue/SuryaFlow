@@ -30,20 +30,24 @@ const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).for
 
 /** The same for every company, and readable by any signed-in member. */
 const REFERENCE = [
-  "document_types", "scheme_document_requirements", "scheme_stages", "scheme_versions", "schemes", "utilities",
+  "ai_limits", "document_types", "scheme_document_requirements", "scheme_loan_limits", "scheme_stages",
+  "scheme_versions", "schemes", "utilities",
 ];
 /** Company records a technician can see a part of: their own profile, tasks and messages. */
 const TECHNICIAN_SEES_OWN = [
   "application_activity", "documents", "notifications", "profiles", "task_checklist_items", "task_events", "tasks",
 ];
 const OFFICE_ONLY = [
-  "ai_history", "ai_runs", "application_attention", "application_list", "application_notes",
+  "ai_history", "ai_runs", "ai_use_today", "ai_uses", "application_attention", "application_list",
+  "application_loans", "application_notes",
   "application_status_history", "application_worklist", "applications", "attention_acknowledgements",
-  "attention_queue", "audit_log", "benchmark_trials", "checklist_templates", "customer_contact_list",
-  "customer_contact_withdrawals", "customer_contacts", "customer_follow_ups", "customer_list",
-  "customer_message_events", "customer_message_list", "customer_messages", "customers", "document_list",
-  "extracted_fields", "extraction_runs", "findings", "metric_applications", "metric_document_decisions",
-  "metric_documents", "metric_requirements", "metric_stage_visits", "metric_tasks", "scheme_intake_status",
+  "attention_history", "attention_log", "attention_queue", "audit_log", "benchmark_trials",
+  "checklist_templates", "customer_consents", "customer_contact_list",
+  "customer_contact_withdrawals", "customer_contacts", "customer_follow_ups", "customer_list", "customer_message_events",
+  "customer_message_list", "customer_messages", "customer_notes", "customers", "document_list", "escalations",
+  "extracted_fields", "extraction_runs", "findings", "loan_events", "loan_steps", "metric_applications",
+  "metric_document_decisions", "metric_documents", "metric_messages", "metric_requirements",
+  "metric_stage_visits", "metric_tasks", "scheme_intake_status",
   "stage_events", "task_list",
 ];
 /** No company column, so each has its own test. */
@@ -55,8 +59,8 @@ const REFUSED =
 
 const people = {} as Record<Who, { id: string; client: SupabaseClient }>;
 const ids = {} as Record<
-  "org" | "otherOrg" | "customer" | "application" | "stage" | "nextStage" | "task" | "finishedTask" | "item"
-  | "checklist" | "bill" | "receipt" | "verified" | "run" | "field" | "finding" | "aiRun" | "message" | "contact" | "newAccount",
+  "org" | "loan" | "secondOwner" | "otherOrg" | "customer" | "application" | "stage" | "nextStage" | "task" | "finishedTask" | "item"
+  | "checklist" | "bill" | "receipt" | "misfiled" | "verified" | "run" | "field" | "finding" | "aiRun" | "message" | "contact" | "newAccount",
   string
 >;
 
@@ -154,6 +158,7 @@ beforeAll(async () => {
   await call("field", "set_task_status", { p_id: ids.finishedTask, p_status: "done", p_note: "All done" });
 
   ids.receipt = await addFile("stage_evidence");
+  ids.misfiled = await addFile("other");
   ids.verified = await addFile("stage_evidence");
   await call("owner", "review_document", { p_document_id: ids.verified, p_decision: "verified" });
   ids.bill = await addFile("electricity_bill");
@@ -179,6 +184,9 @@ beforeAll(async () => {
     familiarity: "test", sequence_no: 1, started_at: new Date(Date.now() - 1000).toISOString(),
     finished_at: new Date().toISOString(), human_ms: 1000, submitted: {}, recorded_by: people.owner.id,
   }).throwOnError();
+  await call("owner", "add_customer_note", { p_id: randomUUID(), p_customer_id: ids.customer, p_body: "Sweep" });
+  await call("owner", "record_customer_consent", consent());
+  await admin.rpc("claim_ai_use", { p_member_id: people.owner.id, p_kind: "question" }).throwOnError();
   await call("owner", "add_application_note", { p_id: randomUUID(), p_application_id: ids.application, p_body: "Sweep" });
   await call("owner", "record_intake_status", {
     p_scheme_code: "PMSG", p_status: "observed_open", p_effective_on: today, p_source_title: "Sweep",
@@ -192,6 +200,17 @@ beforeAll(async () => {
   );
   acknowledged = reason.condition_key!;
   await call("owner", "acknowledge_attention", ack());
+  const second = await addAccount("second-owner");
+  ids.secondOwner = second.id;
+  await admin.from("profiles")
+    .insert({ id: second.id, org_id: ids.org, full_name: "Sweep second owner", email: second.email, role: "owner" }).throwOnError();
+  ids.loan = await call("coordinator", "create_application", {
+    ...application(ids.customer, people.owner.id, connection + 2), p_financing: "loan",
+  });
+  await call("coordinator", "record_loan_event", FUNCTIONS.record_loan_event.args());
+  const escalated = await call("coordinator", "escalate_application", FUNCTIONS.escalate_application.args());
+  // Answered, so that the same call is possible again.
+  await call("owner", "set_task_status", { p_id: escalated, p_status: "done" });
   ids.message = await call("owner", "save_reviewed_message", message());
   await call("owner", "record_message_event", { p_message_id: ids.message, p_kind: "copied" });
   await call("owner", "withdraw_customer_contact", {
@@ -209,6 +228,10 @@ const contact = () => ({
 });
 const followUp = () => ({
   p_title: "Call back", p_due_on: today, p_assignee_id: people.coordinator.id, p_message_id: ids.message,
+});
+const consent = () => ({
+  p_id: randomUUID(), p_customer_id: ids.customer, p_purpose: "messages", p_decision: "agreed", p_decided_on: today,
+  p_method: "phone",
 });
 let acknowledged = "";
 const ack = () => ({
@@ -229,15 +252,26 @@ const FUNCTIONS: Record<string, { for: "office" | "owner" | "member" | "server";
   add_application_note: {
     for: "office", args: () => ({ p_id: randomUUID(), p_application_id: ids.application, p_body: "Not mine" }),
   },
+  add_customer_note: {
+    for: "office", args: () => ({ p_id: randomUUID(), p_customer_id: ids.customer, p_body: "Not mine" }),
+  },
   add_team_member: { for: "owner", own: true, args: () => ({ p_user_id: ids.newAccount, p_full_name: "Not Mine", p_role: "owner" }) },
+  claim_ai_use: { for: "server", args: () => ({ p_member_id: people.owner.id, p_kind: "question" }) },
   complete_extraction: { for: "server", args: () => ({ p_run_id: ids.run, p_result: {} }) },
+  confirm_file_deleted: { for: "server", args: () => ({ p_document_id: ids.receipt }) },
   create_application: { for: "office", args: () => application(ids.customer, people.owner.id, connection + 1) },
+  analytics_records: { for: "owner", own: true, args: () => ({ p_figure: "active", p_from: today, p_to: today }) },
+  customer_changes: { for: "office", args: () => ({ p_customer_id: ids.customer }) },
+  escalate_application: {
+    for: "office", args: () => ({ p_application_id: ids.application, p_to: ids.secondOwner, p_reason: "Not mine" }),
+  },
   management_analytics: { for: "owner", own: true, args: () => ({ p_from: today, p_to: today }) },
   mark_notifications_read: { for: "member", own: true, args: () => ({}) },
   my_finished_sites: { for: "member", own: true, args: () => ({}) },
   my_task_sites: { for: "member", own: true, args: () => ({}) },
   record_ai_outcome: { for: "office", args: () => ({ p_run_id: ids.aiRun, p_outcome: "used" }) },
   record_benchmark_trial: { for: "office", own: true, args: () => ({ p_trial: {} }) },
+  record_customer_consent: { for: "office", args: consent },
   record_intake_status: {
     for: "office", own: true,
     args: () => ({
@@ -248,6 +282,10 @@ const FUNCTIONS: Record<string, { for: "office" | "owner" | "member" | "server";
   create_follow_up: { for: "office", args: followUp },
   record_customer_contact: { for: "office", args: contact },
   withdraw_customer_contact: { for: "office", args: () => ({ p_contact_id: ids.contact, p_reason: "Not mine" }) },
+  record_loan_event: {
+    for: "office",
+    args: () => ({ p_application_id: ids.loan, p_kind: "applied", p_occurred_on: today, p_source: "phone_call" }),
+  },
   record_message_event: { for: "office", args: () => ({ p_message_id: ids.message, p_kind: "copied" }) },
   record_stage: {
     for: "office",
@@ -256,7 +294,9 @@ const FUNCTIONS: Record<string, { for: "office" | "owner" | "member" | "server";
       p_kind: "advance", p_occurred_on: today, p_source: "internal",
     }),
   },
+  refresh_attention_log: { for: "office", own: true, args: () => ({}) },
   register_document: { for: "member", args: () => file("site_photo_before", ids.task) },
+  remove_document_file: { for: "owner", args: () => ({ p_document_id: ids.misfiled, p_reason: "Not mine" }) },
   reopen_document_review: { for: "office", args: () => ({ p_document_id: ids.verified, p_reason: "Not mine" }) },
   review_document: { for: "office", args: () => ({ p_document_id: ids.receipt, p_decision: "verified" }) },
   review_field: { for: "office", args: () => ({ p_field_id: ids.field, p_decision: "corrected", p_final_value: "X" }) },

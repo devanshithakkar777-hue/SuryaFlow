@@ -10,10 +10,10 @@ import { formatDate } from "@/lib/format";
 import { explain } from "./explanation";
 import { daysBetween, type Assessment, type ConditionCode } from "./rules";
 
-export const EXPLANATION_PROMPT_VERSION = "monitoring-1";
+export const EXPLANATION_PROMPT_VERSION = "monitoring-2";
 
-export const SYSTEM_INSTRUCTION = `You explain to office staff of a solar installer why one case was flagged.
-Use only the facts in the JSON. Write one to three short, plain sentences in English.
+export const SYSTEM_INSTRUCTION = `You explain to office staff of a solar installer why one application was flagged.
+Use only the facts in the JSON. Say "application", not "case". Write one to three short, plain sentences in English.
 For each sentence list the ids of the conditions it rests on. Mention every condition with state "blocked".
 Do not add numbers, dates, causes or events that are not in the JSON.
 Do not speak of approval, eligibility, subsidy payment, promises, or what an authority decided or delayed.
@@ -28,9 +28,9 @@ const MEANINGS: Record<ConditionCode, string> = {
   unresolved_finding: "a document waiting for review has a serious problem",
   rejected_document: "our staff rejected a document and it has not been replaced",
   overdue_task: "a task is past its due date",
-  inactive_owner: "the case owner no longer has access",
+  inactive_owner: "the application owner no longer has access",
   unassigned_task: "a task has nobody assigned",
-  internal_target: "the case is behind the installer's own target date",
+  internal_target: "the application is behind the installer's own target date",
   inactive: "no progress has been recorded for the number of days given",
   missing_evidence: "the current official stage has no evidence on file",
   missing_document: "a required document has not been uploaded",

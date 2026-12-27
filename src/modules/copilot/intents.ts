@@ -19,6 +19,18 @@ export const INTENTS = {
     needs: "all",
     roles: OFFICE_ROLES,
   },
+  overdue_applications: {
+    question: "Which applications are overdue?",
+    meaning: "which applications have passed a deadline, limit or target date, or are close to one. Not tasks",
+    needs: "all",
+    roles: OFFICE_ROLES,
+  },
+  stalled_applications: {
+    question: "Which applications have stopped moving?",
+    meaning: "which applications are stalled, with no progress recorded for a long time",
+    needs: "all",
+    roles: OFFICE_ROLES,
+  },
   case_blockers: {
     question: "Why is this application blocked?",
     meaning: "why one application is blocked, stuck or delayed",
@@ -51,13 +63,25 @@ export const INTENTS = {
   },
   open_tasks: {
     question: "What work is still open?",
-    meaning: "unfinished or outstanding tasks and work, for one case or everywhere",
+    meaning: "unfinished or outstanding tasks and work, for one case, for the person asking or everywhere",
     needs: "case_or_all",
     roles: OFFICE_ROLES,
   },
   overdue_tasks: {
     question: "Which of my tasks are overdue?",
     meaning: "tasks past their due date, for one case, for the person asking or everywhere",
+    needs: "case_or_all",
+    roles: OFFICE_ROLES,
+  },
+  team_work: {
+    question: "How is work shared across the team?",
+    meaning: "the workload of the team, or what one named colleague or technician is working on or has been given",
+    needs: "all",
+    roles: OFFICE_ROLES,
+  },
+  upcoming_visits: {
+    question: "Which site visits are coming up?",
+    meaning: "planned visits to customer sites, for everyone, one technician, one customer or the person asking",
     needs: "case_or_all",
     roles: OFFICE_ROLES,
   },
@@ -72,6 +96,20 @@ export const INTENTS = {
 export type Intent = keyof typeof INTENTS;
 export const INTENT_NAMES = Object.keys(INTENTS) as [Intent, ...Intent[]];
 export const definitionOf = (intent: Intent): IntentDefinition => INTENTS[intent];
+
+/** How the questions are grouped on the page. Together the groups hold every question once. */
+export const INTENT_GROUPS: { title: string; intents: Intent[] }[] = [
+  { title: "All applications", intents: ["needs_attention", "overdue_applications", "stalled_applications", "next_actions"] },
+  {
+    title: "One application or customer",
+    intents: ["application_summary", "case_blockers", "missing_documents", "customer_summary", "customer_draft"],
+  },
+  { title: "Work and visits", intents: ["open_tasks", "overdue_tasks", "team_work", "upcoming_visits"] },
+];
+
+/** Questions about someone's work. A name in one can be a colleague or a customer, and code looks up both. */
+const ABOUT_WORK: ReadonlySet<Intent> = new Set(["open_tasks", "overdue_tasks", "team_work", "upcoming_visits"]);
+export const isAboutWork = (intent: Intent) => ABOUT_WORK.has(intent);
 
 /** Questions this role can ask. */
 export function suggestedIntents(role: StaffRole): { intent: Intent; question: string }[] {

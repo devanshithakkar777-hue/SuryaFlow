@@ -4,6 +4,7 @@ import { addDays, formatReference, todayInIndia } from "@/lib/format";
 import type { Database } from "@/lib/supabase/database.types";
 import { formatHours } from "@/modules/tasks/history";
 import { UNFINISHED } from "@/modules/tasks/labels";
+import { assessCase } from "@/modules/monitoring/rules";
 import { attentionReasonSchema, summariseAttention, type AttentionSummary } from "./attention";
 import type { Scope } from "./scope";
 
@@ -13,6 +14,8 @@ type Db = SupabaseClient<Database>;
 const QUEUE_SIZE = 10;
 const UPCOMING_DAYS = 7;
 const SHORT_LIST = 6;
+const OVERDUE_LIST = 4;
+const RECENT_LIST = 5;
 
 export type OverviewCounts = {
   activeApplications: number;
@@ -47,6 +50,7 @@ export type QueueItem = {
   customerName: string;
   city: string;
   stage: string;
+  stageCode: string;
   lastProgressAt: string;
   /** The person named on the most urgent reason, or else the application's owner. */
   responsible: string;
@@ -59,6 +63,7 @@ const queueRowSchema = z.object({
   customer_name: z.string(),
   site_city: z.string(),
   stage_label: z.string(),
+  stage_code: z.string(),
   owner_name: z.string(),
   last_progress_at: z.string(),
   reasons: z.array(attentionReasonSchema).min(1),
@@ -69,7 +74,7 @@ export async function listApplicationsNeedingAction(db: Db, { memberId }: Scope)
   let query = db
     .from("attention_queue")
     .select(
-      "application_id, reference_no, customer_name, site_city, stage_label, owner_name, last_progress_at, reasons",
+      "application_id, reference_no, customer_name, site_city, stage_label, stage_code, owner_name, last_progress_at, reasons",
     )
     // Cases someone has already noted come last.
     .order("all_acknowledged")
@@ -93,12 +98,76 @@ export async function listApplicationsNeedingAction(db: Db, { memberId }: Scope)
         customerName: row.customer_name,
         city: row.site_city,
         stage: row.stage_label,
+        stageCode: row.stage_code,
         lastProgressAt: row.last_progress_at,
         ...summary,
         responsible: summary.responsible ?? row.owner_name,
       };
     });
 }
+
+/** Official limits that are near or passed and that nobody has noted, the earliest first. */
+export async function listDeadlineAlerts(db: Db, { memberId }: Scope) {
+  let query = db
+    .from("attention_queue")
+    .select("application_id, reference_no, customer_name, reasons")
+    .contains("kinds", ["official_deadline"]);
+  if (memberId) query = query.eq("owner_id", memberId);
+  const { data, error } = await query;
+  if (error) throw new Error("Could not load the deadlines", { cause: error });
+  const today = todayInIndia();
+  return z
+    .array(queueRowSchema.pick({ application_id: true, reference_no: true, customer_name: true, reasons: true }))
+    .parse(data)
+    .flatMap((row) =>
+      assessCase(row.reasons, { applicationId: row.application_id, today })
+        .conditions.filter((condition) => condition.code === "official_deadline" && !condition.acknowledged)
+        .map((condition) => ({
+          key: condition.key,
+          applicationId: row.application_id,
+          reference: formatReference(row.reference_no),
+          customerName: row.customer_name,
+          text: condition.text,
+          dueOn: condition.dueOn,
+          daysLeft: condition.dueOn ? Math.round((Date.parse(condition.dueOn) - Date.parse(today)) / 86_400_000) : null,
+        })),
+    )
+    .sort((a, b) => (a.dueOn ?? "9999").localeCompare(b.dueOn ?? "9999"));
+}
+export type DeadlineAlert = Awaited<ReturnType<typeof listDeadlineAlerts>>[number];
+
+const recentRowSchema = z.object({
+  id: z.string(),
+  reference_no: z.number(),
+  customer_name: z.string(),
+  stage_label: z.string(),
+  last_activity_at: z.string(),
+});
+
+/** The applications where something was recorded last, whatever it was. One row for each application. */
+export async function listRecentlyUpdated(db: Db, { memberId }: Scope) {
+  let query = db
+    .from("application_worklist")
+    .select("id, reference_no, customer_name, stage_label, last_activity_at")
+    .not("last_activity_at", "is", null)
+    .order("last_activity_at", { ascending: false })
+    .order("id")
+    .limit(RECENT_LIST);
+  if (memberId) query = query.eq("owner_id", memberId);
+  const { data, error } = await query;
+  if (error) throw new Error("Could not load the recently updated applications", { cause: error });
+  return z
+    .array(recentRowSchema)
+    .parse(data)
+    .map((row) => ({
+      id: row.id,
+      reference: formatReference(row.reference_no),
+      customerName: row.customer_name,
+      stage: row.stage_label,
+      at: row.last_activity_at,
+    }));
+}
+export type RecentApplication = Awaited<ReturnType<typeof listRecentlyUpdated>>[number];
 
 export type PipelineStage = { code: string; label: string; onTrack: number; needAttention: number };
 
@@ -173,6 +242,34 @@ export async function listUpcomingTasks(db: Db, { memberId }: Scope) {
   return { total: count ?? 0, tasks: tasks.slice(0, SHORT_LIST) };
 }
 export type UpcomingTask = Awaited<ReturnType<typeof listUpcomingTasks>>["tasks"][number];
+
+/** Unfinished tasks past their due date, the longest overdue first. */
+export async function listOverdueTasks(db: Db, { memberId }: Scope) {
+  let query = db
+    .from("tasks")
+    .select(
+      `id, title, due_on, applications!inner(reference_no, status, customers(full_name)),
+       assignee:profiles!tasks_org_id_assignee_id_fkey(full_name)`,
+    )
+    .in("status", UNFINISHED)
+    .in("applications.status", ["open", "on_hold"])
+    .lt("due_on", todayInIndia())
+    .order("due_on")
+    .order("id")
+    .limit(OVERDUE_LIST);
+  if (memberId) query = query.eq("assignee_id", memberId);
+  const { data, error } = await query;
+  if (error) throw new Error("Could not load the overdue tasks", { cause: error });
+  return data.map((task) => ({
+    id: task.id,
+    title: task.title,
+    dueOn: task.due_on!,
+    reference: formatReference(task.applications.reference_no),
+    customerName: task.applications.customers.full_name,
+    assignee: task.assignee?.full_name ?? null,
+  }));
+}
+export type OverdueTask = Awaited<ReturnType<typeof listOverdueTasks>>[number];
 
 /** Documents waiting for a person, oldest first. */
 export async function listOldestReviews(db: Db, { memberId }: Scope) {

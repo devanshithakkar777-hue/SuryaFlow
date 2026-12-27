@@ -5,9 +5,10 @@ import { redirect } from "next/navigation";
 import { failedForm } from "@/lib/db-error";
 import { formText, invalidForm, type FormState } from "@/lib/form-state";
 import { createClient } from "@/lib/supabase/server";
+import { claimAiUse } from "@/modules/ai-history/limits";
+import { describeRefusal } from "@/modules/ai-history/refusal";
 import { recordAiOutcome, recordAiRun } from "@/modules/ai-history/record";
 import { createGeminiTextModel } from "@/modules/copilot/gemini";
-import { createLimiter } from "@/modules/copilot/limit";
 import type { ModelFailure } from "@/modules/copilot/model";
 import { estimateCostUsd } from "@/modules/document-intelligence/model";
 import { OFFICE_ROLES } from "@/modules/identity/roles";
@@ -84,7 +85,6 @@ const WORDING_FAILED: Record<ModelFailure, string> = {
   internal: "The AI wording could not be made.",
   failed_check: "The AI wording did not match the record, so it is not shown.",
 };
-const maySuggest = createLimiter(10);
 
 export type WordingSuggestion = { ok: true; text: string; runId: string } | { ok: false; message: string };
 
@@ -98,12 +98,12 @@ export async function suggestWording(applicationId: string, category: string): P
   const context = await getMessageContext({ applicationId: input.data.applicationId });
   const plan = context && planWording(input.data.category, context.facts);
   if (!plan) return refuse("There are not enough recorded facts to word.");
-  if (!maySuggest(member.id)) return refuse("That is a lot of requests. Try again in a few minutes.");
+  if (!process.env.GEMINI_API_KEY) return refuse(WORDING_FAILED.not_configured);
+  const refusal = await claimAiUse(member.id, "message_wording");
+  if (refusal) return { ok: false, message: describeRefusal(refusal, "Use the template.") };
 
   const model = createGeminiTextModel(process.env.GEMINI_API_KEY, process.env.GEMINI_MODEL || undefined);
   const result = await wordMessage(model, plan);
-  // Without a key nothing was sent, so there is no call to record.
-  if (result.failure === "not_configured") return refuse(WORDING_FAILED.not_configured);
   if (result.problem) console.info("Message wording refused", result.problem);
   const supabase = await createClient();
   const { data: profile } = await supabase.from("profiles").select("org_id").eq("id", member.id).maybeSingle();

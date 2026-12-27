@@ -1,5 +1,5 @@
-import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { AttentionItem } from "@/components/attention-item";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/format";
@@ -32,8 +32,8 @@ type Props = {
 export function CaseCard({ item, people, open, hrefFor, dates }: Props) {
   const { assessment } = item;
   return (
-    <li id={item.id} className="scroll-mt-20 px-5 py-5">
-      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
+    <li id={item.id} className="surface scroll-mt-20 overflow-clip">
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 border-b px-5 py-4">
         <div className="min-w-0">
           <h2 className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <Link href={`/applications/${item.id}`} className="focus-ring rounded-sm font-medium hover:underline">
@@ -50,7 +50,7 @@ export function CaseCard({ item, people, open, hrefFor, dates }: Props) {
           {item.daysWithoutProgress === 0 ? "Progress recorded today" : `${formatDays(item.daysWithoutProgress)} without progress`}
         </p>
       </div>
-      <ul className="mt-4 divide-y rounded-lg border">
+      <ul className="divide-y">
         {assessment.conditions.map((condition) => (
           <ConditionRow
             key={condition.key}
@@ -64,7 +64,7 @@ export function CaseCard({ item, people, open, hrefFor, dates }: Props) {
         ))}
       </ul>
       {assessment.conditions.length > 1 && (
-        <div className="mt-3">
+        <div className="border-t px-5 py-3">
           <CaseSummary applicationId={item.id} customerName={item.customerName} />
         </div>
       )}
@@ -85,67 +85,64 @@ function ConditionRow({
   const link = (form: "task" | "aside") =>
     hrefFor(open === form ? null : { applicationId: item.id, key: condition.key, form });
   return (
-    <li className="px-4 py-3">
-      <div className="grid gap-x-6 gap-y-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_12.5rem] lg:items-start">
-        <div className="min-w-0 space-y-1">
-          <Badge variant={conditionTone(condition.code)}>{condition.label}</Badge>
-          <p className="break-words">{condition.text}</p>
-        </div>
-        <div className="min-w-0 space-y-1">
-          <Link
-            href={action.href}
-            className="focus-ring group inline-flex min-h-11 items-center gap-1.5 rounded-sm font-medium text-primary hover:underline md:min-h-0"
-          >
-            {action.label}
-            <ArrowRight className="size-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
-          </Link>
-          <p className="text-xs text-muted-foreground">
-            {responsible ? `Responsible: ${responsible.name}` : "Nobody is responsible yet"}
-            {condition.since && `. Since ${formatDate(condition.since)}`}
-            {condition.basis === "official" && ". Limit from the scheme rules"}
-          </p>
-          {acknowledged && (
-            <p className="text-xs text-muted-foreground">
-              Set aside by {acknowledged.by} until {formatDate(acknowledged.until)}: {acknowledged.note}
-            </p>
-          )}
-        </div>
-        <div className="flex flex-wrap items-center gap-2 lg:justify-end">
-          {taskExists ? (
-            <span className="text-xs text-muted-foreground">Task already open</span>
-          ) : (
-            action.taskTitle && (
-              <Button asChild variant="outline" size="sm">
-                <Link href={link("task")} scroll={false} aria-expanded={open === "task"}>
-                  {open === "task" ? "Close" : "Create task"}
+    <>
+      <AttentionItem
+        tone={conditionTone(condition.code)}
+        title={condition.label}
+        next={{ label: action.label, href: action.href }}
+        who={responsible?.name ?? null}
+        actions={
+          <>
+            {taskExists ? (
+              <span className="text-xs text-muted-foreground">Task already open</span>
+            ) : (
+              action.taskTitle && (
+                <Button asChild variant="outline" size="sm">
+                  <Link href={link("task")} scroll={false} aria-expanded={open === "task"}>
+                    {open === "task" ? "Close" : "Create task"}
+                  </Link>
+                </Button>
+              )
+            )}
+            {acknowledged && <BringBackForm applicationId={item.id} conditionKey={condition.key} today={dates.today} />}
+            {!acknowledged && condition.basis !== "official" && (
+              <Button asChild variant="ghost" size="sm">
+                <Link href={link("aside")} scroll={false} aria-expanded={open === "aside"}>
+                  {open === "aside" ? "Close" : "Set aside"}
                 </Link>
               </Button>
-            )
-          )}
-          {acknowledged && <BringBackForm applicationId={item.id} conditionKey={condition.key} today={dates.today} />}
-          {!acknowledged && condition.basis !== "official" && (
-            <Button asChild variant="ghost" size="sm">
-              <Link href={link("aside")} scroll={false} aria-expanded={open === "aside"}>
-                {open === "aside" ? "Close" : "Set aside"}
-              </Link>
-            </Button>
-          )}
-        </div>
-      </div>
+            )}
+          </>
+        }
+      >
+        <p>{condition.text}</p>
+        {(condition.since || condition.basis === "official") && (
+          <p className="mt-0.5 text-xs">
+            {[condition.since && `Since ${formatDate(condition.since)}`, condition.basis === "official" && "Limit from the scheme rules"]
+              .filter(Boolean)
+              .join(". ")}
+          </p>
+        )}
+        {acknowledged && (
+          <p className="mt-0.5 text-xs">
+            Set aside by {acknowledged.by} until {formatDate(acknowledged.until)}: {acknowledged.note}
+          </p>
+        )}
+      </AttentionItem>
       {open === "task" && action.taskTitle && !taskExists && (
-        <div className="mt-4 border-t pt-4">
+        <li className="bg-muted/50 px-5 py-4">
           <TaskForm
             applicationId={item.id}
             people={people}
             suggested={{ title: action.taskTitle, assigneeId: responsible?.id ?? null }}
           />
-        </div>
+        </li>
       )}
       {open === "aside" && !acknowledged && condition.basis !== "official" && (
-        <div className="mt-4 border-t pt-4">
+        <li className="bg-muted/50 px-5 py-4">
           <AcknowledgeForm applicationId={item.id} conditionKey={condition.key} earliest={dates.earliest} latest={dates.latest} />
-        </div>
+        </li>
       )}
-    </li>
+    </>
   );
 }

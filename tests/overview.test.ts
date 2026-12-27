@@ -5,11 +5,15 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { addDays, todayInIndia } from "@/lib/format";
 import type { Database } from "@/lib/supabase/database.types";
 import type { StaffRole } from "@/modules/identity/roles";
+import { listCustomersToUpdate, nextUpdate, updateCandidates } from "@/modules/overview/customer-updates";
 import {
   getOverviewCounts,
   getPipeline,
   listApplicationsNeedingAction,
+  listDeadlineAlerts,
   listOldestReviews,
+  listOverdueTasks,
+  listRecentlyUpdated,
   listUpcomingTasks,
 } from "@/modules/overview/queries";
 import { summarise, viewFor } from "@/modules/overview/scope";
@@ -297,6 +301,152 @@ describe("lists", () => {
       pendingReviews: 0,
     });
     expect(await listApplicationsNeedingAction(client, everyone)).toEqual([]);
+  });
+});
+
+describe("customers to update", () => {
+  const ids = async (person: Person, memberId: string | null = null) =>
+    (await listCustomersToUpdate(people[person].client, { memberId })).updates.map((item) => item.applicationId);
+
+  it("lists open applications with something to ask, for each office role", async () => {
+    expect((await ids("owner")).sort()).toEqual([cases.blocked, cases.ownersCase].sort());
+    expect((await ids("coordinator")).sort()).toEqual([cases.blocked, cases.ownersCase].sort());
+    expect(await ids("owner", people.coordinator.id)).toEqual([cases.blocked]);
+  });
+
+  it("shows nothing to a technician or another installer", async () => {
+    for (const person of ["field", "outsider"] as const) {
+      expect(await listCustomersToUpdate(people[person].client, everyone)).toEqual({ updates: [], unconfirmed: 0 });
+    }
+  });
+
+  it("offers a reviewed message, and drops the customer once it is recorded as sent", async () => {
+    const { client } = people.owner;
+    const find = async () =>
+      (await listCustomersToUpdate(client, everyone)).updates.find((item) => item.applicationId === cases.ownersCase);
+    const before = await find();
+    expect(before).toMatchObject({ category: "document_request", messageId: null });
+    const customer = must(await admin.from("applications").select("customer_id").eq("id", cases.ownersCase).single());
+    const messageId = must(
+      await client.rpc("save_reviewed_message", {
+        p_customer_id: customer.customer_id,
+        p_application_id: cases.ownersCase,
+        p_category: "document_request",
+        p_language: "en",
+        p_template_version: "test",
+        p_body: "Please send us the documents that are still missing.",
+      }),
+    );
+    expect(await find()).toMatchObject({ messageId });
+    const sent = await client.rpc("record_message_event", {
+      p_message_id: messageId,
+      p_kind: "recorded_sent",
+      p_channel: "phone",
+      p_sent_on: today,
+    });
+    expect(sent.error).toBeNull();
+    expect(await find()).toBeUndefined();
+  });
+
+  const facts = {
+    reference: "SF-0001",
+    status: "open",
+    stage: { label: "Vendor selected", reachedOn: "2026-12-22", hasEvidence: true, isOfficial: true },
+    next: null,
+    installed: null,
+    readyToInstall: false,
+    documentsMissing: [],
+    documentsToReplace: [],
+    documentsInReview: [],
+    documentsInConflict: [],
+  } satisfies Parameters<typeof updateCandidates>[0]["facts"];
+  const input = {
+    facts,
+    isFirstStage: false,
+    stageRecordedAt: "2026-12-22T10:00:00Z",
+    createdAt: "2026-12-01T10:00:00Z",
+    rejectedAt: null,
+  };
+
+  it("holds back an official stage without evidence", () => {
+    expect(updateCandidates(input)).toMatchObject({ candidates: [{ category: "progress_update" }], unconfirmed: false });
+    const unproven = { ...facts, stage: { ...facts.stage, hasEvidence: false } };
+    expect(updateCandidates({ ...input, facts: unproven })).toEqual({ candidates: [], unconfirmed: true });
+    const conflict = { ...facts, documentsInConflict: ["Electricity bill"] };
+    expect(updateCandidates({ ...input, facts: conflict })).toEqual({ candidates: [], unconfirmed: true });
+    expect(updateCandidates({ ...input, isFirstStage: true }).candidates).toEqual([]);
+  });
+
+  it("counts only a message about the same news, sent after it happened", () => {
+    const { candidates } = updateCandidates(input);
+    const message = {
+      id: "m",
+      category: "progress_update" as const,
+      status: "recorded_sent",
+      reviewedAt: "2026-12-23T10:00:00Z",
+      caseChangedSince: false,
+    };
+    expect(nextUpdate(candidates, [message])).toBeNull();
+    expect(nextUpdate(candidates, [{ ...message, reviewedAt: "2026-12-21T10:00:00Z" }])).toMatchObject({ messageId: null });
+    expect(nextUpdate(candidates, [{ ...message, category: "general_follow_up" }])).toMatchObject({ messageId: null });
+    expect(nextUpdate(candidates, [{ ...message, status: "copied" }])).toMatchObject({ messageId: "m" });
+    // The case changed after the text was written, so it has to be written again.
+    expect(nextUpdate(candidates, [{ ...message, status: "copied", caseChangedSince: true }])).toMatchObject({
+      messageId: null,
+    });
+  });
+});
+
+describe("late work, limits and recent changes", () => {
+  it("lists overdue tasks like the figure above them", async () => {
+    const { client } = people.owner;
+    const overdue = await listOverdueTasks(client, everyone);
+    expect(overdue).toHaveLength((await getOverviewCounts(client, everyone)).overdueTasks);
+    expect(overdue.map((task) => task.title)).toContain("Yesterday");
+    expect(overdue.map((task) => task.title)).not.toContain("Finished late");
+  });
+
+  it("lists each application once, the last changed first", async () => {
+    const recent = await listRecentlyUpdated(people.owner.client, everyone);
+    expect(recent.map((item) => item.id).sort()).toEqual(Object.values(cases).sort());
+    expect(recent.map((item) => Date.parse(item.at))).toEqual(
+      recent.map((item) => Date.parse(item.at)).sort((a, b) => b - a),
+    );
+    expect(await listRecentlyUpdated(people.owner.client, { memberId: people.owner.id })).toHaveLength(1);
+  });
+
+  it("raises an official limit when it is near, and not to a technician or another installer", async () => {
+    const { client, id } = people.owner;
+    expect(await listDeadlineAlerts(client, everyone)).toEqual([]);
+    const stage = must(await admin.from("scheme_stages").select("id").eq("code", "applied").single());
+    must(
+      await admin
+        .from("stage_events")
+        .insert({
+          org_id: orgId,
+          application_id: cases.ownersCase,
+          kind: "import",
+          to_stage_id: stage.id,
+          occurred_on: addDays(today, -10),
+          source: "portal_screenshot",
+          note: "Synthetic entry",
+          recorded_by: id,
+        })
+        .select("id"),
+    );
+    must(
+      await admin.from("applications").update({ current_stage_id: stage.id }).eq("id", cases.ownersCase).select("id"),
+    );
+    const [alert] = await listDeadlineAlerts(client, everyone);
+    expect(alert).toMatchObject({ applicationId: cases.ownersCase, customerName: "Overview Customer" });
+    expect(alert.daysLeft).toBeLessThanOrEqual(5);
+    expect(await listDeadlineAlerts(client, { memberId: id })).toHaveLength(1);
+    expect(await listDeadlineAlerts(client, { memberId: people.coordinator.id })).toEqual([]);
+    for (const person of ["field", "outsider"] as const) {
+      expect(await listDeadlineAlerts(people[person].client, everyone)).toEqual([]);
+      expect(await listOverdueTasks(people[person].client, everyone)).toEqual([]);
+      expect(await listRecentlyUpdated(people[person].client, everyone)).toEqual([]);
+    }
   });
 });
 
