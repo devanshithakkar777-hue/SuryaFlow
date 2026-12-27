@@ -1,0 +1,1358 @@
+# SuryaFlow master checklist
+
+The single source of truth for what SuryaFlow does, what is proven and what is left. State on 27 December 2026, 13:00 IST.
+Checked against the full version `82c3b8d` with the fixes of `2a7a7a9`, before the redesign.
+
+**Editor:** the audit thread only. Other threads send evidence for their module; see [redesign-contract.md](redesign-contract.md).
+At the start of a session, read this summary and the module you work on, not the whole file.
+
+## Summary
+
+- **The core workflow is built and works on a local copy.** 382 of 382 tests, the build and a 16-step browser walkthrough pass.
+- **Almost nothing is fully verified,** because no signed-in check on the hosted app and no real phone check has been reported.
+- **The benchmark is complete and preserved.** 12 cases, 153.0 seconds saved per pair, one participant.
+- **Current milestone:** redesign foundation. **Next:** pages on the new foundation, with the gaps below fixed by each page's owner.
+
+| Module | Fully verified | Existing, not fully verified | Partial | Not started | Blocked on you |
+| --- | --- | --- | --- | --- | --- |
+| A. Authentication and role-based access | 0 | 12 | 0 | 0 | 0 |
+| B. Executive and operational dashboard | 0 | 11 | 2 | 1 | 0 |
+| C. Customer management | 0 | 12 | 4 | 1 | 0 |
+| D. Solar application lifecycle | 1 | 16 | 3 | 0 | 0 |
+| E. Document management | 0 | 17 | 0 | 0 | 0 |
+| F. AI document intelligence | 8 | 15 | 1 | 0 | 0 |
+| G. Tasks and team | 0 | 17 | 0 | 0 | 0 |
+| H. Field operations | 0 | 13 | 1 | 0 | 0 |
+| I. Customer communication | 0 | 14 | 2 | 2 | 0 |
+| J. Application monitoring | 0 | 14 | 1 | 0 | 0 |
+| K. Ask SuryaFlow | 0 | 13 | 2 | 0 | 0 |
+| L. Analytics | 0 | 14 | 1 | 1 | 0 |
+| M. Activity history and accountability | 0 | 10 | 1 | 0 | 0 |
+| N. Settings and administration | 1 | 4 | 3 | 1 | 0 |
+| O. Product UI and UX redesign | 0 | 0 | 27 | 1 | 0 |
+| P. Engineering quality and security | 8 | 12 | 2 | 1 | 0 |
+| Q. Hosted production verification | 1 | 19 | 0 | 0 | 0 |
+| R. AI evaluation and assessment evidence | 14 | 1 | 0 | 0 | 0 |
+| S. Novixa handover | 1 | 19 | 4 | 1 | 2 |
+| **Total: 332** | 34 | 233 | 54 | 9 | 2 |
+
+"Existing, not fully verified" holds three statuses: hosted verification pending, locally tested and implemented. The
+count shows breadth, not readiness. Readiness is judged by area:
+
+| Area | Readiness | Why |
+| --- | --- | --- |
+| Critical submission items | Not ready | AI history, access for Dev, the email and the final release are open |
+| Core workflow | Ready locally | Hosted check open |
+| AI evaluation | Ready | Measured, saved and disclosed |
+| User interface | In progress | The redesign has started; pages follow the foundation |
+| Security | Ready locally for a demo | Not ready for real customers: consent, file deletion and a paid Gemini plan are missing |
+| Hosted deployment | Practice app runs | Not checked signed in. The real project is not updated |
+| Documentation | Written | Must be reconciled after the redesign |
+
+## Statuses
+
+| Status | Meaning |
+| --- | --- |
+| Not started | Nothing usable exists |
+| Partially implemented | Useful, but the note names a missing part |
+| Implemented | Built, with no test that proves it, or a check still missing |
+| Locally tested | Passes locally. What is missing is named in the note |
+| Hosted verification pending | Passes automated or browser tests locally. Nobody has confirmed it signed in on the hosted app |
+| Fully verified | Every check that applies has passed, with evidence |
+| Blocked | Cannot go on without the person or thing named |
+| Deferred | Left out on purpose |
+
+"Not applicable" is used in Part 2 where an item does not fit SuryaFlow. **Phone: Emulated** means a phone-sized window on a
+computer, not a phone. **Roles: Tested** means that automated tests tried the wrong roles and companies. A dash means that
+nothing was checked. Priorities: P0 is needed for the submission, P1 makes the product clearly stronger, P2 can wait.
+
+## Critical gaps
+
+| No. | Gap | Where | What goes wrong | Priority | Migration |
+| --- | --- | --- | --- | --- | --- |
+| 1 | No signed-in check on the hosted app, and no real phone | Practice app | A fault in sign-in, storage or keys would first show in front of Dev | P0 | No |
+| 2 | The Overview does not say which customers can be updated today | `(office)/overview` | The office still waits for customers to call. The defining morning view is incomplete | P1 | Probably not: a new read query |
+| 3 | The customer page has no planned installation date, technician or list of messages | `(office)/customers/[customerId]` | Staff open several cases to answer one call | P1 | No |
+| 4 | The technician sees whom to contact, but no phone number | `src/app/field` | A blocked technician has to look for the number | P1 | No: the office number is stored, and technicians may read it |
+| 5 | Changes to a customer's contact details are not in the history | Customer history | Nobody sees who changed a number. The change is stored in `audit_log` | P1 | Probably one view |
+| 6 | Demo data has no rejected file, blocked task or saved message | `scripts/demo-data.ts` | Those screens look empty in a demo | P1 | No. Only the practice project may be seeded |
+| 7 | Settings does not show whether AI is available | `(office)/settings` | The owner finds out only when a reading fails | P2 | No |
+| 8 | The header search finds applications only | Header | A customer without an application seems to be missing | P1 | No |
+| 9 | No backup of the real database, and no way back after `update-20261227.sql` | Real Supabase project | A failed update could not be undone | P0 before that step | No |
+
+## The 14 audit points
+
+1. **Verified features.** The benchmark and its results, the absence of a portal connection or exposed keys, and the
+   automated checks. Everything else still lacks a hosted check.
+2. **Existing but not verified.** Modules A to N, apart from the gaps marked in Part 1. They pass locally.
+3. **Missing.** Customer updates on the Overview, planned installation on the customer page, follow-up reminders, AI-worded
+   drafts, message figures in Analytics, AI status in Settings, a daily limit on AI readings.
+4. **Broken or blocked.** No fault is known in the code. Blocked on Devanshi: the AI history and its cleaning.
+5. **Workflow gaps found earlier.** All five are fixed with tests: blocked field tasks alert the office, verified documents
+   that stop matching raise a warning, a verification can be reversed, closure by the authority needs proof, and closing an
+   application cancels its open tasks. None is confirmed on the hosted app.
+6. **Benchmark.** Complete: 6 cases by hand and 6 with AI help. Rows are in the real project, copies in Git. AI alone: 144
+   of 144 values. Never reset, reseed or start another case there.
+7. **User interface.** The first design system is in place on every page. The premium redesign is at its foundation step.
+8. **Security.** Row-level security on all 28 tables; every table, view and function was tried by the wrong callers without
+   a leak. Matrix: [role-permissions.md](role-permissions.md). Open points: [security.md](security.md).
+9. **Hosting.** The practice app runs `0962e7c` with the database `suryaflow-rehearsal`. Signed-out checks pass. Signed-in
+   checks are not reported. The real project is unchanged.
+10. **Documentation.** README, technical documents, one-page note and demo script describe the version before the redesign.
+11. **Smaller and full release.** Table below. The full version is the base, as Devanshi decided on 27 December.
+12. **Order of work.** Foundation; Overview with gap 2; Customers with gaps 3 and 5; Applications; Documents; Monitoring;
+    Tasks; the other pages; technician view with gap 4; Settings with gap 7; quality pass; hosted and phone check;
+    documents; submission.
+13. **Dependencies and risks.** See the next two tables.
+14. **Decisions for Devanshi.** See below.
+
+### Smaller and full release
+
+| Point | Smaller release `3b3422a` | Full version `82c3b8d` |
+| --- | --- | --- |
+| Features | Core workflow, document AI, tasks, evaluation | Also monitoring, analytics, notifications, messages, technician workspace, Ask SuryaFlow, case timeline |
+| Missing | All of those, and the final benchmark display | The gaps in this file |
+| Database | 1 new migration | 14 new migrations in two files |
+| Interface | First redesign | Same design on more pages. Base of the new redesign |
+| Security | Company and role tests | Also a sweep of every table, view and function |
+| Tests | 94 | 381, and 382 with the later fixes |
+| Hosting | Never hosted | Practice app runs, signed-in checks open |
+| Benchmark | Same cases, prompt and scoring | Same cases, prompt and scoring |
+| Documents | Match it | Match it, until the redesign |
+| Known defect | The document preview reloads on each save and can interrupt typing | None known |
+| Integration and way back | Low effort. Can go back to `main` | More effort. **No way back once its second SQL file has run** |
+| Manual checks left | Hosting, four roles, phone | The same, on more screens |
+| Ready to submit | As a fallback | After the redesign and the hosted check |
+
+### Risks and conflicts between workstreams
+
+| Conflict or risk | Smallest safe answer |
+| --- | --- |
+| The redesign contract allows presentation changes only, but gaps 2 to 5, 7 and 8 need new data on a page | The coordination thread allows a named read query per gap. No new table |
+| Gap 5 may need a migration, and the practice database is already set up | Leave it until the pages are done, then decide |
+| The practice app deploys from `claude/project-thread-9zs1nq`, and the redesign is on another branch | Deploy the redesign there only after Devanshi has finished the present check and approved it |
+| The hosted check covers the old screens | Repeat the steps in [smoke-test.md](smoke-test.md) on the final version |
+| Timed rows are only in the real project, so the practice app shows no time comparison | Decide with the final release. Never copy rows by seeding |
+| The period agreed with Dev ended on 26 December, and the redesign adds time | Devanshi tells Dev the new date |
+
+### Decisions for Devanshi
+
+| Decision | Recommendation |
+| --- | --- |
+| Deploy the redesign to the practice app when it is ready | Yes, after the quality pass |
+| Merge, back up, run both SQL files and deploy the real project | Ask again, one by one, after the hosted check |
+| AI-worded customer drafts | No for this submission. Fixed templates cannot invent a fact |
+| A migration for gap 5 | Only if time remains |
+
+### Needs Devanshi
+
+1. Sign in as all four roles on the practice app and read one document with AI.
+2. Finish one technician visit with a photo on a real phone.
+3. Tell Dev the new date.
+4. Export and clean the AI history, and confirm "What I did" in [ai-collaboration.md](ai-collaboration.md).
+5. Give Dev access, approve the one-page note, and send the email.
+6. Try live-change exercises 1 and 5.
+
+## Part 1. Feature register
+
+Problem, place, evidence, dependencies and workstream are given once per module and apply to each of its features.
+
+### A. Authentication and role-based access
+
+- **Business problem:** Four kinds of staff share one system, and each must see only what the job needs.
+- **Where it is:** `src/modules/identity`, `src/proxy.ts`, database functions, [role-permissions.md](role-permissions.md)
+- **Evidence:** `access-sweep`, `isolation`, `core-workflow` tests; smoke test
+- **Depends on:** Supabase Auth; `SUPABASE_SECRET_KEY` on the server
+- **Workstream:** Foundation, H
+
+| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Secure login and logout | P0 | Hosted verification pending | Test, browser | Sign-in page only | Emulated | Tested | No password reset in the app |
+| Owner dashboard | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Office administrator workspace | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Application coordinator workspace | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Sees all applications of the company. "Yours" is a filter |
+| Field technician workspace | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Role-based navigation | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Server-side permission enforcement | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Protected routes and APIs | P0 | Hosted verification pending | Test, browser | Signed out: pass | Emulated | Tested | Role limits not checked on the hosted app |
+| Organisation-level data isolation | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Session handling | P0 | Implemented | Browser | Pending | Emulated | Tested | No test lets a session expire. A copied token works for up to an hour after sign-out |
+| Unauthorised access prevention | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Demo account documentation | P0 | Implemented | Read | n/a | n/a | n/a | `README.md`, `docs/setup.md`. A hosted account keeps its first password |
+
+### B. Executive and operational dashboard
+
+- **Business problem:** In the morning, nobody knows which files are stuck without asking around.
+- **Where it is:** `(office)/overview`, `src/modules/overview`
+- **Evidence:** `overview`, `attention` tests; seen on 27 December at 1440 and 390 px
+- **Depends on:** Monitoring rules, tasks
+- **Workstream:** Foundation
+
+| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Active application count | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Applications requiring attention | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Pending document verification | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Overdue tasks | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Subsidy pipeline visibility | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Count per stage. No blocked, scheduled or completed figure |
+| Upcoming activities | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Visits without a due date were missing; fixed in `2a7a7a9`, which the practice app does not have yet |
+| Critical deadline alerts | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | Official limits and overdue work are listed. No message when a date comes near |
+| Recently updated applications | P2 | Partially implemented | Test, browser | Pending | Emulated | Tested | Recent activity shows the last eight entries, not a list of applications |
+| Personal workload view | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Organisation-wide view | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Clickable actionable metrics | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Meaningful loading, empty and error states | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Dashboard prioritisation based on urgency | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Customer updates that can be sent today | P1 | Not started | – | – | – | – | **Gap 2.** Your defining experience asks for it. The case page suggests a message, the Overview does not |
+
+### C. Customer management
+
+- **Business problem:** Customer details live in several Excel sheets and phones.
+- **Where it is:** `(office)/customers`, `src/modules/customers`
+- **Evidence:** `customers`, `core-workflow` tests
+- **Depends on:** Applications
+- **Workstream:** A2
+
+| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Customer registration | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Customer profile | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Contact details | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Installation address | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Held on the application |
+| Consumer/electricity connection details | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Held on the application |
+| DISCOM details | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Held on the application |
+| Customer search | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | The header search finds applications only, so a customer without one is found only on this page |
+| Filtering and sorting | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Customer-to-application relationship | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Multiple applications where appropriate | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | One live application per electricity connection |
+| Customer communication history | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | **Gap 3.** Inside the History tab. No list of messages on this page |
+| Internal notes | P2 | Partially implemented | Test, browser | Pending | Emulated | Tested | On the application, not on the customer |
+| Customer timeline | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | **Gap 5.** Adding a customer and changing contact details are missing |
+| Edit and update customer details | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Duplicate prevention or warnings | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | A warning; staff decide |
+| Customer data privacy | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | Access is limited. Consent and file deletion are missing, and needed before real customers |
+| Planned installation date and technician | P1 | Not started | – | – | – | – | **Gap 3.** The visit exists as a task; the customer page does not show it as installation details |
+
+### D. Solar application lifecycle
+
+- **Business problem:** Files stop at a stage and nobody sees why.
+- **Where it is:** `(office)/applications`, `src/modules/applications`, `record_stage`
+- **Evidence:** `core-workflow`, case rule and readiness tests; smoke test
+- **Depends on:** Scheme rules version, documents
+- **Workstream:** A1
+
+| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Application creation | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Unique application identifier | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | SF number |
+| Installation details | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | Site, size and installed date. No equipment record |
+| System capacity | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Vendor and DISCOM details | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | The vendor is your own company |
+| Application stage management | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | 15 stages, 11 of them official |
+| Manual official portal status recording | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Stage-specific requirements | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Application status history | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Progress timeline | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Pending actions | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Responsible staff assignment | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Deadline tracking | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | Task dates, own targets, official installation limit. Loan cases show no official limit |
+| Blocked application handling | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Escalation mechanism | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | Alerts and reasons reach the office. No step that hands a case to a named manager |
+| Application hold and reopening rules | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Reopening does not bring cancelled tasks back |
+| Closure with appropriate evidence | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Separate installation, application, approval and disbursement states | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Prevention of invalid stage transitions | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| No simulated government API integration presented as real | P0 | Fully verified | Read | n/a | n/a | n/a | None exists, and the screens say that staff record the status |
+
+### E. Document management
+
+- **Business problem:** Documents go missing, and mistakes are found after the portal rejects them.
+- **Where it is:** `(office)/documents`, `.../applications/[id]/documents`, `api/documents`
+- **Evidence:** `documents`, `file-integrity`, case rule tests; smoke test
+- **Depends on:** Private storage bucket
+- **Workstream:** B
+
+| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Document checklist by application stage | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Upload documents | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Secure document storage | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Private bucket, links last 15 minutes |
+| Document preview | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Document categorisation | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Staff choose the type |
+| Missing document detection | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Document replacement | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Version history | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Verification workflow | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Rejection workflow with reasons | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Reversal of mistaken verification | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Owner or coordinator, with a reason |
+| Document mismatch warnings | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Mandatory evidence for relevant decisions | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Role-based document access | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| File-type and size validation | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | 8 MB; PDF, JPG, PNG, WebP. No virus scan |
+| Application-specific document organisation | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Synthetic demonstration documents | P0 | Hosted verification pending | Test, browser | Pending | Emulated | n/a | Demo data has no rejected file (gap 6) |
+
+### F. AI document intelligence
+
+- **Business problem:** Checking three documents by hand takes about three minutes a case, and errors slip through.
+- **Where it is:** `src/modules/document-intelligence`, `benchmark/`
+- **Evidence:** `extraction`, `checks`, `comparison`, `benchmark` tests; [benchmark.md](benchmark.md)
+- **Depends on:** Gemini key; synthetic documents only
+- **Workstream:** B, E2
+
+| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AI-assisted document classification | P2 | Partially implemented | Test, browser, real Gemini | Pending | Emulated | Tested | Staff choose the type. The AI flags a file that is not of that type |
+| Structured field extraction | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
+| Document completeness analysis | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested | Fixed rules |
+| Missing information identification | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
+| Cross-document consistency checks | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested | Fixed rules |
+| Mismatch detection | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
+| Confidence or uncertainty indication | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested | The model's own confidence, not a measured probability |
+| Human review before verification | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
+| Editable extracted information | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
+| AI-generated review suggestions | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Suggestions come from fixed rules, not from AI |
+| Unsupported document handling | P1 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
+| Poor-quality document handling | P1 | Locally tested | Test, browser, real Gemini | Pending | Emulated | Tested | Unreadable files are flagged. Tried only with simulated scans and photos |
+| Failure and fallback states | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Manual entry always works |
+| AI request audit trail | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| No automatic official eligibility decisions | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
+| Real Gemini integration verification | P0 | Locally tested | Test, browser, real Gemini | Pending | Emulated | Tested | 144 of 144 values from a computer. Not from the hosted app |
+| Controlled benchmark dataset | P0 | Fully verified | Test | n/a | n/a | n/a |  |
+| Ground-truth comparison | P0 | Fully verified | Test | n/a | n/a | n/a |  |
+| Manual versus AI-assisted timed evaluation | P0 | Fully verified | Real run | n/a | n/a | n/a | One participant |
+| Measured accuracy | P0 | Fully verified | Real run | n/a | n/a | n/a |  |
+| Measured time saved | P0 | Fully verified | Real run | n/a | n/a | n/a | 153.0 s per pair, 84.3% |
+| False-positive and false-negative reporting | P0 | Fully verified | Real run | n/a | n/a | n/a |  |
+| Human correction rate | P0 | Fully verified | Real run | n/a | n/a | n/a | 0 of 72, because the AI made no mistake |
+| Actual limitations and sample size disclosure | P0 | Fully verified | Read | n/a | n/a | n/a |  |
+
+### G. Tasks and team
+
+- **Business problem:** Work is handed out on WhatsApp and forgotten.
+- **Where it is:** `(office)/tasks`, `src/modules/tasks`
+- **Evidence:** `field-work`, automatic task and `core-workflow` tests; smoke test
+- **Depends on:** Applications
+- **Workstream:** C1
+
+| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Manual task creation | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | From an application only |
+| Automatic or recommended task creation | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Three fixed triggers: collect, replace, resolve a serious problem |
+| Task assignment | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Due dates | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Priority levels | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Personal task list | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Organisation task list | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Task status updates | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Blocked-task reporting | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Immediate office notification when blocked | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Within 10 seconds while the app is open. Nothing outside the app |
+| Task reassignment | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Task completion history | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Overdue task detection | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Application-linked tasks | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Task cancellation or closure when appropriate | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Technician-specific view | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Mobile-friendly task workflow | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Real phone open |
+
+### H. Field operations
+
+- **Business problem:** The office learns about a failed visit by phone, or not at all.
+- **Where it is:** `src/app/field`, visits on `tasks`
+- **Evidence:** `field-work` tests; smoke test at phone size
+- **Depends on:** Tasks, private storage
+- **Workstream:** G
+
+| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Technician-specific dashboard | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Assigned site visits | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Installation-related tasks | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Inspection preparation | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | A checklist template. The installer's own list, not an official one |
+| Visit date and time | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Site address visibility | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Visit status | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| On-site observations | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Notes and checklist |
+| Completion notes | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Issue/blocker reporting | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Photos attach to the task, not to the blocker |
+| Evidence/photo upload | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Phone camera and weak signal not tried |
+| Office-field coordination | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | **Gap 4.** The technician sees a name to contact, but no phone number |
+| Responsive phone interface | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Real phone open |
+| Appropriate restricted customer information | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+
+### I. Customer communication
+
+- **Business problem:** Customers call because nobody tells them where their file is.
+- **Where it is:** `(office)/communications`, `src/modules/communications`
+- **Evidence:** `messages` tests; smoke test
+- **Depends on:** Application facts; staff send by themselves
+- **Workstream:** D
+
+| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Application-linked communication history | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Customer contact log | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | Outgoing messages only. No record of an incoming call |
+| Internal communication notes | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Notes on the application |
+| Follow-up reminders | P1 | Not started | – | – | – | – | Staff can add a task by hand |
+| Pending document request templates | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Application progress templates | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Installation update templates | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Delay and escalation templates | P2 | Partially implemented | Test, browser | Pending | Emulated | Tested | Delay only. No escalation template |
+| Hindi communication support | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Not in the practice app yet. The wording check covers fewer phrases than in English |
+| Gujarati communication support | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | As for Hindi |
+| English communication support | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Human approval before sending | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Copy-ready WhatsApp messages | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| AI-generated drafts | P2 | Not started | – | – | – | – | **Your decision.** You chose templates first; a later brief asked for AI drafts |
+| Fact-grounded communication | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| No invented subsidy promises or timelines | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Fluent Hindi and Gujarati review | P1 | Locally tested | Your report | n/a | n/a | n/a | You reported on 27 December that you checked the templates |
+| Clear distinction between drafted and actually sent messages | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+
+### J. Application monitoring
+
+- **Business problem:** Delays are noticed only when the customer complains.
+- **Where it is:** `(office)/monitoring`, `src/modules/monitoring`, `attention_queue`
+- **Evidence:** `monitoring` tests; rules matched 39 of 39 synthetic cases
+- **Depends on:** Stages, documents, tasks
+- **Workstream:** C2
+
+| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Stalled application detection | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Overdue task detection | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Missing evidence detection | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Missing document detection | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Approaching deadline detection | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | For the official limit |
+| Blocked application detection | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Prioritised action queue | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Reason for each alert | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Suggested next action | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Responsible person | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Alert resolution tracking | P2 | Partially implemented | Test, browser | Pending | Emulated | Tested | Setting a reason aside is recorded. When it first appeared is not |
+| Explainable monitoring rules | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Distinction between configured operational thresholds and official government deadlines | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| No fabricated portal updates | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| AI case summary | P1 | Locally tested | Test, browser | Pending | Emulated | Tested | Never measured with real Gemini. Plain facts appear if it fails |
+
+### K. Ask SuryaFlow
+
+- **Business problem:** Finding an answer means opening many screens.
+- **Where it is:** `(office)/copilot`, `src/modules/copilot`
+- **Evidence:** `copilot` tests; [copilot.md](copilot.md)
+- **Depends on:** Monitoring rules, Gemini key
+- **Workstream:** E1
+
+| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Natural-language operational queries | P1 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested | Nine kinds of question |
+| Application-specific questions | P1 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
+| Pending document queries | P1 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested | For one application |
+| Overdue application queries | P2 | Partially implemented | Test, browser, real Gemini | Pending | Emulated | Tested | Overdue tasks, and cases that need attention. No separate answer |
+| Team workload queries | P2 | Partially implemented | Test, browser, real Gemini | Pending | Emulated | Tested | Your work or everyone's, not a named colleague's. No answer about coming visits |
+| Suggested operational next steps | P1 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
+| Grounded answers using accessible data | P1 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
+| Source or record references where feasible | P1 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
+| Role-aware information access | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
+| Uncertainty handling | P1 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
+| Prevention of invented application information | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested | The question that tries to trick it got a failed call |
+| Safe handling of sensitive information | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested | A name typed in a question can reach Gemini |
+| Read-only behaviour unless authorised | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
+| Clear AI capability boundaries | P1 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
+| Real Gemini end-to-end verification | P1 | Locally tested | Test, browser, real Gemini | Pending | Emulated | Tested | One run from a computer: 42 of 44 questions, 12 of 16 summaries, 21 of 21 sentences supported as compared by Claude |
+
+### L. Analytics
+
+- **Business problem:** The owner cannot see where time is lost.
+- **Where it is:** `(office)/analytics`, `management_analytics`, [definitions](product/management-analytics.md)
+- **Evidence:** `analytics` tests with known rows
+- **Depends on:** All modules; owners only
+- **Workstream:** F
+
+| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Application volume | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Application stage distribution | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Pending versus completed cases | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Bottleneck identification | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Hidden below five records, so little shows on demo data |
+| Document verification backlog | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Task completion performance | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Overdue workload | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Team workload distribution | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Installation pipeline | P2 | Partially implemented | Test, browser | Pending | Emulated | Tested | Stages and field tasks. Planned visits are not counted |
+| Subsidy processing visibility | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | By stage. No amounts, on purpose |
+| Date-range filtering | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Clickable drill-downs | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Real calculations from database records | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| No hardcoded performance claims | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Clear definitions for every metric | P1 | Implemented | Read | n/a | n/a | n/a |  |
+| Message figures and blocked applications | P2 | Not started | – | – | – | – | Planned in Phase 13 |
+
+### M. Activity history and accountability
+
+- **Business problem:** When something goes wrong, nobody can say who did what.
+- **Where it is:** `audit_log`, `application_activity`, `task_events`, `customer_message_events`
+- **Evidence:** History, `case timeline` and `isolation` tests
+- **Depends on:** All modules
+- **Workstream:** A1
+
+| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Application activity timeline | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Document review history | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Status-change history | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Task assignment history | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| User attribution | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Timestamps | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Previous and new values where appropriate | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | Shown for stages, status, tasks and document values. Contact changes are stored but not shown (gap 5) |
+| Closure evidence | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| AI-assisted action history | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Audit records protected from ordinary modification | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Not even the server key can edit them |
+| Traceability of consequential decisions | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+
+### N. Settings and administration
+
+- **Business problem:** The owner must control access and limits without a developer.
+- **Where it is:** `(office)/settings`
+- **Evidence:** `isolation`, `monitoring` and `field-work` tests
+- **Depends on:** Supabase Auth
+- **Workstream:** H
+
+| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Organisation information | P2 | Partially implemented | Test, browser | Pending | Emulated | Tested | Name in the menu and the office phone number. No company page |
+| User and role visibility | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| Staff management | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | Add a person, turn access off or on. No role change or password reset |
+| Workflow configuration | P2 | Partially implemented | Test, browser | Pending | Emulated | Tested | Checklists can be edited. Stages come from a published version, on purpose |
+| Operational threshold settings | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Owner only |
+| AI availability indication | P2 | Not started | – | – | – | – | **Gap 7.** Each feature says so when AI is off. Settings does not |
+| Safe handling of configuration | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| No exposed API keys or privileged credentials | P0 | Fully verified | Search | n/a | n/a | n/a | Search of files, history and browser code at `7591ede` |
+| Settings permission enforcement | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+
+### O. Product UI and UX redesign
+
+- **Business problem:** The present screens work, but do not yet look like a product a company would buy.
+- **Where it is:** `src/app/globals.css`, `src/components`, [contract](redesign-contract.md)
+- **Evidence:** Workstream evidence follows with each handover
+- **Depends on:** Foundation first, then pages
+- **Workstream:** All
+
+| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Cohesive design system | P0 | Partially implemented | Browser | Pending | Emulated | n/a | Foundation in progress |
+| Distinct visual identity | P0 | Partially implemented | Browser | Pending | Emulated | n/a | Foundation in progress |
+| Solar-inspired branding without generic solar clichés | P1 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| Modern typography | P1 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| Refined colour palette | P1 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| Consistent spacing | P1 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| Better information hierarchy | P0 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| Less repetitive boxed-card design | P1 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| Purposeful dashboard composition | P0 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| Professional sidebar | P1 | Partially implemented | Browser | Pending | Emulated | n/a | Works and folds; new look to come |
+| Clear active navigation | P1 | Partially implemented | Browser | Pending | Emulated | n/a | Works; new look to come |
+| Better application detail pages | P0 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| Elegant data tables | P1 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| Readable status indicators | P0 | Partially implemented | Browser | Pending | Emulated | n/a | Words, icon and colour already |
+| Meaningful visual prioritisation | P0 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| Better document workspace | P0 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| Better AI workspace | P1 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| Clear primary and secondary actions | P0 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| Consistent buttons, forms and dialogs | P1 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| Thoughtful loading states | P1 | Partially implemented | Browser | Pending | Emulated | n/a | Missing on Documents, Ask SuryaFlow, AI Evaluation and Settings |
+| Useful empty states | P1 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| Accessible contrast | P0 | Partially implemented | Browser | Pending | Emulated | n/a | Scan passed on the first version only |
+| Keyboard accessibility where practical | P1 | Partially implemented | Browser | Pending | Emulated | n/a | No full keyboard pass |
+| Responsive desktop and mobile layouts | P0 | Partially implemented | Browser | Pending | Emulated | n/a | Tablet width not checked |
+| Field-technician mobile usability | P0 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| Consistent redesign across every module, not just the dashboard | P0 | Not started | – | – | – | – | Starts after the foundation |
+| Preserve functionality and accessibility during redesign | P0 | Partially implemented | Browser | Pending | Emulated | n/a | Tests stay as strict as they are |
+| Avoid decorative complexity that slows office staff | P1 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+
+### P. Engineering quality and security
+
+- **Business problem:** Customer identity and bank documents need care, and the code must be easy to change.
+- **Where it is:** `tests/`, `scripts/`, [security.md](security.md), [migrations.md](migrations.md)
+- **Evidence:** 382 of 382 tests, types, lint, build at `2a7a7a9`
+- **Depends on:** Docker for local tests
+- **Workstream:** Integration, Polish
+
+| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| TypeScript validation | P0 | Fully verified | Pass | n/a | n/a | n/a |  |
+| Production build | P0 | Fully verified | Pass | n/a | n/a | n/a |  |
+| Linting | P0 | Fully verified | Pass | n/a | n/a | n/a |  |
+| Unit tests | P0 | Fully verified | Pass | n/a | n/a | n/a | Not run automatically on GitHub |
+| Integration tests | P0 | Fully verified | Pass | n/a | n/a | n/a |  |
+| End-to-end critical workflow tests | P0 | Hosted verification pending | Pass | Pending | Emulated | Tested | 11-step smoke test, and a 16-step walkthrough with a stand-in for Gemini |
+| Database migration verification | P0 | Hosted verification pending | Pass | Practice only | n/a | n/a | Both files tested locally. Clean practice project: `verify.sql` 6 of 6, your report |
+| Input validation | P0 | Hosted verification pending | Test | Pending | n/a | n/a |  |
+| Server-side authorisation | P0 | Hosted verification pending | Test | Pending | n/a | Tested |  |
+| Row-level security | P0 | Hosted verification pending | Test | Pending | n/a | Tested | All 28 tables |
+| Secure storage policies | P0 | Hosted verification pending | Test | Pending | n/a | Tested |  |
+| Environment variable safety | P0 | Hosted verification pending | Browser | Pending | n/a | n/a |  |
+| No secrets in repository | P0 | Fully verified | Search | n/a | n/a | n/a | Repeat on the final commit |
+| Error handling | P0 | Implemented | Browser | Pending | n/a | n/a | A stopped database and a bad login have no test |
+| Database query reliability | P1 | Hosted verification pending | Test | Pending | n/a | n/a | 1,000 applications were tested on the first version only |
+| Graceful AI failure handling | P0 | Hosted verification pending | Test | Pending | n/a | n/a |  |
+| Seed data reproducibility | P0 | Hosted verification pending | Pass | Practice only | n/a | n/a | Ran on the practice project, your report |
+| Demo account reproducibility | P0 | Hosted verification pending | Pass | Pending | n/a | n/a | Created there. Sign-in not reported |
+| Clean repository structure | P1 | Fully verified | Read | n/a | n/a | n/a |  |
+| Maintainable documentation | P1 | Partially implemented | Read | n/a | n/a | n/a | Must be reconciled after the redesign |
+| Deployment configuration | P0 | Partially implemented | Read | Practice only | n/a | n/a | `render.yaml` is written. Whether the practice app used it, and whether Auto Sync is off, is not confirmed |
+| No unnecessary dependencies | P1 | Fully verified | Pass | n/a | n/a | n/a | 0 known vulnerabilities |
+| Limit on AI readings, script security policy | P1 | Not started | – | – | – | – | Open P2 security points |
+
+### Q. Hosted production verification
+
+- **Business problem:** A demo that works only on one laptop is not a product.
+- **Where it is:** https://suryaflow.onrender.com, commit `0962e7c`, project `suryaflow-rehearsal`
+- **Evidence:** Signed-out check on 27 December; the rest is your report
+- **Depends on:** **You**: sign in as each role
+- **Workstream:** Devanshi, release thread
+
+| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Render deployment succeeds | P0 | Fully verified | n/a | Pass | n/a | n/a | Practice app only. The final version must be deployed again |
+| Hosted login works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a | The page loads. No sign-in reported |
+| All demo roles work | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
+| Hosted database connection works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a | Both seeds finished. The app itself is not checked |
+| Hosted customer workflow works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
+| Hosted application workflow works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
+| Hosted document upload works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
+| Hosted document review works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
+| Hosted task workflow works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
+| Hosted role restrictions work | P0 | Hosted verification pending | n/a | Pending | n/a | n/a | Signed-out visitors are refused |
+| Hosted AI integration works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
+| Hosted monitoring works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
+| Hosted communication workspace works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
+| Hosted analytics works | P1 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
+| Hosted AI evaluation works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a | Timed rows are in the real project, so the practice app cannot show them |
+| Mobile browser verification | P0 | Hosted verification pending | n/a | Pending | Pending | n/a |  |
+| Real phone verification | P0 | Hosted verification pending | n/a | Pending | Pending | n/a |  |
+| Refresh and direct-route navigation work | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
+| Error recovery works | P1 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
+| No local-only assumptions | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
+
+### R. AI evaluation and assessment evidence
+
+- **Business problem:** The brief asks for measured time and accuracy.
+- **Where it is:** `benchmark/`, `public.benchmark_trials` in the real project, `(office)/evaluation`
+- **Evidence:** [benchmark.md](benchmark.md), [evaluation-methodology.md](evaluation-methodology.md); files scored again with the same result
+- **Depends on:** Never reset or reseed the real project
+- **Workstream:** E2
+
+| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| All 12 manual timed cases completed and saved | P0 | Fully verified | Real run | n/a | n/a | n/a | 12 timed cases: 6 by hand and 6 with AI help |
+| Baseline results preserved | P0 | Fully verified | Real run | n/a | n/a | n/a | Two copies in Git and in the project files |
+| AI-assisted runs completed on comparable cases | P0 | Fully verified | Real run | n/a | n/a | n/a | Six matched pairs |
+| Ground-truth answers documented | P0 | Fully verified | Real run | n/a | n/a | n/a |  |
+| Actual time comparison calculated | P0 | Fully verified | Real run | n/a | n/a | n/a | 181.5 s by hand, 28.5 s with AI help |
+| Field-level extraction accuracy calculated | P0 | Fully verified | Real run | n/a | n/a | n/a | 144 of 144, AI alone |
+| Missing-document precision and recall where applicable | P0 | Fully verified | Real run | n/a | n/a | n/a | 4 of 4 each |
+| Incorrect AI outputs recorded | P0 | Fully verified | Real run | n/a | n/a | n/a | There were none |
+| Human corrections recorded | P0 | Fully verified | Real run | n/a | n/a | n/a | 0 of 72 |
+| Benchmark methodology documented | P0 | Fully verified | Real run | n/a | n/a | n/a |  |
+| Sample size disclosed | P0 | Fully verified | Real run | n/a | n/a | n/a |  |
+| Limitations disclosed | P0 | Fully verified | Real run | n/a | n/a | n/a | One participant, who directed the product; synthetic documents |
+| Reproducible evaluation procedure | P0 | Fully verified | Real run | n/a | n/a | n/a |  |
+| No invented measurements | P0 | Fully verified | Real run | n/a | n/a | n/a |  |
+| Evaluation dashboard reflects actual recorded results | P0 | Hosted verification pending | Real run | Pending | n/a | n/a | Checked locally with the real files |
+
+### S. Novixa handover
+
+- **Business problem:** The assessor judges the reasoning as much as the app.
+- **Where it is:** `docs/`, `README.md`
+- **Evidence:** Read for this check
+- **Depends on:** Redesign finished, hosted checks, **you**
+- **Workstream:** Handover thread
+
+| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| One-page decision note | P0 | Implemented | Read | n/a | n/a | n/a | 578 words. You have to read and approve it |
+| Problem decomposition | P0 | Implemented | Read | n/a | n/a | n/a |  |
+| Key assumptions | P0 | Implemented | Read | n/a | n/a | n/a |  |
+| Architecture explanation | P0 | Implemented | Read | n/a | n/a | n/a |  |
+| Technology decisions | P0 | Implemented | Read | n/a | n/a | n/a |  |
+| Features intentionally excluded | P0 | Implemented | Read | n/a | n/a | n/a |  |
+| Reasons for exclusions | P0 | Implemented | Read | n/a | n/a | n/a |  |
+| AI workflow explanation | P0 | Implemented | Read | n/a | n/a | n/a |  |
+| Real evaluation results | P0 | Fully verified | Read | n/a | n/a | n/a |  |
+| Product limitations | P0 | Implemented | Read | n/a | n/a | n/a | Update after the redesign |
+| Future roadmap | P1 | Implemented | Read | n/a | n/a | n/a |  |
+| README | P0 | Implemented | Read | n/a | n/a | n/a | Recheck after the redesign |
+| Local setup instructions | P0 | Implemented | Read | n/a | n/a | n/a |  |
+| Deployment instructions | P0 | Implemented | Read | n/a | n/a | n/a | Name the final branch |
+| Demo account instructions | P0 | Implemented | Read | n/a | n/a | n/a | Send the password privately |
+| Live walkthrough script | P0 | Partially implemented | Read | n/a | n/a | n/a | Fits the version before the redesign. No Analytics or architecture step |
+| Example application lifecycle | P1 | Implemented | Read | n/a | n/a | n/a | In the script and `smoke-test.md` |
+| Example AI document workflow | P0 | Implemented | Read | n/a | n/a | n/a | In the script |
+| Example stalled-case recovery | P1 | Partially implemented | Read | n/a | n/a | n/a | The script shows a blocked task, not a stalled case from start to finish |
+| Example field-team workflow | P0 | Implemented | Read | n/a | n/a | n/a | In the script |
+| Example customer communication workflow | P0 | Implemented | Read | n/a | n/a | n/a | In the script |
+| Architecture diagram | P0 | Implemented | Read | n/a | n/a | n/a |  |
+| Submission email draft | P0 | Partially implemented | Read | n/a | n/a | n/a | App link, history link and your free times are missing |
+| AI chat history | P0 | Blocked | – | – | – | – | Only you can export it |
+| AI contributions accurately documented | P0 | Partially implemented | Read | n/a | n/a | n/a | You have to confirm "What I did" and name other AI tools |
+| Sensitive information removed from shared history | P0 | Blocked | – | – | – | – | After the export |
+| Preparedness for live change requests during the interview | P0 | Not started | – | – | – | – | The guide is ready. Do exercises 1 and 5 yourself |
+
+## Part 2. Quality requirements of the first list
+
+All 1134 items of Devanshi's first checklist of 27 December, in its 28 sections, with the same statuses. Part 1 decides where both
+describe the same feature. Counts: 707 hosted verification pending, 129 fully verified, 116 partially implemented, 113 implemented, 26 deferred, 25 not started, 10 blocked, 8 not applicable.
+In sections 3 and 20 everything is marked against the screens before the redesign.
+
+### Section 1. Core architecture and engineering foundation
+
+#### 1.1 Application architecture
+
+Where: `docs/architecture.md`, `src/modules/*`. Evidence: 382 tests, type check, lint and build at `2a7a7a9`. Open: The step from local to hosted is in section 22.
+
+- **Implemented:** Maintain production deployment configuration (`render.yaml` is written. The practice app was set up by Devanshi; the file itself is not confirmed); Ensure the codebase is understandable during a live technical walkthrough (`docs/live-change-guide.md` is written. Devanshi has not practised with it).
+- **Partially implemented:** Maintain appropriate logging (One safe line per AI failure, tested. No log collection or alerts).
+- **Fully verified:** Maintain a clean, understandable application architecture; Preserve existing Next.js and TypeScript architecture; Maintain clear separation of presentation, business logic and data access; Maintain reusable domain modules; Maintain database-backed application state; Maintain server-side validation; Maintain structured error handling; Maintain understandable environment configuration; Maintain a reproducible local development setup; Maintain a documented architecture overview; Avoid unnecessary microservices or infrastructure complexity; Avoid introducing competing frameworks or component libraries; Preserve existing working functionality during integration.
+
+#### 1.2 Repository hygiene
+
+Where: Repository root, `docs/migrations.md`. Evidence: Key search at `7591ede`; `npm audit` found 0 on 27 December; no skipped tests; no TODO in `src`.
+
+- **Implemented:** No unexplained production console errors (No page error on the five screens checked on 27 December. Not every page was checked); Clear branch and release strategy (Written, but the documents do not name the redesign branch yet).
+- **Partially implemented:** No duplicate business logic (One owner per rule (`docs/architecture.md`). Section titles and lists still differ between modules; the redesign closes this).
+- **Fully verified:** No credentials committed; No `.env.local` committed; Environment example is complete; No unnecessary generated files committed; No abandoned placeholder routes (Navigation shows an item only when its page works (`nav.ts`)); No broken imports; No unresolved TypeScript errors; No unnecessary dependencies; No unsafe package upgrades; No test assertions weakened merely to make tests pass; No hardcoded production customer information; Documented migration order.
+
+#### 1.3 Database and Supabase
+
+Where: `supabase/migrations` (22 files), `docs/migrations.md`. Evidence: Row-level security on all 28 tables; `isolation`, `access-sweep` and `core-workflow` tests; `verify.sql` 6 of 6 on the practice project, reported by Devanshi.
+
+- **Hosted verification pending:** Database schema supports the complete selected product scope; Relationships are consistent; Foreign-key constraints are appropriate; Required indexes exist; Database migrations are ordered and reproducible; Private documents are protected; Row-level security is correctly implemented; Organization-level data isolation is enforced; Unauthorized users cannot access restricted records; Database errors are handled safely.
+- **Implemented:** Existing synthetic records remain intact (Shown on a local copy with both update files. Not run on the real project); Completed benchmark data remains intact (Files are in Git and match. The update kept 12 made-up rows locally. The real rows are untouched, and not yet updated); Storage buckets are correctly configured (Private bucket checked locally and by `verify.sql`. No signed-in upload on the hosted app yet); Hosted Supabase behaviour is verified separately from local tests (Only `verify.sql` and the seeds on the practice project).
+- **Partially implemented:** Migration rollback or recovery instructions are documented (Written. There is no way back after `update-20261227.sql`, and no backup of the real database exists).
+
+### Section 2. Authentication, roles and permissions
+
+#### 2.1 Authentication
+
+Where: `src/modules/identity`, `src/proxy.ts`. Evidence: Smoke test steps 1, 6 and 11; practice app checked signed out: ten pages and two API routes ask for sign-in. Open: No password reset in the app.
+
+- **Hosted verification pending:** Functional sign-in; Functional sign-out; Protected routes; Unauthorized route handling; Safe authentication error messages; No authentication secrets exposed to the browser.
+- **Implemented:** Session persistence (Works in local browser runs. Not timed over a long session); Expired-session handling (Handled in code. No test lets a session run out); Demo accounts work as documented (Seeded on the practice project. No signed-in check reported there).
+
+#### 2.2 Roles
+
+Where: `src/modules/identity/roles.ts`. Evidence: Smoke test runs all four roles.
+
+- **Hosted verification pending:** Owner; Office administrator; Application coordinator; Field technician.
+
+#### 2.3 Authorization
+
+Where: Database functions, `docs/role-permissions.md`. Evidence: `access-sweep.test.ts` tries every table, view and function with the wrong caller; 16-step walkthrough.
+
+- **Hosted verification pending:** Owner can access appropriate organization-wide information; Office administrator can perform authorized operational work; Coordinator can manage assigned application workflows (A coordinator can work on every application of the company, not only assigned ones. "Yours" is a filter); Field technician sees appropriate assigned work; Restricted actions are protected server-side; Hidden UI controls are not the only authorization mechanism; Users cannot manipulate URLs to access unauthorized data; Users cannot perform unauthorized database operations; Document access respects permissions; Administrative controls are restricted; Audit-sensitive actions are attributed to the correct user.
+- **Implemented:** Role-specific workflows are manually tested (By scripted browser only. No person has gone through all four roles).
+
+### Section 3. Premium design system and product experience
+
+#### 3.1 Visual identity
+
+Where: `src/app/globals.css`, `docs/product/design-system.md`. Evidence: Screens seen at 1440 and 390 px. Open: Marked against the screens before the redesign. The new identity is workstream Foundation.
+
+- **Hosted verification pending:** Consistent iconography (Lucide only); Semantic status colours (Colour, words and icon together); No emoji-based professional navigation.
+- **Partially implemented:** Consistent SuryaFlow branding; Premium climate-tech visual identity; Cohesive solar-inspired colour system; Professional typography; Consistent spacing; Consistent border radii; Consistent shadows; Strong information hierarchy; Appropriate contrast (Scan passed on the first version only); No generic dashboard-template appearance; No unnecessary decorative complexity; No inconsistent visual styles between workstreams.
+
+#### 3.2 Shared design components
+
+Where: `src/components`, `src/components/ui`. Evidence: Used across pages, seen in the walkthrough. Open: Marked against the screens before the redesign.
+
+- **Hosted verification pending:** Buttons; Inputs; Selects; Search fields; Tables; Status badges; Priority indicators; Alerts; Tabs; Dropdowns; Empty states; Error states; Page headers; Section headers; Breadcrumbs; Pagination; Filter controls; Activity timelines; Mobile navigation; Confirmation interfaces; Accessible focus states.
+- **Partially implemented:** Cards (`Section` and `stat-card`; the redesign changes both); KPI components (`metric-strip`; the redesign changes it); Dialogs (Confirmation dialog only); Slide-over panels (`ui/sheet`, used for the phone menu only); Skeleton loading states (Lists and details have one. Documents, Ask SuryaFlow, AI Evaluation and Settings do not).
+- **Not started:** Tooltips (Planned in the foundation); Toasts (Planned in the foundation. Results appear beside the form today).
+
+#### 3.3 Application shell
+
+Where: `src/components/shell`. Evidence: Walkthrough at 1440 and 390 px. Open: Marked against the screens before the redesign.
+
+- **Hosted verification pending:** Refined global sidebar; Logical navigation grouping; Collapsible navigation; Clear active-route indication; Global header; Workspace identity; Notification centre; User menu; Responsive desktop layout; Responsive mobile navigation; Light theme consistency; No horizontal overflow.
+- **Implemented:** Responsive tablet layout (Not checked on the current screens).
+- **Partially implemented:** Universal search (Searches applications by name, mobile, consumer or SF number. Not tasks, documents or a customer without an application); Quick-create actions (On the Overview and list pages, not in the header); Keyboard accessibility (Skip link and visible focus. No full keyboard pass on the current screens).
+- **Not started:** Theme switching if reliable (Light only. A dark theme is planned in the foundation); Dark theme consistency if supported (As above).
+
+### Section 4. Overview / operations command centre
+
+#### 4.1 Operational dashboard
+
+Where: `src/modules/overview`. Evidence: `overview.test.ts`, seen on 27 December at 1440 and 390 px.
+
+- **Hosted verification pending:** Workspace-wide operational overview; Role-appropriate dashboard information; Active applications KPI; Applications requiring attention; Documents requiring review; Overdue tasks; Upcoming deadlines; Upcoming field visits (Fixed in `2a7a7a9`); Recent operational activity; Priority action queue; Quick customer creation; Quick application creation; Navigation to relevant records.
+- **Partially implemented:** Appropriate date and workspace filters (Whole company or your own work. No date filter).
+
+#### 4.2 Operational intelligence
+
+Where: `src/modules/overview`, `src/modules/monitoring/rules.ts`. Evidence: `overview`, `attention` and `monitoring` tests.
+
+- **Hosted verification pending:** Application pipeline overview; Stalled application identification; Missing document visibility; Evidence-gap visibility; Blocked task visibility; Deadline risk visibility; Next recommended operational action; Assigned responsibility visibility; Urgency hierarchy; Clear explanation of why attention is required; No unsupported performance trends; No fabricated AI-generated insights; No decorative charts without useful operational purpose.
+
+#### 4.3 Usability
+
+Where: `(office)/overview`. Evidence: Loading, empty and failed states exist per section. Open: Marked against the screens before the redesign.
+
+- **Hosted verification pending:** Compact but readable data density; Actionable dashboard links; Useful empty states; Useful loading states; Useful error recovery; Dashboard remains useful with small datasets.
+- **Implemented:** Important information understandable within seconds (Not tried with a person who has not seen it); Dashboard remains usable with larger datasets (1,000 applications were tested on the first version only).
+
+### Section 5. Customer management
+
+#### 5.1 Customer records
+
+Where: `src/modules/customers`. Evidence: `customers.test.ts`, `core-workflow.test.ts`.
+
+- **Hosted verification pending:** Create customer; View customers; Edit customer information; Search customers; Filter customers; Validate required fields; Prevent accidental duplicate records where appropriate (Warns about the same number, email or name. Staff decide); Maintain contact information; Maintain installation-related information; Appropriate authorization.
+- **Partially implemented:** Maintain customer record history (Application events are listed. Adding a customer and changing contact details are not).
+
+#### 5.2 Unified customer workspace
+
+Where: `(office)/customers/[customerId]`. Evidence: `customers.test.ts`; task list seen on 27 December. Open: Marked against the screens before the redesign.
+
+- **Hosted verification pending:** Customer profile; Associated applications; Associated documents; Outstanding tasks; Activity timeline; Current operational status; Relevant next actions; Navigation between related records; Clear separation of customer information and application information.
+- **Partially implemented:** Installation information (Size, address, stage and installed date. No planned date, technician or notes); Assigned staff (Responsible person and task assignees. No technician on the installation); Communication history (In the History tab. No list of messages on this page); Missing information (Missing documents are shown, missing contact fields are not).
+
+#### 5.3 Customer search
+
+Where: `customers/workspace.ts`, `customer_list` view. Evidence: `customers.test.ts`: filters and company isolation; access sweep.
+
+- **Hosted verification pending:** Search by customer name; Search by relevant contact information; Search results respect authorization; No exposure of unauthorized records.
+- **Implemented:** Search by consumer number where available (Works in the header search. Not confirmed for the customer list); Search by application reference (Works in the header search. Not confirmed for the customer list).
+
+### Section 6. Application and subsidy management
+
+#### 6.1 Application lifecycle
+
+Where: `src/modules/applications`. Evidence: `core-workflow`, `case rules` and `readiness` tests; smoke test.
+
+- **Hosted verification pending:** Create application; Associate application with customer; View application list; View application details; Update permitted application information; Assign responsible staff; Maintain application reference number; Maintain internal workflow status; Maintain official status separately; Maintain status history; Maintain application notes; Maintain next actions; Maintain evidence requirements; Maintain application ownership.
+- **Partially implemented:** Maintain relevant deadlines (Task dates, own targets and the official installation limit. Loan cases show no official limit).
+
+#### 6.2 Application stages
+
+Where: `scheme_stages`: 15 stages, 11 of them official. Evidence: `core-workflow.test.ts`; smoke test. Open: Sources: `/mnt/project-files/regulatory/`.
+
+- **Hosted verification pending:** Customer registration (Customer onboarded (internal)); Document collection (Required files listed before Documents ready); Document verification (A person must verify each file before Documents ready); Application preparation (Part of Documents ready, not a stage of its own); Official application submission (Applied on National Portal); Vendor selection or agreement (Vendor selected, Feasibility recorded, Agreement uploaded, Agreement approved by customer); Installation (Installed on site (internal), Installation details submitted); Inspection (DISCOM inspected and net meter installed); Approval (DISCOM approval on portal); Subsidy processing (Central subsidy requested); Subsidy disbursement (Central subsidy received, State top-up claimed); Completion or authorized closure (Handed over (internal), or closed with a reason. Closure by the authority needs proof).
+
+#### 6.3 Application workspace
+
+Where: `(office)/applications`. Evidence: Application list, `readiness` and `core-workflow` tests; case page seen on 27 December. Open: Marked against the screens before the redesign.
+
+- **Hosted verification pending:** Table view; Application search; Status filtering; Ownership filtering; Sorting; Application detail workspace; Document readiness; Associated tasks; Communication history; Complete activity timeline; Audit history; Recommended next action; Responsive layout.
+- **Partially implemented:** Priority filtering ("Needs attention" and sort by urgency. No filter per priority).
+- **Not started:** Deadline filtering (Task due dates can be filtered on Tasks only).
+- **Deferred:** Pipeline or Kanban view if implemented (A stage list with counts is built. The board view is deferred in the roadmap).
+- **Not applicable:** Saved views if implemented and reliable (Filters stay in the address, so a view can be bookmarked).
+
+#### 6.4 Workflow safeguards
+
+Where: `record_stage`, `set_application_status`, `docs/architecture.md`. Evidence: `core-workflow`, `case rules` and `access-sweep` tests; smoke test steps 3 to 6.
+
+- **Hosted verification pending:** Invalid status transitions prevented; Official status cannot be invented by AI; Required evidence enforced where applicable; Status changes attributed to the responsible user; Important status changes recorded in audit history; Application closure follows authorization rules; Closed applications do not leave misleading open tasks; Reopening behaviour is documented if supported (A reason is required. Cancelled tasks do not come back); Installation completion is distinct from subsidy completion; Application submission is distinct from official approval; Official approval is distinct from disbursement; No direct government portal integration claimed unless genuinely implemented.
+
+### Section 7. Document management
+
+#### 7.1 Document collection
+
+Where: `api/applications/.../documents`, `src/modules/document-intelligence`. Evidence: `documents` and `file-integrity` tests; smoke test.
+
+- **Hosted verification pending:** Upload documents; Associate documents with customers (Through the application); Associate documents with applications; Classify document types; Support intended file formats; Validate file size; Validate file type; Handle invalid uploads; Store documents securely; Retrieve authorized documents; Preview supported documents; Display upload history; Display document status; Maintain document ownership; Maintain document metadata.
+- **Not applicable:** Handle unsupported previews gracefully (Only PDF, JPG, PNG and WebP are accepted, and browsers show all four).
+
+#### 7.2 Document lifecycle
+
+Where: `docs/document-intelligence.md`. Evidence: `documents.test.ts`: processing and review are kept apart.
+
+- **Hosted verification pending:** Missing; Uploaded; Awaiting review; Processing; Reviewed (Values are reviewed one by one; the file then becomes Verified or Rejected); Verified; Rejected; Replacement required (Shown when a rejected file has no newer one); Processing failure handled safely.
+
+#### 7.3 Document review
+
+Where: `(office)/documents`, `.../applications/[id]/documents`. Evidence: `documents`, `case rules` tests; smoke test.
+
+- **Hosted verification pending:** Review queue; Application-level document checklist; Customer-level document visibility; Reviewer attribution; Rejection reason; Replacement workflow; Correction workflow; Re-verification workflow; Review history; Verified document can be corrected or rejected through an authorized process; Previously verified documents that become inconsistent trigger appropriate warnings; Incorrect document verification cannot silently allow unsafe workflow progression; Human review remains authoritative.
+- **Partially implemented:** Review notes (Reasons for rejecting, reopening and setting a problem aside. Free notes belong to the application).
+
+### Section 8. AI document intelligence
+
+#### 8.1 Document extraction
+
+Where: `document-intelligence/{gemini,service,pipeline}.ts`. Evidence: `extraction` tests; real Gemini read 144 of 144 values, 0 of 32 readings failed. Open: No limit on the number of readings.
+
+- **Hosted verification pending:** Gemini-backed extraction service; Configurable model selection; Server-side API key handling; Supported document input processing; Structured extraction output; Field-level extracted values; Field-level confidence indicators where available (The model's own confidence. It is not a measured probability); Extraction error handling; Invalid output handling; Retry behaviour; Processing status; Processing history; Safe handling of missing values; No fabricated extraction values; Synthetic documents used for evaluation; Actual Gemini integration tested separately from mocks (Run from a computer. The hosted app is in 22.4).
+
+#### 8.2 Document intelligence interface
+
+Where: `.../applications/[id]/documents`. Evidence: Walkthrough with a stand-in for Gemini; smoke test. Open: Marked against the screens before the redesign.
+
+- **Hosted verification pending:** Side-by-side document preview and extracted fields; Clear original document context; Clear extracted-value presentation; Confidence indicators; Missing-field indicators; Inconsistency warnings; Comparison against application/customer records; Human correction; Human approval; Human rejection; Correction history; Processing failure presentation; AI suggestions visually distinct from verified information.
+- **Implemented:** Responsive document review experience (Works at 390 px in a browser. Not seen on a phone or tablet).
+
+#### 8.3 Validation intelligence
+
+Where: `checks.ts`, `comparison.ts`. Evidence: `checks` and `comparison` tests; 18 of 18 problems found on synthetic cases.
+
+- **Hosted verification pending:** Missing document detection; Missing required field detection; Inconsistent customer information detection; Application/document mismatch detection; Appropriate duplicate-document detection if supported (The same file cannot be added twice to one application (unique index)); Uncertain results escalated to humans; AI cannot independently verify documents; AI cannot independently alter official application status; Validation logic is explainable; Human decisions remain auditable.
+- **Partially implemented:** Confidence-based review prioritisation if supported (Low confidence is marked on the value. The review list is not sorted by it).
+
+### Section 9. AI application monitoring agent
+
+#### 9.1 Operational monitoring
+
+Where: `src/modules/monitoring`. Evidence: `monitoring` tests; rules matched 39 of 39 synthetic cases. Open: Limit: the same team wrote cases and rules.
+
+- **Hosted verification pending:** Identify stalled applications; Identify overdue tasks; Identify upcoming deadlines; Identify missing evidence; Identify blocked field operations; Identify applications requiring staff attention; Identify workflow inconsistencies; Prioritise operational risks; Provide understandable reasons for alerts; Recommend appropriate next actions; Assign or display responsible staff; Link alerts to source applications; Link alerts to source tasks.
+- **Partially implemented:** Maintain monitoring history (Setting a reason aside is kept. When a reason first appeared is not).
+
+#### 9.2 Action Centre
+
+Where: `(office)/action-centre`, `(office)/monitoring`. Evidence: `notifications` and `monitoring` tests. Open: The work is split: Action centre has own work and messages, Monitoring has the cases.
+
+- **Hosted verification pending:** Overdue action grouping; Blocked work visibility; Missing evidence visibility (On Monitoring); Filtering by ownership (On Monitoring); Filtering by category (By reason, on Monitoring); Recommended resolution (Next step on each case); Navigation to underlying records; No duplicate misleading alerts (One message per person, task and save); Closed/resolved items handled correctly.
+- **Partially implemented:** Centralised action queue; Urgent action grouping; Upcoming action grouping (On the Overview and Tasks, not in the Action centre); Filtering by urgency (Blocked or needs action. No filter per priority); Action detail; Resolution history (In the case history, not in the Action centre).
+
+#### 9.3 Automation boundaries
+
+Where: `monitoring/rules.ts`, `docs/architecture.md`. Evidence: `monitoring` tests.
+
+- **Hosted verification pending:** Deterministic business rules used where appropriate; AI used only where it adds meaningful value (AI words a summary only. The rules decide); Recommendations distinguished from official decisions; Consequential changes require authorized human action; Monitoring does not fabricate external government information; Manual official-status updates remain clearly identified; Alert generation is testable; Alert explanations are understandable to nontechnical staff.
+
+### Section 10. Task management and team coordination
+
+#### 10.1 Task management
+
+Where: `src/modules/tasks`. Evidence: `field-work` and `core-workflow` tests; smoke test.
+
+- **Hosted verification pending:** Create task; Assign task; View assigned tasks; View team tasks where authorized; Edit permitted tasks; Update task status; Set priority; Set due date; Associate task with application; Associate task with field visit where appropriate (A visit is a task with a visit day); Add task notes; Complete task; Block task; Reopen task if supported; Maintain task activity history; Filter and search tasks.
+- **Partially implemented:** Associate task with customer where appropriate (Through an application only. A customer without one cannot have a task).
+
+#### 10.2 Task workflow safeguards
+
+Where: `set_task_status`, `task_automation` migration. Evidence: `field-work`, `automatic tasks` and access tests.
+
+- **Hosted verification pending:** Blocked field task immediately becomes visible to relevant office staff; Blocked work does not wait until the due date to be escalated; Overdue tasks are accurately identified; Completed tasks do not appear as active; Tasks associated with closed applications are handled consistently; Duplicate task generation is controlled; Task ownership remains clear; Unauthorized staff cannot modify restricted tasks; Task changes are auditable.
+
+### Section 11. Field technician experience
+
+#### 11.1 Mobile-first technician workspace
+
+Where: `src/app/field`. Evidence: Smoke test at phone size; `field-work.test.ts`. Open: Emulated phone only. Office contact is a name without a number.
+
+- **Hosted verification pending:** Dedicated technician-facing experience; Role-appropriate navigation; Today's assigned work; Upcoming visits; Assigned customer information; Assigned installation information; Task priorities; Visit details; Installation checklist; Evidence requirements; Work completion; Blocked work reporting; Escalation to office; Visit notes; Visit history where authorized; Minimal unnecessary typing; Readable mobile typography; Responsive forms; Safe upload feedback; Clear success and failure feedback.
+- **Implemented:** Photo upload (Works in a browser. Phone camera not tried); Large touch targets (Not measured on the current screens).
+
+#### 11.2 Field visit management
+
+Where: `save_task`, `set_task_status`, `review_task`. Evidence: `field-work.test.ts`.
+
+- **Hosted verification pending:** Create field visit; Assign technician; Associate visit with application; Schedule visit; Display visit status; Record visit completion; Record blocked visit; Record required evidence; Maintain visit notes; Maintain visit activity history; Office staff can see technician progress; Technician can communicate operational blockers; Unauthorized technicians cannot access unrelated visits.
+- **Not applicable:** Location or navigation integration only claimed if genuinely supported (Not built and not claimed); Offline support only claimed if genuinely implemented (Not built, and named as a limit).
+
+#### 11.3 Field testing
+
+Where: `scripts/smoke-test.ts`, `docs/smoke-test.md`. Evidence: Passes locally at phone size. Open: No person and no real phone yet.
+
+- **Hosted verification pending:** Technician login tested; Technician navigation tested; Assigned visit tested; Checklist tested; Evidence upload tested; Blocked-work escalation tested; Completion tested; Mobile browser tested; Real-phone testing documented separately from responsive browser simulation (Recorded as not done in `docs/known-limitations.md`).
+
+### Section 12. Customer communication workspace
+
+#### 12.1 Communication history
+
+Where: `src/modules/communications`. Evidence: `messages.test.ts`.
+
+- **Hosted verification pending:** Customer communication records; Application-linked communication; Chronological message history; Communication type; Message status; Responsible staff attribution; Relevant case context; Search/filter communication history where supported; Appropriate authorization.
+
+#### 12.2 Customer updates
+
+Where: `communications/templates.ts`, 8 kinds of message. Evidence: `messages.test.ts`, smoke test.
+
+- **Hosted verification pending:** Application status update templates; Missing-document reminders; Pending-action reminders; Field visit updates; Subsidy progress updates (Part of the application progress message); Delay explanations; Template preview; Human review; Copy-message functionality where supported; Message logging; Clear distinction between draft, copied, logged and sent; No unsupported automatic WhatsApp integration claims; No fabricated delivery confirmations.
+- **Not started:** Escalation messages (No template. Staff would write one as a general follow-up).
+
+#### 12.3 Language support
+
+Where: `communications/{templates,message-check}.ts`. Evidence: `messages.test.ts` runs the wording check on every template. Open: In Hindi and Gujarati the check covers guarantees and subsidy promises only.
+
+- **Hosted verification pending:** English communication; Hindi communication if implemented; Gujarati communication if implemented; Appropriate terminology; No unsupported claims about official subsidy status; No unnecessary customer personal information in messages.
+- **Implemented:** Natural business-appropriate wording (As above for Hindi and Gujarati); Accurate translation (As above); Human review by a fluent reader before submission (Devanshi reported that they checked the templates on 27 December. No notes were kept).
+- **Partially implemented:** Message templates remain editable where appropriate (Each message can be edited before saving. The office cannot change the templates).
+
+#### 12.4 AI-assisted communication
+
+Where: `communications/templates.ts`. Evidence: `messages.test.ts`. Open: AI-written drafts are an open decision.
+
+- **Hosted verification pending:** Human approval before consequential communication; No autonomous sending without genuine integration and authorization; No fabricated dates, amounts or official decisions; Template-based fallback when AI is unavailable; Existing deterministic templates preserved where appropriate.
+- **Not started:** Case-grounded draft generation if implemented (Drafts come from fixed templates filled with recorded facts, not from AI).
+- **Not applicable:** Clear identification of AI-generated drafts (No AI-written drafts).
+
+### Section 13. Ask SuryaFlow AI operations assistant
+
+#### 13.1 Assistant workspace
+
+Where: `src/modules/copilot`. Evidence: `copilot` tests, walkthrough. Open: Marked against the screens before the redesign.
+
+- **Hosted verification pending:** Dedicated assistant interface; Suggested operational questions; Clear user input; Loading state; Error state; Empty state; Useful example queries; Readable response formatting; Relevant source links; Responsive interface.
+- **Implemented:** Contextual conversation (Uses the open or named case. It does not remember earlier questions).
+
+#### 13.2 Supported operational questions
+
+Where: `copilot/intents.ts`: nine kinds of question. Evidence: `copilot` tests; real Gemini recognised 42 of 44 questions, 2 calls failed.
+
+- **Hosted verification pending:** Which applications need attention today?; Which tasks are overdue?; Which documents are missing? (For one application); What is the current recorded status of a particular application? (Through the application summary); Summarise a particular customer case; Summarise current operational priorities (Through "What should we do next?").
+- **Partially implemented:** Which applications are stalled? (Answered inside "needs attention", not alone); What work is assigned to a particular staff member? (Your own work or everyone's. Not a named colleague's); Which applications are approaching deadlines? (Inside "needs attention", when a limit is near).
+- **Not started:** What field visits are upcoming?.
+
+#### 13.3 Grounding and safety
+
+Where: `copilot/{facts,check-summary,answer}.ts`. Evidence: `copilot` tests; `docs/copilot.md`.
+
+- **Hosted verification pending:** Answers grounded in authorized application data; Source records identified; Relevant application links provided; User permissions respected; No unauthorized cross-customer data exposure; Facts separated from recommendations; Uncertain answers explicitly identified; Missing information acknowledged; No fabricated official status; No fabricated subsidy amount; No fabricated government deadlines; No fabricated processing-time promises; No unsupported autonomous actions; Human confirmation before consequential actions; Safe handling of model failures; Gemini configuration verified.
+- **Implemented:** Real model behaviour tested separately from mocks (One run: 12 of 16 summaries shown, 21 of 21 sentences supported, as compared by Claude. The trick question got a failed call).
+
+### Section 14. Operational analytics
+
+#### 14.1 Application analytics
+
+Where: `(office)/analytics`, `management_analytics`. Evidence: `analytics` tests against known rows; `docs/product/management-analytics.md`. Open: Owners only.
+
+- **Hosted verification pending:** Application pipeline distribution; Applications by stage; Applications requiring attention; Completed applications; Stalled applications; Average stage duration if supported by reliable data; Workflow bottlenecks; Completion trends if sufficient data exists (Added and completed by week).
+- **Partially implemented:** Deadline risk distribution (Passed limits and targets are reasons on Monitoring. No distribution).
+
+#### 14.2 Document analytics
+
+Where: `(office)/analytics`. Evidence: `analytics` tests.
+
+- **Hosted verification pending:** Documents awaiting review; Document verification workload; Rejected documents.
+- **Implemented:** AI-assisted review metrics where supported (Shows measured AI results. Not checked again for this list).
+- **Partially implemented:** Missing document trends (Current counts only, no trend); Common document issues (Rejected and mismatched counts. Not ranked by kind); Document processing failures (In the AI history, not in Analytics).
+
+#### 14.3 Task and field analytics
+
+Where: `(office)/analytics`. Evidence: `analytics` tests.
+
+- **Hosted verification pending:** Overdue tasks; Completed tasks; Blocked tasks; Team workload; Technician workload where authorized.
+- **Partially implemented:** Field visit status (Counts field tasks by due date, not by visit day); Task completion trends (Total for the period, no trend); Field operation bottlenecks (Blocked and overdue field tasks. Reasons are not grouped).
+
+#### 14.4 Analytics quality
+
+Where: `docs/product/management-analytics.md`. Evidence: `analytics` tests: small samples are hidden below five records.
+
+- **Hosted verification pending:** Metrics have documented definitions; Metrics use actual available data; Date ranges are clearly identified; Filters work correctly; Empty datasets are handled gracefully; Synthetic demo limitations are clearly labelled; No fabricated percentages; No meaningless decorative charts; No unsupported business-performance claims; Charts remain readable; Tables provide accessible alternatives where appropriate.
+- **Not applicable:** Export functionality only claimed if implemented (Not built and not claimed. Only benchmark results can be downloaded).
+
+### Section 15. AI benchmark and measurable automation
+
+#### 15.1 Human baseline
+
+Where: `public.benchmark_trials` (real project), `benchmark/results/`. Evidence: 12 rows: 6 by hand, 6 with AI help. Both copies have matching checksums. Open: Never reset, reseed or start a 13th case.
+
+- **Fully verified:** Preserve all completed timed-case results; Verify the 12 human timed cases are saved; Do not overwrite human answers; Do not overwrite recorded timings; Maintain benchmark case identifiers; Maintain benchmark methodology; Preserve answer-file-closed conditions where applicable; Preserve baseline scores; Preserve original evaluation records; Document any missing or invalid baseline cases; Do not invent human timing results.
+
+#### 15.2 AI-assisted evaluation
+
+Where: `benchmark/results/`, `docs/benchmark.md`. Evidence: Files scored again give the same scores.
+
+- **Fully verified:** Run the corresponding AI-assisted benchmark cases; Use comparable synthetic cases; Record actual processing time; Record human review/correction time where applicable; Record actual extraction results; Record actual missing-document detection; Record actual errors; Record false positives; Record false negatives; Record human corrections (0 of 72 values changed); Record model failures (0 of 32 documents); Record relevant processing cost if measurable (USD 0.0425 for the whole run at the paid price); Record actual model used; Record relevant evaluation configuration; Preserve benchmark results; Ensure reproducibility where practical.
+
+#### 15.3 Evaluation metrics
+
+Where: `src/modules/benchmark`, `docs/benchmark.md`. Evidence: `benchmark` tests.
+
+- **Fully verified:** Average human processing time (181.5 s); Average AI-assisted processing time (28.5 s, with 23.9 s of review); Time saved per task (153.0 s per pair); Percentage time reduction (84.3%); Total measured time saved (918 s over six pairs (6 x 153.0 s)); Field-level extraction accuracy (144 of 144, AI alone); Missing-document precision (4 of 4); Missing-document recall (4 of 4); False-positive rate where appropriate (0 with AI, 1 by hand); Human correction rate (0 of 72); Processing failure rate (0 of 32); Processing cost per case if measurable (About USD 0.0035); Number of evaluated cases (12); Benchmark limitations.
+
+#### 15.4 Benchmark integrity
+
+Where: `docs/evaluation-methodology.md`. Evidence: Tests keep dataset v1 unchanged and hide answers during a round. Open: Case 1 was timed on earlier screens, case 3 had been opened before. Both are kept and disclosed.
+
+- **Fully verified:** Human and AI results clearly distinguished; Automated processing time not confused with end-to-end human-assisted time; Human review time included where applicable; No selectively excluding failed cases without explanation; No fabricated time savings; No fabricated accuracy; No fabricated cost estimates presented as measurements; No benchmark leakage; No altering ground truth after seeing model output without documentation; No changing benchmark methodology silently; Results reproducible or auditable; Limitations honestly disclosed; Synthetic evaluation not represented as real-world customer validation.
+
+#### 15.5 AI evaluation workspace
+
+Where: `(office)/evaluation`. Evidence: `benchmark` tests; page seen locally with real result files. Open: The practice app has no timed rows: it uses another database.
+
+- **Hosted verification pending:** Benchmark overview; Human baseline presentation; AI-assisted results presentation; Accuracy metrics; Time comparison; Failure cases; Correction requirements; Methodology; Evaluation limitations; Clear explanation of how savings were calculated; No unsupported commercial ROI claims.
+- **Partially implemented:** Professional visual presentation (Marked against the screens before the redesign).
+
+### Section 16. Notifications and activity history
+
+#### 16.1 Notifications
+
+Where: `src/modules/notifications`. Evidence: `notifications` tests. Open: Task events only.
+
+- **Hosted verification pending:** Relevant operational notifications; Unread indicator; Notification centre; Navigation to source record; Read/unread behaviour; Appropriate role-based notification visibility; Blocked task notifications; No duplicate notification flooding; No misleading real-time claims if polling or realtime is not implemented (The app checks every 10 seconds, and the documents say so).
+- **Partially implemented:** Important deadline notifications (Overdue work is a live count. No message when a date comes near).
+- **Not started:** Missing evidence notifications where supported (Shown on Monitoring, not as a notification).
+
+#### 16.2 Activity timeline
+
+Where: `application_activity`, `task_events`. Evidence: `case timeline` and `field-work` tests.
+
+- **Hosted verification pending:** Application activity history; Document activity history; Task activity history; Field visit activity history; Communication history; Responsible user attribution; Accurate timestamps (Shown in India time); Meaningful activity descriptions; Chronological ordering; Relevant record links.
+- **Partially implemented:** Customer activity history (See 5.1).
+
+### Section 17. Auditability, security and responsible AI
+
+#### 17.1 Audit trails
+
+Where: `audit_log`, `task_events`, `customer_message_events`. Evidence: Tests show that history cannot be edited, even with the server key.
+
+- **Hosted verification pending:** Application status changes recorded; Document verification decisions recorded; Document corrections recorded; Document rejection reasons recorded; Task changes recorded; Field visit changes recorded; Important communication actions recorded; Authorized closure recorded; Responsible user identified; Timestamps recorded; Historical records cannot be silently rewritten through ordinary UI; Audit history remains readable to authorized users.
+
+#### 17.2 Workflow safety
+
+Where: Migrations `20261226001500`, `20261227002000`, `20261227110000`. Evidence: A test for each gap; blocked alert seen in the walkthrough.
+
+- **Hosted verification pending:** Technician-blocked tasks immediately alert relevant office staff (Alert within 10 seconds while the office has the app open); Verified documents becoming inconsistent trigger warnings; Incorrectly verified documents can be rejected through an authorized correction workflow; Authority-related closure requires appropriate supporting evidence; Open tasks associated with closed applications are resolved or otherwise handled consistently.
+
+#### 17.3 Data protection
+
+Where: `docs/security.md`. Evidence: Access sweep; log tests; no key in the browser code. Open: Before real customers: consent, file deletion, paid Gemini plan.
+
+- **Hosted verification pending:** Synthetic customer data used for demonstrations; No real customer documents included without authorization; Private storage access protected; API keys server-side; No service-role key exposed publicly; No sensitive environment variables logged; No sensitive information exposed in error messages; Appropriate data access restrictions; AI processing privacy assumptions documented.
+- **Implemented:** Demo accounts separated from genuine production customers (A separate company. No real customer exists yet).
+
+#### 17.4 Responsible AI
+
+Where: `docs/security.md`, `docs/architecture.md`. Evidence: AI has no tools and no database access; `copilot`, `extraction` and `messages` tests.
+
+- **Hosted verification pending:** AI suggestions distinguishable from verified facts; Human approval for consequential actions; AI cannot submit official applications autonomously; AI cannot invent official approval; AI cannot invent subsidy disbursement; AI cannot silently change official status; AI cannot independently verify documents; AI cannot send unsupported communications autonomously; Model uncertainty handled safely (A person decides on every value. Hidden instructions in a document are not tested with real Gemini); Model errors handled gracefully; Human correction supported; AI limitations documented; External integrations accurately represented.
+
+### Section 18. Settings and administration
+
+#### 18.1 Workspace administration
+
+Where: `(office)/settings`. Evidence: Access tests. Open: Marked against the screens before the redesign.
+
+- **Hosted verification pending:** Team member visibility; Role information; Application configuration where supported; Administrative permissions enforced; Restricted settings hidden and protected from unauthorized users; No misleading settings that do not actually function.
+- **Partially implemented:** Workspace information (Company name in the menu, office phone in Settings. No company page); User preferences (Own password only).
+- **Not started:** Theme preferences where supported (Light only).
+- **Not applicable:** Document configuration where supported (Required files belong to the published scheme version); AI configuration where appropriate (Set on the server with `GEMINI_MODEL`).
+
+#### 18.2 Configuration transparency
+
+Where: `README.md`, `docs/setup.md`, `docs/deployment.md`, `docs/troubleshooting.md`. Evidence: Read for this check.
+
+- **Implemented:** Supported environment variables documented; Gemini model configuration documented; Supabase configuration documented; Render configuration documented; Demo credentials handled safely; Seed password behaviour documented; Existing accounts retaining old passwords during reseeding documented; No production secrets included in documentation.
+
+### Section 19. Search, filtering and navigation
+
+Where: List pages, `src/lib/search-params.ts`. Evidence: Search and filter tests; walkthrough.
+
+- **Hosted verification pending:** Customer search; Application search; Task search; Document search where supported; Relevant search identifiers supported; Search results respect authorization; Application filters; Customer filters; Task filters; Document filters; Clear filter-reset behaviour; Sorting where relevant; Pagination where necessary; Direct links to records; Breadcrumbs where appropriate; Empty search results handled gracefully.
+- **Implemented:** Browser navigation works correctly (Filters are in the address. Back and forward were not tested on every page); No broken links (Links in the walkthrough work. No full link check); No navigation dead ends (As above).
+- **Partially implemented:** Global search (Applications only); Date filters where relevant (Analytics only).
+
+### Section 20. Responsive design and accessibility
+
+#### 20.1 Desktop
+
+Where: All office pages. Evidence: Walkthrough at 1440 px; no sideways scrolling on the screens checked. Open: Marked against the screens before the redesign. Workstreams recheck their pages.
+
+- **Hosted verification pending:** Consistent desktop layouts; Readable data tables; No unnecessary horizontal scrolling; Appropriate content width; Sidebar behaves correctly; Dialogs fit within viewport; Document previews remain usable; Dashboard hierarchy remains clear.
+
+#### 20.2 Mobile
+
+Where: All pages. Evidence: Walkthrough and smoke test at 390 px. Open: Marked against the screens before the redesign. Emulated only.
+
+- **Hosted verification pending:** Mobile navigation; Responsive dashboards; Responsive forms; Responsive customer records; Responsive application details; Responsive document views; Mobile technician workspace; Touch-friendly controls; No clipped content; No inaccessible dialogs; No accidental horizontal overflow; Useful loading and error feedback.
+
+#### 20.3 Accessibility
+
+Where: `src/components`. Evidence: Scan passed on the first version, before the new screens. Open: Repeat in the quality pass.
+
+- **Hosted verification pending:** Semantic HTML; Accessible labels (Browser tests find fields and buttons by their label); Keyboard navigation; Visible focus indicators; Sufficient colour contrast; Status not communicated by colour alone; Screen-reader-friendly controls (No screen reader was used); Accessible dialogs; Accessible forms; Accessible error messages; Appropriate touch target sizing; Reduced-motion support where applicable (`globals.css`); Automated accessibility checks where practical.
+- **Not started:** Manual keyboard walkthrough.
+
+### Section 21. Testing and regression validation
+
+#### 21.1 Automated validation
+
+Where: `tests/`, `scripts/smoke-test.ts`. Evidence: 382 of 382 at `2a7a7a9`; smoke test 11 of 11 at `82c3b8d`; walkthrough 16 of 16 on the redesign base. Open: Tests do not run on GitHub.
+
+- **Partially implemented:** New UI regression tests where practical (Browser steps check texts and buttons, not appearance).
+- **Fully verified:** TypeScript type checking; ESLint; Production build; Existing unit tests; Existing integration tests; Existing end-to-end walkthrough; New workflow tests; New authorization tests; New mobile workflow tests where practical; Benchmark-related tests; Error-state tests; Security-related tests; No silently skipped failing tests.
+
+#### 21.2 Manual workflow testing
+
+##### Owner journey
+
+Where: `scripts/smoke-test.ts`, walkthrough. Evidence: Steps passed by scripted browser on a local copy. Open: A person still has to do this on the hosted app.
+
+- **Hosted verification pending:** Sign in; View organization overview; Inspect operational priorities; Inspect application pipeline; Inspect analytics; Inspect AI evaluation; Review team activity; Sign out.
+
+##### Office administrator journey
+
+Where: As above. Evidence: Steps passed by scripted browser on a local copy.
+
+- **Hosted verification pending:** Create customer; Create application; Upload documents; Review documents; Correct document issues; Assign work; Update permitted application status; Record evidence; Record communication; Resolve operational blockers (Tested by code; not part of the scripted journey).
+
+##### Coordinator journey
+
+Where: As above. Evidence: Steps passed by scripted browser on a local copy.
+
+- **Hosted verification pending:** View assigned applications; Identify missing documents; Review application readiness; Monitor deadlines; Manage next actions; Update permitted workflow information; Escalate issues.
+
+##### Field technician journey
+
+Where: As above. Evidence: Steps passed by scripted browser on a local copy at phone size.
+
+- **Hosted verification pending:** Sign in; View assigned work; Open assigned visit; Complete checklist; Upload evidence; Report blocked work; Complete permitted tasks; Confirm office visibility of updates.
+
+#### 21.3 Error and edge-case testing
+
+Where: `tests/`. Evidence: Named tests, unless noted.
+
+- **Hosted verification pending:** Unauthorized route; Gemini unavailable; Invalid AI output; Document upload failure; Unsupported file; Missing document; Invalid workflow transition; Duplicate action (Two savers at once, repeated blocker, second reading); Empty dataset; No search results; Closed application with pending tasks; Inconsistent verified document; Blocked technician task.
+- **Implemented:** Invalid login (Handled in code, no test); Missing environment variable (The app names the missing value (`env.ts`), no test); Database connection failure (An error page with retry. Not tested by stopping the database); Failed production build (Render keeps the previous version. Not tried); Safe recovery from errors (Retry on error pages. Not tested on every page).
+- **Partially implemented:** Expired session (See 2.1).
+
+### Section 22. Deployment and hosted validation
+
+#### 22.1 Deployment configuration
+
+Where: `render.yaml`, `docs/deployment.md`. Evidence: Practice app runs `0962e7c`. Open: The final release and the real project are open.
+
+- **Hosted verification pending:** Correct Render service configuration; Correct build command; Correct start command; Required environment variables configured; Correct Supabase project (Practice project only); Correct Gemini API configuration.
+- **Not started:** Correct selected release branch (Waits for the redesign and Devanshi's decision).
+- **Fully verified:** Required database migrations identified (Two files, 14 migrations); Migration order verified (Tested locally. New code first, then both files in order); No production secrets exposed; Deployment rollback plan documented (No way back after the second SQL file); Stable fallback release preserved (`82c3b8d`, and the smaller release `3b3422a`).
+
+#### 22.2 Hosted Supabase
+
+Where: Practice project `suryaflow-rehearsal`. Evidence: Reported by Devanshi: all SQL files ran, `verify.sql` 6 of 6, both seeds finished. Open: No signed-in result yet. The real project still has the SQL of `main`.
+
+- **Hosted verification pending:** Required migrations applied (Practice project only); Existing demo records preserved (Real project untouched. Not updated yet); Human benchmark records preserved (Real project untouched. Not updated yet); Authentication works; Role-based permissions work; Document storage works; Private document access works; Customer operations work; Application operations work; Task operations work; Field visit operations work; Communication operations work; Analytics queries work; AI evaluation records work.
+
+#### 22.3 Hosted Render
+
+Where: https://suryaflow.onrender.com. Evidence: Signed-out check on 27 December. Open: Needs Devanshi to sign in as each role.
+
+- **Hosted verification pending:** Login works; Protected routes work (Ten pages and two API routes ask for sign-in. Role limits are not checked); Dashboard loads; Customer page loads; Application page loads; Documents page loads; Tasks page loads; Monitoring page loads; Communication page loads; Analytics page loads; Ask SuryaFlow loads; AI evaluation page loads; Field technician workspace loads; Settings page loads; No unexpected server errors; No unexpected browser errors; Refreshing protected pages works; Navigation between routes works.
+- **Fully verified:** Deployment succeeds (Done by Devanshi from `0962e7c`); Application starts correctly (Sign-in page answers); Public URL works.
+
+#### 22.4 Real integration verification
+
+Where: `docs/smoke-test.md`. Open: Needs Devanshi.
+
+- **Hosted verification pending:** Hosted document upload tested; Hosted document preview tested; Hosted AI-assisted workflow tested; Hosted role-specific workflows tested; Hosted benchmark presentation verified (The practice app will show the saved AI run, not the timed rows); Mobile browser verification completed; Hosted failures fixed and retested.
+- **Fully verified:** Real Gemini API request tested (From a computer, not from the hosted app); Real Gemini document extraction tested (144 of 144 values, from a computer); Real-device verification completed or explicitly documented as not tested (Recorded as not tested); Cold-start or deployment limitations documented (The free plan sleeps after 15 minutes).
+
+### Section 23. Synthetic demo environment
+
+Where: `scripts/demo-data.ts`, `seed-documents.ts`. Evidence: Both seeds pass on an empty database; 14 demo cases and two document cases.
+
+- **Hosted verification pending:** Realistic synthetic customer records; Realistic application pipeline; Applications at different stages; Missing-document examples; Verified-document examples; Stalled-application examples; Upcoming-deadline examples; Overdue-task examples; Upcoming-field-visit examples; Demo records remain internally consistent; Synthetic data clearly labelled; No real customer personal information; Demo reset or reseeding instructions documented; Demo accounts documented; Existing demo account password behaviour documented.
+- **Implemented:** Demo environment remains stable for live evaluation (Practice app only. Rehearsal there is open).
+- **Partially implemented:** Professional synthetic organization identity ("Demo Solar Installer (synthetic)"); Operational analytics supported by demo records (Few records per stage, so several times stay hidden below five); AI evaluation supported by actual benchmark results (The timed rows are only in the real project).
+- **Not started:** Rejected-document examples (No rejected file in the demo data); Blocked-field-task examples (None in the demo data. The demo script blocks one live); Communication-history examples (No saved message in the demo data. The demo script writes one).
+
+### Section 24. Product documentation
+
+#### 24.1 README
+
+Where: `README.md`. Evidence: Updated in `9056185`. Open: Recheck after the redesign.
+
+- **Implemented:** Product overview; Target users; Core features; Architecture; Technology stack; Local setup; Environment configuration; Database setup; Migration instructions; Demo seeding instructions; Demo accounts; AI configuration; Benchmark instructions; Testing commands; Deployment instructions; Known limitations; Future roadmap (`docs/product/expansion-roadmap.md`).
+- **Partially implemented:** Business problem (Short).
+
+#### 24.2 Architecture documentation
+
+Where: `docs/architecture.md`, `docs/decisions.md`, `docs/copilot.md`. Evidence: Read for this check.
+
+- **Implemented:** System architecture diagram; Frontend architecture; Backend/data architecture; Supabase relationships; Authentication flow; Authorization model; Document processing flow; AI integration flow; Benchmark methodology; Deployment architecture; Important design decisions; Trade-offs.
+- **Partially implemented:** Monitoring flow (As above); Field operations flow (Rules are described, there is no flow); Communication flow (As above).
+
+#### 24.3 Product documentation
+
+Where: `docs/decisions.md`, `docs/product/`. Evidence: Read for this check.
+
+- **Implemented:** Problem breakdown; Role definitions; Core workflows; Feature inventory (This checklist); Scope decisions; Known limitations; Future roadmap.
+- **Partially implemented:** Product vision (In the project notes, not in the repository); Stakeholder definitions (Roles only); Business assumptions (Short list in the architecture document and the one-page note. No register); Terminology glossary (Word list for screens in `redesign-contract.md`. No glossary for readers); User journey documentation (As test steps in `smoke-test.md`).
+
+#### 24.4 Engineering handover
+
+Where: `docs/deployment.md`, `docs/live-change-guide.md`, `docs/known-limitations.md`. Evidence: Read for this check.
+
+- **Implemented:** Migration instructions; Environment variable names; Local setup instructions; Deployment instructions; Testing instructions; Known issues; Deferred functionality; Security considerations; Benchmark data protection; Recovery instructions; Important implementation locations; Live-change development guidance.
+- **Partially implemented:** Release branch documented (Names `82c3b8d`, not yet the redesign).
+
+### Section 25. Novixa labs submission package
+
+#### 25.1 Working product
+
+Where: Practice app, `docs/submission-checklist.md`. Evidence: Local checks pass.
+
+- **Hosted verification pending:** Stable deployed URL (The practice app runs. The link to submit is not decided); Working demo environment; Core operational workflow functional; AI automation demonstrable; Benchmark results available; No critical defects; Stable fallback release retained.
+- **Not started:** Working authentication (No signed-in check on the hosted app); Demo credentials available for submission (Send them privately, never in the repository).
+
+#### 25.2 One-page assessment note
+
+Where: `docs/engineering-note.md`, 578 words. Evidence: Read for this check. Open: Devanshi reads it aloud once, and recheck after the redesign.
+
+- **Implemented:** How the problem was broken down; Main operational pain points identified; Product architecture decisions; Key assumptions; Government portal integration assumption (Named as cut, with the reason); Synthetic data assumption; AI automation approach; Human verification approach; Measured benchmark results; What was deliberately cut; Why those features were cut; What would be built next; Important limitations; Clear distinction between implemented and future capabilities.
+
+#### 25.3 Demo script
+
+Where: `docs/demo-script.md`: 9 minutes, 13 steps. Evidence: Rehearsed locally with a stand-in for Gemini. Open: Rewrite after the redesign and rehearse on the submitted version.
+
+- **Implemented:** Exact navigation documented; Expected result documented; Required demo data identified; Backup route available if practical ("If something fails"); Unsupported features removed from the script.
+- **Partially implemented:** Business problem; Operations dashboard; Customer record; Application lifecycle; Document upload; AI document extraction; Human verification; Application monitoring; Task management; Field technician workflow; Customer communication; Ask SuryaFlow; AI evaluation; Limitations and next steps (Said beside the results, no step of its own); Feature verified on the submitted version.
+- **Not started:** Operational analytics (Not in the script); Architecture and design decisions (Not in the script).
+
+#### 25.4 Live-change readiness
+
+Where: `docs/live-change-guide.md`: five exercises and likely questions. Evidence: Written. Open: Devanshi has not practised yet. Start with exercises 1 and 5.
+
+- **Hosted verification pending:** Understand application architecture; Understand shared component architecture; Understand database schema; Understand migrations; Understand business-rule implementation; Understand AI integration; Understand benchmark calculations; Understand role-based authorization; Understand how to add a field; Understand how to add a filter; Understand how to adjust a workflow rule; Understand how to change UI presentation; Understand how to run tests; Understand how to safely make and revert changes; Understand which features were AI-assisted and how they were verified.
+
+#### 25.5 AI chat history
+
+Where: `docs/ai-collaboration.md`, `docs/submission-checklist.md`. Evidence: The conversation index and cleaning steps are written. Open: Only Devanshi can export the history.
+
+- **Partially implemented:** Preserve relevant Claude conversations (Still in the project. Not exported); Preserve chronological development decisions (Index by date); Preserve architecture decisions (`docs/decisions.md`); Clearly distinguish prompts, generated work and human verification (Described in the document. Devanshi has to confirm "What I did"); Explain how AI-assisted implementation was reviewed and tested (As above).
+- **Blocked:** Preserve relevant ChatGPT conversations; Preserve relevant AI-assisted engineering history; Preserve debugging discussions; Preserve benchmark methodology discussions; Redact API keys; Redact credentials; Redact private personal information; Exclude unrelated conversations; Package history in a readable format; Verify that the submitted history accurately represents development.
+
+#### 25.6 Submission email
+
+Where: Draft in the project. Evidence: Drafted. Open: Devanshi sends it.
+
+- **Implemented:** No exaggerated claims; No unsupported production-readiness claims.
+- **Partially implemented:** Professional subject; Concise project introduction; Demo access instructions; One-page note; AI evaluation summary; Known limitations where relevant.
+- **Not started:** Hosted URL; Repository access if appropriate (The repository is private); AI chat history; Availability for live walkthrough.
+
+### Section 26. Future roadmap and intentionally deferred features
+
+Where: `docs/product/expansion-roadmap.md`. Open: None is in the submission.
+
+- **Deferred:** Official government portal integration, subject to verified access and authorization (Ruled out unless an authorised interface exists); Real WhatsApp Business integration; Automated customer messaging with proper consent; Customer self-service portal; Customer application-status tracking; Advanced installation scheduling (Visits with a day and time are built); Technician route optimisation; Geographic operations view; Inventory and equipment management; Solar equipment procurement tracking; Invoice and payment management; Vendor management; Advanced SLA management; Advanced team performance reporting (Workload per person is in Analytics); Multi-organization SaaS onboarding (Data is separated per company. Sign-up is not built); Subscription and billing management; Advanced multilingual interface; Offline-first technician support; Native mobile application; Advanced document fraud detection; Advanced AI orchestration; Automated anomaly detection (Fixed rules are used instead); Enterprise integrations; Production-scale observability; Advanced data-retention controls (Deleting files is needed before real customers).
+
+### Section 27. Release selection and integration
+
+Where: Summary, point 11. Evidence: Release comparison of 27 December, updated for `82c3b8d` and the redesign.
+
+- **Partially implemented:** Submission readiness (Assessed. The redesign is not finished).
+- **Fully verified:** Features present in smaller release; Features present in full release; Missing functionality in each; Database migration differences; UI differences; Security differences; Test coverage; Hosted deployment dependencies; Benchmark compatibility; Documentation compatibility; Known defects; Integration complexity; Rollback risk; Remaining manual verification.
+
+### Section 28. Final product quality gate
+
+#### Critical gates
+
+Where: Sections above. Evidence: Local checks.
+
+- **Hosted verification pending:** Core application works on the selected release (Local only, and the release is not final); Authentication works (Local; hosted open); Authorization works (Local; hosted open); Customer management works (Local; hosted open); Application management works (Local; hosted open); Document management works (Local; hosted open); AI document automation works or its limitations are accurately disclosed (Measured with real Gemini; hosted open); Human baseline benchmark results are preserved; Actual AI benchmark results are recorded; Time-saving calculations are evidence-based; Critical workflow safeguards work (Local; hosted open); No critical security issue remains (None known); Production build passes; Hosted deployment works (Practice app answers. No signed-in check); One-page note is complete (Written. Devanshi has to approve it); Demo script matches the submitted release (Matches the version before the redesign); Stable fallback exists.
+- **Not started:** AI chat history is packaged.
+
+#### Exceptional product gates
+
+Where: Sections above. Open: Marked against the screens before the redesign.
+
+- **Partially implemented:** Premium, cohesive visual identity; Professional information architecture; Excellent dashboard hierarchy; Unified customer workspace; Refined application management; Flagship document intelligence experience; Intelligent monitoring experience; Professional communication workspace; Contextual AI assistant; Meaningful analytics; Mobile-first field operations; Consistent loading, error and empty states; Accessible interactions; Commercially credible demo environment (Three examples are missing, see section 23); Clear technical documentation.
+- **Not started:** Confident live walkthrough readiness (Devanshi has not practised).
+
+#### Honesty gates
+
+Where: `docs/known-limitations.md`, `docs/engineering-note.md`. Evidence: Read for this check. Repeat on the final texts.
+
+- **Fully verified:** No fabricated benchmark results; No fabricated AI accuracy; No fabricated time savings; No fabricated customer data represented as real; No unsupported government integration claims; No unsupported WhatsApp integration claims; No unsupported real-device testing claims; No unsupported production-readiness claims; No unsupported AI autonomy claims; No unsupported test-pass claims; Known limitations clearly documented.
