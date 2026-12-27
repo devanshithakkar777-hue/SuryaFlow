@@ -1,4 +1,5 @@
 import { Disclosure } from "@/components/disclosure";
+import { Metric } from "@/components/metric-strip";
 import { Section } from "@/components/section";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { FailureExample, RoundAnalysis } from "../analysis";
@@ -7,7 +8,10 @@ import { ROUND_LENGTH } from "../schedule";
 import type { MethodSummary, RoundSummary } from "../summary";
 import { Breakdown } from "./breakdown";
 import { Evidence, MeasureRow } from "./evidence";
+import { Headline } from "./headline";
 import { TimeComparison } from "./time-comparison";
+
+const foundOf = ({ findings }: MethodSummary) => `${findings.found} of ${findings.found + findings.missed}`;
 
 /** One person's finished round: the time first, then how good the results were, then what went wrong. */
 export function RoundResult({ summary, analysis }: { summary: RoundSummary; analysis: RoundAnalysis }) {
@@ -32,7 +36,25 @@ export function RoundResult({ summary, analysis }: { summary: RoundSummary; anal
           </span>
         }
       >
-        {manual && assisted && <TimeComparison manual={manual} assisted={assisted} summary={summary} />}
+        {manual && assisted && (
+          <>
+            <Headline>
+              <Metric label="Time per case with AI help" value={seconds(assisted.averageTotalMs)} note={`${seconds(manual.averageTotalMs)} by hand`} />
+              <Metric
+                label="Values correct with AI help"
+                value={`${assisted.fieldsCorrect} of ${assisted.fieldsTotal}`}
+                note={`${manual.fieldsCorrect} of ${manual.fieldsTotal} by hand`}
+              />
+              <Metric label="Real problems found with AI help" value={foundOf(assisted)} note={`${foundOf(manual)} by hand`} />
+              <Metric
+                label="AI values the person changed"
+                value={corrections ? `${corrections.fields} of ${corrections.fieldsShown}` : "Not measured"}
+                note="During review"
+              />
+            </Headline>
+            <TimeComparison manual={manual} assisted={assisted} summary={summary} />
+          </>
+        )}
         <Table>
           <TableBody>
             <MeasureRow label="By hand: person's time per case" value={manual && seconds(manual.averageHumanMs)} />
@@ -40,12 +62,14 @@ export function RoundResult({ summary, analysis }: { summary: RoundSummary; anal
             <MeasureRow label="With AI help: AI processing time per case" value={assisted && seconds(assisted.averageAiMs)} />
             <MeasureRow label="With AI help: total elapsed time per case" value={assisted && seconds(assisted.averageTotalMs)} />
             <MeasureRow
-              label="Time saved: (time by hand − review and AI time) ÷ time by hand"
+              label="Time saved"
+              how="(time by hand − review and AI time) ÷ time by hand"
               value={elapsed && <strong className="font-semibold">{describeSaving(elapsed)}</strong>}
             />
             <MeasureRow label="Average time saved when any one pair is left out" value={elapsed && describeRange(elapsed)} />
             <MeasureRow
-              label="Human effort saved: (time by hand − review time) ÷ time by hand"
+              label="Human effort saved"
+              how="(time by hand − review time) ÷ time by hand"
               value={effort && <strong className="font-semibold">{describeSaving(effort)}</strong>}
             />
           </TableBody>
@@ -63,65 +87,68 @@ export function RoundResult({ summary, analysis }: { summary: RoundSummary; anal
         </div>
       </Section>
 
-      <Section id={`${id}-quality`} title="Quality of the finished cases" note="After the person's work, with both methods">
-        <Breakdown
-          columns={["By hand", "With AI help"]}
-          groups={[
-            {
-              title: "Values",
-              rows: [
-                row("Correct", (method) => share(method.fieldsCorrect, method.fieldsTotal)),
-                ...documentTypes.map((type) =>
-                  row(documentLabel(type), (_, name) => {
-                    const count = analysis.accuracyByDocument[name][type];
-                    return count ? share(count.correct, count.total) : null;
-                  }),
-                ),
-                row("Wrong: left empty", (_, name) => String(analysis.valueErrors[name].leftEmpty)),
-                row("Wrong: different value", (_, name) => String(analysis.valueErrors[name].differentValue)),
-                row("Wrong: not on the document", (_, name) => String(analysis.valueErrors[name].notOnDocument)),
-              ],
-            },
-            {
-              title: "Problems",
-              rows: [
-                row("Reported problems that were real (precision)", (method) => precision(method.findings)),
-                row("Real problems that were reported (recall)", (method) => recall(method.findings)),
-                row("Reported by mistake (false positives)", (method) => String(method.findings.incorrect)),
-                row("Missed (false negatives)", (method) => String(method.findings.missed)),
-              ],
-            },
-            {
-              title: "Missing documents",
-              rows: [
-                row("Reported missing and really missing (precision)", (method) => precision(method.missingDocuments)),
-                row("Really missing and reported (recall)", (method) => recall(method.missingDocuments)),
-                row("Correctly not reported (true negatives)", (_, name) =>
-                  String(analysis.missingDocuments[name].trueNegatives),
-                ),
-              ],
-            },
-          ]}
-        />
-      </Section>
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <Section id={`${id}-quality`} title="Quality of the finished cases" note="After the person's work, with both methods">
+          <Breakdown
+            columns={["By hand", "With AI help"]}
+            groups={[
+              {
+                title: "Values",
+                rows: [
+                  row("Correct", (method) => share(method.fieldsCorrect, method.fieldsTotal)),
+                  ...documentTypes.map((type) =>
+                    row(documentLabel(type), (_, name) => {
+                      const count = analysis.accuracyByDocument[name][type];
+                      return count ? share(count.correct, count.total) : null;
+                    }),
+                  ),
+                  row("Wrong: left empty", (_, name) => String(analysis.valueErrors[name].leftEmpty)),
+                  row("Wrong: different value", (_, name) => String(analysis.valueErrors[name].differentValue)),
+                  row("Wrong: not on the document", (_, name) => String(analysis.valueErrors[name].notOnDocument)),
+                ],
+              },
+              {
+                title: "Problems",
+                rows: [
+                  row("Reported problems that were real (precision)", (method) => precision(method.findings)),
+                  row("Real problems that were reported (recall)", (method) => recall(method.findings)),
+                  row("Reported by mistake (false positives)", (method) => String(method.findings.incorrect)),
+                  row("Missed (false negatives)", (method) => String(method.findings.missed)),
+                ],
+              },
+              {
+                title: "Missing documents",
+                rows: [
+                  row("Reported missing and really missing (precision)", (method) => precision(method.missingDocuments)),
+                  row("Really missing and reported (recall)", (method) => recall(method.missingDocuments)),
+                  row("Correctly not reported (true negatives)", (_, name) =>
+                    String(analysis.missingDocuments[name].trueNegatives),
+                  ),
+                ],
+              },
+            ]}
+          />
+        </Section>
 
-      <Section id={`${id}-review`} title="What the person's review changed" note="Cases with AI help">
-        <Table>
-          <TableBody>
-            <MeasureRow label="AI value was right and kept" value={review?.kept} />
-            <MeasureRow label="AI value was wrong and corrected" value={review?.corrected} />
-            <MeasureRow label="AI value was wrong and not noticed" value={review?.missed} />
-            <MeasureRow label="AI value was right and made wrong" value={review?.madeWrong} />
-            <MeasureRow
-              label="Human correction rate: AI values the person changed"
-              value={corrections && share(corrections.fields, corrections.fieldsShown)}
-            />
-            <MeasureRow label="Problem marks added or removed" value={corrections?.findings} />
-            <MeasureRow label="AI failure rate: documents it could not read" value={assisted && share(summary.failedDocuments, analysis.assistedDocuments)} />
-            <MeasureRow label="Paid price of these AI runs" value={usd(summary.assistedCostUsd)} kind="estimated" />
-          </TableBody>
-        </Table>
-      </Section>
+        <Section id={`${id}-review`} title="What the person's review changed" note="Cases with AI help">
+          <Table>
+            <TableBody>
+              <MeasureRow label="AI value was right and kept" value={review?.kept} />
+              <MeasureRow label="AI value was wrong and corrected" value={review?.corrected} />
+              <MeasureRow label="AI value was wrong and not noticed" value={review?.missed} />
+              <MeasureRow label="AI value was right and made wrong" value={review?.madeWrong} />
+              <MeasureRow
+                label="Human correction rate: AI values the person changed"
+                value={corrections && share(corrections.fields, corrections.fieldsShown)}
+              />
+              <MeasureRow label="Problem marks added or removed" value={corrections?.findings} />
+              <MeasureRow label="AI failure rate: documents it could not read" value={assisted && share(summary.failedDocuments, analysis.assistedDocuments)} />
+              <MeasureRow label="Paid price of these AI runs" value={usd(summary.assistedCostUsd)} kind="estimated" />
+            </TableBody>
+          </Table>
+        </Section>
+
+      </div>
 
       <Failures id={`${id}-failures`} failures={analysis.failures} />
     </>
