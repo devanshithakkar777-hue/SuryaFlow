@@ -39,8 +39,8 @@ const TECHNICIAN_SEES_OWN = [
 const OFFICE_ONLY = [
   "ai_history", "ai_runs", "application_attention", "application_list", "application_notes",
   "application_status_history", "application_worklist", "applications", "attention_acknowledgements",
-  "attention_queue", "audit_log", "benchmark_trials", "checklist_templates", "customer_list",
-  "customer_message_events", "customer_message_list", "customer_messages", "customers", "document_list",
+  "attention_queue", "audit_log", "benchmark_trials", "checklist_templates", "customer_consents",
+  "customer_list", "customer_message_events", "customer_message_list", "customer_messages", "customer_notes", "customers", "document_list",
   "extracted_fields", "extraction_runs", "findings", "metric_applications", "metric_document_decisions",
   "metric_documents", "metric_requirements", "metric_stage_visits", "metric_tasks", "scheme_intake_status",
   "stage_events", "task_list",
@@ -178,6 +178,8 @@ beforeAll(async () => {
     familiarity: "test", sequence_no: 1, started_at: new Date(Date.now() - 1000).toISOString(),
     finished_at: new Date().toISOString(), human_ms: 1000, submitted: {}, recorded_by: people.owner.id,
   }).throwOnError();
+  await call("owner", "add_customer_note", { p_id: randomUUID(), p_customer_id: ids.customer, p_body: "Sweep" });
+  await call("owner", "record_customer_consent", consent());
   await call("owner", "add_application_note", { p_id: randomUUID(), p_application_id: ids.application, p_body: "Sweep" });
   await call("owner", "record_intake_status", {
     p_scheme_code: "PMSG", p_status: "observed_open", p_effective_on: today, p_source_title: "Sweep",
@@ -197,6 +199,10 @@ beforeAll(async () => {
   await call("coordinator", "set_application_status", { p_id: ids.application, p_status: "open", p_reason: "Sweep" });
 }, 90_000);
 
+const consent = () => ({
+  p_id: randomUUID(), p_customer_id: ids.customer, p_purpose: "messages", p_decision: "agreed", p_decided_on: today,
+  p_method: "phone",
+});
 let acknowledged = "";
 const ack = () => ({
   p_application_id: ids.application, p_condition_key: acknowledged, p_note: "Customer is away", p_look_again_on: today,
@@ -216,15 +222,20 @@ const FUNCTIONS: Record<string, { for: "office" | "owner" | "member" | "server";
   add_application_note: {
     for: "office", args: () => ({ p_id: randomUUID(), p_application_id: ids.application, p_body: "Not mine" }),
   },
+  add_customer_note: {
+    for: "office", args: () => ({ p_id: randomUUID(), p_customer_id: ids.customer, p_body: "Not mine" }),
+  },
   add_team_member: { for: "owner", own: true, args: () => ({ p_user_id: ids.newAccount, p_full_name: "Not Mine", p_role: "owner" }) },
   complete_extraction: { for: "server", args: () => ({ p_run_id: ids.run, p_result: {} }) },
   create_application: { for: "office", args: () => application(ids.customer, people.owner.id, connection + 1) },
+  customer_changes: { for: "office", args: () => ({ p_customer_id: ids.customer }) },
   management_analytics: { for: "owner", own: true, args: () => ({ p_from: today, p_to: today }) },
   mark_notifications_read: { for: "member", own: true, args: () => ({}) },
   my_finished_sites: { for: "member", own: true, args: () => ({}) },
   my_task_sites: { for: "member", own: true, args: () => ({}) },
   record_ai_outcome: { for: "office", args: () => ({ p_run_id: ids.aiRun, p_outcome: "used" }) },
   record_benchmark_trial: { for: "office", own: true, args: () => ({ p_trial: {} }) },
+  record_customer_consent: { for: "office", args: consent },
   record_intake_status: {
     for: "office", own: true,
     args: () => ({

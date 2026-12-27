@@ -4,6 +4,7 @@ import Link from "next/link";
 import { z } from "zod";
 import { Avatar } from "@/components/avatar";
 import { DataCell, DataRow, DataTable, RowArrow, RowLink, type Column } from "@/components/data-table";
+import { LinkTabs } from "@/components/link-tabs";
 import { PageHeader } from "@/components/page-header";
 import { Pager } from "@/components/pager";
 import { SearchForm } from "@/components/search-form";
@@ -14,11 +15,12 @@ import { Button } from "@/components/ui/button";
 import { formatDate, formatReference } from "@/lib/format";
 import { listHref, pageParam, param, type SearchParams } from "@/lib/search-params";
 import { createClient } from "@/lib/supabase/server";
-import { STATUS_LABELS, toOptions } from "@/modules/applications/labels";
+import { keysOf, STATUS_LABELS } from "@/modules/applications/labels";
 import {
   CUSTOMER_PAGE_SIZE,
   CUSTOMER_SORTS,
   CUSTOMER_VIEWS,
+  countCustomerViews,
   listCustomerRows,
   listTowns,
   type CustomerRow,
@@ -42,8 +44,9 @@ export default async function CustomersPage({ searchParams }: { searchParams: Se
   const sort = sortFilter.parse(param(params, "sort"));
   const page = pageParam(params);
   const db = await createClient();
-  const [{ customers, total }, towns, team] = await Promise.all([
+  const [{ customers, total }, counts, towns, team] = await Promise.all([
     listCustomerRows(db, { search, view, town, ownerId, sort, page }),
+    countCustomerViews(db),
     listTowns(db),
     listTeam(),
   ]);
@@ -74,6 +77,16 @@ export default async function CustomersPage({ searchParams }: { searchParams: Se
           </Button>
         }
       />
+      <div className="mb-4 flex">
+        <LinkTabs
+          label="Customer views"
+          tabs={keysOf(CUSTOMER_VIEWS).map((key) => ({
+            label: `${CUSTOMER_VIEWS[key]} (${counts[key]})`,
+            href: listHref("/customers", { ...current, show: key === "all" ? "" : key }),
+            active: key === view,
+          }))}
+        />
+      </div>
       <div className="surface overflow-clip">
         <SearchForm
           label="Find a customer"
@@ -82,9 +95,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Se
           clearHref={filtered ? listHref("/customers", { sort: current.sort }) : undefined}
         >
           {current.sort && <input type="hidden" name="sort" value={current.sort} />}
-          <div className="w-full sm:w-52">
-            <SelectField name="show" label="Show" defaultValue={view} options={toOptions(CUSTOMER_VIEWS)} />
-          </div>
+          {current.show && <input type="hidden" name="show" value={current.show} />}
           <div className="w-[calc(50%-0.375rem)] sm:w-40">
             <SelectField
               name="town"
@@ -194,9 +205,9 @@ function WorkSummary({ customer }: { customer: CustomerRow }) {
       )}
       {cases.length > 1 && <span className="text-xs text-muted-foreground">{cases.length} in total</span>}
       {blocked > 0 && <Badge variant="danger">{blocked === 1 ? "Blocked" : `${blocked} blocked`}</Badge>}
-      {attention > blocked && (
+      {blocked === 0 && attention > 0 && (
         <Badge variant="warning">
-          {attention - blocked === 1 ? "Needs attention" : `${attention - blocked} need attention`}
+          {attention === 1 ? "Needs attention" : `${attention} need attention`}
         </Badge>
       )}
     </span>
