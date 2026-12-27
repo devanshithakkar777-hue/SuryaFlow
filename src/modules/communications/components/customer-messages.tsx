@@ -1,18 +1,66 @@
-import { MessageSquareText, PenLine } from "lucide-react";
+import { MessageSquareText, PenLine, PhoneIncoming } from "lucide-react";
 import Link from "next/link";
 import { Section } from "@/components/section";
 import { EmptyState } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import { formatDateTime, formatReference } from "@/lib/format";
 import { listHref } from "@/lib/search-params";
+import { contactHref, listContacts } from "../contacts";
 import { CATEGORY_LABELS } from "../labels";
 import { composerHref, listMessages } from "../queries";
+import { ContactItem } from "./contact-item";
 import { MessageStatus } from "./message-status";
 
 type Props = { customerId: string; customerName: string; applicationId?: string };
 
-/** The latest messages of one customer or one application, with the way to write another. */
-export async function CustomerMessages({ customerId, customerName, applicationId }: Props) {
+/** The latest messages to and contact from one customer, or about one application, with the way to add more. */
+export function CustomerMessages(props: Props) {
+  return (
+    <>
+      <MessagesSent {...props} />
+      <ContactReceived {...props} />
+    </>
+  );
+}
+
+async function ContactReceived({ customerId, customerName, applicationId }: Props) {
+  const { contacts, total } = await listContacts({ customerId, applicationId, pageSize: 3 });
+  return (
+    <Section
+      id="contact"
+      title="Contact from the customer"
+      action={
+        <Button asChild variant="outline" size="sm">
+          <Link href={contactHref({ applicationId, customerId })}>
+            <PhoneIncoming aria-hidden />
+            Log contact
+          </Link>
+        </Button>
+      }
+    >
+      {contacts.length === 0 ? (
+        <EmptyState icon={PhoneIncoming} title="No contact logged yet">
+          Note a call, visit or message from the customer, so the next person knows what was said.
+        </EmptyState>
+      ) : (
+        <ul className="divide-y">
+          {contacts.map((contact) => (
+            <ContactItem key={contact.id} contact={contact} showReference={!applicationId} />
+          ))}
+        </ul>
+      )}
+      {total > contacts.length && (
+        <p className="border-t px-5 py-3">
+          <Link href={listHref("/communications/contacts", { q: customerName })} className="link">
+            All {total} contact entries
+          </Link>
+        </p>
+      )}
+    </Section>
+  );
+}
+
+async function MessagesSent({ customerId, customerName, applicationId }: Props) {
   const { messages, total } = await listMessages({ customerId, applicationId, pageSize: 3 });
   return (
     <Section

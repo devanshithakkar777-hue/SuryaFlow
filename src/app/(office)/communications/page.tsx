@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { formatDate, formatDateTime, formatReference } from "@/lib/format";
 import { listHref, pageParam, param, type SearchParams } from "@/lib/search-params";
 import { keysOf, toOptions } from "@/modules/applications/labels";
+import { CommunicationTabs } from "@/modules/communications/components/communication-tabs";
 import { MessageStatus } from "@/modules/communications/components/message-status";
 import {
   CATEGORY_LABELS,
@@ -49,6 +50,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Sea
           </Button>
         }
       />
+      <CommunicationTabs current="messages" />
       <div className="surface overflow-clip">
         <SearchForm
           label="Find messages"

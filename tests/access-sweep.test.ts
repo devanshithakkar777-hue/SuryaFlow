@@ -39,7 +39,8 @@ const TECHNICIAN_SEES_OWN = [
 const OFFICE_ONLY = [
   "ai_history", "ai_runs", "application_attention", "application_list", "application_notes",
   "application_status_history", "application_worklist", "applications", "attention_acknowledgements",
-  "attention_queue", "audit_log", "benchmark_trials", "checklist_templates", "customer_list",
+  "attention_queue", "audit_log", "benchmark_trials", "checklist_templates", "customer_contact_list",
+  "customer_contact_withdrawals", "customer_contacts", "customer_follow_ups", "customer_list",
   "customer_message_events", "customer_message_list", "customer_messages", "customers", "document_list",
   "extracted_fields", "extraction_runs", "findings", "metric_applications", "metric_document_decisions",
   "metric_documents", "metric_requirements", "metric_stage_visits", "metric_tasks", "scheme_intake_status",
@@ -55,7 +56,7 @@ const REFUSED =
 const people = {} as Record<Who, { id: string; client: SupabaseClient }>;
 const ids = {} as Record<
   "org" | "otherOrg" | "customer" | "application" | "stage" | "nextStage" | "task" | "finishedTask" | "item"
-  | "checklist" | "bill" | "receipt" | "verified" | "run" | "field" | "finding" | "aiRun" | "message" | "newAccount",
+  | "checklist" | "bill" | "receipt" | "verified" | "run" | "field" | "finding" | "aiRun" | "message" | "contact" | "newAccount",
   string
 >;
 
@@ -193,10 +194,22 @@ beforeAll(async () => {
   await call("owner", "acknowledge_attention", ack());
   ids.message = await call("owner", "save_reviewed_message", message());
   await call("owner", "record_message_event", { p_message_id: ids.message, p_kind: "copied" });
+  await call("owner", "withdraw_customer_contact", {
+    p_contact_id: await call("owner", "record_customer_contact", contact()), p_reason: "Sweep",
+  });
+  ids.contact = await call("owner", "record_customer_contact", contact());
+  await call("owner", "create_follow_up", { ...followUp(), p_message_id: undefined, p_contact_id: ids.contact });
   await call("coordinator", "set_application_status", { p_id: ids.application, p_status: "on_hold", p_reason: "Sweep" });
   await call("coordinator", "set_application_status", { p_id: ids.application, p_status: "open", p_reason: "Sweep" });
 }, 90_000);
 
+const contact = () => ({
+  p_customer_id: ids.customer, p_application_id: ids.application, p_channel: "phone", p_topic: "progress",
+  p_summary: "Asked how far it is", p_contacted_on: today,
+});
+const followUp = () => ({
+  p_title: "Call back", p_due_on: today, p_assignee_id: people.coordinator.id, p_message_id: ids.message,
+});
 let acknowledged = "";
 const ack = () => ({
   p_application_id: ids.application, p_condition_key: acknowledged, p_note: "Customer is away", p_look_again_on: today,
@@ -232,6 +245,9 @@ const FUNCTIONS: Record<string, { for: "office" | "owner" | "member" | "server";
       p_is_primary_source: false,
     }),
   },
+  create_follow_up: { for: "office", args: followUp },
+  record_customer_contact: { for: "office", args: contact },
+  withdraw_customer_contact: { for: "office", args: () => ({ p_contact_id: ids.contact, p_reason: "Not mine" }) },
   record_message_event: { for: "office", args: () => ({ p_message_id: ids.message, p_kind: "copied" }) },
   record_stage: {
     for: "office",

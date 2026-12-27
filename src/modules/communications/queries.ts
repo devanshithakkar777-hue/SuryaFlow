@@ -104,11 +104,12 @@ const messageRowSchema = z.object({
   reviewed_by: z.string(),
   reviewed_at: z.string(),
   case_changed_since: z.boolean().nullable(),
+  wording: z.enum(["template", "ai"]),
 });
 export type MessageRow = z.infer<typeof messageRowSchema> & { author: string };
 
 const ROW_COLUMNS =
-  "id, customer_id, application_id, customer_name, reference_no, category, language, status, channel, sent_on, reviewed_by, reviewed_at, case_changed_since";
+  "id, customer_id, application_id, customer_name, reference_no, category, language, status, channel, sent_on, reviewed_by, reviewed_at, case_changed_since, wording";
 
 async function namesOf(ids: string[]) {
   if (ids.length === 0) return new Map<string, string>();

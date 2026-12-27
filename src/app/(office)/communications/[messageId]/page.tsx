@@ -10,9 +10,11 @@ import { Section } from "@/components/section";
 import { Button } from "@/components/ui/button";
 import { formatDate, formatDateTime, formatReference, todayInIndia } from "@/lib/format";
 import { CopyMessage } from "@/modules/communications/components/copy-message";
+import { FollowUps } from "@/modules/communications/components/follow-ups";
 import { MessageStatus } from "@/modules/communications/components/message-status";
 import { RecordSentForm, WithdrawSentForm } from "@/modules/communications/components/sent-forms";
 import { CATEGORY_LABELS, CHANNEL_LABELS, LANGUAGE_LABELS } from "@/modules/communications/labels";
+import { firstName } from "@/modules/communications/facts";
 import { composerHref, getMessage, type SavedMessage } from "@/modules/communications/queries";
 import { OFFICE_ROLES } from "@/modules/identity/roles";
 import { requireMember } from "@/modules/identity/session";
@@ -20,7 +22,7 @@ import { requireMember } from "@/modules/identity/session";
 export const metadata: Metadata = { title: "Message" };
 
 export default async function MessagePage({ params }: { params: Promise<{ messageId: string }> }) {
-  await requireMember(OFFICE_ROLES);
+  const member = await requireMember(OFFICE_ROLES);
   const { messageId } = await params;
   if (!z.uuid().safeParse(messageId).success) notFound();
   const message = await getMessage(messageId);
@@ -96,6 +98,13 @@ export default async function MessagePage({ params }: { params: Promise<{ messag
               </div>
             )}
           </Section>
+          <FollowUps
+            source="message"
+            sourceId={message.id}
+            applicationId={message.application_id}
+            title={`Check whether ${firstName(message.customer_name)} replied`}
+            memberId={member.id}
+          />
           <Section id="history" title="History" note="Cannot be edited">
             <MessageHistory message={message} />
           </Section>
@@ -129,6 +138,7 @@ function MessageHistory({ message }: { message: SavedMessage }) {
       ))}
       <TimelineItem icon={CircleCheck} tone="accent" meta={at(message.reviewed_at)}>
         <span className="font-medium">{message.author}</span> reviewed and saved the message
+        {message.wording === "ai" && ", starting from wording suggested by AI"}
       </TimelineItem>
     </ActivityTimeline>
   );
