@@ -471,14 +471,14 @@ isOneToOne: false
                   ]
                 },"documents": {
                   Row: {
-                    "application_id": string,"document_type": string,"id": string,"mime_type": string,"org_id": string,"original_name": string,"rejection_reason": string | null,"reopen_reason": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"sha256": string,"size_bytes": number,"status": Database["public"]['Enums']["document_status"],"storage_path": string,"supersedes_id": string | null,"task_id": string | null,"uploaded_at": string,"uploaded_by": string
+                    "application_id": string,"document_type": string,"id": string,"mime_type": string,"org_id": string,"original_name": string,"rejection_reason": string | null,"reopen_reason": string | null,"replace_reason": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"sha256": string,"size_bytes": number,"status": Database["public"]['Enums']["document_status"],"storage_path": string,"supersedes_id": string | null,"task_id": string | null,"uploaded_at": string,"uploaded_by": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "application_id": string,"document_type": string,"id"?: string,"mime_type": string,"org_id": string,"original_name": string,"rejection_reason"?: string | null,"reopen_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"sha256": string,"size_bytes": number,"status"?: Database["public"]['Enums']["document_status"],"storage_path": string,"supersedes_id"?: string | null,"task_id"?: string | null,"uploaded_at"?: string,"uploaded_by": string
+                    "application_id": string,"document_type": string,"id"?: string,"mime_type": string,"org_id": string,"original_name": string,"rejection_reason"?: string | null,"reopen_reason"?: string | null,"replace_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"sha256": string,"size_bytes": number,"status"?: Database["public"]['Enums']["document_status"],"storage_path": string,"supersedes_id"?: string | null,"task_id"?: string | null,"uploaded_at"?: string,"uploaded_by": string
                   }
                   Update: {
-                    "application_id"?: string,"document_type"?: string,"id"?: string,"mime_type"?: string,"org_id"?: string,"original_name"?: string,"rejection_reason"?: string | null,"reopen_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"sha256"?: string,"size_bytes"?: number,"status"?: Database["public"]['Enums']["document_status"],"storage_path"?: string,"supersedes_id"?: string | null,"task_id"?: string | null,"uploaded_at"?: string,"uploaded_by"?: string
+                    "application_id"?: string,"document_type"?: string,"id"?: string,"mime_type"?: string,"org_id"?: string,"original_name"?: string,"rejection_reason"?: string | null,"reopen_reason"?: string | null,"replace_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"sha256"?: string,"size_bytes"?: number,"status"?: Database["public"]['Enums']["document_status"],"storage_path"?: string,"supersedes_id"?: string | null,"task_id"?: string | null,"uploaded_at"?: string,"uploaded_by"?: string
                   }
                   Relationships: [
                     {
@@ -1660,7 +1660,7 @@ isOneToOne: false
 { Args: { "p_application_id": string,"p_evidence_document_id"?: string,"p_expected_stage_id": string,"p_kind": Database["public"]['Enums']["stage_event_kind"],"p_note"?: string,"p_occurred_on": string,"p_source": Database["public"]['Enums']["stage_source"],"p_to_stage_id": string }; Returns: undefined
                            },
 "register_document":
-{ Args: { "p_application_id": string,"p_document_type": string,"p_id": string,"p_mime_type": string,"p_original_name": string,"p_sha256": string,"p_size_bytes": number,"p_storage_path": string,"p_task_id"?: string }; Returns: undefined
+{ Args: { "p_application_id": string,"p_document_type": string,"p_id": string,"p_mime_type": string,"p_original_name": string,"p_replace_reason"?: string,"p_sha256": string,"p_size_bytes": number,"p_storage_path": string,"p_task_id"?: string }; Returns: undefined
                            },
 "reopen_document_review":
 { Args: { "p_document_id": string,"p_reason": string }; Returns: undefined
@@ -1687,7 +1687,7 @@ isOneToOne: false
 { Args: { "p_application_id": string,"p_assignee_id"?: string,"p_due_on"?: string,"p_id"?: string,"p_instructions"?: string,"p_title": string }; Returns: string
                            },
 "set_application_status":
-{ Args: { "p_evidence_document_id"?: string,"p_id": string,"p_reason": string,"p_status": Database["public"]['Enums']["application_status"] }; Returns: number
+{ Args: { "p_evidence_document_id"?: string,"p_expected_status"?: Database["public"]['Enums']["application_status"],"p_id": string,"p_reason": string,"p_status": Database["public"]['Enums']["application_status"] }; Returns: number
                            },
 "set_contact_phone":
 { Args: { "p_phone": string }; Returns: undefined

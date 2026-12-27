@@ -141,6 +141,7 @@ export default async function ApplicationPage({
             checklist={checklist}
             documentTypes={documentTypes}
             canUpload={isLive}
+            canReplaceVerified={canRecordOfficial}
           />
           <TaskSection
             applicationId={applicationId}

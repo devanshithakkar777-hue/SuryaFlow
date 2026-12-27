@@ -2,6 +2,7 @@ import { ArrowRight, CircleCheck, CircleDashed, Landmark } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { formatDate } from "@/lib/format";
 import type { CaseReadiness, ReadinessLine } from "../readiness";
 
 /** The next action, three separate kinds of readiness, and everything that stands in the way. */
@@ -15,6 +16,7 @@ export function CaseOverview({ readiness }: { readiness: CaseReadiness }) {
             Next action
           </h2>
           <p className="text-base font-semibold break-words">{next ? next.title : "Nothing. This case is closed."}</p>
+          {next?.detail && <p className="break-words">{next.detail}</p>}
           {next && <p className="text-muted-foreground">{next.who}</p>}
         </div>
         {next && (
@@ -38,13 +40,21 @@ export function CaseOverview({ readiness }: { readiness: CaseReadiness }) {
             {exceptions.map((exception) => (
               <li
                 key={exception.key}
-                className="grid items-center gap-x-4 gap-y-1 px-5 py-2.5 sm:grid-cols-[10rem_minmax(0,1fr)_auto]"
+                className="grid items-center gap-x-4 gap-y-1 px-5 py-2.5 sm:grid-cols-[10.5rem_minmax(0,1fr)_minmax(0,16rem)]"
               >
                 <Badge variant={exception.tone} className="justify-self-start">
                   {exception.label}
                 </Badge>
-                <span className="min-w-0 break-words">{exception.text}</span>
-                <Link href={exception.href} className="link inline-flex min-h-11 items-center sm:min-h-0">
+                <span className="min-w-0 break-words">
+                  {exception.text}
+                  {exception.acknowledged && (
+                    <span className="block text-xs text-muted-foreground">
+                      Seen by {exception.acknowledged.by}, look again {formatDate(exception.acknowledged.until)}:{" "}
+                      {exception.acknowledged.note}
+                    </span>
+                  )}
+                </span>
+                <Link href={exception.href} className="link inline-flex min-h-11 items-center sm:min-h-0 sm:justify-self-end sm:text-right">
                   {exception.action}
                 </Link>
               </li>

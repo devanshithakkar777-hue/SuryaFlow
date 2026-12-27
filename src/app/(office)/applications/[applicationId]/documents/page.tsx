@@ -272,6 +272,10 @@ export default async function ReviewPage({
             <div className="p-5">
               <DocumentUpload
                 applicationId={applicationId}
+                verifiedTypes={EXTRACTABLE_TYPES.filter((type) =>
+                  documents.some((document) => document.document_type === type && document.status === "verified"),
+                )}
+                canReplaceVerified={member.role !== "office_admin"}
                 // Missing documents first, because they are the likely next upload.
                 documentTypes={[...types].sort(
                   (a, b) => Number(missing.some((type) => type === b.code)) - Number(missing.some((type) => type === a.code)),

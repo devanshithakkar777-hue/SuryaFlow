@@ -55,6 +55,8 @@ export const changeStatusSchema = z
   .object({
     applicationId: z.uuid(),
     status: z.enum(keysOf(STATUS_LABELS), "Choose a status"),
+    /** What the page showed, so a change made by someone else meanwhile is noticed. */
+    expectedStatus: z.enum(keysOf(STATUS_LABELS)),
     reason: z.string().trim().min(3, "Give a reason").max(500, "Use at most 500 characters"),
     evidenceDocumentId: z.union([z.uuid(), z.literal("")]).default(""),
   })

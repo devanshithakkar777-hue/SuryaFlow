@@ -66,11 +66,15 @@ function decisionOf({ before, after }: DocumentChange, reasons: Reasons): Pick<H
 export function documentHistory(document: {
   uploaded_at: string;
   uploaded_by: string;
+  replace_reason?: string | null;
   runs: readonly HistoryRun[];
   changes: readonly DocumentChange[];
   findings: readonly HistoryFinding[];
 }): HistoryEvent[] {
   const events: HistoryEvent[] = [{ at: document.uploaded_at, actorId: document.uploaded_by, text: "Uploaded" }];
+  if (document.replace_reason) {
+    events[0] = { ...events[0], text: "Uploaded to replace a verified copy", detail: document.replace_reason };
+  }
 
   for (const run of document.runs) {
     const base = { at: run.started_at, actorId: run.requested_by };
