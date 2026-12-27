@@ -222,10 +222,10 @@ const STEPS: [name: string, run: () => Promise<void>][] = [
     await page.getByRole("button", { name: "Upload" }).click();
     await page.getByText("Uploaded.", { exact: true }).waitFor();
     await page.getByLabel("Update", { exact: true }).selectOption("done");
-    await page.getByLabel("Note", { exact: true }).fill("Roof is clear");
+    await page.getByLabel("Note", { exact: true }).fill(`Roof is clear ${unique}`);
     await page.getByRole("button", { name: "Save update" }).click();
     await page.waitForURL(`${APP}/field`);
-    await page.getByText("Roof is clear").waitFor();
+    await page.getByText(`Roof is clear ${unique}`).waitFor();
   }],
   ["Owner sees who did what, and a customer update made from recorded facts", async () => {
     await signIn("owner", "/overview");
