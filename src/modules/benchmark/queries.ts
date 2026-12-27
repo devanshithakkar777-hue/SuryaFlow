@@ -4,7 +4,8 @@ import path from "node:path";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { DATASET_VERSION } from "./dataset";
-import { submissionSchema, type Totals } from "./scoring";
+import { parseReports } from "./reports";
+import { submissionSchema } from "./scoring";
 import type { Trial } from "./summary";
 
 const storedSubmission = z.object({ final: submissionSchema, ai: submissionSchema.nullable(), failedDocuments: z.number() });
@@ -29,6 +30,7 @@ export async function listTrials(): Promise<Trial[]> {
       aiMs: row.ai_ms,
       costUsd: row.cost_usd,
       model: row.model,
+      promptVersion: row.prompt_version,
       final,
       ai,
       failedDocuments,
@@ -49,23 +51,10 @@ export async function nextSequenceNo(participant: string): Promise<number> {
   return (data[0]?.sequence_no ?? 0) + 1;
 }
 
-export type ExtractionReport = {
-  measuredAt: string;
-  datasetVersion: string;
-  model: string;
-  promptVersion: string;
-  documents: number;
-  failedDocuments: number;
-  totals: Totals;
-  averageCaseMs: number;
-  costUsd: number | null;
-};
-
-/** The newest saved run of `npm run eval:extraction`, or null when it has never been run. */
-export async function latestExtractionReport(): Promise<ExtractionReport | null> {
+/** Every saved run of `npm run eval:extraction`, oldest first, so a poor run is not hidden by a newer one. */
+export async function listExtractionReports() {
   const directory = path.join(process.cwd(), "benchmark", "results");
   const files = await readdir(directory).catch(() => []);
-  const newest = files.filter((name) => /^extraction-.*\.json$/.test(name)).sort().at(-1);
-  if (!newest) return null;
-  return JSON.parse(await readFile(path.join(directory, newest), "utf8")) as ExtractionReport;
+  const reports = files.filter((name) => /^extraction-.*\.json$/.test(name));
+  return parseReports(await Promise.all(reports.map((name) => readFile(path.join(directory, name), "utf8"))));
 }

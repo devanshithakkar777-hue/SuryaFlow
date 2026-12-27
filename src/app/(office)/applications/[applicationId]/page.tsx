@@ -1,41 +1,52 @@
-import { CircleAlert, PencilLine, Phone } from "lucide-react";
+import { PencilLine, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { Avatar } from "@/components/avatar";
-import { Disclosure } from "@/components/disclosure";
+import { DetailList } from "@/components/detail-list";
 import { PageHeader } from "@/components/page-header";
 import { Section } from "@/components/section";
 import { Button } from "@/components/ui/button";
 import { formatDate, formatReference, todayInIndia } from "@/lib/format";
+import { param, type SearchParams } from "@/lib/search-params";
 import { cn } from "@/lib/utils";
 import { ActivityList } from "@/modules/activity/components/activity-list";
 import { listActivity } from "@/modules/activity/queries";
+import { CaseOverview } from "@/modules/applications/components/case-overview";
 import { DocumentSection } from "@/modules/applications/components/document-section";
+import { NoteSection } from "@/modules/applications/components/note-section";
 import { StageSection } from "@/modules/applications/components/stage-section";
 import { StatusBadge } from "@/modules/applications/components/status-badge";
-import { StatusForm } from "@/modules/applications/components/status-form";
-import { CLOSURE_EVIDENCE_TYPES, FINANCING_LABELS, isLiveStatus } from "@/modules/applications/labels";
+import { StatusSection } from "@/modules/applications/components/status-section";
+import { FINANCING_LABELS, isLiveStatus } from "@/modules/applications/labels";
 import { documentChecklist } from "@/modules/applications/progress";
 import { getApplication, listDocumentTypes } from "@/modules/applications/queries";
+import { caseReadiness } from "@/modules/applications/readiness";
 import { CustomerMessages } from "@/modules/communications/components/customer-messages";
 import { listTeam } from "@/modules/identity/queries";
 import { OFFICE_ROLES } from "@/modules/identity/roles";
 import { requireMember } from "@/modules/identity/session";
-import { ReasonList } from "@/modules/overview/components/reason-list";
 import { TaskSection } from "@/modules/tasks/components/task-section";
-import { isUnfinished } from "@/modules/tasks/labels";
+
+const HISTORY_SIZE = 50;
 
 export const metadata: Metadata = { title: "Application" };
 
-export default async function ApplicationPage({ params }: { params: Promise<{ applicationId: string }> }) {
+export default async function ApplicationPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ applicationId: string }>;
+  searchParams: SearchParams;
+}) {
   const member = await requireMember(OFFICE_ROLES);
   const { applicationId } = await params;
   if (!z.uuid().safeParse(applicationId).success) notFound();
+  const historyLimit = param(await searchParams, "history") === "all" ? 500 : HISTORY_SIZE;
   const [application, activity, team, documentTypes] = await Promise.all([
     getApplication(applicationId),
-    listActivity({ applicationId, limit: 50 }),
+    listActivity({ applicationId, limit: historyLimit }),
     listTeam(),
     listDocumentTypes(),
   ]);
@@ -44,13 +55,6 @@ export default async function ApplicationPage({ params }: { params: Promise<{ ap
   const today = todayInIndia();
   const isLive = isLiveStatus(application.status);
   const canRecordOfficial = member.role !== "office_admin";
-  const closureProof = application.documents.find((document) => document.id === application.status_evidence_id);
-  const closureEvidence = application.documents
-    .filter((document) => CLOSURE_EVIDENCE_TYPES.includes(document.document_type) && document.status !== "rejected")
-    .map((document) => ({
-      value: document.id,
-      label: `${document.document_types.label}, ${document.original_name}, ${formatDate(document.uploaded_at)}`,
-    }));
   const reference = formatReference(application.reference_no);
   const customer = application.customers;
   const nameById = new Map(team.map((person) => [person.id, person.full_name]));
@@ -125,29 +129,11 @@ export default async function ApplicationPage({ params }: { params: Promise<{ ap
             ))}
           </div>
         </div>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-t bg-muted/50 px-5 py-4 lg:grid-cols-4">
-          {highlights.map(([label, value]) => (
-            <div key={label} className="min-w-0">
-              <dt className="text-xs text-muted-foreground">{label}</dt>
-              <dd className="font-medium">{value}</dd>
-            </div>
-          ))}
-        </dl>
+        <DetailList items={highlights} columns className="border-t bg-muted/50" />
       </div>
+      <CaseOverview readiness={caseReadiness({ application, checklist, team, today })} />
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="min-w-0 space-y-6">
-          {application.reasons.length > 0 && (
-            <section
-              aria-labelledby="attention"
-              className="rounded-xl border border-solar/60 bg-card px-5 py-4 shadow-card"
-            >
-              <h2 id="attention" className="mb-3 flex items-center gap-2">
-                <CircleAlert className="size-4 text-warning" aria-hidden />
-                Needs attention
-              </h2>
-              <ReasonList reasons={application.reasons} />
-            </section>
-          )}
           <StageSection application={application} canRecordOfficial={canRecordOfficial} today={today} />
           <DocumentSection
             applicationId={applicationId}
@@ -179,47 +165,22 @@ export default async function ApplicationPage({ params }: { params: Promise<{ ap
                 </a>
               </Button>
             </div>
-            <dl className="space-y-3 px-5 py-4">
-              {facts.map(([label, value]) => (
-                <div key={label} className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-2">
-                  <dt className="text-muted-foreground">{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
-            {application.status_reason && (
-              <p className="border-t px-5 py-3">
-                <span className="text-muted-foreground">Status reason: </span>
-                {application.status_reason}
-              </p>
-            )}
-            {application.status === "closed_by_authority" && (
-              <p className="border-t px-5 py-3">
-                <span className="text-muted-foreground">Evidence: </span>
-                {closureProof ? (
-                  <Link href={`/applications/${applicationId}/documents?document=${closureProof.id}`} className="link">
-                    {closureProof.original_name}
-                  </Link>
-                ) : (
-                  "none attached. It was closed before evidence was required."
-                )}
-              </p>
-            )}
-            <div className="border-t">
-              <Disclosure label="Change status">
-                <StatusForm
-                  applicationId={applicationId}
-                  status={application.status}
-                  canRecordOfficial={canRecordOfficial}
-                  evidence={closureEvidence}
-                  unfinishedTasks={application.tasks.filter((task) => isUnfinished(task.status)).length}
-                />
-              </Disclosure>
-            </div>
+            <DetailList items={facts} />
+          </Section>
+          <StatusSection application={application} canRecordOfficial={canRecordOfficial} nameById={nameById} />
+          <Section id="notes" title="Internal notes">
+            <NoteSection applicationId={applicationId} notes={application.notes} />
           </Section>
           <CustomerMessages customerId={customer.id} customerName={customer.full_name} applicationId={applicationId} />
           <Section id="history" title="History" note="Cannot be edited">
             <ActivityList items={activity} showApplication={false} />
+            {activity.length === HISTORY_SIZE && historyLimit === HISTORY_SIZE && (
+              <p className="border-t px-5 py-3">
+                <Link href={`/applications/${applicationId}?history=all#history`} className="link">
+                  Show older entries
+                </Link>
+              </p>
+            )}
           </Section>
         </div>
       </div>

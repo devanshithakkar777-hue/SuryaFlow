@@ -413,3 +413,98 @@ describe("5. closing an application", () => {
     expect(left).toEqual([]);
   });
 });
+
+describe("application workspace", () => {
+  const row = async (id: string, who: StaffRole | "outsider" = "office_admin") =>
+    (await people[who].client.from("application_worklist").select("*").eq("id", id).throwOnError()).data?.[0];
+
+  it("lists document readiness by the same rule as the stage check", async () => {
+    const { id } = await newApplication();
+    expect(await row(id)).toMatchObject({ documents_ready: 0, documents_complete: false });
+    const documents = await Promise.all(
+      ["electricity_bill", "identity_proof", "bank_proof"].map((type) => verifiedDocument(id, type)),
+    );
+    await compare(id);
+    expect(await row(id)).toMatchObject({ documents_ready: 3, documents_needed: 3, documents_complete: true });
+
+    await compare(id, mismatch(documents[0]));
+    expect(await row(id)).toMatchObject({ documents_ready: 2, documents_complete: false });
+    expect(await advance(id)).toContain("serious problem");
+  });
+
+  it("counts open, blocked and overdue tasks, and puts the most urgent reason first", async () => {
+    const { id } = await newApplication();
+    const task = await newTask(id, "Survey the roof");
+    await newTask(id, "Call the customer");
+    await move("field", task, "blocked", "Gate locked");
+    const listed = await row(id);
+    // Two added here and the automatic one.
+    expect(listed).toMatchObject({ unfinished_tasks: 3, blocked_tasks: 1, overdue_tasks: 0 });
+    expect(listed?.top_reason).toMatchObject({ kind: "blocked_task" });
+    const latest = await activity(id, ["task_blocked"]);
+    expect(latest).toHaveLength(1);
+    expect(Date.parse(listed!.last_activity_at!)).toBeGreaterThan(Date.now() - 60_000);
+  });
+
+  it("shows nothing to technicians or other installers", async () => {
+    const { id } = await newApplication();
+    await setStatus("coordinator", id, "on_hold");
+    await people.owner.client.rpc("add_application_note", { p_id: randomUUID(), p_application_id: id, p_body: "Private" });
+    for (const who of ["field", "outsider"] as const) {
+      expect(await row(id, who)).toBeUndefined();
+      const { client } = people[who];
+      expect(must(await client.from("application_notes").select("id").eq("application_id", id))).toEqual([]);
+      expect(must(await client.from("application_status_history").select("id").eq("application_id", id))).toEqual([]);
+      const note = { p_id: randomUUID(), p_application_id: id, p_body: "Not mine" };
+      expect((await client.rpc("add_application_note", note)).error).not.toBeNull();
+    }
+  });
+
+  it("saves a note once, keeps it, and takes notes after closing", async () => {
+    const { id } = await newApplication();
+    await setStatus("coordinator", id, "withdrawn");
+    const note = { p_id: randomUUID(), p_application_id: id, p_body: " Customer will call back " };
+    const { client } = people.office_admin;
+    const saved = await Promise.all([client.rpc("add_application_note", note), client.rpc("add_application_note", note)]);
+    expect(saved.map(({ error }) => error)).toEqual([null, null]);
+    const read = async () => must(await client.from("application_notes").select("id, body, created_by").eq("application_id", id));
+    expect(await read()).toEqual([
+      { id: note.p_id, body: "Customer will call back", created_by: people.office_admin.id },
+    ]);
+    expect((await admin.from("application_notes").update({ body: "Changed" }).eq("id", note.p_id)).error?.message).toContain(
+      "append-only",
+    );
+    expect((await client.from("application_notes").delete().eq("id", note.p_id)).error).not.toBeNull();
+    expect((await client.rpc("add_application_note", { ...note, p_id: randomUUID(), p_body: " " })).error).not.toBeNull();
+  });
+
+  it("keeps who changed the status, from what, why and with which evidence", async () => {
+    const { id } = await newApplication();
+    await setStatus("office_admin", id, "on_hold");
+    const letter = (await register("coordinator", id, "discom_letter")).id;
+    await setStatus("coordinator", id, "closed_by_authority", letter);
+    await setStatus("owner", id, "open");
+    const history = must(
+      await people.office_admin.client
+        .from("application_status_history")
+        .select("from_status, to_status, actor_id, reason, evidence_document_id")
+        .eq("application_id", id)
+        .order("id"),
+    );
+    // The same reason each time: the log stores it once, and the history still shows it.
+    const reason = "Recorded in a test";
+    expect(history).toEqual([
+      { from_status: "open", to_status: "on_hold", actor_id: people.office_admin.id, reason, evidence_document_id: null },
+      { from_status: "on_hold", to_status: "closed_by_authority", actor_id: people.coordinator.id, reason, evidence_document_id: letter },
+      { from_status: "closed_by_authority", to_status: "open", actor_id: people.owner.id, reason, evidence_document_id: null },
+    ]);
+  });
+
+  it("records a stage once when two people record it together", async () => {
+    const { id } = await newApplication();
+    await Promise.all(["electricity_bill", "identity_proof", "bank_proof"].map((type) => verifiedDocument(id, type)));
+    await compare(id);
+    const results = await Promise.all([advance(id), advance(id)]);
+    expect(results.filter((message) => message === undefined)).toHaveLength(1);
+  });
+});
