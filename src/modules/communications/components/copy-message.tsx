@@ -21,7 +21,7 @@ export function CopyMessage({ messageId, body }: { messageId: string; body: stri
         setState({ status: "error", message: "Copying was blocked. Select the text and copy it yourself." });
         return;
       }
-      const copied = "Copied. Paste it into WhatsApp, SMS or email. It is not sent yet.";
+      const copied = "Copied. Paste it into WhatsApp, SMS or email and send it yourself.";
       const saved = await recordCopied(messageId).catch((): FormState => ({ status: "error" }));
       setState(
         saved.status === "success"
