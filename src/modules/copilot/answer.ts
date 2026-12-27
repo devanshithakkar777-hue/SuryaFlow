@@ -58,6 +58,8 @@ export type CopilotAnswer =
 /** One model request, without the question or the answer. */
 export type ModelCall = {
   purpose: "understand" | "wording";
+  /** The case the facts came from. Null for a question about a customer or every case. */
+  applicationId: string | null;
   provider: string;
   model: string;
   outcome: "ok" | ModelFailure;
@@ -66,7 +68,7 @@ export type ModelCall = {
   outputTokens: number;
 };
 
-type ModelContext = { model: TextModel; onModelCall?: (call: ModelCall) => void };
+type ModelContext = { model: TextModel; applicationId?: string | null; onModelCall?: (call: ModelCall) => void };
 type Context = ModelContext & {
   client: records.MemberClient;
   member: Pick<Member, "id" | "role">;
@@ -79,7 +81,7 @@ type Attempt<T> = { ok: true; value: T } | { ok: false; failure: ModelFailure };
 
 /** Runs one model step: one attempt, one time limit, and every failure turned into a code. */
 async function attempt<T>(
-  { model, onModelCall }: ModelContext,
+  { model, applicationId = null, onModelCall }: ModelContext,
   purpose: ModelCall["purpose"],
   timeoutMs: number,
   step: (ask: AskModel) => Promise<Attempt<T>>,
@@ -104,6 +106,7 @@ async function attempt<T>(
   }
   onModelCall?.({
     purpose,
+    applicationId,
     provider: model.provider,
     model: model.model,
     outcome: result.ok ? "ok" : result.failure,
@@ -189,7 +192,7 @@ async function findCustomer({ client }: Context, request: CopilotRequest, asked:
   return customerId ? { id: customerId } : { answer: NOT_FOUND };
 }
 
-type Retrieved = { book: FactBook; subject: { label: string; href: string } | null };
+type Retrieved = { book: FactBook; subject: { label: string; href: string } | null; applicationId?: string };
 
 const caseSubject = (record: records.CaseRecord) => ({
   label: `${formatReference(record.reference_no)}, ${record.customers.full_name}`,
@@ -256,7 +259,7 @@ async function retrieve(
         return caseTasks(record, today, overdueOnly);
     }
   };
-  return { book: await bookFor(), subject: caseSubject(record) };
+  return { book: await bookFor(), subject: caseSubject(record), applicationId: record.id };
 }
 
 /**
@@ -286,8 +289,8 @@ export async function answerQuestion(context: Context, request: CopilotRequest):
   }
   if ("answer" in retrieved) return retrieved.answer;
 
-  const { book, subject } = retrieved;
-  const wording = book.facts.length >= MIN_FACTS_FOR_SUMMARY ? await wordSummary(context, intent, book.facts) : null;
+  const { book, subject, applicationId } = retrieved;
+  const wording = book.facts.length >= MIN_FACTS_FOR_SUMMARY ? await wordSummary({ ...context, applicationId }, intent, book.facts) : null;
   return {
     status: "answered",
     intent,

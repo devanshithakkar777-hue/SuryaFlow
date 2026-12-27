@@ -1,7 +1,9 @@
+import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { answerQuestion } from "@/modules/copilot/answer";
+import { answerQuestion, type ModelCall } from "@/modules/copilot/answer";
 import { loadCustomerDraft } from "@/modules/copilot/customer-draft";
 import { createGeminiTextModel } from "@/modules/copilot/gemini";
+import { recordCalls } from "@/modules/copilot/history";
 import { mayAsk } from "@/modules/copilot/limit";
 import { copilotRequestSchema } from "@/modules/copilot/schemas";
 import { OFFICE_ROLES } from "@/modules/identity/roles";
@@ -18,18 +20,24 @@ export async function POST(request: Request) {
   if (!mayAsk(member.id)) return refuse(429, "That is a lot of questions. Try again in a few minutes.");
 
   const startedAt = performance.now();
+  const calls: ModelCall[] = [];
   try {
+    const client = await createClient();
     const answer = await answerQuestion(
       {
-        client: await createClient(),
+        client,
         member,
         loadDraft: loadCustomerDraft,
         model: createGeminiTextModel(process.env.GEMINI_API_KEY, process.env.GEMINI_MODEL || undefined),
-        // Never the question or the answer: both can name a customer.
-        onModelCall: (call) => console.info("Copilot model call", JSON.stringify(call)),
+        onModelCall: (call) => calls.push(call),
       },
       input.data,
     );
+    // After the answer is sent, so nobody waits for it. A failure here must not lose the answer.
+    after(() =>
+      recordCalls(client, member.id, calls).catch((error: unknown) => console.error("Copilot calls not recorded", error)),
+    );
+    // Never the question or the answer: both can name a customer.
     const intent = answer.status === "answered" ? answer.intent : null;
     console.info("Copilot", JSON.stringify({ status: answer.status, intent, ms: Math.round(performance.now() - startedAt) }));
     return Response.json(answer);

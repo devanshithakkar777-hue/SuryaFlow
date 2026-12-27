@@ -87,7 +87,7 @@ claims are measured rather than assumed to be zero.
 
 ## Actions
 
-Version one is read-only. The copilot module imports no server action and no server key. Its answers link to the
+Version one is read-only. The copilot changes no business record: the only thing it writes is one line per model call in the AI history. Its answers link to the
 page where a person does the work, under the permissions that already exist. If actions come later, the copilot
 prepares a proposal, the person confirms it, and the existing server action checks permission again and records the history.
 
@@ -106,7 +106,7 @@ prepares a proposal, the person confirms it, and the existing server action chec
 | Private data in server logs | Logs hold the question type, outcome, time and tokens, never the question or answer | None known |
 | Cost or limits used up | 300-character questions, a per-person limit, at most two model calls, one short time limit | The limit is kept in memory, so a restart clears it and it is per server |
 | Markup or links in an answer | Rendered as text; links are built by code from record ids | None known |
-| Silent changes to records | No write path in the module, and a test that fails if one is added | None known |
+| Silent changes to records | No write path to business records in the module, and a test that fails if one is added | None known |
 
 ## When something fails
 
@@ -153,5 +153,5 @@ not predict how staff will phrase things. Everything that needs the model is **n
 | Fixed list of questions | Natural language to SQL | Each answer can be tested and explained |
 | Customer drafts start from the template | Drafts written freely by AI | The template always works. AI wording comes on top, is checked the same way, and staff review it |
 | Office staff only at first | Include technicians | Their screen already shows their few tasks |
-| No table of its own | Store each question and answer | Model calls go to the shared AI execution history once it exists, without the question or answer |
+| No table of its own | Store each question and answer | Each model call goes to the shared AI history with its time, tokens, estimated cost and outcome, without the question or answer |
 | No database change | New tables or views | Nothing to migrate or coordinate |
