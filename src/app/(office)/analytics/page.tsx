@@ -2,6 +2,7 @@ import { ArrowRight, ChartNoAxesColumn, FolderOpen } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Disclosure } from "@/components/disclosure";
+import { Metric, MetricStrip } from "@/components/metric-strip";
 import { PageHeader } from "@/components/page-header";
 import { Section } from "@/components/section";
 import { EmptyState } from "@/components/states";
@@ -82,6 +83,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Se
   };
   const focus = findFocus(report);
   const onHold = filters.status === "on_hold";
+  const notChecked = "Not checked while a case is on hold";
   const periodNote = `${formatDate(filters.from)} to ${formatDate(filters.to)}`;
 
   return (
@@ -96,6 +98,29 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Se
           problems={problems}
           filtered={filtered}
         />
+
+        <section id="applications" aria-label="Active applications now">
+          <MetricStrip>
+            <Metric label="Active applications" value={current.active} note="Open or on hold, now" />
+            <Metric
+              label="Need attention"
+              value={onHold ? "–" : current.needs_attention}
+              note={onHold ? notChecked : `${current.no_recent_progress} with no recent progress`}
+              tone={!onHold && current.needs_attention > 0 ? "danger" : "neutral"}
+            />
+            <Metric
+              label="Waiting for documents"
+              value={onHold ? "–" : current.awaiting_documents}
+              note={onHold ? notChecked : "Missing or rejected for the next stage"}
+              tone={!onHold && current.awaiting_documents > 0 ? "warning" : "neutral"}
+            />
+            <Metric
+              label="Ready for an official update"
+              value={onHold ? "–" : current.awaiting_official_update}
+              note={onHold ? notChecked : "Staff check outside SuryaFlow and record it"}
+            />
+          </MetricStrip>
+        </section>
 
         {focus.length > 0 && (
           <Section id="focus" title="Where to look first" note="From fixed rules, not a prediction">
@@ -126,38 +151,6 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Se
         </Section>
 
         <div className="grid items-start gap-6 lg:grid-cols-2">
-          <Section id="applications" title="Active applications now" note="A case can be in more than one line">
-            <FigureList
-              items={[
-                { label: "Active", value: current.active, note: "Open or on hold" },
-                ...(onHold
-                  ? []
-                  : [
-                      { label: "Need attention", value: current.needs_attention, note: "At least one recorded reason" },
-                      {
-                        label: "No recent progress",
-                        value: current.no_recent_progress,
-                        note: "Past the company’s limit. Included in the line above",
-                      },
-                      {
-                        label: "Waiting for documents",
-                        value: current.awaiting_documents,
-                        note: "A document for the next stage is missing or rejected",
-                      },
-                      {
-                        label: "Ready for an official update",
-                        value: current.awaiting_official_update,
-                        note: "Documents are verified. Staff must check outside SuryaFlow and record the next official stage",
-                      },
-                    ]),
-              ]}
-            />
-            {onHold && (
-              <p className="border-t px-5 py-3 text-muted-foreground">
-                Attention and missing documents are not checked while a case is on hold.
-              </p>
-            )}
-          </Section>
           <Section id="documents" title="Documents now" note="Latest files of active applications">
             <FigureList
               items={[
@@ -185,21 +178,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Se
               ]}
             />
           </Section>
-        </div>
-
-        <Section
-          id="workload"
-          title="Who holds the work now"
-          note={`${tasks.unfinished} unfinished, ${tasks.blocked} blocked, ${tasks.overdue} overdue, ${tasks.undated} without a due date`}
-        >
-          <WorkloadTable people={report.workload} hrefFor={exactLists ? taskHref : undefined} />
-          <p className="border-t bg-muted/50 px-5 py-3 text-xs text-muted-foreground">
-            This shows what people hold, not how well they work. A task can be blocked and overdue at once.
-          </p>
-        </Section>
-
-        <div className="grid items-start gap-6 lg:grid-cols-2">
-          <Section id="field" title="Field work now" note="Part of the tasks above">
+          <Section id="field" title="Field work now" note="Part of the tasks below">
             <FigureList
               items={[
                 {
@@ -219,28 +198,40 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Se
               ]}
             />
           </Section>
-          <Section id="finished" title="Finished in this period" note={periodNote}>
-            <FigureList
-              items={[
-                {
-                  label: "Applications completed",
-                  value: period.completed,
-                  note:
-                    period.completed_without_date > 0
-                      ? `${period.completed_without_date} more completed with no recorded date`
-                      : undefined,
-                },
-                { label: "Documents verified", value: period.documents_verified },
-                { label: "Documents rejected", value: period.documents_rejected },
-                {
-                  label: "Tasks finished",
-                  value: period.tasks_finished,
-                  note: `${period.field_tasks_finished} by technicians`,
-                },
-              ]}
-            />
-          </Section>
         </div>
+
+        <Section
+          id="workload"
+          title="Who holds the work now"
+          note={`${tasks.unfinished} unfinished, ${tasks.blocked} blocked, ${tasks.overdue} overdue, ${tasks.undated} without a due date`}
+        >
+          <WorkloadTable people={report.workload} hrefFor={exactLists ? taskHref : undefined} />
+          <p className="border-t bg-muted/50 px-5 py-3 text-xs text-muted-foreground">
+            This shows what people hold, not how well they work. A task can be blocked and overdue at once.
+          </p>
+        </Section>
+
+        <Section id="finished" title="Finished in this period" note={periodNote}>
+          <FigureList
+            items={[
+              {
+                label: "Applications completed",
+                value: period.completed,
+                note:
+                  period.completed_without_date > 0
+                    ? `${period.completed_without_date} more completed with no recorded date`
+                    : undefined,
+              },
+              { label: "Documents verified", value: period.documents_verified },
+              { label: "Documents rejected", value: period.documents_rejected },
+              {
+                label: "Tasks finished",
+                value: period.tasks_finished,
+                note: `${period.field_tasks_finished} by technicians`,
+              },
+            ]}
+          />
+        </Section>
 
         <Section id="time-by-stage" title="Time spent at each stage" note={periodNote}>
           {period.stages.length === 0 ? (
