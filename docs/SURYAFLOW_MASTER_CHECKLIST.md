@@ -29,7 +29,7 @@ At the start of a session, read this summary and the module you work on, not the
 | H. Field operations | 0 | 13 | 1 | 0 | 0 |
 | I. Customer communication | 0 | 14 | 2 | 2 | 0 |
 | J. Application monitoring | 0 | 14 | 1 | 0 | 0 |
-| K. Ask SuryaFlow | 0 | 13 | 2 | 0 | 0 |
+| K. Ask SuryaFlow | 0 | 15 | 0 | 0 | 0 |
 | L. Analytics | 0 | 16 | 0 | 0 | 0 |
 | M. Activity history and accountability | 0 | 10 | 1 | 0 | 0 |
 | N. Settings and administration | 1 | 4 | 3 | 1 | 0 |
@@ -38,7 +38,7 @@ At the start of a session, read this summary and the module you work on, not the
 | Q. Hosted production verification | 4 | 16 | 0 | 0 | 0 |
 | R. AI evaluation and assessment evidence | 14 | 1 | 0 | 0 | 0 |
 | S. Novixa handover | 1 | 19 | 4 | 1 | 2 |
-| **Total: 332** | 38 | 235 | 50 | 7 | 2 |
+| **Total: 332** | 38 | 237 | 48 | 7 | 2 |
 
 "Existing, not fully verified" holds three statuses: hosted verification pending, locally tested and implemented. The
 count shows breadth, not readiness. Readiness is judged by area:
@@ -183,7 +183,7 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 | Local | Smoke test: a scripted browser step covers it. Page only: its page was opened in a walkthrough, but no step proves this feature |
 | Hosted, Phone, Roles | As in the status table above. Roles: Tested means that wrong roles and companies were tried |
 | UI | Review against the new design. Open until the page is redesigned and reviewed |
-| Regr. | Pass: still passes in the last full run: 382 tests at `27e93f3`, 397 at `5f85f2b` for Customers, 396 at `cee20a7` for Analytics (run by its thread) |
+| Regr. | Pass: still passes in the last full run: 382 tests at `27e93f3`, 397 at `5f85f2b` for Customers, 396 at `cee20a7` for Analytics, 401 at `ffc96d4` for Ask SuryaFlow without the smoke test (both run by their threads) |
 | Evidence | Test files in `tests/`, and step numbers of `scripts/smoke-test.ts` |
 | Hosted | Seen by Devanshi on the practice app at `0962e7c`, before the redesign. The cell names the role or page that was seen |
 | Final | Complete only when the status is Fully verified |
@@ -465,21 +465,21 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 
 | ID | Feature | Priority | Status | Tests | Local | Hosted | Roles | Phone | UI | Regr. | Blocker | Owner | Evidence | Final | Remaining work and limits |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| K01 | Natural-language operational queries | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | E1 | `copilot` | Open | Nine kinds of question |
-| K02 | Application-specific questions | P1 | Hosted verification pending | Pass | Page only | Coordinator only | Tested | Emulated | Open | Pass | – | E1 | `copilot-access`; Devanshi's report, 27 Dec 13:05 IST | Open |  |
-| K03 | Pending document queries | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | E1 | `copilot-access` | Open | For one application |
-| K04 | Overdue application queries | P2 | Partially implemented | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | E1 | `copilot` | Open | Overdue tasks, and cases that need attention. No separate answer |
-| K05 | Team workload queries | P2 | Partially implemented | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | E1 | `copilot-access` | Open | Your work or everyone's, not a named colleague's. No answer about coming visits |
-| K06 | Suggested operational next steps | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | E1 | `copilot-access` | Open |  |
-| K07 | Grounded answers using accessible data | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | E1 | `copilot`, `copilot-access` | Open |  |
-| K08 | Source or record references where feasible | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | E1 | `copilot-access` | Open |  |
-| K09 | Role-aware information access | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | E1 | `copilot-access` | Open |  |
-| K10 | Uncertainty handling | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | E1 | `copilot-access` | Open |  |
-| K11 | Prevention of invented application information | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | E1 | `copilot` | Open | The question that tries to trick it got a failed call |
-| K12 | Safe handling of sensitive information | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | E1 | `copilot` | Open | A name typed in a question can reach Gemini |
-| K13 | Read-only behaviour unless authorised | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | E1 | `copilot`, `copilot-access` | Open |  |
-| K14 | Clear AI capability boundaries | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | E1 | `copilot` | Open |  |
-| K15 | Real Gemini end-to-end verification | P1 | Locally tested | None | Page only | Pending | Tested | Emulated | Open | – | – | E1 | – | Open | One run from a computer: 42 of 44 questions, 12 of 16 summaries, 21 of 21 sentences supported as compared by Claude |
+| K01 | Natural-language operational queries | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | E1 | `copilot`; browser check at `ffc96d4`, reported by the Ask SuryaFlow thread | Open | 13 kinds of question |
+| K02 | Application-specific questions | P1 | Hosted verification pending | Pass | Page only | Coordinator only | Tested | Emulated | Redesigned, review open | Pass | – | E1 | `copilot-access`; Devanshi's report, 27 Dec 13:05 IST | Open |  |
+| K03 | Pending document queries | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | E1 | `copilot-access` | Open | For one application |
+| K04 | Overdue application queries | P2 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | E1 | `copilot-access`, `copilot`; browser check at `ffc96d4`, reported by the Ask SuryaFlow thread | Open | Official limits passed or close, own targets passed, and stalled applications. The lists of limits are proved by fact cases, not by a database test |
+| K05 | Team workload queries | P2 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | E1 | `copilot-access` | Open | A named colleague's work, the team's workload and coming visits. Not run on real Gemini |
+| K06 | Suggested operational next steps | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | E1 | `copilot-access` | Open |  |
+| K07 | Grounded answers using accessible data | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | E1 | `copilot`, `copilot-access` | Open |  |
+| K08 | Source or record references where feasible | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | E1 | `copilot-access` | Open |  |
+| K09 | Role-aware information access | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | E1 | `copilot-access` | Open |  |
+| K10 | Uncertainty handling | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | E1 | `copilot-access`; browser check at `ffc96d4`, reported by the Ask SuryaFlow thread | Open |  |
+| K11 | Prevention of invented application information | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | E1 | `copilot` | Open | The question that tries to trick it has no real result: the call failed. The changed prompt has not run on real Gemini |
+| K12 | Safe handling of sensitive information | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | E1 | `copilot` | Open | A name typed in a question can reach Gemini |
+| K13 | Read-only behaviour unless authorised | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | E1 | `copilot`, `copilot-access` | Open |  |
+| K14 | Clear AI capability boundaries | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | E1 | `copilot`; browser check at `ffc96d4`, reported by the Ask SuryaFlow thread | Open | The page states its limits before the first question |
+| K15 | Real Gemini end-to-end verification | P1 | Implemented | None | Page only | Pending | Tested | Emulated | Redesigned, review open | – | – | E1 | – | Open | Open for the present prompt (2026-12-27.2). One run of the older prompt from a computer: 42 of 44 questions, 12 of 16 summaries, 21 of 21 sentences supported as compared by Claude |
 
 ### L. Analytics
 
