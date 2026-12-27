@@ -250,6 +250,33 @@ describe("lists", () => {
     expect(byHand(own.tasks)).toEqual(["Today"]);
   });
 
+  it("show a planned visit without a due date, and the earlier of two dates", async () => {
+    const { id } = people.owner;
+    const visit = (title: string, visit_on: string, due_on: string | null) => ({
+      org_id: orgId, application_id: cases.ownersCase, title, assignee_id: id, due_on,
+      visit_on, visit_from: "10:00", visit_to: "12:00",
+    });
+    const added = await admin.from("tasks").insert([
+      visit("Visit only", addDays(today, 1), null),
+      visit("Visit before due date", addDays(today, 2), addDays(today, 5)),
+      visit("Late, visit still ahead", addDays(today, 3), addDays(today, -1)),
+      visit("Visit after the week", addDays(today, 8), null),
+    ]);
+    expect(added.error).toBeNull();
+    const { tasks, total } = await listUpcomingTasks(people.owner.client, { memberId: id });
+    const planned = tasks.filter((task) => task.visit);
+    expect(planned.map((task) => [task.title, task.on])).toEqual([
+      ["Visit only", addDays(today, 1)],
+      ["Visit before due date", addDays(today, 2)],
+      ["Late, visit still ahead", addDays(today, 3)],
+    ]);
+    expect(planned[0].visit).toEqual({ hours: "10:00 to 12:00" });
+    expect(tasks.map((task) => task.title)).not.toContain("Visit after the week");
+    expect(total).toBe(tasks.length);
+    // The list is in date order, whichever kind of date a row shows.
+    expect(tasks.map((task) => task.on)).toEqual(tasks.map((task) => task.on).sort());
+  });
+
   it("show the oldest document first", async () => {
     const reviews = await listOldestReviews(people.owner.client, everyone);
     expect(reviews.map((item) => item.applicationId)).toEqual([cases.blocked, cases.ownersCase]);

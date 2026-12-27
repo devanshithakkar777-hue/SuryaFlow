@@ -1,5 +1,9 @@
 # Capability inventory
 
+> This is the starting point, before phases 1 to 16, and it is kept as a record. Much of what it calls missing has been
+> built since, such as notifications and analytics. The current state is in [expansion-roadmap.md](expansion-roadmap.md)
+> and [known-limitations.md](../known-limitations.md).
+
 Baseline: `main` at `83ffc4d`, 27 December 2026 (India time). Documentation only. This phase changed no application code.
 
 It builds on the [repository audit](https://claude.ai/artifact/2wAJV3Q8TE6HvnJQAX5dR4) of the same commit. Its

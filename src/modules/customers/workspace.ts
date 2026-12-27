@@ -133,7 +133,7 @@ export async function getCustomerWorkspace(db: Db, id: string) {
     db
       .from("tasks")
       .select(
-        `id, application_id, title, due_on, status, progress_note,
+        `id, application_id, title, due_on, visit_on, visit_from, visit_to, status, progress_note,
          assignee:profiles!tasks_org_id_assignee_id_fkey(full_name)`,
       )
       .in("application_id", ids)

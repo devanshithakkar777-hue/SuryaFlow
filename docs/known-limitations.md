@@ -52,7 +52,8 @@ Checked on 27 December 2026 against the full version. Security risks are in [sec
 
 - All customers and documents are synthetic. No installer has used the product.
 - Tests and the browser check run on a developer's computer. Nothing runs automatically on GitHub.
-- The app has not been deployed. The build and start commands work locally, but `render.yaml` itself is untested.
+- The practice copy on Render starts and shows its sign-in page. Signed-in work there is not confirmed yet, and the real
+  project has not been deployed.
 - The free Render plan sleeps when idle, so the first page can take about a minute.
 - The accessibility scan and the test with 1,000 applications were run on the first version only, not on the new screens.
 - Not tested: a physical phone or a screen reader.

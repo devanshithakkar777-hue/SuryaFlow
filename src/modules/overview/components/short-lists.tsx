@@ -36,8 +36,8 @@ function Row({
 export function UpcomingTasks({ tasks, today }: { tasks: UpcomingTask[]; today: string }) {
   if (tasks.length === 0) {
     return (
-      <EmptyState icon={CalendarCheck2} title="Nothing due in the next 7 days">
-        Tasks with a due date appear here as it comes closer.
+      <EmptyState icon={CalendarCheck2} title="Nothing planned in the next 7 days">
+        Tasks appear here as their due date or planned visit comes closer.
       </EmptyState>
     );
   }
@@ -50,7 +50,9 @@ export function UpcomingTasks({ tasks, today }: { tasks: UpcomingTask[]; today: 
           title={task.title}
           meta={
             <>
-              {task.dueOn === today ? "Today" : formatDate(task.dueOn)}, {task.assignee ?? "nobody assigned"}
+              {task.visit && "Visit "}
+              {task.on === today ? (task.visit ? "today" : "Today") : formatDate(task.on)}
+              {task.visit?.hours && `, ${task.visit.hours}`}, {task.assignee ?? "nobody assigned"}
               <span className="block">
                 {task.customerName}, {task.city} <span className="font-mono">{task.reference}</span>
               </span>

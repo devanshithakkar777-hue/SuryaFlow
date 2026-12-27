@@ -84,7 +84,7 @@ Field tasks are tasks given to a technician. They are part of the task figures a
 | **F1 Assigned field tasks.** Site work under way | Count of unfinished tasks marked as field tasks, split by status | Active applications | Site work nobody is assigned to, which is not marked as field work today | Now | A task becomes a field task through its assignee’s role |
 | **F2 Finished field tasks.** Site work completed | T4 for field tasks | As T4 | As T4 | Finish time | No figure per technician |
 | **F3 Blocked field tasks.** Site work that needs the office | T3 for field tasks | As T3 | As T3 | Now | As T3 |
-| **F4 Upcoming field work.** What is due soon | Count of unfinished field tasks due from today to 7 days ahead | Tasks with a due date | Overdue and undated tasks | Now, against the due date | A due date is a deadline. No visit date is recorded |
+| **F4 Upcoming field work.** What is due soon | Count of unfinished field tasks due from today to 7 days ahead | Tasks with a due date | Overdue and undated tasks | Now, against the due date | A due date is a deadline. Visit dates exist since Phase 7 but are not counted here |
 | **F5 Site evidence pending.** Photos the case needs next | Count of distinct application and photo type pairs required by the next stage without a verified file. Split into not uploaded, rejected and waiting for review | Open applications, required types a technician can upload | Optional files and later stages | Now | Shows missing evidence, not who failed to send it |
 
 ## Trend
@@ -101,7 +101,7 @@ W1 appears once there are four whole weeks of records. Past counts of overdue, b
 - **Pending communication review is left out.** Phase 9 saves a message only after a person has reviewed it, so nothing waits.
 - **Delivery and reply rates are left out.** SuryaFlow sends nothing, so it cannot know them.
 - **AI impact is a labelled link to AI Evaluation, with no copied figures.** Timed scores stay hidden until all 12 cases are done, and a second copy could reveal or contradict them.
-- **Installations scheduled is left out.** There is no installation or visit date. F4 is the nearest honest figure.
+- **Installations scheduled is left out.** No installation date is recorded, and planned visits, added in Phase 7, are not counted yet. F4 is the nearest honest figure.
 
 ## Filters, access and empty states
 

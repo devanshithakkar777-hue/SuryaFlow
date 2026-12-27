@@ -158,7 +158,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Sea
           </Section>
           <div className="grid min-w-0 gap-6 md:max-xl:grid-cols-2 md:max-xl:items-start">
             {member.role === "office_admin" && reviewSection}
-            <Section id="upcoming" title="Coming up" note="Tasks due in the next 7 days">
+            <Section id="upcoming" title="Coming up" note="Tasks and visits in the next 7 days">
               {upcoming ? <UpcomingTasks tasks={upcoming.tasks} today={today} /> : <SectionFailed />}
               {upcoming && upcoming.total > upcoming.tasks.length && (
                 <Link href={listHref("/tasks", { person })} className={MORE}>

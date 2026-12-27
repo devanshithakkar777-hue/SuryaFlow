@@ -158,7 +158,9 @@ export async function getApplication(id: string) {
       .order("recorded_at", { ascending: false }),
     supabase
       .from("tasks")
-      .select("id, title, instructions, assignee_id, due_on, status, progress_note, completion_note, completed_at")
+      .select(
+        "id, title, instructions, assignee_id, due_on, visit_on, visit_from, visit_to, status, progress_note, completion_note, completed_at",
+      )
       .eq("application_id", id)
       .order("due_on", { ascending: true, nullsFirst: false })
       .order("created_at"),
