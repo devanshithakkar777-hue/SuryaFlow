@@ -126,3 +126,24 @@ records manual, AI and review time, time saved per pair, accuracy, corrections, 
 `ai_history` shows every AI call in daily work, on **AI Evaluation > AI activity**. Document readings come from
 `extraction_runs`. Other features call `recordAiRun()` after each call and `recordAiOutcome()` when a person decides.
 Prompts, questions, answers and personal data are not stored.
+
+## Limits for AI use
+
+`ai_limits` holds how often a workspace may use each kind of AI: document readings, type suggestions, questions and
+summaries, per day (India time) and per five minutes. `claim_ai_use` counts in the database before a model is called, so a
+restart or a second server does not reset it. At the limit, the page says so and the values can still be typed by hand.
+A second reading of the same document within 10 seconds of a finished one is refused, and the page shows the existing values.
+
+## Suggested document type
+
+Office staff can press "Suggest the type" after choosing a file. This is a separate request with its own prompt version
+(`type-suggestion.ts`), so the evaluated reading is unchanged. The answer is one of the known types or "unsure"; a low
+confidence counts as unsure. It never changes the choice: a person presses "Use this type" or picks another one. The AI
+history records whether the suggestion was used. Its accuracy has not been measured.
+
+## Removing a stored file
+
+Only an owner can delete a stored file, with a reason. The record, the values, the decisions and the reason stay. A document
+that waits for review becomes rejected. A verified document, or one used as evidence for a stage, cannot lose its file while
+the application is open or on hold. If the storage fails half way, the page offers "Finish removing". A removed file cannot
+be restored.

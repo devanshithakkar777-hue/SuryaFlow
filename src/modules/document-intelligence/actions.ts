@@ -2,7 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { isDocumentPath } from "@/lib/document-path";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { recordAiOutcome } from "@/modules/ai-history/record";
 import { OFFICE_ROLES } from "@/modules/identity/roles";
 import { getMember } from "@/modules/identity/session";
 import {
@@ -119,6 +122,50 @@ export async function reopenDocument(input: unknown): Promise<ReviewResult> {
   refreshPages();
   if (error?.code === "P0001") return { error: error.message };
   return error ? explain(error) : null;
+}
+
+const removeFileSchema = z.object({
+  documentId: z.uuid(),
+  reason: z.string().trim().max(500, "Use at most 500 characters"),
+});
+
+/**
+ * Deletes the stored file of one document and keeps its record. The database decides who may do it and
+ * records the reason first, so a file never disappears without a trace. If the storage fails, the
+ * same call finishes the removal later.
+ */
+export async function removeDocumentFile(input: unknown): Promise<ReviewResult> {
+  const member = await officeMember();
+  if (member?.role !== "owner") return { error: "Only an owner can remove a stored file." };
+  const parsed = removeFileSchema.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const { documentId, reason } = parsed.data;
+  const supabase = await createClient();
+  const { data: document } = await supabase
+    .from("documents")
+    .select("application_id, storage_path")
+    .eq("id", documentId)
+    .maybeSingle();
+  if (!document || !isDocumentPath(document.storage_path)) return STALE;
+  const { error } = await supabase.rpc("remove_document_file", { p_document_id: documentId, p_reason: reason });
+  if (error) return error.code === "P0001" ? { error: error.message } : explain(error);
+
+  const admin = createAdminClient();
+  const files = admin.storage.from("documents");
+  const removed = await files.remove([document.storage_path]);
+  const left = await files.exists(document.storage_path);
+  const deleted = !removed.error && !left.data;
+  const confirmed = deleted && !(await admin.rpc("confirm_file_deleted", { p_document_id: documentId })).error;
+  if (!confirmed) console.error("File removal not finished", documentId);
+  await refreshFindings(document.application_id);
+  refreshPages();
+  return confirmed ? null : { error: "The removal is recorded, but the file is not deleted yet. Try again in a minute." };
+}
+
+/** Notes whether the person used the type the AI suggested. */
+export async function recordTypeChoice(runId: unknown, used: unknown): Promise<void> {
+  const parsed = z.tuple([z.uuid(), z.boolean()]).safeParse([runId, used]);
+  if (parsed.success && (await officeMember())) await recordAiOutcome(parsed.data[0], parsed.data[1] ? "used" : "discarded");
 }
 
 /** Opens an empty set of values for a person to fill in without AI. */

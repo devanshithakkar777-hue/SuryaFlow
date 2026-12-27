@@ -1,10 +1,12 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { SourceTag } from "@/components/source-tag";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 import { reviewFields, type ReviewResult } from "../actions";
 import { attentionReasons, FIELD_LABELS } from "../checks";
 import { reviewCues } from "../comparison";
@@ -45,11 +47,11 @@ function FieldRow({ field, typed, editable }: { field: ReviewField; typed: boole
   }
 
   return (
-    <li className="space-y-2 px-5 py-4 transition-colors has-[input:focus]:bg-muted/60">
+    <li className="space-y-1.5 px-5 py-3.5 transition-colors has-[input:focus]:bg-muted/60">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Label htmlFor={field.id}>{label}</Label>
         {field.review === "pending" ? (
-          cue && <Badge variant="warning">{cue.label}</Badge>
+          cue ? <Badge variant="warning">{cue.label}</Badge> : !typed && <SourceTag source="ai" />
         ) : (
           <Badge variant={field.review === "accepted" ? "success" : "neutral"}>{REVIEW_LABELS[field.review]}</Badge>
         )}
@@ -66,6 +68,9 @@ function FieldRow({ field, typed, editable }: { field: ReviewField; typed: boole
           <Input
             id={field.id}
             value={value}
+            autoComplete="off"
+            // Tinted until a person decides or types something else.
+            className={cn(!typed && field.review === "pending" && text && text === field.ai_value && "border-ai/40 bg-ai-surface/60")}
             placeholder={field.field_key === "bill_date" ? "YYYY-MM-DD" : undefined}
             onChange={(event) => setValue(event.target.value)}
           />
@@ -88,7 +93,7 @@ function FieldRow({ field, typed, editable }: { field: ReviewField; typed: boole
         </div>
       )}
       {field.evidence && (
-        <p className="border-l-2 border-solar pl-2.5 text-xs text-muted-foreground">
+        <p className="border-l-2 border-ai/40 pl-2.5 text-xs text-muted-foreground">
           Read from: “{field.evidence}”{field.page && field.page > 1 ? `, page ${field.page}` : ""}
         </p>
       )}
@@ -119,7 +124,7 @@ export function FieldReview({ fields, typed, editable }: { fields: ReviewField[]
         ))}
       </ul>
       {editable && clear.length > 1 && (
-        <div className="flex flex-wrap items-center gap-3 border-t bg-accent/50 px-5 py-4">
+        <div className="flex flex-wrap items-center gap-3 border-t bg-muted px-5 py-3.5">
           <Button
             disabled={pending}
             onClick={() =>

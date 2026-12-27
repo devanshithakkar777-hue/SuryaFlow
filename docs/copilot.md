@@ -109,7 +109,7 @@ prepares a proposal, the person confirms it, and the existing server action chec
 | Promises about subsidy, or posing as an authority | Phrases refused in code; stage names shown as our own record | New wording not on the list. Measured |
 | Personal data leaves for the AI service | Placeholders; no document contents; requests are sent with storage off | The typed question |
 | Private data in server logs | Logs hold the question type, outcome, time and tokens, never the question or answer | None known |
-| Cost or limits used up | 300-character questions, a per-person limit, at most two model calls, one short time limit | The limit is kept in memory, so a restart clears it and it is per server |
+| Cost or limits used up | 300-character questions, a per-person limit, at most two model calls, one short time limit | None known. The limit is kept in the database per workspace, so a restart does not clear it |
 | Markup or links in an answer | Rendered as text; links are built by code from record ids | None known |
 | Silent changes to records | No write path to business records in the module, and a test that fails if one is added | None known |
 

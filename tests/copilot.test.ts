@@ -6,7 +6,6 @@ import { checkSummary, findProblem } from "@/modules/copilot/check-summary";
 import { applicationSummary, FactBook, missingDocuments, type Fact } from "@/modules/copilot/facts";
 import { createGeminiTextModel } from "@/modules/copilot/gemini";
 import { INTENT_GROUPS, INTENT_NAMES } from "@/modules/copilot/intents";
-import { createLimiter } from "@/modules/copilot/limit";
 import type { TextModel } from "@/modules/copilot/model";
 import type { MemberClient } from "@/modules/copilot/retrieval";
 import { copilotRequestSchema } from "@/modules/copilot/schemas";
@@ -234,11 +233,6 @@ describe("limits and boundaries", () => {
     expect(ok({ question: "x".repeat(301) })).toBe(false);
     expect(ok({ question: "Tasks", orgId: "another" })).toBe(false);
     expect(ok({ question: "Tasks", applicationId: "1 or 1=1" })).toBe(false);
-  });
-
-  it("limits each member separately", () => {
-    const mayAsk = createLimiter(2, 1_000);
-    expect([mayAsk("a", 0), mayAsk("a", 1), mayAsk("a", 2), mayAsk("b", 2), mayAsk("a", 1_001)]).toEqual([true, true, false, true, true]);
   });
 
   it("has no way to change a record or use the server key", () => {

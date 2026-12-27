@@ -3,8 +3,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { detectFileType, MAX_FILE_BYTES } from "@/modules/document-intelligence/file-check";
-import { isTruncated } from "@/modules/document-intelligence/file-integrity";
+import { checkUploadedFile, MAX_BODY_BYTES } from "@/modules/document-intelligence/uploaded-file";
 import { getMember } from "@/modules/identity/session";
 import { isExtractable, refreshFindings } from "@/modules/document-intelligence/service";
 import { OFFICE_ROLES } from "@/modules/identity/roles";
@@ -15,9 +14,6 @@ const fieldsSchema = z.object({
   taskId: z.uuid().nullable(),
   replaceReason: z.string().max(500).nullable(),
 });
-
-/** Room for the form around the largest file. Next.js cuts bodies off at 10 MB. */
-const MAX_BODY_BYTES = MAX_FILE_BYTES + 1024 * 1024;
 
 const refuse = (status: number, error: string) => Response.json({ error }, { status });
 
@@ -39,14 +35,9 @@ export async function POST(
     replaceReason: form?.get("replaceReason") || null,
   });
   if (!(file instanceof File) || !input.success) return refuse(400, "Choose a file and its type.");
-  if (file.size === 0) return refuse(400, "This file is empty.");
-  if (file.size > MAX_FILE_BYTES) return refuse(413, "This file is larger than 8 MB.");
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  const type = detectFileType(bytes);
-  if (!type) return refuse(415, "Use a PDF, JPEG, PNG or WebP file. On an iPhone, share the photo as JPEG.");
-  if (isTruncated(bytes, type.mimeType)) {
-    return refuse(422, "This file is incomplete. Open it to check, then upload it again.");
-  }
+  const checked = await checkUploadedFile(file);
+  if (!checked.ok) return refuse(checked.status, checked.error);
+  const { bytes, mimeType, extension } = checked;
 
   const { applicationId, documentType, taskId, replaceReason } = input.data;
   const supabase = await createClient();
@@ -56,9 +47,9 @@ export async function POST(
   // The file is stored first, so a document row never points at nothing. The database function
   // makes the access decision; if it refuses, the file is removed again.
   const id = randomUUID();
-  const path = `${profile.org_id}/${applicationId}/${id}.${type.extension}`;
+  const path = `${profile.org_id}/${applicationId}/${id}.${extension}`;
   const storage = createAdminClient().storage.from("documents");
-  const stored = await storage.upload(path, bytes, { contentType: type.mimeType });
+  const stored = await storage.upload(path, bytes, { contentType: mimeType });
   if (stored.error) {
     console.error("Upload failed", stored.error.message);
     return refuse(502, "The file could not be stored. Try again.");
@@ -69,7 +60,7 @@ export async function POST(
     p_document_type: documentType,
     p_storage_path: path,
     p_original_name: file.name.slice(0, 200),
-    p_mime_type: type.mimeType,
+    p_mime_type: mimeType,
     p_size_bytes: bytes.length,
     p_sha256: createHash("sha256").update(bytes).digest("hex"),
     p_task_id: taskId ?? undefined,

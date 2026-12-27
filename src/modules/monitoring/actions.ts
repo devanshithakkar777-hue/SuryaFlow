@@ -6,6 +6,7 @@ import { failedForm } from "@/lib/db-error";
 import { formText, invalidForm, type FormState } from "@/lib/form-state";
 import { todayInIndia } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+import { claimAiUse } from "@/modules/ai-history/limits";
 import { recordAiRun } from "@/modules/ai-history/record";
 import { estimateCostUsd } from "@/modules/document-intelligence/model";
 import { OFFICE_ROLES } from "@/modules/identity/roles";
@@ -104,17 +105,6 @@ export async function escalateApplication(_previous: FormState, form: FormData):
   return { status: "success", message: "Escalated. The owner has a task for it." };
 }
 
-const SUMMARY_WINDOW_MS = 5 * 60_000;
-const MAX_SUMMARIES = 20;
-/** AI summaries per member in this server process. Enough to stop a stuck page from using up the quota. */
-const summaries = new Map<string, number[]>();
-function maySummarise(memberId: string): boolean {
-  const recent = (summaries.get(memberId) ?? []).filter((time) => time > Date.now() - SUMMARY_WINDOW_MS);
-  const allowed = recent.length < MAX_SUMMARIES;
-  summaries.set(memberId, allowed ? [...recent, Date.now()] : recent);
-  return allowed;
-}
-
 /** One case in plain words. Reads only what this member may see, and changes nothing. */
 export async function summariseCase(applicationId: string): Promise<Pick<Explanation, "text" | "source"> | null> {
   const member = await getMember();
@@ -122,9 +112,9 @@ export async function summariseCase(applicationId: string): Promise<Pick<Explana
   if (!member || !OFFICE_ROLES.includes(member.role) || !id.success) return null;
   const found = await getAssessment(id.data);
   if (!found) return null;
-  const model = maySummarise(member.id)
-    ? createExplanationModel(process.env.GEMINI_API_KEY, process.env.GEMINI_MODEL || undefined)
-    : null;
+  // Without a use left, the summary comes from the fixed text.
+  const refusal = await claimAiUse(member.id, "case_summary");
+  const model = refusal ? null : createExplanationModel(process.env.GEMINI_API_KEY, process.env.GEMINI_MODEL || undefined);
   const { text, source, fallbackReason, run } = await explainWithModel(found.assessment, todayInIndia(), model);
   if (model && run) {
     const { inputTokens, outputTokens } = run;
