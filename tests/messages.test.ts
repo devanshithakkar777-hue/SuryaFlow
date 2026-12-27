@@ -277,4 +277,17 @@ describe("states and input", () => {
       body: "A message that is long enough\nto save",
     });
   });
+
+  it("takes messages only in languages a fluent reader has approved", () => {
+    const input = {
+      customerId: "00000000-0000-4000-8000-000000000001",
+      applicationId: "",
+      category: "general_follow_up",
+      draft: "Line one",
+      body: "A message that is long enough to save",
+      reviewed: "on",
+    };
+    const accepted = languages.filter((language) => reviewMessageSchema.safeParse({ ...input, language }).success);
+    expect(accepted).toEqual(["en"]);
+  });
 });

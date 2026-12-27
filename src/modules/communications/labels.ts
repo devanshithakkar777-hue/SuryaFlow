@@ -21,10 +21,10 @@ export const CATEGORY_LABELS: Record<MessageCategory, string> = {
 export const LANGUAGE_LABELS: Record<MessageLanguage, string> = { en: "English", hi: "Hindi", gu: "Gujarati" };
 
 /**
- * Languages whose templates a fluent reader has not checked yet. Remove a language only after a
- * person who reads it has approved every template in templates.ts.
+ * Languages staff can write in. Hindi and Gujarati templates exist, but no fluent reader has checked
+ * them. Add a language only after a person who reads it has approved every template in templates.ts.
  */
-export const UNREVIEWED_LANGUAGES: readonly MessageLanguage[] = ["hi", "gu"];
+export const OFFERED_LANGUAGES: readonly MessageLanguage[] = ["en"];
 
 export const CHANNEL_LABELS: Record<MessageChannel, string> = {
   whatsapp: "WhatsApp",

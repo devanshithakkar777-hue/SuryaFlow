@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { UnsavedChanges } from "@/components/unsaved-changes";
 import { idleForm } from "@/lib/form-state";
 import { saveReviewedMessage } from "../actions";
-import { LANGUAGE_LABELS, UNREVIEWED_LANGUAGES, type MessageCategory, type MessageLanguage } from "../labels";
+import type { MessageCategory, MessageLanguage } from "../labels";
 import { checkMessage } from "../message-check";
 
 type Props = {
@@ -25,16 +25,13 @@ export function MessageComposer({ customerId, applicationId, category, language,
   const [state, action, pending] = useActionState(saveReviewedMessage, idleForm);
   const [text, setText] = useState(draft);
   const [reviewed, setReviewed] = useState(false);
-  const [languageChecked, setLanguageChecked] = useState(false);
   const problems = checkMessage(text, contactPhone);
   const blocked = problems.some((problem) => problem.level === "block");
-  const needsReader = UNREVIEWED_LANGUAGES.includes(language);
 
   function change(value: string) {
     setText(value);
     // A confirmation covers the text it was given for, not later edits.
     setReviewed(false);
-    setLanguageChecked(false);
   }
 
   return (
@@ -83,15 +80,6 @@ export function MessageComposer({ customerId, applicationId, category, language,
           error={state.fieldErrors?.reviewed?.[0]}
           label="I have read this message and it matches the record."
         />
-        {needsReader && (
-          <Confirm
-            name="languageChecked"
-            checked={languageChecked}
-            onChange={setLanguageChecked}
-            error={state.fieldErrors?.languageChecked?.[0]}
-            label={`I read ${LANGUAGE_LABELS[language]} and the wording is correct.`}
-          />
-        )}
       </fieldset>
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={pending || blocked}>

@@ -15,7 +15,7 @@ import { keysOf } from "@/modules/applications/labels";
 import { listApplications } from "@/modules/applications/queries";
 import { CasePanel } from "@/modules/communications/components/case-panel";
 import { MessageComposer } from "@/modules/communications/components/message-composer";
-import { CATEGORY_LABELS, LANGUAGE_LABELS, UNREVIEWED_LANGUAGES } from "@/modules/communications/labels";
+import { CATEGORY_LABELS, LANGUAGE_LABELS, OFFERED_LANGUAGES } from "@/modules/communications/labels";
 import { composerHref, getMessageContext, type MessageContext } from "@/modules/communications/queries";
 import {
   draftWarnings,
@@ -43,7 +43,7 @@ export default async function NewMessagePage({ searchParams }: { searchParams: S
 
   const category =
     z.enum(keysOf(CATEGORY_LABELS)).safeParse(param(params, "type")).data ?? suggestedCategory(context.facts);
-  const language = z.enum(keysOf(LANGUAGE_LABELS)).catch("en").parse(param(params, "language"));
+  const language = OFFERED_LANGUAGES.find((option) => option === param(params, "language")) ?? "en";
   const target = context.application ? { applicationId: context.application.id } : { customerId: context.customer.id };
   const draft = renderDraft(category, language, context.facts);
   const warnings = draft === null ? [] : draftWarnings(category, context.facts);
@@ -90,28 +90,24 @@ export default async function NewMessagePage({ searchParams }: { searchParams: S
             id="draft"
             title="Draft, not reviewed"
             action={
-              <LinkTabs
-                label="Language"
-                tabs={keysOf(LANGUAGE_LABELS).map((option) => ({
-                  label: LANGUAGE_LABELS[option],
-                  href: composerHref({ ...target, category, language: option }),
-                  active: option === language,
-                }))}
-              />
+              OFFERED_LANGUAGES.length > 1 && (
+                <LinkTabs
+                  label="Language"
+                  tabs={OFFERED_LANGUAGES.map((option) => ({
+                    label: LANGUAGE_LABELS[option],
+                    href: composerHref({ ...target, category, language: option }),
+                    active: option === language,
+                  }))}
+                />
+              )
             }
           >
             {draft === null ? (
               <EmptyState title="This message does not fit the case">{whyUnavailable(category, context.facts)}</EmptyState>
             ) : (
               <>
-                {(warnings.length > 0 || UNREVIEWED_LANGUAGES.includes(language)) && (
+                {warnings.length > 0 && (
                   <ul className="space-y-1.5 border-b bg-warning-surface px-5 py-3 text-warning">
-                    {UNREVIEWED_LANGUAGES.includes(language) && (
-                      <Warning>
-                        Unreviewed template: no fluent {LANGUAGE_LABELS[language]} reader has checked it yet. Use it only
-                        if you read {LANGUAGE_LABELS[language]}.
-                      </Warning>
-                    )}
                     {warnings.map((warning) => (
                       <Warning key={warning}>{warning}</Warning>
                     ))}
