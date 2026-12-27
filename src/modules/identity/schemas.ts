@@ -33,3 +33,7 @@ export const changePasswordSchema = z
     path: ["confirmPassword"],
     message: "The passwords do not match",
   });
+
+export const changeRoleSchema = z.object({ memberId: z.uuid(), role: z.enum(STAFF_ROLES, "Choose a role") });
+
+export const resetPasswordSchema = z.object({ memberId: z.uuid(), password });

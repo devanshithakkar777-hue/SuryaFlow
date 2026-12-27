@@ -43,7 +43,7 @@ const OFFICE_ONLY = [
   "customer_message_events", "customer_message_list", "customer_messages", "customers", "document_list",
   "extracted_fields", "extraction_runs", "findings", "metric_applications", "metric_document_decisions",
   "metric_documents", "metric_requirements", "metric_stage_visits", "metric_tasks", "scheme_intake_status",
-  "stage_events", "task_list",
+  "stage_events", "stage_targets", "task_list",
 ];
 /** No company column, so each has its own test. */
 const SPECIAL = ["organisations", "task_counts"];
@@ -178,6 +178,7 @@ beforeAll(async () => {
     familiarity: "test", sequence_no: 1, started_at: new Date(Date.now() - 1000).toISOString(),
     finished_at: new Date().toISOString(), human_ms: 1000, submitted: {}, recorded_by: people.owner.id,
   }).throwOnError();
+  await call("owner", "save_stage_targets", { p_scheme_code: "PMSG", p_targets: { vendor_selected: 2 } });
   await call("owner", "add_application_note", { p_id: randomUUID(), p_application_id: ids.application, p_body: "Sweep" });
   await call("owner", "record_intake_status", {
     p_scheme_code: "PMSG", p_status: "observed_open", p_effective_on: today, p_source_title: "Sweep",
@@ -224,6 +225,7 @@ const FUNCTIONS: Record<string, { for: "office" | "owner" | "member" | "server";
   my_finished_sites: { for: "member", own: true, args: () => ({}) },
   my_task_sites: { for: "member", own: true, args: () => ({}) },
   record_ai_outcome: { for: "office", args: () => ({ p_run_id: ids.aiRun, p_outcome: "used" }) },
+  record_password_reset: { for: "owner", args: () => ({ p_member_id: people.field2.id }) },
   record_benchmark_trial: { for: "office", own: true, args: () => ({ p_trial: {} }) },
   record_intake_status: {
     for: "office", own: true,
@@ -250,12 +252,16 @@ const FUNCTIONS: Record<string, { for: "office" | "owner" | "member" | "server";
     for: "office",
     args: () => ({ p_id: ids.checklist, p_name: "Not mine", p_items: [{ section: "handover", label: "Mine", required: true }] }),
   },
+  save_company_details: { for: "owner", own: true, args: () => ({ p_name: `Sweep renamed ${run}`, p_address: "1 Test Road" }) },
   save_customer: { for: "office", args: () => ({ p_id: ids.customer, p_full_name: "Not Mine", p_phone: "9876543211" }) },
   save_monitoring_settings: {
     for: "owner", own: true,
     args: () => ({ p_inactivity_days: 9, p_external_wait_days: 20, p_document_grace_days: 3, p_official_warning_days: 5 }),
   },
   save_reviewed_message: { for: "office", args: message },
+  save_stage_targets: {
+    for: "owner", own: true, args: () => ({ p_scheme_code: "PMSG", p_targets: { vendor_selected: 4 } }),
+  },
   save_task: { for: "office", args: () => ({ p_application_id: ids.application, p_id: ids.task, p_title: "Not mine", p_reason: "Rain" }) },
   set_application_status: { for: "office", args: () => ({ p_id: ids.application, p_status: "on_hold", p_reason: "Not mine" }) },
   set_checklist_item: { for: "member", args: () => ({ p_item_id: ids.item, p_state: "done" }) },
@@ -403,7 +409,7 @@ describe("writing", () => {
     }
     expect(await notRefused(people.office_admin.client, ["record_intake_status", "reopen_document_review"])).toEqual([]);
     // These act on the caller's own company or messages, so they succeed without touching this one.
-    for (const name of ["save_monitoring_settings", "set_contact_phone", "mark_notifications_read", "record_intake_status"]) {
+    for (const name of ["save_company_details", "save_monitoring_settings", "save_stage_targets", "set_contact_phone", "mark_notifications_read", "record_intake_status"]) {
       await call("outsider", name, FUNCTIONS[name].args());
     }
 

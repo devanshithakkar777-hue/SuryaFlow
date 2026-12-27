@@ -7,6 +7,8 @@ import { ACTOR_LABELS } from "@/modules/applications/labels";
 import { OFFICE_ROLES } from "@/modules/identity/roles";
 import { requireMember } from "@/modules/identity/session";
 import { INTAKE_LABELS } from "@/modules/scheme/labels";
+import { TargetsForm } from "@/modules/settings/components/targets-form";
+import { listStageTargets } from "@/modules/settings/queries";
 import { getSchemeReference } from "@/modules/scheme/queries";
 import { IntakeForm } from "./intake-form";
 
@@ -15,6 +17,8 @@ export const metadata: Metadata = { title: "Scheme reference" };
 export default async function SchemePage() {
   const member = await requireMember(OFFICE_ROLES);
   const { version, intake } = await getSchemeReference("PMSG");
+  const targets = await listStageTargets("PMSG");
+  const targetDays = new Map(targets.map((target) => [target.code, target.days]));
   if (!version) return <p>No published scheme version is loaded. Run the database migrations.</p>;
 
   const stageLabels = new Map(version.scheme_stages.map((stage) => [stage.code, stage.label]));
@@ -66,7 +70,17 @@ export default async function SchemePage() {
         )}
       </Section>
 
-      <Section id="stages" title="Stages">
+      {member.role === "owner" && (
+        <Section id="targets" title="Our targets" note="Internal, not official deadlines">
+          <p className="max-w-3xl px-5 pt-4 text-muted-foreground">
+            Monitoring raises an application when a stage passes its target. An empty field means no target. The loan
+            payment steps have separate limits, which apply once the first loan payment is recorded.
+          </p>
+          <TargetsForm stages={targets} />
+        </Section>
+      )}
+
+      <Section id="stages" title="Stages" note="Official stages and limits, read-only">
         <Table>
           <TableHeader>
             <TableRow>
@@ -94,7 +108,7 @@ export default async function SchemePage() {
                     {stage.official_due_days ? `${stage.official_due_days} days from “${from}”` : "None"}
                   </TableCell>
                   <TableCell className="whitespace-normal">
-                    {stage.internal_due_days ? `${stage.internal_due_days} days from “${from}”` : "None"}
+                    {targetDays.get(stage.code) ? `${targetDays.get(stage.code)} days from “${from}”` : "None"}
                   </TableCell>
                   <TableCell className="font-mono text-xs whitespace-normal">
                     {stage.rule_refs.join(", ") || "Internal step"}

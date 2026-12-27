@@ -849,14 +849,14 @@ isOneToOne: false
                   ]
                 },"organisations": {
                   Row: {
-                    "contact_phone": string | null,"created_at": string,"document_grace_days": number,"external_wait_threshold_days": number,"id": string,"inactivity_threshold_days": number,"is_demo": boolean,"name": string,"official_warning_days": number
+                    "address": string | null,"contact_phone": string | null,"created_at": string,"document_grace_days": number,"email": string | null,"external_wait_threshold_days": number,"id": string,"inactivity_threshold_days": number,"is_demo": boolean,"name": string,"official_warning_days": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "contact_phone"?: string | null,"created_at"?: string,"document_grace_days"?: number,"external_wait_threshold_days"?: number,"id"?: string,"inactivity_threshold_days"?: number,"is_demo"?: boolean,"name": string,"official_warning_days"?: number
+                    "address"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"document_grace_days"?: number,"email"?: string | null,"external_wait_threshold_days"?: number,"id"?: string,"inactivity_threshold_days"?: number,"is_demo"?: boolean,"name": string,"official_warning_days"?: number
                   }
                   Update: {
-                    "contact_phone"?: string | null,"created_at"?: string,"document_grace_days"?: number,"external_wait_threshold_days"?: number,"id"?: string,"inactivity_threshold_days"?: number,"is_demo"?: boolean,"name"?: string,"official_warning_days"?: number
+                    "address"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"document_grace_days"?: number,"email"?: string | null,"external_wait_threshold_days"?: number,"id"?: string,"inactivity_threshold_days"?: number,"is_demo"?: boolean,"name"?: string,"official_warning_days"?: number
                   }
                   Relationships: [
                     
@@ -1094,6 +1094,26 @@ isOneToOne: false
       columns: ["to_stage_id"]
 isOneToOne: false
       referencedRelation: "scheme_stages"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"stage_targets": {
+                  Row: {
+                    "days": number | null,"id": string,"org_id": string,"stage_code": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "days"?: number | null,"id"?: string,"org_id": string,"stage_code": string
+                  }
+                  Update: {
+                    "days"?: number | null,"id"?: string,"org_id"?: string,"stage_code"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "stage_targets_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
       referencedColumns: ["id"]
     }
                   ]
@@ -1892,6 +1912,9 @@ isOneToOne: false
 "record_message_event":
 { Args: { "p_channel"?: Database["public"]['Enums']["message_channel"],"p_kind": Database["public"]['Enums']["message_event_kind"],"p_message_id": string,"p_note"?: string,"p_sent_on"?: string }; Returns: undefined
                            },
+"record_password_reset":
+{ Args: { "p_failed"?: boolean,"p_member_id": string }; Returns: undefined
+                           },
 "record_stage":
 { Args: { "p_application_id": string,"p_evidence_document_id"?: string,"p_expected_stage_id": string,"p_kind": Database["public"]['Enums']["stage_event_kind"],"p_note"?: string,"p_occurred_on": string,"p_source": Database["public"]['Enums']["stage_source"],"p_to_stage_id": string }; Returns: undefined
                            },
@@ -1916,6 +1939,9 @@ isOneToOne: false
 "save_checklist_template":
 { Args: { "p_id"?: string,"p_is_active"?: boolean,"p_items": Json,"p_name": string }; Returns: string
                            },
+"save_company_details":
+{ Args: { "p_address"?: string,"p_email"?: string,"p_name": string }; Returns: undefined
+                           },
 "save_customer":
 { Args: { "p_email"?: string,"p_full_name": string,"p_id"?: string,"p_phone": string }; Returns: string
                            },
@@ -1924,6 +1950,9 @@ isOneToOne: false
                            },
 "save_reviewed_message":
 { Args: { "p_application_id"?: string,"p_body": string,"p_category": Database["public"]['Enums']["message_category"],"p_customer_id": string,"p_language": Database["public"]['Enums']["message_language"],"p_template_version": string }; Returns: string
+                           },
+"save_stage_targets":
+{ Args: { "p_scheme_code": string,"p_targets": Json }; Returns: undefined
                            },
 "save_task":
 { Args: { "p_application_id": string,"p_assignee_id"?: string,"p_category"?: string,"p_checklist_id"?: string,"p_due_on"?: string,"p_evidence_required"?: boolean,"p_expected_version"?: number,"p_id"?: string,"p_instructions"?: string,"p_priority"?: string,"p_reason"?: string,"p_title": string,"p_visit_from"?: string,"p_visit_on"?: string,"p_visit_to"?: string }; Returns: string

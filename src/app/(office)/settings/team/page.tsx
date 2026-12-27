@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import { Section } from "@/components/section";
 import { Badge } from "@/components/ui/badge";
@@ -16,12 +17,12 @@ export default async function TeamPage() {
   const team = await listTeam();
   return (
     <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
-      <Section id="members" title="Team members" note={`${team.length} people`}>
+      <Section id="members" title="Team members" note={`${team.length} ${team.length === 1 ? "person" : "people"}. Open a name to change a role or a password`}>
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Name</TableHead>
-              <TableHead>Role</TableHead>
+              <TableHead className="max-sm:hidden">Role</TableHead>
               <TableHead>Access</TableHead>
               <TableHead>
                 <span className="sr-only">Change access</span>
@@ -35,12 +36,15 @@ export default async function TeamPage() {
                   <span className="flex items-center gap-3">
                     <Avatar name={person.full_name} />
                     <span>
-                      <span className="block font-medium">{person.full_name}</span>
-                      <span className="text-xs text-muted-foreground">{person.email}</span>
+                      <Link href={`/settings/team/${person.id}`} className="block font-medium underline decoration-border underline-offset-4 hover:decoration-current">
+                        {person.full_name}
+                      </Link>
+                      <span className="block text-xs text-muted-foreground">{person.email}</span>
+                      <span className="block text-xs text-muted-foreground sm:hidden">{ROLE_LABELS[person.role]}</span>
                     </span>
                   </span>
                 </TableCell>
-                <TableCell>{ROLE_LABELS[person.role]}</TableCell>
+                <TableCell className="max-sm:hidden">{ROLE_LABELS[person.role]}</TableCell>
                 <TableCell>
                   <Badge variant={person.is_active ? "success" : "neutral"}>{person.is_active ? "Active" : "Turned off"}</Badge>
                 </TableCell>
