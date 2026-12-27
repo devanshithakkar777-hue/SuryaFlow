@@ -1,4 +1,4 @@
-import { CircleCheckBig, SearchX } from "lucide-react";
+import { CircleCheckBig, History, SearchX } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -21,6 +21,7 @@ import {
   getMonitoringCounts,
   listMonitoredCases,
   MONITORING_PAGE_SIZE,
+  refreshReasonLog,
   VIEWS,
   type MonitoringFilters,
 } from "@/modules/monitoring/queries";
@@ -55,6 +56,8 @@ export default async function MonitoringPage({ searchParams }: { searchParams: S
     listMonitoredCases(filters),
     listStageOptions(),
     listPeopleOptions(),
+    // Time alone can start a reason. Writes down what is new since the last look.
+    refreshReasonLog(),
   ]);
   // A page past the end must not read as "nothing needs attention".
   const query = { view: filters.view, reason: filters.reason, person: filters.responsibleId, stage: filters.stage };
@@ -73,6 +76,14 @@ export default async function MonitoringPage({ searchParams }: { searchParams: S
       <PageHeader
         title="Monitoring"
         description={`${counts.act} ${counts.act === 1 ? "case needs" : "cases need"} attention, ${counts.onTrack} on track. Checked ${formatDateTime(now.toISOString())}`}
+        actions={
+          <Button asChild variant="outline">
+            <Link href="/monitoring/history">
+              <History aria-hidden />
+              Reasons over time
+            </Link>
+          </Button>
+        }
       />
       <div className="mb-4 flex">
         <LinkTabs
@@ -152,8 +163,8 @@ export default async function MonitoringPage({ searchParams }: { searchParams: S
       </div>
       <p className="mt-4 max-w-3xl text-xs text-muted-foreground">
         Fixed rules find these cases from what your team recorded. SuryaFlow cannot see the National Portal, so nothing
-        here is an official decision. Loan cases have no official installation limit here, because the loan payment date
-        is not recorded.{" "}
+        here is an official decision. In loan cases
+        the installation limit starts with the first loan payment, once somebody records it.{" "}
         <Link href="/settings/monitoring" className="underline">
           See the limits
         </Link>
