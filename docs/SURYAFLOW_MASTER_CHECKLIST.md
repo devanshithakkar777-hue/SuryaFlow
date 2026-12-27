@@ -75,7 +75,7 @@ nothing was checked. Priorities: P0 is needed for the submission, P1 makes the p
 | 3 | The customer page has no planned installation date, technician or list of messages | `(office)/customers/[customerId]` | Staff open several cases to answer one call | P1 | No |
 | 4 | The technician sees whom to contact, but no phone number | `src/app/field` | A blocked technician has to look for the number | P1 | No: the office number is stored, and technicians may read it |
 | 5 | Changes to a customer's contact details are not in the history | Customer history | Nobody sees who changed a number. The change is stored in `audit_log` | P1 | Probably one view |
-| 6 | Demo data has no rejected file, blocked task or saved message | `scripts/demo-data.ts` | Those screens look empty in a demo | P1 | No. Adding it to the practice project needs Devanshi's yes |
+| 6 | **Closed locally in `27e93f3`.** The practice project still has demo data without a rejected file, blocked task or saved message | `scripts/demo-data.ts` | Those screens look empty in a demo there | P1 | No. Adding it to the practice project needs Devanshi's yes |
 | 7 | Settings does not show whether AI is available | `(office)/settings` | The owner finds out only when a reading fails | P2 | No |
 | 8 | The header search finds applications only | Header | A customer without an application seems to be missing | P1 | No |
 | 9 | No backup of the real database, and no way back after `update-20261227.sql` | Real Supabase project | A failed update could not be undone | P0 before that step | No |
@@ -165,20 +165,20 @@ Problem, place, evidence, dependencies and workstream are given once per module 
 - **Depends on:** Supabase Auth; `SUPABASE_SECRET_KEY` on the server
 - **Workstream:** Foundation, H
 
-| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Secure login and logout | P0 | Hosted verification pending | Test, browser | Sign-in page only | Emulated | Tested | No password reset in the app |
-| Owner dashboard | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Office administrator workspace | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Application coordinator workspace | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Sees all applications of the company. "Yours" is a filter |
-| Field technician workspace | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Role-based navigation | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Server-side permission enforcement | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Protected routes and APIs | P0 | Hosted verification pending | Test, browser | Signed out: pass | Emulated | Tested | Role limits not checked on the hosted app |
-| Organisation-level data isolation | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Session handling | P0 | Implemented | Browser | Pending | Emulated | Tested | No test lets a session expire. A copied token works for up to an hour after sign-out |
-| Unauthorised access prevention | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Demo account documentation | P0 | Implemented | Read | n/a | n/a | n/a | `README.md`, `docs/setup.md`. A hosted account keeps its first password |
+| ID | Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A01 | Secure login and logout | P0 | Hosted verification pending | Test, browser | Sign-in page only | Emulated | Tested | No password reset in the app |
+| A02 | Owner dashboard | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| A03 | Office administrator workspace | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| A04 | Application coordinator workspace | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Sees all applications of the company. "Yours" is a filter |
+| A05 | Field technician workspace | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| A06 | Role-based navigation | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| A07 | Server-side permission enforcement | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| A08 | Protected routes and APIs | P0 | Hosted verification pending | Test, browser | Signed out: pass | Emulated | Tested | Role limits not checked on the hosted app |
+| A09 | Organisation-level data isolation | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| A10 | Session handling | P0 | Implemented | Browser | Pending | Emulated | Tested | No test lets a session expire. A copied token works for up to an hour after sign-out |
+| A11 | Unauthorised access prevention | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| A12 | Demo account documentation | P0 | Implemented | Read | n/a | n/a | n/a | `README.md`, `docs/setup.md`. A hosted account keeps its first password |
 
 ### B. Executive and operational dashboard
 
@@ -188,22 +188,22 @@ Problem, place, evidence, dependencies and workstream are given once per module 
 - **Depends on:** Monitoring rules, tasks
 - **Workstream:** Foundation
 
-| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Active application count | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Applications requiring attention | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Pending document verification | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Overdue tasks | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Subsidy pipeline visibility | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Count per stage. No blocked, scheduled or completed figure |
-| Upcoming activities | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Visits without a due date were missing; fixed in `2a7a7a9`, which the practice app does not have yet |
-| Critical deadline alerts | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | Official limits and overdue work are listed. No message when a date comes near |
-| Recently updated applications | P2 | Partially implemented | Test, browser | Pending | Emulated | Tested | Recent activity shows the last eight entries, not a list of applications |
-| Personal workload view | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Organisation-wide view | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Clickable actionable metrics | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Meaningful loading, empty and error states | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Dashboard prioritisation based on urgency | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Customer updates that can be sent today | P1 | Not started | – | – | – | – | **Gap 2.** Your defining experience asks for it. The case page suggests a message, the Overview does not |
+| ID | Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| B01 | Active application count | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| B02 | Applications requiring attention | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| B03 | Pending document verification | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| B04 | Overdue tasks | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| B05 | Subsidy pipeline visibility | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Count per stage. No blocked, scheduled or completed figure |
+| B06 | Upcoming activities | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Visits without a due date were missing; fixed in `2a7a7a9`, which the practice app does not have yet |
+| B07 | Critical deadline alerts | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | Official limits and overdue work are listed. No message when a date comes near |
+| B08 | Recently updated applications | P2 | Partially implemented | Test, browser | Pending | Emulated | Tested | Recent activity shows the last eight entries, not a list of applications |
+| B09 | Personal workload view | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| B10 | Organisation-wide view | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| B11 | Clickable actionable metrics | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| B12 | Meaningful loading, empty and error states | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| B13 | Dashboard prioritisation based on urgency | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| B14 | Customer updates that can be sent today | P1 | Not started | – | – | – | – | **Gap 2.** Your defining experience asks for it. The case page suggests a message, the Overview does not |
 
 ### C. Customer management
 
@@ -213,25 +213,25 @@ Problem, place, evidence, dependencies and workstream are given once per module 
 - **Depends on:** Applications
 - **Workstream:** A2
 
-| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Customer registration | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Customer profile | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Contact details | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Installation address | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Held on the application |
-| Consumer/electricity connection details | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Held on the application |
-| DISCOM details | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Held on the application |
-| Customer search | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | The header search finds applications only, so a customer without one is found only on this page |
-| Filtering and sorting | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Customer-to-application relationship | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Multiple applications where appropriate | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | One live application per electricity connection |
-| Customer communication history | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | **Gap 3.** Inside the History tab. No list of messages on this page |
-| Internal notes | P2 | Partially implemented | Test, browser | Pending | Emulated | Tested | On the application, not on the customer |
-| Customer timeline | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | **Gap 5.** Adding a customer and changing contact details are missing |
-| Edit and update customer details | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Duplicate prevention or warnings | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | A warning; staff decide |
-| Customer data privacy | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | Access is limited. Consent and file deletion are missing, and needed before real customers |
-| Planned installation date and technician | P1 | Not started | – | – | – | – | **Gap 3.** The visit exists as a task; the customer page does not show it as installation details |
+| ID | Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C01 | Customer registration | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| C02 | Customer profile | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| C03 | Contact details | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| C04 | Installation address | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Held on the application |
+| C05 | Consumer/electricity connection details | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Held on the application |
+| C06 | DISCOM details | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Held on the application |
+| C07 | Customer search | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | The header search finds applications only, so a customer without one is found only on this page |
+| C08 | Filtering and sorting | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| C09 | Customer-to-application relationship | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| C10 | Multiple applications where appropriate | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | One live application per electricity connection |
+| C11 | Customer communication history | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | **Gap 3.** Inside the History tab. No list of messages on this page |
+| C12 | Internal notes | P2 | Partially implemented | Test, browser | Pending | Emulated | Tested | On the application, not on the customer |
+| C13 | Customer timeline | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | **Gap 5.** Adding a customer and changing contact details are missing |
+| C14 | Edit and update customer details | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| C15 | Duplicate prevention or warnings | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | A warning; staff decide |
+| C16 | Customer data privacy | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | Access is limited. Consent and file deletion are missing, and needed before real customers |
+| C17 | Planned installation date and technician | P1 | Not started | – | – | – | – | **Gap 3.** The visit exists as a task; the customer page does not show it as installation details |
 
 ### D. Solar application lifecycle
 
@@ -241,28 +241,28 @@ Problem, place, evidence, dependencies and workstream are given once per module 
 - **Depends on:** Scheme rules version, documents
 - **Workstream:** A1
 
-| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Application creation | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Unique application identifier | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | SF number |
-| Installation details | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | Site, size and installed date. No equipment record |
-| System capacity | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Vendor and DISCOM details | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | The vendor is your own company |
-| Application stage management | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | 15 stages, 11 of them official |
-| Manual official portal status recording | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Stage-specific requirements | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Application status history | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Progress timeline | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Pending actions | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Responsible staff assignment | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Deadline tracking | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | Task dates, own targets, official installation limit. Loan cases show no official limit |
-| Blocked application handling | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Escalation mechanism | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | Alerts and reasons reach the office. No step that hands a case to a named manager |
-| Application hold and reopening rules | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Reopening does not bring cancelled tasks back |
-| Closure with appropriate evidence | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Separate installation, application, approval and disbursement states | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Prevention of invalid stage transitions | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| No simulated government API integration presented as real | P0 | Fully verified | Read | n/a | n/a | n/a | None exists, and the screens say that staff record the status |
+| ID | Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| D01 | Application creation | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| D02 | Unique application identifier | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | SF number |
+| D03 | Installation details | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | Site, size and installed date. No equipment record |
+| D04 | System capacity | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| D05 | Vendor and DISCOM details | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | The vendor is your own company |
+| D06 | Application stage management | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | 15 stages, 11 of them official |
+| D07 | Manual official portal status recording | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| D08 | Stage-specific requirements | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| D09 | Application status history | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| D10 | Progress timeline | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| D11 | Pending actions | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| D12 | Responsible staff assignment | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| D13 | Deadline tracking | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | Task dates, own targets, official installation limit. Loan cases show no official limit |
+| D14 | Blocked application handling | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| D15 | Escalation mechanism | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | Alerts and reasons reach the office. No step that hands a case to a named manager |
+| D16 | Application hold and reopening rules | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Reopening does not bring cancelled tasks back |
+| D17 | Closure with appropriate evidence | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| D18 | Separate installation, application, approval and disbursement states | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| D19 | Prevention of invalid stage transitions | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| D20 | No simulated government API integration presented as real | P0 | Fully verified | Read | n/a | n/a | n/a | None exists, and the screens say that staff record the status |
 
 ### E. Document management
 
@@ -272,25 +272,25 @@ Problem, place, evidence, dependencies and workstream are given once per module 
 - **Depends on:** Private storage bucket
 - **Workstream:** B
 
-| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Document checklist by application stage | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Upload documents | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Secure document storage | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Private bucket, links last 15 minutes |
-| Document preview | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Document categorisation | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Staff choose the type |
-| Missing document detection | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Document replacement | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Version history | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Verification workflow | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Rejection workflow with reasons | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Reversal of mistaken verification | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Owner or coordinator, with a reason |
-| Document mismatch warnings | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Mandatory evidence for relevant decisions | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Role-based document access | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| File-type and size validation | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | 8 MB; PDF, JPG, PNG, WebP. No virus scan |
-| Application-specific document organisation | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Synthetic demonstration documents | P0 | Hosted verification pending | Test, browser | Pending | Emulated | n/a | Demo data has no rejected file (gap 6) |
+| ID | Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| E01 | Document checklist by application stage | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| E02 | Upload documents | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| E03 | Secure document storage | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Private bucket, links last 15 minutes |
+| E04 | Document preview | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| E05 | Document categorisation | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Staff choose the type |
+| E06 | Missing document detection | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| E07 | Document replacement | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| E08 | Version history | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| E09 | Verification workflow | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| E10 | Rejection workflow with reasons | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| E11 | Reversal of mistaken verification | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Owner or coordinator, with a reason |
+| E12 | Document mismatch warnings | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| E13 | Mandatory evidence for relevant decisions | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| E14 | Role-based document access | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| E15 | File-type and size validation | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | 8 MB; PDF, JPG, PNG, WebP. No virus scan |
+| E16 | Application-specific document organisation | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| E17 | Synthetic demonstration documents | P0 | Hosted verification pending | Test, browser | Pending | Emulated | n/a | The rejected file is not in the practice project yet (gap 6) |
 
 ### F. AI document intelligence
 
@@ -300,32 +300,32 @@ Problem, place, evidence, dependencies and workstream are given once per module 
 - **Depends on:** Gemini key; synthetic documents only
 - **Workstream:** B, E2
 
-| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| AI-assisted document classification | P2 | Partially implemented | Test, browser, real Gemini | Pending | Emulated | Tested | Staff choose the type. The AI flags a file that is not of that type |
-| Structured field extraction | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
-| Document completeness analysis | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested | Fixed rules |
-| Missing information identification | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
-| Cross-document consistency checks | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested | Fixed rules |
-| Mismatch detection | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
-| Confidence or uncertainty indication | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested | The model's own confidence, not a measured probability |
-| Human review before verification | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
-| Editable extracted information | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
-| AI-generated review suggestions | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Suggestions come from fixed rules, not from AI |
-| Unsupported document handling | P1 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
-| Poor-quality document handling | P1 | Locally tested | Test, browser, real Gemini | Pending | Emulated | Tested | Unreadable files are flagged. Tried only with simulated scans and photos |
-| Failure and fallback states | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Manual entry always works |
-| AI request audit trail | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| No automatic official eligibility decisions | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
-| Real Gemini integration verification | P0 | Locally tested | Test, browser, real Gemini | Pending | Emulated | Tested | 144 of 144 values from a computer. Not from the hosted app |
-| Controlled benchmark dataset | P0 | Fully verified | Test | n/a | n/a | n/a |  |
-| Ground-truth comparison | P0 | Fully verified | Test | n/a | n/a | n/a |  |
-| Manual versus AI-assisted timed evaluation | P0 | Fully verified | Real run | n/a | n/a | n/a | One participant |
-| Measured accuracy | P0 | Fully verified | Real run | n/a | n/a | n/a |  |
-| Measured time saved | P0 | Fully verified | Real run | n/a | n/a | n/a | 153.0 s per pair, 84.3% |
-| False-positive and false-negative reporting | P0 | Fully verified | Real run | n/a | n/a | n/a |  |
-| Human correction rate | P0 | Fully verified | Real run | n/a | n/a | n/a | 0 of 72, because the AI made no mistake |
-| Actual limitations and sample size disclosure | P0 | Fully verified | Read | n/a | n/a | n/a |  |
+| ID | Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| F01 | AI-assisted document classification | P2 | Partially implemented | Test, browser, real Gemini | Pending | Emulated | Tested | Staff choose the type. The AI flags a file that is not of that type |
+| F02 | Structured field extraction | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
+| F03 | Document completeness analysis | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested | Fixed rules |
+| F04 | Missing information identification | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
+| F05 | Cross-document consistency checks | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested | Fixed rules |
+| F06 | Mismatch detection | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
+| F07 | Confidence or uncertainty indication | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested | The model's own confidence, not a measured probability |
+| F08 | Human review before verification | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
+| F09 | Editable extracted information | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
+| F10 | AI-generated review suggestions | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Suggestions come from fixed rules, not from AI |
+| F11 | Unsupported document handling | P1 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
+| F12 | Poor-quality document handling | P1 | Locally tested | Test, browser, real Gemini | Pending | Emulated | Tested | Unreadable files are flagged. Tried only with simulated scans and photos |
+| F13 | Failure and fallback states | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Manual entry always works |
+| F14 | AI request audit trail | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| F15 | No automatic official eligibility decisions | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
+| F16 | Real Gemini integration verification | P0 | Locally tested | Test, browser, real Gemini | Pending | Emulated | Tested | 144 of 144 values from a computer. Not from the hosted app |
+| F17 | Controlled benchmark dataset | P0 | Fully verified | Test | n/a | n/a | n/a |  |
+| F18 | Ground-truth comparison | P0 | Fully verified | Test | n/a | n/a | n/a |  |
+| F19 | Manual versus AI-assisted timed evaluation | P0 | Fully verified | Real run | n/a | n/a | n/a | One participant |
+| F20 | Measured accuracy | P0 | Fully verified | Real run | n/a | n/a | n/a |  |
+| F21 | Measured time saved | P0 | Fully verified | Real run | n/a | n/a | n/a | 153.0 s per pair, 84.3% |
+| F22 | False-positive and false-negative reporting | P0 | Fully verified | Real run | n/a | n/a | n/a |  |
+| F23 | Human correction rate | P0 | Fully verified | Real run | n/a | n/a | n/a | 0 of 72, because the AI made no mistake |
+| F24 | Actual limitations and sample size disclosure | P0 | Fully verified | Read | n/a | n/a | n/a |  |
 
 ### G. Tasks and team
 
@@ -335,25 +335,25 @@ Problem, place, evidence, dependencies and workstream are given once per module 
 - **Depends on:** Applications
 - **Workstream:** C1
 
-| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Manual task creation | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | From an application only |
-| Automatic or recommended task creation | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Three fixed triggers: collect, replace, resolve a serious problem |
-| Task assignment | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Due dates | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Priority levels | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Personal task list | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Organisation task list | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Task status updates | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Blocked-task reporting | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Immediate office notification when blocked | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Within 10 seconds while the app is open. Nothing outside the app |
-| Task reassignment | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Task completion history | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Overdue task detection | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Application-linked tasks | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Task cancellation or closure when appropriate | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Technician-specific view | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Mobile-friendly task workflow | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Real phone open |
+| ID | Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| G01 | Manual task creation | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | From an application only |
+| G02 | Automatic or recommended task creation | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Three fixed triggers: collect, replace, resolve a serious problem |
+| G03 | Task assignment | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| G04 | Due dates | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| G05 | Priority levels | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| G06 | Personal task list | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| G07 | Organisation task list | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| G08 | Task status updates | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| G09 | Blocked-task reporting | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| G10 | Immediate office notification when blocked | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Within 10 seconds while the app is open. Nothing outside the app |
+| G11 | Task reassignment | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| G12 | Task completion history | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| G13 | Overdue task detection | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| G14 | Application-linked tasks | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| G15 | Task cancellation or closure when appropriate | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| G16 | Technician-specific view | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| G17 | Mobile-friendly task workflow | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Real phone open |
 
 ### H. Field operations
 
@@ -363,22 +363,22 @@ Problem, place, evidence, dependencies and workstream are given once per module 
 - **Depends on:** Tasks, private storage
 - **Workstream:** G
 
-| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Technician-specific dashboard | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Assigned site visits | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Installation-related tasks | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Inspection preparation | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | A checklist template. The installer's own list, not an official one |
-| Visit date and time | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Site address visibility | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Visit status | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| On-site observations | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Notes and checklist |
-| Completion notes | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Issue/blocker reporting | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Photos attach to the task, not to the blocker |
-| Evidence/photo upload | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Phone camera and weak signal not tried |
-| Office-field coordination | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | **Gap 4.** The technician sees a name to contact, but no phone number |
-| Responsive phone interface | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Real phone open |
-| Appropriate restricted customer information | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| ID | Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| H01 | Technician-specific dashboard | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| H02 | Assigned site visits | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| H03 | Installation-related tasks | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| H04 | Inspection preparation | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | A checklist template. The installer's own list, not an official one |
+| H05 | Visit date and time | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| H06 | Site address visibility | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| H07 | Visit status | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| H08 | On-site observations | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Notes and checklist |
+| H09 | Completion notes | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| H10 | Issue/blocker reporting | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Photos attach to the task, not to the blocker |
+| H11 | Evidence/photo upload | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Phone camera and weak signal not tried |
+| H12 | Office-field coordination | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | **Gap 4.** The technician sees a name to contact, but no phone number |
+| H13 | Responsive phone interface | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Real phone open |
+| H14 | Appropriate restricted customer information | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
 
 ### I. Customer communication
 
@@ -388,26 +388,26 @@ Problem, place, evidence, dependencies and workstream are given once per module 
 - **Depends on:** Application facts; staff send by themselves
 - **Workstream:** D
 
-| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Application-linked communication history | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Customer contact log | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | Outgoing messages only. No record of an incoming call |
-| Internal communication notes | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Notes on the application |
-| Follow-up reminders | P1 | Not started | – | – | – | – | Staff can add a task by hand |
-| Pending document request templates | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Application progress templates | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Installation update templates | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Delay and escalation templates | P2 | Partially implemented | Test, browser | Pending | Emulated | Tested | Delay only. No escalation template |
-| Hindi communication support | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Not in the practice app yet. The wording check covers fewer phrases than in English |
-| Gujarati communication support | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | As for Hindi |
-| English communication support | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Human approval before sending | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Copy-ready WhatsApp messages | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| AI-generated drafts | P2 | Not started | – | – | – | – | **Your decision.** You chose templates first; a later brief asked for AI drafts |
-| Fact-grounded communication | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| No invented subsidy promises or timelines | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Fluent Hindi and Gujarati review | P1 | Locally tested | Your report | n/a | n/a | n/a | You reported on 27 December that you checked the templates |
-| Clear distinction between drafted and actually sent messages | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| ID | Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| I01 | Application-linked communication history | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| I02 | Customer contact log | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | Outgoing messages only. No record of an incoming call |
+| I03 | Internal communication notes | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Notes on the application |
+| I04 | Follow-up reminders | P1 | Not started | – | – | – | – | Staff can add a task by hand |
+| I05 | Pending document request templates | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| I06 | Application progress templates | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| I07 | Installation update templates | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| I08 | Delay and escalation templates | P2 | Partially implemented | Test, browser | Pending | Emulated | Tested | Delay only. No escalation template |
+| I09 | Hindi communication support | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Not in the practice app yet. The wording check covers fewer phrases than in English |
+| I10 | Gujarati communication support | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | As for Hindi |
+| I11 | English communication support | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| I12 | Human approval before sending | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| I13 | Copy-ready WhatsApp messages | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| I14 | AI-generated drafts | P2 | Not started | – | – | – | – | **Your decision.** You chose templates first; a later brief asked for AI drafts |
+| I15 | Fact-grounded communication | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| I16 | No invented subsidy promises or timelines | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| I17 | Fluent Hindi and Gujarati review | P1 | Locally tested | Your report | n/a | n/a | n/a | You reported on 27 December that you checked the templates |
+| I18 | Clear distinction between drafted and actually sent messages | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
 
 ### J. Application monitoring
 
@@ -417,23 +417,23 @@ Problem, place, evidence, dependencies and workstream are given once per module 
 - **Depends on:** Stages, documents, tasks
 - **Workstream:** C2
 
-| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Stalled application detection | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Overdue task detection | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Missing evidence detection | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Missing document detection | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Approaching deadline detection | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | For the official limit |
-| Blocked application detection | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Prioritised action queue | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Reason for each alert | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Suggested next action | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Responsible person | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Alert resolution tracking | P2 | Partially implemented | Test, browser | Pending | Emulated | Tested | Setting a reason aside is recorded. When it first appeared is not |
-| Explainable monitoring rules | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Distinction between configured operational thresholds and official government deadlines | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| No fabricated portal updates | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| AI case summary | P1 | Locally tested | Test, browser | Pending | Emulated | Tested | Never measured with real Gemini. Plain facts appear if it fails |
+| ID | Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| J01 | Stalled application detection | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| J02 | Overdue task detection | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| J03 | Missing evidence detection | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| J04 | Missing document detection | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| J05 | Approaching deadline detection | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | For the official limit |
+| J06 | Blocked application detection | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| J07 | Prioritised action queue | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| J08 | Reason for each alert | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| J09 | Suggested next action | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| J10 | Responsible person | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| J11 | Alert resolution tracking | P2 | Partially implemented | Test, browser | Pending | Emulated | Tested | Setting a reason aside is recorded. When it first appeared is not |
+| J12 | Explainable monitoring rules | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| J13 | Distinction between configured operational thresholds and official government deadlines | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| J14 | No fabricated portal updates | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| J15 | AI case summary | P1 | Locally tested | Test, browser | Pending | Emulated | Tested | Never measured with real Gemini. Plain facts appear if it fails |
 
 ### K. Ask SuryaFlow
 
@@ -443,23 +443,23 @@ Problem, place, evidence, dependencies and workstream are given once per module 
 - **Depends on:** Monitoring rules, Gemini key
 - **Workstream:** E1
 
-| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Natural-language operational queries | P1 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested | Nine kinds of question |
-| Application-specific questions | P1 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
-| Pending document queries | P1 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested | For one application |
-| Overdue application queries | P2 | Partially implemented | Test, browser, real Gemini | Pending | Emulated | Tested | Overdue tasks, and cases that need attention. No separate answer |
-| Team workload queries | P2 | Partially implemented | Test, browser, real Gemini | Pending | Emulated | Tested | Your work or everyone's, not a named colleague's. No answer about coming visits |
-| Suggested operational next steps | P1 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
-| Grounded answers using accessible data | P1 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
-| Source or record references where feasible | P1 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
-| Role-aware information access | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
-| Uncertainty handling | P1 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
-| Prevention of invented application information | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested | The question that tries to trick it got a failed call |
-| Safe handling of sensitive information | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested | A name typed in a question can reach Gemini |
-| Read-only behaviour unless authorised | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
-| Clear AI capability boundaries | P1 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
-| Real Gemini end-to-end verification | P1 | Locally tested | Test, browser, real Gemini | Pending | Emulated | Tested | One run from a computer: 42 of 44 questions, 12 of 16 summaries, 21 of 21 sentences supported as compared by Claude |
+| ID | Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| K01 | Natural-language operational queries | P1 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested | Nine kinds of question |
+| K02 | Application-specific questions | P1 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
+| K03 | Pending document queries | P1 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested | For one application |
+| K04 | Overdue application queries | P2 | Partially implemented | Test, browser, real Gemini | Pending | Emulated | Tested | Overdue tasks, and cases that need attention. No separate answer |
+| K05 | Team workload queries | P2 | Partially implemented | Test, browser, real Gemini | Pending | Emulated | Tested | Your work or everyone's, not a named colleague's. No answer about coming visits |
+| K06 | Suggested operational next steps | P1 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
+| K07 | Grounded answers using accessible data | P1 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
+| K08 | Source or record references where feasible | P1 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
+| K09 | Role-aware information access | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
+| K10 | Uncertainty handling | P1 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
+| K11 | Prevention of invented application information | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested | The question that tries to trick it got a failed call |
+| K12 | Safe handling of sensitive information | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested | A name typed in a question can reach Gemini |
+| K13 | Read-only behaviour unless authorised | P0 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
+| K14 | Clear AI capability boundaries | P1 | Hosted verification pending | Test, browser, real Gemini | Pending | Emulated | Tested |  |
+| K15 | Real Gemini end-to-end verification | P1 | Locally tested | Test, browser, real Gemini | Pending | Emulated | Tested | One run from a computer: 42 of 44 questions, 12 of 16 summaries, 21 of 21 sentences supported as compared by Claude |
 
 ### L. Analytics
 
@@ -469,24 +469,24 @@ Problem, place, evidence, dependencies and workstream are given once per module 
 - **Depends on:** All modules; owners only
 - **Workstream:** F
 
-| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Application volume | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Application stage distribution | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Pending versus completed cases | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Bottleneck identification | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Hidden below five records, so little shows on demo data |
-| Document verification backlog | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Task completion performance | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Overdue workload | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Team workload distribution | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Installation pipeline | P2 | Partially implemented | Test, browser | Pending | Emulated | Tested | Stages and field tasks. Planned visits are not counted |
-| Subsidy processing visibility | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | By stage. No amounts, on purpose |
-| Date-range filtering | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Clickable drill-downs | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Real calculations from database records | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| No hardcoded performance claims | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Clear definitions for every metric | P1 | Implemented | Read | n/a | n/a | n/a |  |
-| Message figures and blocked applications | P2 | Not started | – | – | – | – | Planned in Phase 13 |
+| ID | Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| L01 | Application volume | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| L02 | Application stage distribution | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| L03 | Pending versus completed cases | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| L04 | Bottleneck identification | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Hidden below five records, so little shows on demo data |
+| L05 | Document verification backlog | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| L06 | Task completion performance | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| L07 | Overdue workload | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| L08 | Team workload distribution | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| L09 | Installation pipeline | P2 | Partially implemented | Test, browser | Pending | Emulated | Tested | Stages and field tasks. Planned visits are not counted |
+| L10 | Subsidy processing visibility | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | By stage. No amounts, on purpose |
+| L11 | Date-range filtering | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| L12 | Clickable drill-downs | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| L13 | Real calculations from database records | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| L14 | No hardcoded performance claims | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| L15 | Clear definitions for every metric | P1 | Implemented | Read | n/a | n/a | n/a |  |
+| L16 | Message figures and blocked applications | P2 | Not started | – | – | – | – | Planned in Phase 13 |
 
 ### M. Activity history and accountability
 
@@ -496,19 +496,19 @@ Problem, place, evidence, dependencies and workstream are given once per module 
 - **Depends on:** All modules
 - **Workstream:** A1
 
-| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Application activity timeline | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Document review history | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Status-change history | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Task assignment history | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| User attribution | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Timestamps | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Previous and new values where appropriate | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | Shown for stages, status, tasks and document values. Contact changes are stored but not shown (gap 5) |
-| Closure evidence | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| AI-assisted action history | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Audit records protected from ordinary modification | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Not even the server key can edit them |
-| Traceability of consequential decisions | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| ID | Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| M01 | Application activity timeline | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| M02 | Document review history | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| M03 | Status-change history | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| M04 | Task assignment history | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| M05 | User attribution | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| M06 | Timestamps | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| M07 | Previous and new values where appropriate | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | Shown for stages, status, tasks and document values. Contact changes are stored but not shown (gap 5) |
+| M08 | Closure evidence | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| M09 | AI-assisted action history | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| M10 | Audit records protected from ordinary modification | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Not even the server key can edit them |
+| M11 | Traceability of consequential decisions | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
 
 ### N. Settings and administration
 
@@ -518,17 +518,17 @@ Problem, place, evidence, dependencies and workstream are given once per module 
 - **Depends on:** Supabase Auth
 - **Workstream:** H
 
-| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Organisation information | P2 | Partially implemented | Test, browser | Pending | Emulated | Tested | Name in the menu and the office phone number. No company page |
-| User and role visibility | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| Staff management | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | Add a person, turn access off or on. No role change or password reset |
-| Workflow configuration | P2 | Partially implemented | Test, browser | Pending | Emulated | Tested | Checklists can be edited. Stages come from a published version, on purpose |
-| Operational threshold settings | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Owner only |
-| AI availability indication | P2 | Not started | – | – | – | – | **Gap 7.** Each feature says so when AI is off. Settings does not |
-| Safe handling of configuration | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
-| No exposed API keys or privileged credentials | P0 | Fully verified | Search | n/a | n/a | n/a | Search of files, history and browser code at `7591ede` |
-| Settings permission enforcement | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| ID | Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| N01 | Organisation information | P2 | Partially implemented | Test, browser | Pending | Emulated | Tested | Name in the menu and the office phone number. No company page |
+| N02 | User and role visibility | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| N03 | Staff management | P1 | Partially implemented | Test, browser | Pending | Emulated | Tested | Add a person, turn access off or on. No role change or password reset |
+| N04 | Workflow configuration | P2 | Partially implemented | Test, browser | Pending | Emulated | Tested | Checklists can be edited. Stages come from a published version, on purpose |
+| N05 | Operational threshold settings | P1 | Hosted verification pending | Test, browser | Pending | Emulated | Tested | Owner only |
+| N06 | AI availability indication | P2 | Not started | – | – | – | – | **Gap 7.** Each feature says so when AI is off. Settings does not |
+| N07 | Safe handling of configuration | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
+| N08 | No exposed API keys or privileged credentials | P0 | Fully verified | Search | n/a | n/a | n/a | Search of files, history and browser code at `7591ede` |
+| N09 | Settings permission enforcement | P0 | Hosted verification pending | Test, browser | Pending | Emulated | Tested |  |
 
 ### O. Product UI and UX redesign
 
@@ -538,36 +538,36 @@ Problem, place, evidence, dependencies and workstream are given once per module 
 - **Depends on:** Foundation first, then pages
 - **Workstream:** All
 
-| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Cohesive design system | P0 | Partially implemented | Browser | Pending | Emulated | n/a | Foundation in progress |
-| Distinct visual identity | P0 | Partially implemented | Browser | Pending | Emulated | n/a | Foundation in progress |
-| Solar-inspired branding without generic solar clichés | P1 | Partially implemented | Browser | Pending | Emulated | n/a |  |
-| Modern typography | P1 | Partially implemented | Browser | Pending | Emulated | n/a |  |
-| Refined colour palette | P1 | Partially implemented | Browser | Pending | Emulated | n/a |  |
-| Consistent spacing | P1 | Partially implemented | Browser | Pending | Emulated | n/a |  |
-| Better information hierarchy | P0 | Partially implemented | Browser | Pending | Emulated | n/a |  |
-| Less repetitive boxed-card design | P1 | Partially implemented | Browser | Pending | Emulated | n/a |  |
-| Purposeful dashboard composition | P0 | Partially implemented | Browser | Pending | Emulated | n/a |  |
-| Professional sidebar | P1 | Partially implemented | Browser | Pending | Emulated | n/a | Works and folds; new look to come |
-| Clear active navigation | P1 | Partially implemented | Browser | Pending | Emulated | n/a | Works; new look to come |
-| Better application detail pages | P0 | Partially implemented | Browser | Pending | Emulated | n/a |  |
-| Elegant data tables | P1 | Partially implemented | Browser | Pending | Emulated | n/a |  |
-| Readable status indicators | P0 | Partially implemented | Browser | Pending | Emulated | n/a | Words, icon and colour already |
-| Meaningful visual prioritisation | P0 | Partially implemented | Browser | Pending | Emulated | n/a |  |
-| Better document workspace | P0 | Partially implemented | Browser | Pending | Emulated | n/a |  |
-| Better AI workspace | P1 | Partially implemented | Browser | Pending | Emulated | n/a |  |
-| Clear primary and secondary actions | P0 | Partially implemented | Browser | Pending | Emulated | n/a |  |
-| Consistent buttons, forms and dialogs | P1 | Partially implemented | Browser | Pending | Emulated | n/a |  |
-| Thoughtful loading states | P1 | Partially implemented | Browser | Pending | Emulated | n/a | Missing on Documents, Ask SuryaFlow, AI Evaluation and Settings |
-| Useful empty states | P1 | Partially implemented | Browser | Pending | Emulated | n/a |  |
-| Accessible contrast | P0 | Partially implemented | Browser | Pending | Emulated | n/a | Scan passed on the first version only |
-| Keyboard accessibility where practical | P1 | Partially implemented | Browser | Pending | Emulated | n/a | No full keyboard pass |
-| Responsive desktop and mobile layouts | P0 | Partially implemented | Browser | Pending | Emulated | n/a | Tablet width not checked |
-| Field-technician mobile usability | P0 | Partially implemented | Browser | Pending | Emulated | n/a |  |
-| Consistent redesign across every module, not just the dashboard | P0 | Not started | – | – | – | – | Starts after the foundation |
-| Preserve functionality and accessibility during redesign | P0 | Partially implemented | Browser | Pending | Emulated | n/a | Tests stay as strict as they are |
-| Avoid decorative complexity that slows office staff | P1 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| ID | Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| O01 | Cohesive design system | P0 | Partially implemented | Browser | Pending | Emulated | n/a | Foundation in progress |
+| O02 | Distinct visual identity | P0 | Partially implemented | Browser | Pending | Emulated | n/a | Foundation in progress |
+| O03 | Solar-inspired branding without generic solar clichés | P1 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| O04 | Modern typography | P1 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| O05 | Refined colour palette | P1 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| O06 | Consistent spacing | P1 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| O07 | Better information hierarchy | P0 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| O08 | Less repetitive boxed-card design | P1 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| O09 | Purposeful dashboard composition | P0 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| O10 | Professional sidebar | P1 | Partially implemented | Browser | Pending | Emulated | n/a | Works and folds; new look to come |
+| O11 | Clear active navigation | P1 | Partially implemented | Browser | Pending | Emulated | n/a | Works; new look to come |
+| O12 | Better application detail pages | P0 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| O13 | Elegant data tables | P1 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| O14 | Readable status indicators | P0 | Partially implemented | Browser | Pending | Emulated | n/a | Words, icon and colour already |
+| O15 | Meaningful visual prioritisation | P0 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| O16 | Better document workspace | P0 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| O17 | Better AI workspace | P1 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| O18 | Clear primary and secondary actions | P0 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| O19 | Consistent buttons, forms and dialogs | P1 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| O20 | Thoughtful loading states | P1 | Partially implemented | Browser | Pending | Emulated | n/a | Missing on Documents, Ask SuryaFlow, AI Evaluation and Settings |
+| O21 | Useful empty states | P1 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| O22 | Accessible contrast | P0 | Partially implemented | Browser | Pending | Emulated | n/a | Scan passed on the first version only |
+| O23 | Keyboard accessibility where practical | P1 | Partially implemented | Browser | Pending | Emulated | n/a | No full keyboard pass |
+| O24 | Responsive desktop and mobile layouts | P0 | Partially implemented | Browser | Pending | Emulated | n/a | Tablet width not checked |
+| O25 | Field-technician mobile usability | P0 | Partially implemented | Browser | Pending | Emulated | n/a |  |
+| O26 | Consistent redesign across every module, not just the dashboard | P0 | Not started | – | – | – | – | Starts after the foundation |
+| O27 | Preserve functionality and accessibility during redesign | P0 | Partially implemented | Browser | Pending | Emulated | n/a | Tests stay as strict as they are |
+| O28 | Avoid decorative complexity that slows office staff | P1 | Partially implemented | Browser | Pending | Emulated | n/a |  |
 
 ### P. Engineering quality and security
 
@@ -577,31 +577,31 @@ Problem, place, evidence, dependencies and workstream are given once per module 
 - **Depends on:** Docker for local tests
 - **Workstream:** Integration, Polish
 
-| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| TypeScript validation | P0 | Fully verified | Pass | n/a | n/a | n/a |  |
-| Production build | P0 | Fully verified | Pass | n/a | n/a | n/a |  |
-| Linting | P0 | Fully verified | Pass | n/a | n/a | n/a |  |
-| Unit tests | P0 | Fully verified | Pass | n/a | n/a | n/a | Not run automatically on GitHub |
-| Integration tests | P0 | Fully verified | Pass | n/a | n/a | n/a |  |
-| End-to-end critical workflow tests | P0 | Hosted verification pending | Pass | Pending | Emulated | Tested | 11-step smoke test, and a 16-step walkthrough with a stand-in for Gemini |
-| Database migration verification | P0 | Hosted verification pending | Pass | Practice only | n/a | n/a | Both files tested locally. Clean practice project: `verify.sql` 6 of 6, your report |
-| Input validation | P0 | Hosted verification pending | Test | Pending | n/a | n/a |  |
-| Server-side authorisation | P0 | Hosted verification pending | Test | Pending | n/a | Tested |  |
-| Row-level security | P0 | Hosted verification pending | Test | Pending | n/a | Tested | All 28 tables |
-| Secure storage policies | P0 | Hosted verification pending | Test | Pending | n/a | Tested |  |
-| Environment variable safety | P0 | Hosted verification pending | Browser | Pending | n/a | n/a |  |
-| No secrets in repository | P0 | Fully verified | Search | n/a | n/a | n/a | Repeat on the final commit |
-| Error handling | P0 | Implemented | Browser | Pending | n/a | n/a | A stopped database and a bad login have no test |
-| Database query reliability | P1 | Hosted verification pending | Test | Pending | n/a | n/a | 1,000 applications were tested on the first version only |
-| Graceful AI failure handling | P0 | Hosted verification pending | Test | Pending | n/a | n/a |  |
-| Seed data reproducibility | P0 | Hosted verification pending | Pass | Practice only | n/a | n/a | Ran on the practice project, your report |
-| Demo account reproducibility | P0 | Hosted verification pending | Pass | Pending | n/a | n/a | Created there. Sign-in not reported |
-| Clean repository structure | P1 | Fully verified | Read | n/a | n/a | n/a |  |
-| Maintainable documentation | P1 | Partially implemented | Read | n/a | n/a | n/a | Must be reconciled after the redesign |
-| Deployment configuration | P0 | Partially implemented | Read | Practice only | n/a | n/a | `render.yaml` is written. Whether the practice app used it, and whether Auto Sync is off, is not confirmed |
-| No unnecessary dependencies | P1 | Fully verified | Pass | n/a | n/a | n/a | 0 known vulnerabilities |
-| Limit on AI readings, script security policy | P1 | Not started | – | – | – | – | Open P2 security points |
+| ID | Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| P01 | TypeScript validation | P0 | Fully verified | Pass | n/a | n/a | n/a |  |
+| P02 | Production build | P0 | Fully verified | Pass | n/a | n/a | n/a |  |
+| P03 | Linting | P0 | Fully verified | Pass | n/a | n/a | n/a |  |
+| P04 | Unit tests | P0 | Fully verified | Pass | n/a | n/a | n/a | Not run automatically on GitHub |
+| P05 | Integration tests | P0 | Fully verified | Pass | n/a | n/a | n/a |  |
+| P06 | End-to-end critical workflow tests | P0 | Hosted verification pending | Pass | Pending | Emulated | Tested | 11-step smoke test, and a 16-step walkthrough with a stand-in for Gemini |
+| P07 | Database migration verification | P0 | Hosted verification pending | Pass | Practice only | n/a | n/a | Both files tested locally. Clean practice project: `verify.sql` 6 of 6, your report |
+| P08 | Input validation | P0 | Hosted verification pending | Test | Pending | n/a | n/a |  |
+| P09 | Server-side authorisation | P0 | Hosted verification pending | Test | Pending | n/a | Tested |  |
+| P10 | Row-level security | P0 | Hosted verification pending | Test | Pending | n/a | Tested | All 28 tables |
+| P11 | Secure storage policies | P0 | Hosted verification pending | Test | Pending | n/a | Tested |  |
+| P12 | Environment variable safety | P0 | Hosted verification pending | Browser | Pending | n/a | n/a |  |
+| P13 | No secrets in repository | P0 | Fully verified | Search | n/a | n/a | n/a | Repeat on the final commit |
+| P14 | Error handling | P0 | Implemented | Browser | Pending | n/a | n/a | A stopped database and a bad login have no test |
+| P15 | Database query reliability | P1 | Hosted verification pending | Test | Pending | n/a | n/a | 1,000 applications were tested on the first version only |
+| P16 | Graceful AI failure handling | P0 | Hosted verification pending | Test | Pending | n/a | n/a |  |
+| P17 | Seed data reproducibility | P0 | Hosted verification pending | Pass | Practice only | n/a | n/a | Ran on the practice project, your report |
+| P18 | Demo account reproducibility | P0 | Hosted verification pending | Pass | Pending | n/a | n/a | Created there. Sign-in not reported |
+| P19 | Clean repository structure | P1 | Fully verified | Read | n/a | n/a | n/a |  |
+| P20 | Maintainable documentation | P1 | Partially implemented | Read | n/a | n/a | n/a | Must be reconciled after the redesign |
+| P21 | Deployment configuration | P0 | Partially implemented | Read | Practice only | n/a | n/a | `render.yaml` is written. Whether the practice app used it, and whether Auto Sync is off, is not confirmed |
+| P22 | No unnecessary dependencies | P1 | Fully verified | Pass | n/a | n/a | n/a | 0 known vulnerabilities |
+| P23 | Limit on AI readings, script security policy | P1 | Not started | – | – | – | – | Open P2 security points |
 
 ### Q. Hosted production verification
 
@@ -611,28 +611,28 @@ Problem, place, evidence, dependencies and workstream are given once per module 
 - **Depends on:** **You**: sign in as each role
 - **Workstream:** Devanshi, release thread
 
-| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Render deployment succeeds | P0 | Fully verified | n/a | Pass | n/a | n/a | Practice app only. The final version must be deployed again |
-| Hosted login works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a | The page loads. No sign-in reported |
-| All demo roles work | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
-| Hosted database connection works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a | Both seeds finished. The app itself is not checked |
-| Hosted customer workflow works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
-| Hosted application workflow works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
-| Hosted document upload works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
-| Hosted document review works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
-| Hosted task workflow works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
-| Hosted role restrictions work | P0 | Hosted verification pending | n/a | Pending | n/a | n/a | Signed-out visitors are refused |
-| Hosted AI integration works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
-| Hosted monitoring works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
-| Hosted communication workspace works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
-| Hosted analytics works | P1 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
-| Hosted AI evaluation works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a | Timed rows are in the real project, so the practice app cannot show them |
-| Mobile browser verification | P0 | Hosted verification pending | n/a | Pending | Pending | n/a |  |
-| Real phone verification | P0 | Hosted verification pending | n/a | Pending | Pending | n/a |  |
-| Refresh and direct-route navigation work | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
-| Error recovery works | P1 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
-| No local-only assumptions | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
+| ID | Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Q01 | Render deployment succeeds | P0 | Fully verified | n/a | Pass | n/a | n/a | Practice app only. The final version must be deployed again |
+| Q02 | Hosted login works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a | The page loads. No sign-in reported |
+| Q03 | All demo roles work | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
+| Q04 | Hosted database connection works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a | Both seeds finished. The app itself is not checked |
+| Q05 | Hosted customer workflow works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
+| Q06 | Hosted application workflow works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
+| Q07 | Hosted document upload works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
+| Q08 | Hosted document review works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
+| Q09 | Hosted task workflow works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
+| Q10 | Hosted role restrictions work | P0 | Hosted verification pending | n/a | Pending | n/a | n/a | Signed-out visitors are refused |
+| Q11 | Hosted AI integration works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
+| Q12 | Hosted monitoring works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
+| Q13 | Hosted communication workspace works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
+| Q14 | Hosted analytics works | P1 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
+| Q15 | Hosted AI evaluation works | P0 | Hosted verification pending | n/a | Pending | n/a | n/a | Timed rows are in the real project, so the practice app cannot show them |
+| Q16 | Mobile browser verification | P0 | Hosted verification pending | n/a | Pending | Pending | n/a |  |
+| Q17 | Real phone verification | P0 | Hosted verification pending | n/a | Pending | Pending | n/a |  |
+| Q18 | Refresh and direct-route navigation work | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
+| Q19 | Error recovery works | P1 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
+| Q20 | No local-only assumptions | P0 | Hosted verification pending | n/a | Pending | n/a | n/a |  |
 
 ### R. AI evaluation and assessment evidence
 
@@ -642,23 +642,23 @@ Problem, place, evidence, dependencies and workstream are given once per module 
 - **Depends on:** Never reset or reseed the real project
 - **Workstream:** E2
 
-| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| All 12 manual timed cases completed and saved | P0 | Fully verified | Real run | n/a | n/a | n/a | 12 timed cases: 6 by hand and 6 with AI help |
-| Baseline results preserved | P0 | Fully verified | Real run | n/a | n/a | n/a | Two copies in Git and in the project files |
-| AI-assisted runs completed on comparable cases | P0 | Fully verified | Real run | n/a | n/a | n/a | Six matched pairs |
-| Ground-truth answers documented | P0 | Fully verified | Real run | n/a | n/a | n/a |  |
-| Actual time comparison calculated | P0 | Fully verified | Real run | n/a | n/a | n/a | 181.5 s by hand, 28.5 s with AI help |
-| Field-level extraction accuracy calculated | P0 | Fully verified | Real run | n/a | n/a | n/a | 144 of 144, AI alone |
-| Missing-document precision and recall where applicable | P0 | Fully verified | Real run | n/a | n/a | n/a | 4 of 4 each |
-| Incorrect AI outputs recorded | P0 | Fully verified | Real run | n/a | n/a | n/a | There were none |
-| Human corrections recorded | P0 | Fully verified | Real run | n/a | n/a | n/a | 0 of 72 |
-| Benchmark methodology documented | P0 | Fully verified | Real run | n/a | n/a | n/a |  |
-| Sample size disclosed | P0 | Fully verified | Real run | n/a | n/a | n/a |  |
-| Limitations disclosed | P0 | Fully verified | Real run | n/a | n/a | n/a | One participant, who directed the product; synthetic documents |
-| Reproducible evaluation procedure | P0 | Fully verified | Real run | n/a | n/a | n/a |  |
-| No invented measurements | P0 | Fully verified | Real run | n/a | n/a | n/a |  |
-| Evaluation dashboard reflects actual recorded results | P0 | Hosted verification pending | Real run | Pending | n/a | n/a | Checked locally with the real files |
+| ID | Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| R01 | All 12 manual timed cases completed and saved | P0 | Fully verified | Real run | n/a | n/a | n/a | 12 timed cases: 6 by hand and 6 with AI help |
+| R02 | Baseline results preserved | P0 | Fully verified | Real run | n/a | n/a | n/a | Two copies in Git and in the project files |
+| R03 | AI-assisted runs completed on comparable cases | P0 | Fully verified | Real run | n/a | n/a | n/a | Six matched pairs |
+| R04 | Ground-truth answers documented | P0 | Fully verified | Real run | n/a | n/a | n/a |  |
+| R05 | Actual time comparison calculated | P0 | Fully verified | Real run | n/a | n/a | n/a | 181.5 s by hand, 28.5 s with AI help |
+| R06 | Field-level extraction accuracy calculated | P0 | Fully verified | Real run | n/a | n/a | n/a | 144 of 144, AI alone |
+| R07 | Missing-document precision and recall where applicable | P0 | Fully verified | Real run | n/a | n/a | n/a | 4 of 4 each |
+| R08 | Incorrect AI outputs recorded | P0 | Fully verified | Real run | n/a | n/a | n/a | There were none |
+| R09 | Human corrections recorded | P0 | Fully verified | Real run | n/a | n/a | n/a | 0 of 72 |
+| R10 | Benchmark methodology documented | P0 | Fully verified | Real run | n/a | n/a | n/a |  |
+| R11 | Sample size disclosed | P0 | Fully verified | Real run | n/a | n/a | n/a |  |
+| R12 | Limitations disclosed | P0 | Fully verified | Real run | n/a | n/a | n/a | One participant, who directed the product; synthetic documents |
+| R13 | Reproducible evaluation procedure | P0 | Fully verified | Real run | n/a | n/a | n/a |  |
+| R14 | No invented measurements | P0 | Fully verified | Real run | n/a | n/a | n/a |  |
+| R15 | Evaluation dashboard reflects actual recorded results | P0 | Hosted verification pending | Real run | Pending | n/a | n/a | Checked locally with the real files |
 
 ### S. Novixa handover
 
@@ -668,40 +668,40 @@ Problem, place, evidence, dependencies and workstream are given once per module 
 - **Depends on:** Redesign finished, hosted checks, **you**
 - **Workstream:** Handover thread
 
-| Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| One-page decision note | P0 | Implemented | Read | n/a | n/a | n/a | 578 words. You have to read and approve it |
-| Problem decomposition | P0 | Implemented | Read | n/a | n/a | n/a |  |
-| Key assumptions | P0 | Implemented | Read | n/a | n/a | n/a |  |
-| Architecture explanation | P0 | Implemented | Read | n/a | n/a | n/a |  |
-| Technology decisions | P0 | Implemented | Read | n/a | n/a | n/a |  |
-| Features intentionally excluded | P0 | Implemented | Read | n/a | n/a | n/a |  |
-| Reasons for exclusions | P0 | Implemented | Read | n/a | n/a | n/a |  |
-| AI workflow explanation | P0 | Implemented | Read | n/a | n/a | n/a |  |
-| Real evaluation results | P0 | Fully verified | Read | n/a | n/a | n/a |  |
-| Product limitations | P0 | Implemented | Read | n/a | n/a | n/a | Update after the redesign |
-| Future roadmap | P1 | Implemented | Read | n/a | n/a | n/a |  |
-| README | P0 | Implemented | Read | n/a | n/a | n/a | Recheck after the redesign |
-| Local setup instructions | P0 | Implemented | Read | n/a | n/a | n/a |  |
-| Deployment instructions | P0 | Implemented | Read | n/a | n/a | n/a | Name the final branch |
-| Demo account instructions | P0 | Implemented | Read | n/a | n/a | n/a | Send the password privately |
-| Live walkthrough script | P0 | Partially implemented | Read | n/a | n/a | n/a | Fits the version before the redesign. No Analytics or architecture step |
-| Example application lifecycle | P1 | Implemented | Read | n/a | n/a | n/a | In the script and `smoke-test.md` |
-| Example AI document workflow | P0 | Implemented | Read | n/a | n/a | n/a | In the script |
-| Example stalled-case recovery | P1 | Partially implemented | Read | n/a | n/a | n/a | The script shows a blocked task, not a stalled case from start to finish |
-| Example field-team workflow | P0 | Implemented | Read | n/a | n/a | n/a | In the script |
-| Example customer communication workflow | P0 | Implemented | Read | n/a | n/a | n/a | In the script |
-| Architecture diagram | P0 | Implemented | Read | n/a | n/a | n/a |  |
-| Submission email draft | P0 | Partially implemented | Read | n/a | n/a | n/a | App link, history link and your free times are missing |
-| AI chat history | P0 | Blocked | – | – | – | – | Only you can export it |
-| AI contributions accurately documented | P0 | Partially implemented | Read | n/a | n/a | n/a | You have to confirm "What I did" and name other AI tools |
-| Sensitive information removed from shared history | P0 | Blocked | – | – | – | – | After the export |
-| Preparedness for live change requests during the interview | P0 | Not started | – | – | – | – | The guide is ready. Do exercises 1 and 5 yourself |
+| ID | Feature | Priority | Status | Local | Hosted | Phone | Roles | Remaining work and limits |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| S01 | One-page decision note | P0 | Implemented | Read | n/a | n/a | n/a | 578 words. You have to read and approve it |
+| S02 | Problem decomposition | P0 | Implemented | Read | n/a | n/a | n/a |  |
+| S03 | Key assumptions | P0 | Implemented | Read | n/a | n/a | n/a |  |
+| S04 | Architecture explanation | P0 | Implemented | Read | n/a | n/a | n/a |  |
+| S05 | Technology decisions | P0 | Implemented | Read | n/a | n/a | n/a |  |
+| S06 | Features intentionally excluded | P0 | Implemented | Read | n/a | n/a | n/a |  |
+| S07 | Reasons for exclusions | P0 | Implemented | Read | n/a | n/a | n/a |  |
+| S08 | AI workflow explanation | P0 | Implemented | Read | n/a | n/a | n/a |  |
+| S09 | Real evaluation results | P0 | Fully verified | Read | n/a | n/a | n/a |  |
+| S10 | Product limitations | P0 | Implemented | Read | n/a | n/a | n/a | Update after the redesign |
+| S11 | Future roadmap | P1 | Implemented | Read | n/a | n/a | n/a |  |
+| S12 | README | P0 | Implemented | Read | n/a | n/a | n/a | Recheck after the redesign |
+| S13 | Local setup instructions | P0 | Implemented | Read | n/a | n/a | n/a |  |
+| S14 | Deployment instructions | P0 | Implemented | Read | n/a | n/a | n/a | Name the final branch |
+| S15 | Demo account instructions | P0 | Implemented | Read | n/a | n/a | n/a | Send the password privately |
+| S16 | Live walkthrough script | P0 | Partially implemented | Read | n/a | n/a | n/a | Fits the version before the redesign. No Analytics or architecture step |
+| S17 | Example application lifecycle | P1 | Implemented | Read | n/a | n/a | n/a | In the script and `smoke-test.md` |
+| S18 | Example AI document workflow | P0 | Implemented | Read | n/a | n/a | n/a | In the script |
+| S19 | Example stalled-case recovery | P1 | Partially implemented | Read | n/a | n/a | n/a | The script shows a blocked task, not a stalled case from start to finish |
+| S20 | Example field-team workflow | P0 | Implemented | Read | n/a | n/a | n/a | In the script |
+| S21 | Example customer communication workflow | P0 | Implemented | Read | n/a | n/a | n/a | In the script |
+| S22 | Architecture diagram | P0 | Implemented | Read | n/a | n/a | n/a |  |
+| S23 | Submission email draft | P0 | Partially implemented | Read | n/a | n/a | n/a | App link, history link and your free times are missing |
+| S24 | AI chat history | P0 | Blocked | – | – | – | – | Only you can export it |
+| S25 | AI contributions accurately documented | P0 | Partially implemented | Read | n/a | n/a | n/a | You have to confirm "What I did" and name other AI tools |
+| S26 | Sensitive information removed from shared history | P0 | Blocked | – | – | – | – | After the export |
+| S27 | Preparedness for live change requests during the interview | P0 | Not started | – | – | – | – | The guide is ready. Do exercises 1 and 5 yourself |
 
 ## Part 2. Quality requirements of the first list
 
 All 1134 items of Devanshi's first checklist of 27 December, in its 28 sections, with the same statuses. Part 1 decides where both
-describe the same feature. Counts: 707 hosted verification pending, 129 fully verified, 116 partially implemented, 113 implemented, 26 deferred, 25 not started, 10 blocked, 8 not applicable.
+describe the same feature. Counts: 710 hosted verification pending, 129 fully verified, 116 partially implemented, 113 implemented, 26 deferred, 22 not started, 10 blocked, 8 not applicable.
 In sections 3 and 20 everything is marked against the screens before the redesign.
 
 ### Section 1. Core architecture and engineering foundation
@@ -1241,12 +1241,11 @@ Where: `docs/smoke-test.md`. Open: Needs Devanshi.
 
 ### Section 23. Synthetic demo environment
 
-Where: `scripts/demo-data.ts`, `seed-documents.ts`. Evidence: Both seeds pass on an empty database; 14 demo cases and two document cases.
+Where: `scripts/demo-data.ts`, `seed-documents.ts`. Evidence: Both seeds pass on an empty database; 16 demo cases and two document cases. At `27e93f3` a repeated seed added only what was missing, by the integration thread.
 
-- **Hosted verification pending:** Realistic synthetic customer records; Realistic application pipeline; Applications at different stages; Missing-document examples; Verified-document examples; Stalled-application examples; Upcoming-deadline examples; Overdue-task examples; Upcoming-field-visit examples; Demo records remain internally consistent; Synthetic data clearly labelled; No real customer personal information; Demo reset or reseeding instructions documented; Demo accounts documented; Existing demo account password behaviour documented.
+- **Hosted verification pending:** Realistic synthetic customer records; Realistic application pipeline; Applications at different stages; Missing-document examples; Verified-document examples; Rejected-document examples; Blocked-field-task examples; Communication-history examples; Stalled-application examples; Upcoming-deadline examples; Overdue-task examples; Upcoming-field-visit examples; Demo records remain internally consistent; Synthetic data clearly labelled; No real customer personal information; Demo reset or reseeding instructions documented; Demo accounts documented; Existing demo account password behaviour documented.
 - **Implemented:** Demo environment remains stable for live evaluation (Practice app only. Rehearsal there is open).
 - **Partially implemented:** Professional synthetic organization identity ("Demo Solar Installer (synthetic)"); Operational analytics supported by demo records (Few records per stage, so several times stay hidden below five); AI evaluation supported by actual benchmark results (The timed rows are only in the real project).
-- **Not started:** Rejected-document examples (No rejected file in the demo data); Blocked-field-task examples (None in the demo data. The demo script blocks one live); Communication-history examples (No saved message in the demo data. The demo script writes one).
 
 ### Section 24. Product documentation
 
@@ -1348,7 +1347,7 @@ Where: Sections above. Evidence: Local checks.
 
 Where: Sections above. Open: Marked against the screens before the redesign.
 
-- **Partially implemented:** Premium, cohesive visual identity; Professional information architecture; Excellent dashboard hierarchy; Unified customer workspace; Refined application management; Flagship document intelligence experience; Intelligent monitoring experience; Professional communication workspace; Contextual AI assistant; Meaningful analytics; Mobile-first field operations; Consistent loading, error and empty states; Accessible interactions; Commercially credible demo environment (Three examples are missing, see section 23); Clear technical documentation.
+- **Partially implemented:** Premium, cohesive visual identity; Professional information architecture; Excellent dashboard hierarchy; Unified customer workspace; Refined application management; Flagship document intelligence experience; Intelligent monitoring experience; Professional communication workspace; Contextual AI assistant; Meaningful analytics; Mobile-first field operations; Consistent loading, error and empty states; Accessible interactions; Commercially credible demo environment (The new examples are not in the practice project yet); Clear technical documentation.
 - **Not started:** Confident live walkthrough readiness (Devanshi has not practised).
 
 #### Honesty gates
