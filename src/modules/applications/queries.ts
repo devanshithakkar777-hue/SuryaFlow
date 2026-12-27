@@ -31,8 +31,8 @@ export type ApplicationFilters = {
   ownerId: string;
   needsAttention: boolean;
   /** Whether every document for the next stage is verified. */
-  documents: "any" | "complete" | "incomplete";
-  sort: ApplicationSort;
+  documents?: "any" | "complete" | "incomplete";
+  sort?: ApplicationSort;
   page: number;
 };
 
@@ -57,7 +57,7 @@ const applicationRowSchema = z.object({
 
 export async function listApplications(filters: ApplicationFilters) {
   const supabase = await createClient();
-  const sort = SORTS[filters.sort];
+  const sort = SORTS[filters.sort ?? "newest"];
   let query = supabase
     .from("application_worklist")
     .select(
@@ -75,7 +75,7 @@ export async function listApplications(filters: ApplicationFilters) {
   if (filters.stage) query = query.eq("stage_code", filters.stage);
   if (filters.ownerId) query = query.eq("owner_id", filters.ownerId);
   if (filters.needsAttention) query = query.is("needs_attention", true);
-  if (filters.documents !== "any") query = query.is("documents_complete", filters.documents === "complete");
+  if (filters.documents && filters.documents !== "any") query = query.is("documents_complete", filters.documents === "complete");
   const { data, error, count } = await query;
   // PGRST103: the page is past the end, for example after a filter change.
   if (error && error.code !== "PGRST103") throw new Error("Could not load applications", { cause: error });
@@ -177,12 +177,14 @@ export async function getApplication(id: string) {
     if (error) throw new Error("Could not load the application", { cause: error });
   }
   if (!application.data) return null;
+  const reasons = z.array(attentionReasonSchema).parse(attention.data?.reasons ?? []);
   return {
     ...application.data,
     documents: documents.data ?? [],
     events: events.data ?? [],
     tasks: tasks.data ?? [],
-    attention: z.array(attentionReasonSchema).parse(attention.data?.reasons ?? []),
+    attention: reasons,
+    reasons: describeReasons(reasons, todayInIndia()),
     notes: notes.data ?? [],
     statusHistory: z.array(statusChangeSchema).parse(statusHistory.data ?? []),
   };

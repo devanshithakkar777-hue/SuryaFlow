@@ -37,7 +37,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
   await requireMember(OFFICE_ROLES);
   const params = await searchParams;
   const ownerId = z.uuid().or(z.literal("")).catch("").parse(param(params, "owner"));
-  const filters: ApplicationFilters = {
+  const filters = {
     search: param(params, "q"),
     status: statusFilter.parse(param(params, "status")),
     stage: param(params, "stage"),
@@ -46,7 +46,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
     documents: documentFilter.parse(param(params, "documents")),
     sort: sortChoice.parse(param(params, "sort")),
     page: pageParam(params),
-  };
+  } satisfies ApplicationFilters;
   const [{ applications, total }, stages, owners] = await Promise.all([
     listApplications(filters),
     listStageOptions(),
