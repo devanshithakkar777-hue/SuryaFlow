@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { SearchInput } from "@/components/search-input";
 
-/** Finds an application from any page. Ctrl K or Cmd K moves the keyboard here. */
+/** Finds applications and customers from any page. Ctrl K or Cmd K moves the keyboard here. */
 export function GlobalSearch() {
   const form = useRef<HTMLFormElement>(null);
 
@@ -22,13 +22,13 @@ export function GlobalSearch() {
       ref={form}
       action="/applications"
       role="search"
-      aria-label="All applications"
+      aria-label="Applications and customers"
       className="group/search peer relative min-w-0 flex-1 md:max-w-lg"
     >
       <input type="hidden" name="status" value="all" />
       <SearchInput
         name="q"
-        aria-label="Search all applications"
+        aria-label="Search applications and customers"
         aria-keyshortcuts="Control+K Meta+K"
         placeholder="Search name, mobile, consumer or SF number"
         className="h-10 border-transparent bg-secondary/70 text-ellipsis hover:border-transparent hover:bg-secondary focus-visible:bg-card md:h-9 lg:pr-16"
