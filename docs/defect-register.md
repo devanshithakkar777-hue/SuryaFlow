@@ -4,7 +4,7 @@ Known faults, with how to see each one and what proves the repair. A missing fea
 [master checklist](SURYAFLOW_MASTER_CHECKLIST.md). Security risks without a fault are in [security.md](security.md).
 Only the audit thread edits this file. Other threads send new faults to it.
 
-**State on 27 December 2026:** 1 open, only in the smaller release, and 16 fixed locally. No repair is confirmed on
+**State on 27 December 2026:** 1 open, only in the smaller release, and 22 fixed locally. No repair is confirmed on
 the hosted app yet.
 
 | Severity | Meaning |
@@ -42,6 +42,12 @@ the hosted app yet.
 | D-15 | P2 | The technician's Finish button needed a second tap when a photo loaded after the answers were filled in | G17, H09, H13 | Fill in the answers, let a photo finish loading, press Finish once | `2f502f9` | Smoke step 8. It failed in 3 of 4 runs before the repair and passed twice after it |
 | D-16 | P3 | Two elements on the application page had the id `status`, so a label could point to the wrong one | D06, O23 | Look for the id `status` in the page | `df450fd` | None |
 | D-17 | P3 | Two sections on the customer page had the id `contact`, so a section link could go to the wrong one | C03, O23 | Look for the id `contact` in the page | `2f502f9` | None |
+| D-18 | P1 | Saving a form without a connection showed the error screen, and the typed text was lost (Q-1) | C01, O21, P14 | Open **Add customer**, type, cut the connection, save | `96ca57c`, not merged yet | `form-text`, and 40 forms in a browser |
+| D-19 | P2 | Documents counted those of closed applications, so its figure differed from the Overview and Analytics (Q-2) | B03, L05 | Close an application with an unread document, compare the three pages | `96ca57c`, not merged yet | `document-counts` |
+| D-20 | P3 | The header said "1 blocked" for tasks while Monitoring counted applications (Q-3) | G10 | Block one task on a case with other reasons, compare both figures | `96ca57c`, not merged yet | None. Checked in a browser |
+| D-21 | P3 | Counts on tabs had three styles, and the first repair was too faint in the dark theme (Q-4) | O01, O22 | Compare the tabs of Customers, Documents and Tasks | `96ca57c`, not merged yet | None. Page check |
+| D-22 | P3 | The Overview was 7,650 px and Monitoring 9,300 px long on a phone (Q-5) | O24, J07 | Open both at 390 px | `96ca57c`, not merged yet. Now 3,900 and 6,200 px | None. Measured in a browser |
+| D-23 | P3 | "Case" and "application" were mixed, filters wrapped badly, and some links were small on a phone (Q-6) | O01, O24 | Open the lists at 390 px | `96ca57c`, not merged yet | None. Page check |
 
 ## Adding a fault
 
