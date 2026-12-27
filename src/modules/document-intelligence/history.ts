@@ -13,6 +13,7 @@ export type HistoryEvent = {
   actorId: string | null;
   text: string;
   detail?: string;
+  kind: "file" | "ai" | "value" | "verified" | "rejected" | "reopened" | "problem";
 };
 
 type HistoryRun = {
@@ -47,16 +48,16 @@ const textOf = (row: unknown, key: string): string | undefined => {
 
 type Reasons = Partial<Record<"rejection_reason" | "reopen_reason", string>>;
 
-function decisionOf({ before, after }: DocumentChange, reasons: Reasons): Pick<HistoryEvent, "text" | "detail"> | null {
+function decisionOf({ before, after }: DocumentChange, reasons: Reasons): Pick<HistoryEvent, "text" | "detail" | "kind"> | null {
   switch (textOf(after, "status")) {
     case "verified":
-      return { text: "Verified" };
+      return { kind: "verified", text: "Verified" };
     case "rejected":
-      return { text: "Rejected", detail: reasons.rejection_reason };
+      return { kind: "rejected", text: "Rejected", detail: reasons.rejection_reason };
     case "superseded":
-      return { text: "Replaced by a newer copy" };
+      return { kind: "file", text: "Replaced by a newer copy" };
     case "pending_review":
-      return textOf(before, "status") ? { text: "Review reopened", detail: reasons.reopen_reason } : null;
+      return textOf(before, "status") ? { kind: "reopened", text: "Review reopened", detail: reasons.reopen_reason } : null;
     default:
       return null;
   }
@@ -70,15 +71,17 @@ export function documentHistory(document: {
   changes: readonly DocumentChange[];
   findings: readonly HistoryFinding[];
 }): HistoryEvent[] {
-  const events: HistoryEvent[] = [{ at: document.uploaded_at, actorId: document.uploaded_by, text: "Uploaded" }];
+  const events: HistoryEvent[] = [
+    { at: document.uploaded_at, actorId: document.uploaded_by, kind: "file", text: "Uploaded" },
+  ];
 
   for (const run of document.runs) {
     const base = { at: run.started_at, actorId: run.requested_by };
-    if (run.provider === "manual") events.push({ ...base, text: "Values opened for typing by hand" });
+    if (run.provider === "manual") events.push({ ...base, kind: "value", text: "Values opened for typing by hand" });
     else if (run.status === "failed") {
-      events.push({ ...base, text: `AI reading failed (${run.model})`, detail: describeExtractionError(run.error_code) });
+      events.push({ ...base, kind: "ai", text: `AI reading failed (${run.model})`, detail: describeExtractionError(run.error_code) });
     } else {
-      events.push({ ...base, text: `${run.status === "succeeded" ? "Read" : "Reading started"} by AI (${run.model})` });
+      events.push({ ...base, kind: "ai", text: `${run.status === "succeeded" ? "Read" : "Reading started"} by AI (${run.model})` });
     }
 
     for (const field of run.extracted_fields) {
@@ -88,6 +91,7 @@ export function documentHistory(document: {
       events.push({
         at: field.reviewed_at,
         actorId: field.reviewed_by,
+        kind: "value",
         text: run.provider === "manual" ? `${label} typed` : field.review === "corrected" ? `${label} corrected` : `${label} marked as not on the document`,
         detail: run.provider === "manual" || field.review !== "corrected" ? undefined : change,
       });
@@ -95,7 +99,7 @@ export function documentHistory(document: {
     const accepted = run.extracted_fields.filter((field) => field.review === "accepted" && field.reviewed_at);
     for (const [actorId, fields] of Map.groupBy(accepted, (field) => field.reviewed_by)) {
       const at = fields.map((field) => field.reviewed_at!).sort().at(-1)!;
-      events.push({ at, actorId, text: `${fields.length} ${fields.length === 1 ? "value" : "values"} accepted as read` });
+      events.push({ at, actorId, kind: "value", text: `${fields.length} ${fields.length === 1 ? "value" : "values"} accepted as read` });
     }
   }
 
@@ -113,6 +117,7 @@ export function documentHistory(document: {
     events.push({
       at: finding.resolved_at,
       actorId: finding.resolved_by,
+      kind: "problem",
       text: finding.status === "dismissed" ? "Problem dismissed" : "Problem confirmed",
       detail: finding.resolution_note ? `${finding.message} Reason: ${finding.resolution_note}` : finding.message,
     });

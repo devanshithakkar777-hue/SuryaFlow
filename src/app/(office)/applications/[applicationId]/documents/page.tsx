@@ -139,7 +139,7 @@ function DocumentReview({ document, findings, comparison, history, canReopen }: 
             run
               ? typed
                 ? "Typed by hand"
-                : `Read by ${run.model} in ${((run.duration_ms ?? 0) / 1000).toFixed(1)} s`
+                : <span className="flex flex-wrap items-center gap-2"><Badge variant="ai">Read by AI</Badge>{`${run.model}, ${((run.duration_ms ?? 0) / 1000).toFixed(1)} s`}</span>
               : undefined
           }
         >
