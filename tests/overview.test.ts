@@ -5,7 +5,6 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { addDays, todayInIndia } from "@/lib/format";
 import type { Database } from "@/lib/supabase/database.types";
 import type { StaffRole } from "@/modules/identity/roles";
-import { guidanceFor } from "@/modules/overview/attention";
 import {
   getOverviewCounts,
   getPipeline,
@@ -165,6 +164,34 @@ describe("figures", () => {
     expect(queue.map((item) => item.id)).not.toContain(cases.onHold);
   });
 
+  it("leave out documents of a closed application, like the Analytics page", async () => {
+    const { client, id } = people.owner;
+    const close = (p_status: "withdrawn" | "open", p_reason: string) =>
+      client.rpc("set_application_status", { p_id: cases.onHold, p_status, p_reason });
+    const waiting = must(
+      await admin.from("documents").select("id").eq("application_id", cases.onHold).eq("status", "rejected").single(),
+    );
+    const mark = (status: "pending_review" | "rejected") =>
+      admin
+        .from("documents")
+        .update(
+          status === "rejected"
+            ? { status, rejection_reason: "Blurred", reviewed_by: id, reviewed_at: new Date().toISOString() }
+            : { status, rejection_reason: null, reviewed_by: null, reviewed_at: null },
+        )
+        .eq("id", waiting.id);
+    expect((await mark("pending_review")).error).toBeNull();
+    expect((await getOverviewCounts(client, everyone)).pendingReviews).toBe(3);
+    expect((await close("withdrawn", "Customer withdrew")).error).toBeNull();
+    expect((await getOverviewCounts(client, everyone)).pendingReviews).toBe(2);
+    expect(await listOldestReviews(client, everyone)).toHaveLength(2);
+    expect((await close("open", "Customer is back")).error).toBeNull();
+    expect((await mark("rejected")).error).toBeNull();
+    expect(
+      (await client.rpc("set_application_status", { p_id: cases.onHold, p_status: "on_hold", p_reason: "Away" })).error,
+    ).toBeNull();
+  });
+
   it("limit one person to their own applications and tasks", async () => {
     const { client, id } = people.coordinator;
     expect(await getOverviewCounts(client, { memberId: id })).toMatchObject({
@@ -258,10 +285,5 @@ describe("wording", () => {
     expect(summarise({ activeApplications: 4, needAttention: 2, overdueTasks: 0 })).toBe(
       "2 applications need attention and no task is overdue.",
     );
-  });
-
-  it("takes the next step from the most urgent reason", () => {
-    const reason = (kind: "inactive" | "missing_document") => ({ kind, detail: "x", due_on: null });
-    expect(guidanceFor([reason("inactive"), reason("missing_document")]).priority).toBe("high");
   });
 });

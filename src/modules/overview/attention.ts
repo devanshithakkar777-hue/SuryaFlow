@@ -1,95 +1,80 @@
-import { z } from "zod";
 import { formatDate } from "@/lib/format";
-import { CONDITION_CODES } from "@/modules/monitoring/rules";
+import { assessCase, reasonSchema, type Condition, type ConditionCode, type Reason } from "@/modules/monitoring/rules";
 
-export const attentionReasonSchema = z.object({
-  kind: z.enum(CONDITION_CODES),
-  detail: z.string(),
-  due_on: z.string().nullable(),
-});
-export type AttentionReason = z.infer<typeof attentionReasonSchema>;
+// Which reasons exist, their words and their next action belong to modules/monitoring. This file only
+// arranges them for a list row.
+export const attentionReasonSchema = reasonSchema;
+export type AttentionReason = Reason;
 
 export type ReasonLine = { tone: "danger" | "warning" | "neutral"; label: string; text: string };
+export type Priority = "urgent" | "high" | "normal";
 
-const day = (value: string | null) => (value ? formatDate(value) : "no date");
+const PRIORITY: Record<ConditionCode, Priority> = {
+  official_deadline: "urgent",
+  document_conflict: "urgent",
+  blocked_task: "urgent",
+  documents_unchecked: "urgent",
+  unresolved_finding: "urgent",
+  rejected_document: "urgent",
+  overdue_task: "urgent",
+  inactive_owner: "high",
+  unassigned_task: "high",
+  internal_target: "high",
+  inactive: "high",
+  missing_evidence: "high",
+  missing_document: "normal",
+  unverified_document: "normal",
+};
+const TONE = { urgent: "danger", high: "warning", normal: "neutral" } as const;
 
-/** Turns reasons into short lines. Documents are grouped so one application stays readable. */
-export function describeReasons(reasons: AttentionReason[], today: string): ReasonLine[] {
+/** One line for each reason, most urgent first. Documents to collect or review share a line each. */
+function toLines(conditions: Condition[]): ReasonLine[] {
   const lines: ReasonLine[] = [];
-  const documents = { missing_document: [] as string[], unverified_document: [] as string[] };
-
-  for (const reason of reasons) {
-    switch (reason.kind) {
-      case "official_deadline": {
-        const passed = reason.due_on !== null && reason.due_on < today;
-        lines.push({
-          tone: "danger",
-          label: passed ? "Official limit passed" : "Official limit near",
-          text: `${reason.detail}, ${day(reason.due_on)}`,
-        });
-        break;
-      }
-      case "document_conflict":
-        lines.push({ tone: "danger", label: "Document problem", text: reason.detail });
-        break;
-      case "blocked_task":
-        lines.push({ tone: "danger", label: "Task blocked", text: reason.detail });
-        break;
-      case "overdue_task":
-        lines.push({ tone: "danger", label: "Task overdue", text: `${reason.detail}, due ${day(reason.due_on)}` });
-        break;
-      case "internal_target":
-        lines.push({ tone: "warning", label: "Behind our target", text: `${reason.detail}, ${day(reason.due_on)}` });
-        break;
-      case "inactive":
-        lines.push({ tone: "warning", label: "No progress", text: reason.detail });
-        break;
-      case "documents_unchecked":
-        lines.push({ tone: "danger", label: "Not compared", text: reason.detail });
-        break;
-      case "unresolved_finding":
-        lines.push({ tone: "danger", label: "Document problem", text: reason.detail });
-        break;
-      case "rejected_document":
-        lines.push({ tone: "danger", label: "Rejected, not replaced", text: reason.detail });
-        break;
-      case "inactive_owner":
-        lines.push({ tone: "warning", label: "No active owner", text: reason.detail });
-        break;
-      case "unassigned_task":
-        lines.push({ tone: "warning", label: "Task unassigned", text: reason.detail });
-        break;
-      case "missing_evidence":
-        lines.push({ tone: "warning", label: "Evidence missing", text: reason.detail });
-        break;
-      default:
-        documents[reason.kind].push(reason.detail);
-    }
-  }
-  if (documents.missing_document.length > 0) {
-    lines.push({ tone: "neutral", label: "Missing", text: documents.missing_document.join("; ") });
-  }
-  if (documents.unverified_document.length > 0) {
-    lines.push({ tone: "neutral", label: "To review", text: documents.unverified_document.join("; ") });
+  for (const { code, label, text } of conditions) {
+    const last = lines.at(-1);
+    if (PRIORITY[code] === "normal" && last?.label === label) last.text += `; ${text}`;
+    else lines.push({ tone: TONE[PRIORITY[code]], label, text });
   }
   return lines;
 }
 
-export type Priority = "urgent" | "high" | "normal";
-type Guidance = { priority: Priority; nextStep: string };
+export function describeReasons(reasons: AttentionReason[], today: string): ReasonLine[] {
+  return toLines(assessCase(reasons, { applicationId: "", today }).conditions);
+}
 
-const GUIDANCE: Record<AttentionReason["kind"], Guidance> = {
-  official_deadline: { priority: "urgent", nextStep: "Complete the stage, or record it if it is done" },
-  document_conflict: { priority: "urgent", nextStep: "Correct the application or reopen the document" },
-  blocked_task: { priority: "urgent", nextStep: "Resolve what is blocking the task" },
-  overdue_task: { priority: "urgent", nextStep: "Finish the task or change its date" },
-  internal_target: { priority: "high", nextStep: "Follow up on the stage" },
-  inactive: { priority: "high", nextStep: "Follow up, then record what happened" },
-  missing_document: { priority: "normal", nextStep: "Ask the customer for the document" },
-  unverified_document: { priority: "normal", nextStep: "Review the document" },
+export type AttentionSummary = {
+  reasons: ReasonLine[];
+  priority: Priority;
+  nextStep: string;
+  /** Opens the record the next step is about. */
+  nextHref: string;
+  /** Who the most urgent reason is waiting for, when a person is named on the record. */
+  responsible: string | null;
 };
 
-/** Fixed advice for the most urgent reason. The database lists the reasons in that order. */
-export function guidanceFor(reasons: AttentionReason[]): Guidance {
-  return GUIDANCE[reasons[0].kind];
+/** What a list says about one application. `reasons` comes from attention_queue and is never empty. */
+export function summariseAttention(
+  reasons: AttentionReason[],
+  context: { applicationId: string; today: string },
+): AttentionSummary {
+  const { conditions, nextAction } = assessCase(reasons, context);
+  const lead = conditions.find((condition) => !condition.acknowledged);
+  if (!lead || !nextAction) {
+    // Someone has looked at every reason and chosen when to look again.
+    const until = conditions.map((condition) => condition.acknowledged?.until ?? "").sort()[0];
+    return {
+      reasons: toLines(conditions),
+      priority: "normal",
+      nextStep: `Already noted. Look again on ${formatDate(until)}`,
+      nextHref: `/applications/${context.applicationId}`,
+      responsible: null,
+    };
+  }
+  return {
+    reasons: toLines(conditions),
+    priority: PRIORITY[lead.code],
+    nextStep: nextAction.label,
+    nextHref: nextAction.href,
+    responsible: lead.responsible?.name ?? null,
+  };
 }

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { addDays, formatReference, todayInIndia } from "@/lib/format";
 import type { Database } from "@/lib/supabase/database.types";
 import { UNFINISHED } from "@/modules/tasks/labels";
-import { attentionReasonSchema, describeReasons, guidanceFor, type Priority, type ReasonLine } from "./attention";
+import { attentionReasonSchema, summariseAttention, type AttentionSummary } from "./attention";
 import type { Scope } from "./scope";
 
 // Definitions in words: docs/product/overview.md. Every query runs with the member's own session.
@@ -22,17 +22,15 @@ export type OverviewCounts = {
 
 export async function getOverviewCounts(db: Db, { memberId }: Scope): Promise<OverviewCounts> {
   const exact = { count: "exact", head: true } as const;
-  let active = db.from("applications").select("id", exact).in("status", ["open", "on_hold"]);
-  let attention = db.from("attention_queue").select("application_id", exact);
-  let reviews = db
-    .from("documents")
-    .select("id, applications!documents_org_id_application_id_fkey!inner(owner_id)", exact)
-    .eq("status", "pending_review");
-  let overdue = db.from("tasks").select("id", exact).in("status", UNFINISHED).lt("due_on", todayInIndia());
+  // The same views as the Analytics page, so two pages cannot disagree.
+  let active = db.from("metric_applications").select("id", exact).is("is_active", true);
+  let attention = db.from("metric_applications").select("id", exact).is("needs_attention", true);
+  let reviews = db.from("metric_documents").select("id", exact).is("is_current", true).eq("status", "pending_review");
+  let overdue = db.from("metric_tasks").select("id", exact).is("is_overdue", true);
   if (memberId) {
     active = active.eq("owner_id", memberId);
     attention = attention.eq("owner_id", memberId);
-    reviews = reviews.eq("applications.owner_id", memberId);
+    reviews = reviews.eq("owner_id", memberId);
     overdue = overdue.eq("assignee_id", memberId);
   }
   const results = await Promise.all([active, attention, reviews, overdue]);
@@ -48,12 +46,10 @@ export type QueueItem = {
   customerName: string;
   city: string;
   stage: string;
-  responsible: string;
   lastProgressAt: string;
-  reasons: ReasonLine[];
-  priority: Priority;
-  nextStep: string;
-};
+  /** The person named on the most urgent reason, or else the application's owner. */
+  responsible: string;
+} & Omit<AttentionSummary, "responsible">;
 
 // Postgres reports every view column as nullable, so the shape is checked here.
 const queueRowSchema = z.object({
@@ -74,6 +70,8 @@ export async function listApplicationsNeedingAction(db: Db, { memberId }: Scope)
     .select(
       "application_id, reference_no, customer_name, site_city, stage_label, owner_name, last_progress_at, reasons",
     )
+    // Cases someone has already noted come last.
+    .order("all_acknowledged")
     .order("priority")
     .order("earliest_due_on", { nullsFirst: false })
     .order("last_progress_at")
@@ -86,17 +84,19 @@ export async function listApplicationsNeedingAction(db: Db, { memberId }: Scope)
   return z
     .array(queueRowSchema)
     .parse(data)
-    .map((row) => ({
-      id: row.application_id,
-      reference: formatReference(row.reference_no),
-      customerName: row.customer_name,
-      city: row.site_city,
-      stage: row.stage_label,
-      responsible: row.owner_name,
-      lastProgressAt: row.last_progress_at,
-      reasons: describeReasons(row.reasons, today),
-      ...guidanceFor(row.reasons),
-    }));
+    .map((row) => {
+      const summary = summariseAttention(row.reasons, { applicationId: row.application_id, today });
+      return {
+        id: row.application_id,
+        reference: formatReference(row.reference_no),
+        customerName: row.customer_name,
+        city: row.site_city,
+        stage: row.stage_label,
+        lastProgressAt: row.last_progress_at,
+        ...summary,
+        responsible: summary.responsible ?? row.owner_name,
+      };
+    });
 }
 
 export type PipelineStage = { code: string; label: string; onTrack: number; needAttention: number };
@@ -172,9 +172,10 @@ export async function listOldestReviews(db: Db, { memberId }: Scope) {
     .from("documents")
     .select(
       `id, uploaded_at, application_id, document_types(label),
-       applications!documents_org_id_application_id_fkey!inner(reference_no, owner_id, customers(full_name))`,
+       applications!documents_org_id_application_id_fkey!inner(reference_no, owner_id, status, customers(full_name))`,
     )
     .eq("status", "pending_review")
+    .in("applications.status", ["open", "on_hold"])
     .order("uploaded_at")
     .limit(SHORT_LIST);
   if (memberId) query = query.eq("applications.owner_id", memberId);

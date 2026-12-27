@@ -1,4 +1,5 @@
 import { CircleCheckBig } from "lucide-react";
+import Link from "next/link";
 import { DataCell, DataRow, DataTable, RowArrow, RowLink } from "@/components/data-table";
 import { PriorityBadge } from "@/components/priority-badge";
 import { EmptyState } from "@/components/states";
@@ -32,7 +33,10 @@ export function AttentionList({ items }: { items: QueueItem[] }) {
           </DataCell>
           <DataCell className="align-top lg:w-48">
             <PriorityBadge level={item.priority} />
-            <span className="mt-1 block">{item.nextStep}</span>
+            {/* Above the row's own link: it opens the record the step is about. */}
+            <Link href={item.nextHref} className="link relative z-10 mt-1 block w-fit">
+              {item.nextStep}
+            </Link>
             <span className="mt-1 block text-xs text-muted-foreground">Responsible: {item.responsible}</span>
           </DataCell>
           <RowArrow />
