@@ -75,7 +75,7 @@ nothing was checked. Priorities: P0 is needed for the submission, P1 makes the p
 | 3 | The customer page has no planned installation date, technician or list of messages | `(office)/customers/[customerId]` | Staff open several cases to answer one call | P1 | No |
 | 4 | The technician sees whom to contact, but no phone number | `src/app/field` | A blocked technician has to look for the number | P1 | No: the office number is stored, and technicians may read it |
 | 5 | Changes to a customer's contact details are not in the history | Customer history | Nobody sees who changed a number. The change is stored in `audit_log` | P1 | Probably one view |
-| 6 | Demo data has no rejected file, blocked task or saved message | `scripts/demo-data.ts` | Those screens look empty in a demo | P1 | No. Only the practice project may be seeded |
+| 6 | Demo data has no rejected file, blocked task or saved message | `scripts/demo-data.ts` | Those screens look empty in a demo | P1 | No. Adding it to the practice project needs Devanshi's yes |
 | 7 | Settings does not show whether AI is available | `(office)/settings` | The owner finds out only when a reading fails | P2 | No |
 | 8 | The header search finds applications only | Header | A customer without an application seems to be missing | P1 | No |
 | 9 | No backup of the real database, and no way back after `update-20261227.sql` | Real Supabase project | A failed update could not be undone | P0 before that step | No |
