@@ -7,6 +7,8 @@ export type DemoDocument = {
   uploadedDaysAgo: number;
   /** Left out: still waiting for review. */
   verifiedDaysAgo?: number;
+  /** The office refused the file and still needs a new copy. */
+  rejected?: { daysAgo: number; reason: string };
 };
 
 export type DemoTask = {
@@ -21,7 +23,12 @@ export type DemoTask = {
   checklist?: "Installation" | "Inspection visit";
   /** Finished field work the office has not checked yet, with the technician's note. */
   waitingForCheck?: string;
+  /** Work the technician could not do, with the reason sent to the office. */
+  blocked?: { why: "customer_away"; note: string };
 };
+
+/** A message that staff reviewed and recorded as sent. SuryaFlow itself sends nothing. */
+export type DemoMessage = { category: "document_replacement"; sentDaysAgo: number; lines: (reference: string) => string[] };
 
 export type DemoApplication = {
   customer: string;
@@ -38,6 +45,7 @@ export type DemoApplication = {
   stages: [code: string, daysAgo: number][];
   documents: DemoDocument[];
   tasks?: DemoTask[];
+  messages?: DemoMessage[];
 };
 
 const onboardingDocuments = (uploaded: number, verified: number): DemoDocument[] =>
@@ -221,6 +229,52 @@ export const DEMO_APPLICATIONS: DemoApplication[] = [
       ...onboardingDocuments(118, 116),
       { type: "vendor_agreement", uploadedDaysAgo: 105, verifiedDaysAgo: 104 },
       ...installationDocuments(87, 86),
+    ],
+  },
+  {
+    customer: "Ojas Demo Raval", phone: "9000000015", utility: "UGVCL", consumerNumber: "90000000015",
+    address: "11 Sample Greens", city: "Himatnagar", pincode: "383001", capacityKwp: 3.24,
+    stages: [["onboarded", 6]],
+    documents: [
+      { type: "electricity_bill", uploadedDaysAgo: 5, verifiedDaysAgo: 4 },
+      { type: "identity_proof", uploadedDaysAgo: 5, verifiedDaysAgo: 4 },
+      {
+        type: "bank_proof", uploadedDaysAgo: 5,
+        rejected: { daysAgo: 4, reason: "The account number is cut off at the edge of the photo." },
+      },
+    ],
+    messages: [
+      {
+        category: "document_replacement", sentDaysAgo: 3,
+        lines: (reference) => [
+          "Hello Ojas,",
+          `This is about your rooftop solar application ${reference} with us.`,
+          "Please send this document again, because we could not accept the copy we have:\n- Bank proof",
+          "What to correct: the account number is cut off at the edge of the photo.",
+          "Please send a clear photo or scan that shows the full page. We will tell you once we have checked it.",
+          "Please do not send us any OTP or password.",
+          "Demo Solar Installer (synthetic)",
+        ],
+      },
+    ],
+  },
+  {
+    customer: "Pooja Demo Thakor", phone: "9000000016", utility: "MGVCL", consumerNumber: "90000000016",
+    address: "28 Example Terrace, Gotri", city: "Vadodara", pincode: "390021", capacityKwp: 4.32,
+    stages: [
+      ["onboarded", 26], ["documents_ready", 22], ["applied", 18], ["vendor_selected", 14],
+      ["agreement_uploaded", 11], ["agreement_approved", 6],
+    ],
+    documents: [
+      ...onboardingDocuments(24, 23),
+      { type: "vendor_agreement", uploadedDaysAgo: 12, verifiedDaysAgo: 11 },
+    ],
+    tasks: [
+      {
+        title: "Install structure and panels", assignee: "field", dueInDays: 1, category: "site_visit",
+        instructions: "4.32 kWp. Call the customer before leaving.",
+        blocked: { why: "customer_away", note: "Terrace door is locked. The customer is back on Tuesday." },
+      },
     ],
   },
 ];
