@@ -569,8 +569,8 @@ const STEPS: Step[] = [
       await section("Action required").waitFor();
       await section("Applications by stage").waitFor();
       await go("/analytics");
-      await section("Where cases wait now").waitFor();
-      await section("Who holds the work now").waitFor();
+      await section("Where applications wait").waitFor();
+      await page.getByRole("heading", { name: /^Who holds the work/ }).waitFor();
       await go("/monitoring");
       await page.getByRole("heading", { level: 1, name: "Monitoring" }).waitFor();
     },
