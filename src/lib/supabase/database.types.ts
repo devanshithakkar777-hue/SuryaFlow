@@ -97,6 +97,62 @@ isOneToOne: false
       referencedColumns: ["code"]
     }
                   ]
+                },"attention_acknowledgements": {
+                  Row: {
+                    "acknowledged_at": string,"acknowledged_by": string,"application_id": string,"condition_key": string,"id": string,"look_again_on": string,"note": string,"org_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "acknowledged_at"?: string,"acknowledged_by": string,"application_id": string,"condition_key": string,"id"?: string,"look_again_on": string,"note": string,"org_id": string
+                  }
+                  Update: {
+                    "acknowledged_at"?: string,"acknowledged_by"?: string,"application_id"?: string,"condition_key"?: string,"id"?: string,"look_again_on"?: string,"note"?: string,"org_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "attention_acknowledgements_org_id_acknowledged_by_fkey"
+      columns: ["org_id","acknowledged_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "attention_acknowledgements_org_id_application_id_fkey"
+      columns: ["org_id","application_id"]
+isOneToOne: false
+      referencedRelation: "application_list"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "attention_acknowledgements_org_id_application_id_fkey"
+      columns: ["org_id","application_id"]
+isOneToOne: false
+      referencedRelation: "applications"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "attention_acknowledgements_org_id_application_id_fkey"
+      columns: ["org_id","application_id"]
+isOneToOne: false
+      referencedRelation: "attention_queue"
+      referencedColumns: ["org_id","application_id"]
+    },{
+      foreignKeyName: "attention_acknowledgements_org_id_application_id_fkey"
+      columns: ["org_id","application_id"]
+isOneToOne: false
+      referencedRelation: "metric_applications"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "attention_acknowledgements_org_id_application_id_fkey"
+      columns: ["org_id","application_id"]
+isOneToOne: false
+      referencedRelation: "metric_requirements"
+      referencedColumns: ["org_id","application_id"]
+    },{
+      foreignKeyName: "attention_acknowledgements_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"audit_log": {
                   Row: {
                     "action": string,"actor_id": string | null,"after": Json | null,"application_id": string | null,"at": string,"before": Json | null,"entity": string,"entity_id": string,"id": number,"org_id": string
@@ -539,14 +595,14 @@ isOneToOne: false
                   ]
                 },"organisations": {
                   Row: {
-                    "contact_phone": string | null,"created_at": string,"id": string,"inactivity_threshold_days": number,"is_demo": boolean,"name": string
+                    "contact_phone": string | null,"created_at": string,"document_grace_days": number,"external_wait_threshold_days": number,"id": string,"inactivity_threshold_days": number,"is_demo": boolean,"name": string,"official_warning_days": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "contact_phone"?: string | null,"created_at"?: string,"id"?: string,"inactivity_threshold_days"?: number,"is_demo"?: boolean,"name": string
+                    "contact_phone"?: string | null,"created_at"?: string,"document_grace_days"?: number,"external_wait_threshold_days"?: number,"id"?: string,"inactivity_threshold_days"?: number,"is_demo"?: boolean,"name": string,"official_warning_days"?: number
                   }
                   Update: {
-                    "contact_phone"?: string | null,"created_at"?: string,"id"?: string,"inactivity_threshold_days"?: number,"is_demo"?: boolean,"name"?: string
+                    "contact_phone"?: string | null,"created_at"?: string,"document_grace_days"?: number,"external_wait_threshold_days"?: number,"id"?: string,"inactivity_threshold_days"?: number,"is_demo"?: boolean,"name"?: string,"official_warning_days"?: number
                   }
                   Relationships: [
                     
@@ -870,7 +926,7 @@ isOneToOne: false
                   ]
                 },"application_attention": {
                   Row: {
-                    "application_id": string | null,"detail": string | null,"due_on": string | null,"kind": string | null,"org_id": string | null
+                    "application_id": string | null,"condition_key": string | null,"detail": string | null,"document_type": string | null,"due_on": string | null,"kind": string | null,"note": string | null,"org_id": string | null,"rank": number | null,"record_id": string | null,"record_kind": string | null,"responsible_id": string | null,"since": string | null,"state": string | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -878,7 +934,7 @@ isOneToOne: false
                   ]
                 },"application_list": {
                   Row: {
-                    "capacity_kwp": number,"consumer_number": string,"created_at": string,"customer_id": string,"customer_name": string,"customer_phone": string,"id": string,"last_progress_at": string,"needs_attention": boolean | null,"org_id": string,"owner_id": string,"owner_name": string,"reference_no": number,"search_text": string | null,"site_city": string,"stage_code": string,"stage_label": string,"stage_position": number,"status": Database["public"]['Enums']["application_status"],"utility_code": string
+                    "attention_state": string | null,"capacity_kwp": number,"consumer_number": string,"created_at": string,"customer_id": string,"customer_name": string,"customer_phone": string,"id": string,"last_progress_at": string,"needs_attention": boolean | null,"org_id": string,"owner_id": string,"owner_name": string,"reference_no": number,"search_text": string | null,"site_city": string,"stage_code": string,"stage_label": string,"stage_position": number,"status": Database["public"]['Enums']["application_status"],"utility_code": string
                   }
                   ComputedFields: never
                   Relationships: [
@@ -916,7 +972,7 @@ isOneToOne: false
                   ]
                 },"attention_queue": {
                   Row: {
-                    "application_id": string,"customer_name": string,"earliest_due_on": string | null,"last_progress_at": string,"org_id": string,"owner_id": string,"owner_name": string,"priority": number | null,"reasons": Json | null,"reference_no": number,"site_city": string,"stage_label": string
+                    "all_acknowledged": boolean | null,"application_id": string,"customer_name": string,"days_without_progress": number | null,"earliest_due_on": string | null,"evaluated_at": string | null,"kinds": (string)[] | null,"last_progress_at": string,"org_id": string,"owner_id": string,"owner_name": string,"priority": number | null,"reasons": Json | null,"reference_no": number,"responsible_ids": (string)[] | null,"site_city": string,"stage_code": string,"stage_label": string,"state": string | null,"status": Database["public"]['Enums']["application_status"]
                   }
                   ComputedFields: never
                   Relationships: [
@@ -1229,7 +1285,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "add_team_member":
+            "acknowledge_attention":
+{ Args: { "p_application_id": string,"p_condition_key": string,"p_look_again_on": string,"p_note": string }; Returns: undefined
+                           },
+"add_team_member":
 { Args: { "p_full_name": string,"p_role": Database["public"]['Enums']["staff_role"],"p_user_id": string }; Returns: undefined
                            },
 "complete_extraction":
@@ -1275,6 +1334,9 @@ isOneToOne: false
                            },
 "save_customer":
 { Args: { "p_email"?: string,"p_full_name": string,"p_id"?: string,"p_phone": string }; Returns: string
+                           },
+"save_monitoring_settings":
+{ Args: { "p_document_grace_days": number,"p_external_wait_days": number,"p_inactivity_days": number,"p_official_warning_days": number }; Returns: undefined
                            },
 "save_reviewed_message":
 { Args: { "p_application_id"?: string,"p_body": string,"p_category": Database["public"]['Enums']["message_category"],"p_customer_id": string,"p_language": Database["public"]['Enums']["message_language"],"p_template_version": string }; Returns: string

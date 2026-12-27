@@ -78,6 +78,8 @@ async function createInstaller(label: string, roles: StaffRole[]) {
         site_pincode: "388001",
         capacity_kwp: 3,
         owner_id: members.owner.id,
+        // Past the two days a new case has before missing documents are raised.
+        created_at: new Date(Date.now() - 3 * 86_400_000).toISOString(),
       })
       .select("id")
       .single(),
@@ -200,7 +202,7 @@ describe("roles", () => {
 });
 
 describe("attention queue", () => {
-  it("explains why a new application needs attention, and hides it from other roles and installers", async () => {
+  it("explains why an application needs attention, and hides it from other roles and installers", async () => {
     const queue = must(await a.members.owner.client.from("attention_queue").select("application_id, reasons"));
     expect(queue).toHaveLength(1);
     expect(queue[0].application_id).toBe(a.applicationId);
@@ -222,7 +224,7 @@ describe("attention queue", () => {
     const task = must(
       await admin
         .from("tasks")
-        .insert({ org_id: b.orgId, application_id: b.applicationId, title: "Late task", due_on: "2020-01-01" })
+        .insert({ org_id: b.orgId, application_id: b.applicationId, title: "Late task", due_on: "2020-01-01", assignee_id: b.members.owner.id })
         .select("id")
         .single(),
     );
