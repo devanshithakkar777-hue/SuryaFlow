@@ -183,7 +183,7 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 | Local | Smoke test: a scripted browser step covers it. Page only: its page was opened in a walkthrough, but no step proves this feature |
 | Hosted, Phone, Roles | As in the status table above. Roles: Tested means that wrong roles and companies were tried |
 | UI | Review against the new design. Open until the page is redesigned and reviewed |
-| Regr. | Pass: still passes in the last full run: 382 tests at `27e93f3`, 397 at `5f85f2b` for Customers, 396 at `cee20a7` for Analytics, 401 at `ffc96d4` for Ask SuryaFlow without the smoke test 410 at `f43e9f4` for Monitoring 387 at `56c3a28` for AI Evaluation (all four run by their threads) |
+| Regr. | Pass: still passes in the last full run: 382 tests at `27e93f3`, 397 at `5f85f2b` for Customers, 396 at `cee20a7` for Analytics, 401 at `ffc96d4` for Ask SuryaFlow without the smoke test 410 at `ca25f4d` for Monitoring (smoke test only at `f43e9f4`) 387 at `56c3a28` for AI Evaluation (all four run by their threads) |
 | Evidence | Test files in `tests/`, and step numbers of `scripts/smoke-test.ts` |
 | Hosted | Seen by Devanshi on the practice app at `0962e7c`, before the redesign. The cell names the role or page that was seen |
 | Final | Complete only when the status is Fully verified |
@@ -440,21 +440,21 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 
 | ID | Feature | Priority | Status | Tests | Local | Hosted | Roles | Phone | UI | Regr. | Blocker | Owner | Evidence | Final | Remaining work and limits |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| J01 | Stalled application detection | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `monitoring-rules` | Open |  |
-| J02 | Overdue task detection | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `monitoring-rules` | Open |  |
-| J03 | Missing evidence detection | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `monitoring-rules` | Open |  |
-| J04 | Missing document detection | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `monitoring-rules` | Open |  |
-| J05 | Approaching deadline detection | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `attention`, `monitoring-rules` | Open | For the official limit |
-| J06 | Blocked application detection | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `operational-correctness` | Open |  |
-| J07 | Prioritised action queue | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `operational-correctness`, `overview` | Open |  |
-| J08 | Reason for each alert | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `attention` | Open |  |
-| J09 | Suggested next action | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `monitoring-explanation` | Open |  |
-| J10 | Responsible person | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `attention` | Open |  |
-| J11 | Alert resolution tracking | P2 | Partially implemented | Pass | Browser check | Pending | Tested | Emulated | Open | Pass | Waits for the parts on the application page (A1) | C2, then A1 | `monitoring-history`; browser check at `f43e9f4`, reported by the monitoring thread | Open | When a reason began and ended is recorded, and `/monitoring/history` shows it. The list per application is not yet on its page |
-| J12 | Explainable monitoring rules | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `monitoring-explanation` | Open |  |
-| J13 | Distinction between configured operational thresholds and official government deadlines | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `monitoring-explanation` | Open |  |
-| J14 | No fabricated portal updates | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `monitoring-explanation` | Open |  |
-| J15 | AI case summary | P1 | Locally tested | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `monitoring-explanation` | Open | Never measured with real Gemini. Plain facts appear if it fails. **Flag:** Added by the audit |
+| J01 | Stalled application detection | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C2 | `monitoring-rules`; browser check at `ca25f4d`, reported by the monitoring thread | Open |  |
+| J02 | Overdue task detection | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C2 | `monitoring-rules`; browser check at `ca25f4d`, reported by the monitoring thread | Open |  |
+| J03 | Missing evidence detection | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C2 | `monitoring-rules`; browser check at `ca25f4d`, reported by the monitoring thread | Open |  |
+| J04 | Missing document detection | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C2 | `monitoring-rules`; browser check at `ca25f4d`, reported by the monitoring thread | Open |  |
+| J05 | Approaching deadline detection | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C2 | `attention`, `monitoring-rules`; browser check at `ca25f4d`, reported by the monitoring thread | Open | For the official limit |
+| J06 | Blocked application detection | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C2 | `operational-correctness`; browser check at `ca25f4d`, reported by the monitoring thread | Open |  |
+| J07 | Prioritised action queue | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C2 | `operational-correctness`, `overview`; browser check at `ca25f4d`, reported by the monitoring thread | Open |  |
+| J08 | Reason for each alert | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C2 | `attention`; browser check at `ca25f4d`, reported by the monitoring thread | Open |  |
+| J09 | Suggested next action | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C2 | `monitoring-explanation`; browser check at `ca25f4d`, reported by the monitoring thread | Open |  |
+| J10 | Responsible person | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C2 | `attention`; browser check at `ca25f4d`, reported by the monitoring thread | Open |  |
+| J11 | Alert resolution tracking | P2 | Partially implemented | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | Waits for the parts on the application page (A1) | C2, then A1 | `monitoring-history`; browser check at `f43e9f4`, reported by the monitoring thread | Open | When a reason began and ended is recorded, and `/monitoring/history` shows it. The list per application is not yet on its page |
+| J12 | Explainable monitoring rules | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C2 | `monitoring-explanation`; browser check at `ca25f4d`, reported by the monitoring thread | Open |  |
+| J13 | Distinction between configured operational thresholds and official government deadlines | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C2 | `monitoring-explanation`; browser check at `ca25f4d`, reported by the monitoring thread | Open |  |
+| J14 | No fabricated portal updates | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C2 | `monitoring-explanation`; browser check at `ca25f4d`, reported by the monitoring thread | Open |  |
+| J15 | AI case summary | P1 | Implemented | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C2 | `monitoring-explanation`; browser check at `ca25f4d`, reported by the monitoring thread | Open | The present prompt (monitoring-2) has never run on real Gemini. Plain facts appear if the AI fails |
 
 ### K. Ask SuryaFlow
 
@@ -914,7 +914,7 @@ Where: `checks.ts`, `comparison.ts`. Evidence: `document-checks` and `document-w
 
 #### 9.1 Operational monitoring
 
-Where: `src/modules/monitoring`. Evidence: `monitoring-rules` tests; rules matched 39 of 39 synthetic cases. Open: Limit: the same team wrote cases and rules.
+Where: `src/modules/monitoring`. Evidence: `monitoring-rules` tests; rules matched 47 of 47 synthetic cases. Open: Limit: the same team wrote cases and rules.
 
 - **Hosted verification pending:** Identify stalled applications; Identify overdue tasks; Identify upcoming deadlines; Identify missing evidence; Identify blocked field operations; Identify applications requiring staff attention; Identify workflow inconsistencies; Prioritise operational risks; Provide understandable reasons for alerts; Recommend appropriate next actions; Assign or display responsible staff; Link alerts to source applications; Link alerts to source tasks.
 - **Partially implemented:** Maintain monitoring history (Setting a reason aside is kept. When a reason first appeared is not).
