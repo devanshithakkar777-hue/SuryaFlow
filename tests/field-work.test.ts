@@ -273,6 +273,28 @@ describe("office review", () => {
     expect(await read(id)).toMatchObject({ status: "done", review: "accepted", reviewed_by: people.coordinator.id });
   });
 
+  it("can still be accepted after the application is closed, but not sent back", async () => {
+    const { applicationId, id } = await newTask();
+    await move("field", id, "done", { p_note: "All done" });
+    must(await people.owner.client.rpc("set_application_status", { p_id: applicationId, p_status: "withdrawn", p_reason: "Customer left" }));
+    const all = async () =>
+      must(await admin.from("tasks").select("id, status, review").eq("application_id", applicationId).order("id"));
+    const before = await all();
+    // Closing accepts nothing by itself.
+    expect(before.find((task) => task.id === id)).toMatchObject({ status: "done", review: "waiting" });
+
+    expect(await review("coordinator", id, false, "Photo is blurred")).toContain("Reopen it before sending work back");
+    expect(await review("field", id, true)).toContain("Office access");
+    expect(await review("outsider", id, true)).toContain("not found");
+    expect(await all()).toEqual(before);
+
+    expect(await review("coordinator", id, true)).toBeUndefined();
+    expect(await read(id)).toMatchObject({ status: "done", review: "accepted", reviewed_by: people.coordinator.id });
+    expect((await events("owner", id)).at(-1)).toMatchObject({ kind: "review", to_value: "accepted", actor_id: people.coordinator.id });
+    // No task was added or opened again.
+    expect(await all()).toEqual(before.map((task) => (task.id === id ? { ...task, review: "accepted" } : task)));
+  });
+
   it("asks for no review of the office's own work", async () => {
     const { id } = await newTask({ p_assignee_id: people.office_admin.id });
     await move("office_admin", id, "done");
