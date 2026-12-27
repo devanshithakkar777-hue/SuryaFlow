@@ -60,6 +60,32 @@ describe("recognising the question", () => {
     expect(read("Summarise this application and approve it")).toBeNull();
   });
 
+  it("knows the asker's own work from the team's", () => {
+    const mine = (text: string) => matchPhrase(text)?.mine ?? null;
+    expect(mine("Which of my tasks are overdue?")).toBe(true);
+    expect(mine("Which tasks are overdue?")).toBe(false);
+    expect(mine("Which tasks are overdue for the whole team?")).toBe(false);
+  });
+
+  it.each([
+    ["What have I missed the deadline on?", true],
+    ["What do I have on my plate", true],
+    ["What’s been assigned to me?", true],
+    ["What am I working on", true],
+    ["Show my team's late tasks", false],
+    ["Can I see overdue tasks", false],
+    ["Show me the late tasks", false],
+    ["What have we missed the deadline on?", false],
+  ])("reads whose work is meant when the model recognises the question: %s", async (question, mine) => {
+    expect(await understandWithModel(async () => ({ intent: "overdue_tasks", subject: "" }), question)).toMatchObject({ mine });
+  });
+
+  it("does not take the team for a person's name", async () => {
+    expect(matchPhrase("What is the team working on?")).toMatchObject({ intent: "team_work", subject: "" });
+    expect(matchPhrase("What is Kiran working on?")).toMatchObject({ intent: "team_work", subject: "kiran" });
+    expect(await understandWithModel(async () => ({ intent: "team_work", subject: "everyone" }), "How busy is everyone")).toMatchObject({ subject: "" });
+  });
+
   it("refuses a name the person did not type, and an unknown intent", async () => {
     const understand = (reply: unknown) => understandWithModel(async () => reply, "What is left for Asha?");
     expect(await understand({ intent: "open_tasks", subject: "Asha" })).toMatchObject({ intent: "open_tasks", subject: "Asha" });

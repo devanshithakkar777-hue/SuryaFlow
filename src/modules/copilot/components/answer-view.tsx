@@ -17,6 +17,7 @@ const RECORD_LABELS: Record<RecordKind, string> = {
   task: "Task",
   document: "Documents",
   stage: "Progress",
+  person: "Their tasks",
 };
 const row = "focus-ring flex min-h-11 w-full items-center justify-between gap-3 px-5 py-2.5 text-left transition-colors hover:bg-muted";
 
