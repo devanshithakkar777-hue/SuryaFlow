@@ -7,8 +7,10 @@ import { Section } from "@/components/section";
 import { formatDateTime, formatReference, todayInIndia } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { listDocumentTypes } from "@/modules/applications/queries";
+import { getContactPhone } from "@/modules/communications/queries";
 import { DocumentUpload } from "@/modules/document-intelligence/components/document-upload";
 import { Notice } from "@/modules/field/components/notice";
+import { OfficeContact } from "@/modules/field/components/office-contact";
 import { SiteActions } from "@/modules/field/components/site-actions";
 import { WorkActions } from "@/modules/field/components/work-actions";
 import { requireMember } from "@/modules/identity/session";
@@ -30,9 +32,11 @@ export default async function FieldTaskPage({ params }: { params: Promise<{ task
   if (!task || task.status === "cancelled") redirect("/field");
 
   const open = isUnfinished(task.status);
-  const [site, documentTypes] = await Promise.all([
+  const [site, documentTypes, officePhone] = await Promise.all([
     open ? getMyTaskSite(task.id) : null,
     open ? listDocumentTypes({ fieldOnly: true }) : [],
+    // Row-level security returns the technician's own company only.
+    getContactPhone(),
   ]);
   // The first type is preselected, so a photo type comes before "Other".
   const fileTypes = [...documentTypes].sort((a, b) => Number(a.code === "other") - Number(b.code === "other"));
@@ -121,15 +125,7 @@ export default async function FieldTaskPage({ params }: { params: Promise<{ task
           </div>
         </Section>
         {open && <WorkActions key={task.status} taskId={task.id} status={task.status} blocker={task.blocker} missing={missing} />}
-        {site && (
-          <Section id="office" title="Office contact">
-            <div className="space-y-3 p-5">
-              <p>
-                <span className="font-medium">{site.office_contact}</span> looks after this application.
-              </p>
-            </div>
-          </Section>
-        )}
+        <OfficeContact phone={officePhone} contact={site?.office_contact} />
         <TaskHistory events={task.events} nameOf={nameOf} />
       </div>
     </>

@@ -6,9 +6,9 @@ export function ActionBar({ children }: { children: React.ReactNode }) {
   return (
     <div
       data-action-bar
-      className="fixed inset-x-0 bottom-[calc(4rem+1px+env(safe-area-inset-bottom))] z-10 border-t bg-card px-4 py-3 shadow-raised"
+      className="fixed inset-x-0 bottom-[calc(4rem+1px+env(safe-area-inset-bottom))] z-10 border-t bg-card shadow-raised"
     >
-      <div className="mx-auto max-w-xl space-y-2 [&>div:empty]:hidden">{children}</div>
+      <div className="mx-auto max-w-xl space-y-2 px-4 py-3 [&>div:empty]:hidden">{children}</div>
     </div>
   );
 }

@@ -1,9 +1,10 @@
-import { Bell, ChevronRight, ClipboardCheck, History } from "lucide-react";
+import { Bell, ChevronRight, ClipboardCheck, History, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/states";
 import { formatDate, todayInIndia } from "@/lib/format";
+import { getContactPhone } from "@/modules/communications/queries";
 import { NextTaskCard, TaskCard } from "@/modules/field/components/task-card";
 import { groupWork } from "@/modules/field/work-list";
 import { requireMember } from "@/modules/identity/session";
@@ -17,7 +18,11 @@ const MORE =
 
 export default async function FieldPage() {
   const member = await requireMember(["field"]);
-  const [tasks, unread] = await Promise.all([listMyFieldTasks(member.id), countUnread()]);
+  const [tasks, unread, officePhone] = await Promise.all([
+    listMyFieldTasks(member.id),
+    countUnread(),
+    getContactPhone(),
+  ]);
   const today = todayInIndia();
   const sections = groupWork(tasks, today);
   // Blocked work waits for the office, so it is never the thing to do first.
@@ -64,6 +69,13 @@ export default async function FieldPage() {
           </section>
         ))}
         <nav aria-label="More" className="surface divide-y overflow-clip">
+          {officePhone && (
+            <a href={`tel:${officePhone.replace(/[^\d+]/g, "")}`} className={MORE}>
+              <Phone className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+              <span className="flex-1">Call the office</span>
+              <span className="font-normal text-muted-foreground tabular-nums">{officePhone}</span>
+            </a>
+          )}
           <Link href="/field/updates?show=all" className={MORE}>
             <Bell className="size-4 shrink-0 text-muted-foreground" aria-hidden />
             <span className="flex-1">All updates</span>
