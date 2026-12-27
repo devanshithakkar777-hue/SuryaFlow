@@ -129,7 +129,7 @@ export default async function NewMessagePage({ searchParams }: { searchParams: S
             }
           >
             {draft === null ? (
-              <EmptyState title="This message does not fit the case">{whyUnavailable(category, context.facts)}</EmptyState>
+              <EmptyState title="This message does not fit the application">{whyUnavailable(category, context.facts)}</EmptyState>
             ) : (
               <>
                 {warnings.length > 0 && (

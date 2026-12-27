@@ -60,7 +60,7 @@ export function MessageList({ path, messages, total, unread, unreadOnly, page }:
         <LinkTabs
           label="Updates to show"
           tabs={[
-            { label: `Unread ${unread}`, href: path, active: unreadOnly },
+            { label: "Unread", count: unread, href: path, active: unreadOnly },
             { label: "All", href: listHref(path, { show: "all" }), active: !unreadOnly },
           ]}
         />

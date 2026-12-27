@@ -89,7 +89,7 @@ Only on the rehearsal project or a local copy, as the coordinator.
 
 1. Check that the application shows consumer number `20387169425`. If you stopped the demo early, correct it first.
    Otherwise step 3 finds the old number and adds nothing.
-2. Under **Case status**, use **Change status**: **Withdrawn**, with the reason "Demo reset".
+2. Under **Application status**, use **Change status**: **Withdrawn**, with the reason "Demo reset".
 3. Run `npm run seed:documents`. It adds a fresh Varsha case with a new SF number and leaves everything else alone.
 
 **Esha**

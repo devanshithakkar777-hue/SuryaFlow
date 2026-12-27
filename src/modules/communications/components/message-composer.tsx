@@ -1,12 +1,13 @@
 "use client";
 
 import { CircleAlert, RotateCcw, ScanText, TriangleAlert } from "lucide-react";
-import { useActionState, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { FormMessage } from "@/components/form-message";
 import { TextareaField } from "@/components/textarea-field";
 import { Button } from "@/components/ui/button";
 import { UnsavedChanges } from "@/components/unsaved-changes";
 import { idleForm } from "@/lib/form-state";
+import { useFormAction } from "@/lib/use-form-action";
 import { discardWording, saveReviewedMessage, suggestWording, type WordingSuggestion } from "../actions";
 import type { MessageCategory, MessageLanguage } from "../labels";
 import { checkMessage } from "../message-check";
@@ -26,7 +27,7 @@ type Start = { text: string; runId: string };
 
 /** The draft, ready to edit. It is saved only when a person confirms that they have checked it. */
 export function MessageComposer({ customerId, applicationId, category, language, draft, contactPhone, canSuggest }: Props) {
-  const [state, action, pending] = useActionState(saveReviewedMessage, idleForm);
+  const [state, action, pending] = useFormAction(saveReviewedMessage, idleForm);
   const [start, setStart] = useState<Start>({ text: draft, runId: "" });
   const [text, setText] = useState(draft);
   const [reviewed, setReviewed] = useState(false);

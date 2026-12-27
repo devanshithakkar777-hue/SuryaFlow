@@ -11,7 +11,7 @@ type Props = { applicationId: string; equipment: ApplicationDetail["equipment"];
 /** What was installed: make, model, quantity and serial numbers. Typed by staff, not checked against any register. */
 export function EquipmentSection({ applicationId, equipment, canChange }: Props) {
   return (
-    <Section id="equipment" title="Equipment" note="Recorded by staff">
+    <Section foldOnPhone id="equipment" title="Equipment" note="Recorded by staff">
       {equipment.length === 0 ? (
         <EmptyState icon={PackageOpen} title="No equipment recorded">
           {canChange

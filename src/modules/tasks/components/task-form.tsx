@@ -1,12 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
 import { FormField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
 import { SelectField } from "@/components/select-field";
 import { TextareaField } from "@/components/textarea-field";
 import { Button } from "@/components/ui/button";
 import { idleForm } from "@/lib/form-state";
+import { useFormAction } from "@/lib/use-form-action";
 import { saveTask } from "../actions";
 import { CATEGORY_LABELS, PRIORITY_LABELS, toOptions } from "../labels";
 import type { TaskDetail } from "../queries";
@@ -23,7 +23,7 @@ type Props = {
 
 /** Adds a task, or changes one. A change needs a reason when it affects work that is under way or late. */
 export function TaskForm({ applicationId, people, checklists = [], task, suggested }: Props) {
-  const [state, action, pending] = useActionState(saveTask, idleForm);
+  const [state, action, pending] = useFormAction(saveTask, idleForm);
   const field = (name: string, initial?: string | null) => ({
     id: `${task?.id ?? "new"}-${name}`,
     name,

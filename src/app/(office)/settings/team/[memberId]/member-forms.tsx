@@ -1,16 +1,16 @@
 "use client";
 
-import { useActionState } from "react";
 import { FormField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
 import { SelectField } from "@/components/select-field";
 import { Button } from "@/components/ui/button";
 import { idleForm } from "@/lib/form-state";
+import { useFormAction } from "@/lib/use-form-action";
 import { changeRole, resetPassword } from "@/modules/identity/actions";
 import { ROLE_LABELS, STAFF_ROLES, type StaffRole } from "@/modules/identity/roles";
 
 export function RoleForm({ memberId, role }: { memberId: string; role: StaffRole }) {
-  const [state, action, pending] = useActionState(changeRole, idleForm);
+  const [state, action, pending] = useFormAction(changeRole, idleForm);
   return (
     <form action={action} className="space-y-4 p-5" noValidate>
       <input type="hidden" name="memberId" value={memberId} />
@@ -31,7 +31,7 @@ export function RoleForm({ memberId, role }: { memberId: string; role: StaffRole
 }
 
 export function PasswordForm({ memberId }: { memberId: string }) {
-  const [state, action, pending] = useActionState(resetPassword, idleForm);
+  const [state, action, pending] = useFormAction(resetPassword, idleForm);
   return (
     <form action={action} className="space-y-4 p-5" noValidate>
       <input type="hidden" name="memberId" value={memberId} />

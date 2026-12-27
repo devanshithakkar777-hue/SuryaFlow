@@ -20,7 +20,7 @@ export function StatusSection({ application, canRecordOfficial, nameById }: Prop
       label: `${document.document_types.label}, ${document.original_name}, ${formatDate(document.uploaded_at)}`,
     }));
   return (
-    <Section id="status" title="Case status" action={<StatusBadge status={application.status} />}>
+    <Section foldOnPhone id="status" title="Application status" action={<StatusBadge status={application.status} />}>
       {statusHistory.length === 0 ? (
         <p className="px-5 py-4 text-muted-foreground">Open since {formatDate(application.created_at)}. No changes yet.</p>
       ) : (

@@ -1,6 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
 import { FormField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
 import { SelectField } from "@/components/select-field";
@@ -8,6 +7,7 @@ import { TextareaField } from "@/components/textarea-field";
 import { Button } from "@/components/ui/button";
 import { UnsavedChanges } from "@/components/unsaved-changes";
 import { idleForm } from "@/lib/form-state";
+import { useFormAction } from "@/lib/use-form-action";
 import { toOptions } from "@/modules/applications/labels";
 import { logContact, withdrawContact } from "../actions";
 import { CONTACT_CHANNEL_LABELS, CONTACT_TOPIC_LABELS } from "../labels";
@@ -16,7 +16,7 @@ type Props = { customerId: string; customerName: string; applicationId: string |
 
 /** Records that a customer got in touch. */
 export function ContactForm({ customerId, customerName, applicationId, today }: Props) {
-  const [state, action, pending] = useActionState(logContact, idleForm);
+  const [state, action, pending] = useFormAction(logContact, idleForm);
   const field = (name: string, initial = "") => ({
     name,
     defaultValue: state.values?.[name] ?? initial,
@@ -73,7 +73,7 @@ export function ContactForm({ customerId, customerName, applicationId, today }: 
 }
 
 export function WithdrawContactForm({ contactId }: { contactId: string }) {
-  const [state, action, pending] = useActionState(withdrawContact, idleForm);
+  const [state, action, pending] = useFormAction(withdrawContact, idleForm);
   return (
     <form action={action} className="space-y-4" noValidate>
       <input type="hidden" name="contactId" value={contactId} />

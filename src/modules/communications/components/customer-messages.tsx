@@ -27,6 +27,7 @@ async function ContactReceived({ customerId, customerName, applicationId }: Prop
   const { contacts, total } = await listContacts({ customerId, applicationId, pageSize: 3 });
   return (
     <Section
+      foldOnPhone
       id="customer-contact"
       title="Contact from the customer"
       action={
@@ -64,6 +65,7 @@ async function MessagesSent({ customerId, customerName, applicationId }: Props) 
   const { messages, total } = await listMessages({ customerId, applicationId, pageSize: 3 });
   return (
     <Section
+      foldOnPhone
       id="messages"
       title="Messages to the customer"
       action={

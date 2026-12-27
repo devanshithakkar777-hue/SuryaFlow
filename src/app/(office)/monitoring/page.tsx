@@ -66,9 +66,10 @@ export default async function MonitoringPage({ searchParams }: { searchParams: S
   const now = new Date();
   const dates = { today: todayInIndia(now), earliest: todayInIndia(new Date(+now + DAY)), latest: todayInIndia(new Date(+now + 14 * DAY)) };
   const filtered = Boolean(filters.reason || filters.responsibleId || filters.stage);
-  const tab = (view: MonitoringFilters["view"], label: string) => ({
+  const tab = (view: MonitoringFilters["view"], label: string, count: number) => ({
     href: listHref("/monitoring", { ...query, view }),
     label,
+    count,
     active: filters.view === view,
   });
 
@@ -95,7 +96,7 @@ export default async function MonitoringPage({ searchParams }: { searchParams: S
           href="/monitoring"
         />
         <Metric
-          label="Blocked"
+          label="Blocked applications"
           value={counts.blocked}
           note="Cannot go on until solved"
           tone={counts.blocked > 0 ? "danger" : "neutral"}
@@ -108,9 +109,9 @@ export default async function MonitoringPage({ searchParams }: { searchParams: S
         <LinkTabs
           label="Applications to show"
           tabs={[
-            tab("act", "To act on"),
-            tab("blocked", "Blocked"),
-            tab("aside", "Set aside"),
+            tab("act", "To act on", counts.act),
+            tab("blocked", "Blocked", counts.blocked),
+            tab("aside", "Set aside", counts.aside),
           ]}
         />
       </div>

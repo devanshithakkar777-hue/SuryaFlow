@@ -1,9 +1,12 @@
 import { FileSearch } from "lucide-react";
 import Link from "next/link";
 import { Disclosure } from "@/components/disclosure";
+import { PhoneFold } from "@/components/phone-fold";
 import { Section } from "@/components/section";
 import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/format";
+import { PHONE_EXTRA } from "@/lib/phone";
+import { cn } from "@/lib/utils";
 import { DocumentUpload } from "@/modules/document-intelligence/components/document-upload";
 import { EXTRACTABLE_TYPES } from "@/modules/document-intelligence/extraction-contract";
 import { DOCUMENT_STATUS_LABELS } from "../labels";
@@ -32,31 +35,35 @@ export function DocumentSection({ applicationId, documents, checklist, documentT
   const types = [...documentTypes].sort((a, b) => Number(wanted.has(b.code)) - Number(wanted.has(a.code)));
   const waiting = documents.filter((document) => document.status === "pending_review").length;
   const others = documents.filter((document) => !required.has(document.document_type));
-  return (
-    <Section id="documents" title="Documents" note="Each must be verified before its stage">
-      <ul className="divide-y">
-        {checklist.map((item) => {
-          const files = documents.filter((document) => document.document_type === item.type);
-          return (
-            <li key={item.type} className="grid gap-x-4 gap-y-1 px-5 py-3.5 sm:grid-cols-[minmax(0,1fr)_auto]">
-              <div className="min-w-0">
-                <p className="font-medium">{item.label}</p>
-                <p className="text-xs text-muted-foreground">
-                  Before “{item.neededFor}”, {item.isOfficial ? "scheme requirement" : "our own check"}
-                </p>
-                <FileLines applicationId={applicationId} files={files} />
-              </div>
-              <div>
-                {item.state === "missing" ? (
-                  <Badge variant={item.neededNow ? "danger" : "neutral"}>
-                    {item.neededNow ? "Missing" : "Not needed yet"}
-                  </Badge>
-                ) : (
-                  <Badge variant={TONES[item.state]}>{STATE_LABELS[item.state]}</Badge>
-                )}
-              </div>
-            </li>
-          );
+  const isLater = (item: ChecklistItem) => item.state === "missing" && !item.neededNow;
+  const later = checklist.filter(isLater).length;
+  const list = (
+    <ul className="divide-y">
+      {checklist.map((item) => {
+        const files = documents.filter((document) => document.document_type === item.type);
+        return (
+          <li
+            key={item.type}
+            className={cn("grid gap-x-4 gap-y-1 px-5 py-3.5 sm:grid-cols-[minmax(0,1fr)_auto]", isLater(item) && PHONE_EXTRA)}
+          >
+            <div className="min-w-0">
+              <p className="font-medium">{item.label}</p>
+              <p className="text-xs text-muted-foreground">
+                Before “{item.neededFor}”, {item.isOfficial ? "scheme requirement" : "our own check"}
+              </p>
+              <FileLines applicationId={applicationId} files={files} />
+            </div>
+            <div>
+              {item.state === "missing" ? (
+                <Badge variant={item.neededNow ? "danger" : "neutral"}>
+                  {item.neededNow ? "Missing" : "Not needed yet"}
+                </Badge>
+              ) : (
+                <Badge variant={TONES[item.state]}>{STATE_LABELS[item.state]}</Badge>
+              )}
+            </div>
+          </li>
+        );
         })}
         {others.map((document) => (
           <li key={document.id} className="grid gap-x-4 px-5 py-3.5 sm:grid-cols-[minmax(0,1fr)_auto]">
@@ -76,6 +83,10 @@ export function DocumentSection({ applicationId, documents, checklist, documentT
           </li>
         ))}
       </ul>
+  );
+  return (
+    <Section id="documents" title="Documents" note="Each must be verified before its stage">
+      {later > 0 ? <PhoneFold label={`Show ${later} needed later`}>{list}</PhoneFold> : list}
       <div className="divide-y border-t">
         {documents.length > 0 && (
           <Link

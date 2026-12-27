@@ -15,7 +15,7 @@ export function CaseOverview({ readiness }: { readiness: CaseReadiness }) {
           <h2 id="next-action" className="text-xs font-normal text-muted-foreground">
             Next action
           </h2>
-          <p className="text-base font-semibold break-words">{next ? next.title : "Nothing. This case is closed."}</p>
+          <p className="text-base font-semibold break-words">{next ? next.title : "Nothing. This application is closed."}</p>
           {next?.detail && <p className="break-words">{next.detail}</p>}
           {next && <p className="text-muted-foreground">{next.who}</p>}
         </div>

@@ -1,11 +1,11 @@
 "use client";
 
-import { useActionState } from "react";
 import { FormField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
 import { TextareaField } from "@/components/textarea-field";
 import { Button } from "@/components/ui/button";
 import { idleForm } from "@/lib/form-state";
+import { useFormAction } from "@/lib/use-form-action";
 import { addStarterChecklists, saveChecklist } from "../actions";
 import { formatItems, SECTIONS, type TemplateItem } from "../checklist";
 import { SECTION_LABELS } from "../labels";
@@ -13,7 +13,7 @@ import { SECTION_LABELS } from "../labels";
 type Props = { checklist?: { id: string; name: string; items: TemplateItem[]; is_active: boolean } };
 
 export function ChecklistForm({ checklist }: Props) {
-  const [state, action, pending] = useActionState(saveChecklist, idleForm);
+  const [state, action, pending] = useFormAction(saveChecklist, idleForm);
   const id = checklist?.id ?? "new";
   return (
     <form action={action} className="space-y-4" noValidate>
@@ -58,7 +58,7 @@ export function ChecklistForm({ checklist }: Props) {
 }
 
 export function StarterButton() {
-  const [state, action, pending] = useActionState(addStarterChecklists, idleForm);
+  const [state, action, pending] = useFormAction(addStarterChecklists, idleForm);
   return (
     <form action={action} className="space-y-3">
       <Button type="submit" variant="outline" disabled={pending}>

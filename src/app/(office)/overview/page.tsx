@@ -69,7 +69,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Sea
   ]);
   const attentionHref = listHref("/applications", { attention: 1, owner: person });
   const reviewSection = (
-    <Section id="reviews" title="Documents to review" note="Oldest first">
+    <Section foldOnPhone id="reviews" title="Documents to review" note="Oldest first">
       {reviews ? <ReviewQueue documents={reviews} /> : <SectionFailed />}
       {counts && reviews && counts.pendingReviews > reviews.length && (
         <Link href="/documents" className={MORE}>
@@ -115,14 +115,14 @@ export default async function OverviewPage({ searchParams }: { searchParams: Sea
                 { label: "Whole company", href: "/overview?view=company", active: !mine },
               ]}
             />
-            {/* The Create menu in the header has this too, from the width where that menu is shown. */}
+            {/* From the width where the header shows its Create menu, that menu has both of these. */}
             <Button variant="outline" className="sm:hidden" asChild>
               <Link href="/customers/new">
                 <UserPlus aria-hidden />
                 Add customer
               </Link>
             </Button>
-            <Button asChild>
+            <Button className="sm:hidden" asChild>
               <Link href="/applications/new">
                 <Plus aria-hidden />
                 New application
@@ -176,6 +176,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Sea
         {/* On a phone the work comes first and this picture of all applications last. */}
         <div className="max-md:order-last">
           <Section
+            foldOnPhone
             id="pipeline"
             title="Applications by stage"
             note={
@@ -217,7 +218,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Sea
             >
               {customers ? <CustomerUpdates {...customers} /> : <SectionFailed />}
             </Section>
-            <Section id="recent" title="Recently updated applications" note={mine ? "Yours" : "Whole company"}>
+            <Section foldOnPhone id="recent" title="Recently updated applications" note={mine ? "Yours" : "Whole company"}>
               {recent ? <RecentApplications applications={recent} /> : <SectionFailed />}
             </Section>
           </div>
@@ -225,7 +226,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Sea
             {member.role === "office_admin" ? reviewSection : upcomingSection}
             <div className="grid min-w-0 gap-6">
               {member.role === "office_admin" ? upcomingSection : reviewSection}
-              <Section id="activity" title="Recent activity" note="Whole company">
+              <Section foldOnPhone id="activity" title="Recent activity" note="Whole company">
                 {activity ? <ActivityList items={activity} showApplication /> : <SectionFailed />}
               </Section>
             </div>

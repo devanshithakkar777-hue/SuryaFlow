@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { Disclosure } from "@/components/disclosure";
 import { FormField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { idleForm, type FormState } from "@/lib/form-state";
 import { formatDate } from "@/lib/format";
+import { useFormAction } from "@/lib/use-form-action";
 import { toOptions } from "@/modules/applications/labels";
 import { recordConsent } from "../actions";
 import { CONSENT_DECISION_LABELS, CONSENT_METHOD_LABELS, CONSENT_PURPOSE_LABELS } from "../labels";
@@ -27,7 +28,7 @@ export function CustomerConsent({
   today: string;
 }) {
   const [consentId, setConsentId] = useState(() => crypto.randomUUID());
-  const [state, action, pending] = useActionState(async (previous: FormState, form: FormData) => {
+  const [state, action, pending] = useFormAction(async (previous: FormState, form: FormData) => {
     const result = await recordConsent(previous, form);
     if (result.status === "success") setConsentId(crypto.randomUUID());
     return result;

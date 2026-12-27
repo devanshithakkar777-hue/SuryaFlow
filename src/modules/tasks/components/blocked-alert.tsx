@@ -69,7 +69,7 @@ export function BlockedAlert() {
           <OctagonAlert className="size-4" aria-hidden />
           <span aria-hidden>
             {blocked.count}
-            <span className="max-md:hidden"> blocked</span>
+            <span className="max-md:hidden"> blocked {blocked.count === 1 ? "task" : "tasks"}</span>
           </span>
         </Link>
       )}

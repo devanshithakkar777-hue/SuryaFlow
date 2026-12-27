@@ -1,12 +1,13 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { FormMessage } from "@/components/form-message";
 import { TextareaField } from "@/components/textarea-field";
 import { Button } from "@/components/ui/button";
 import type { FormState } from "@/lib/form-state";
 import { idleForm } from "@/lib/form-state";
 import { formatDateTime } from "@/lib/format";
+import { useFormAction } from "@/lib/use-form-action";
 import { addNote } from "../actions";
 
 type Note = { id: string; body: string; created_at: string; profiles: { full_name: string } };
@@ -15,7 +16,7 @@ type Note = { id: string; body: string; created_at: string; profiles: { full_nam
 export function NoteSection({ applicationId, notes }: { applicationId: string; notes: Note[] }) {
   // One id for each note, so sending the form twice saves it once.
   const [noteId, setNoteId] = useState(() => crypto.randomUUID());
-  const [state, action, pending] = useActionState(async (previous: FormState, form: FormData) => {
+  const [state, action, pending] = useFormAction(async (previous: FormState, form: FormData) => {
     const result = await addNote(previous, form);
     if (result.status === "success") setNoteId(crypto.randomUUID());
     return result;

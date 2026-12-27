@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { AttentionItem } from "@/components/attention-item";
+import { PhoneFold } from "@/components/phone-fold";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { TaskForm } from "@/modules/tasks/components/task-form";
 import type { MonitoredCase } from "../queries";
 import { conditionTone, formatDays, STATE_LABELS, type AttentionState, type Condition } from "../rules";
@@ -31,6 +33,25 @@ type Props = {
 
 export function CaseCard({ item, people, open, hrefFor, dates }: Props) {
   const { assessment } = item;
+  const more = assessment.conditions.length - 1;
+  // An open form may belong to any reason, so then every reason is shown.
+  const foldable = more > 0 && open?.applicationId !== item.id;
+  const reasons = (
+    // Rows are more than one element each, so a phone hides them by place. Most urgent comes first.
+    <ul className={cn("divide-y", foldable && "max-md:group-data-folded/fold:[&>li:nth-child(n+2)]:hidden")}>
+      {assessment.conditions.map((condition) => (
+        <ConditionRow
+          key={condition.key}
+          condition={condition}
+          item={item}
+          people={people}
+          open={open?.applicationId === item.id && open.key === condition.key ? open.form : null}
+          hrefFor={hrefFor}
+          dates={dates}
+        />
+      ))}
+    </ul>
+  );
   return (
     <li id={item.id} className="surface scroll-mt-20 overflow-clip">
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 border-b px-5 py-4">
@@ -50,19 +71,7 @@ export function CaseCard({ item, people, open, hrefFor, dates }: Props) {
           {item.daysWithoutProgress === 0 ? "Progress recorded today" : `${formatDays(item.daysWithoutProgress)} without progress`}
         </p>
       </div>
-      <ul className="divide-y">
-        {assessment.conditions.map((condition) => (
-          <ConditionRow
-            key={condition.key}
-            condition={condition}
-            item={item}
-            people={people}
-            open={open?.applicationId === item.id && open.key === condition.key ? open.form : null}
-            hrefFor={hrefFor}
-            dates={dates}
-          />
-        ))}
-      </ul>
+      {foldable ? <PhoneFold label={`Show ${more} more ${more === 1 ? "reason" : "reasons"}`}>{reasons}</PhoneFold> : reasons}
       {assessment.conditions.length > 1 && (
         <div className="border-t px-5 py-3">
           <CaseSummary applicationId={item.id} customerName={item.customerName} />

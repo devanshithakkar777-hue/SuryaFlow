@@ -54,7 +54,7 @@ export function CopilotPanel({ about: openedFrom, suggestions }: Props) {
   function choose({ intent, question: text, needsCase }: Props["suggestions"][number]) {
     if (about || !needsCase) return void ask({ question: text, intent });
     // Without an open case the person has to say which one, so leave the question ready to finish.
-    setQuestion(intent === "customer_summary" ? "Summarise customer " : `${text.replace(/[?.]$/, "").replace(/ for this case$/, "")} for `);
+    setQuestion(intent === "customer_summary" ? "Summarise customer " : `${text.replace(/[?.]$/, "").replace(/ for this application$/, "")} for `);
     input.current?.focus();
   }
 
@@ -106,7 +106,7 @@ export function CopilotPanel({ about: openedFrom, suggestions }: Props) {
             {about ? (
               <span className="flex flex-wrap items-center gap-x-2">
                 <span>
-                  About <span className="font-medium text-foreground">{about.label}</span>, unless you name another case.
+                  About <span className="font-medium text-foreground">{about.label}</span>, unless you name another application.
                 </span>
                 <button
                   type="button"
@@ -114,11 +114,11 @@ export function CopilotPanel({ about: openedFrom, suggestions }: Props) {
                   className="focus-ring inline-flex min-h-11 items-center gap-1 rounded-sm underline-offset-4 hover:underline md:min-h-0"
                 >
                   <X className="size-3" aria-hidden />
-                  Use all cases
+                  Use all applications
                 </button>
               </span>
             ) : (
-              "About all cases. Add a name or an SF number to ask about one customer, application or colleague."
+              "About all applications. Add a name or an SF number to ask about one customer, application or colleague."
             )}
           </p>
         </form>

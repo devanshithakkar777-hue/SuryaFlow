@@ -1,10 +1,15 @@
 import { ArrowRight, CircleAlert, CircleCheckBig, CircleDot, TriangleAlert, UserRound } from "lucide-react";
 import Link from "next/link";
 import { StageTrack } from "@/components/stage-track";
+import { PhoneFold } from "@/components/phone-fold";
 import { EmptyState } from "@/components/states";
 import { formatDate } from "@/lib/format";
+import { PHONE_EXTRA } from "@/lib/phone";
 import { cn } from "@/lib/utils";
 import type { QueueItem } from "../queries";
+
+/** How many rows a phone shows at first. */
+const ON_PHONE = 4;
 
 const LEVELS = [
   { priority: "urgent", label: "Urgent", text: "text-destructive" },
@@ -24,13 +29,13 @@ function alsoText(reasons: QueueItem["reasons"]) {
   return names.length > 0 ? `Also: ${names.join(", ")}` : null;
 }
 
-function Row({ item, stageCodes }: { item: QueueItem; stageCodes: string[] }) {
+function Row({ item, stageCodes, extra }: { item: QueueItem; stageCodes: string[]; extra: boolean }) {
   const [lead] = item.reasons;
   const { icon: Icon, mark } = TONES[lead.tone];
   const also = alsoText(item.reasons);
   const step = stageCodes.indexOf(item.stageCode) + 1;
   return (
-    <li className="group relative flex gap-3 px-5 py-4 transition-colors hover:bg-muted/60">
+    <li className={cn("group relative flex gap-3 px-5 py-4 transition-colors hover:bg-muted/60", extra && PHONE_EXTRA)}>
       <span className={cn("mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg", mark)} aria-hidden>
         <Icon className="size-4" />
       </span>
@@ -94,20 +99,24 @@ export function AttentionList({ items, stageCodes }: { items: QueueItem[]; stage
       </EmptyState>
     );
   }
-  return LEVELS.map(({ priority, label, text }) => {
-    const rows = items.filter((item) => item.priority === priority);
+  // In the order of the page, so that the first rows on a phone are the most urgent ones.
+  const ordered = LEVELS.flatMap(({ priority }) => items.filter((item) => item.priority === priority));
+  const isExtra = (item: QueueItem) => ordered.indexOf(item) >= ON_PHONE;
+  const list = LEVELS.map(({ priority, label, text }) => {
+    const rows = ordered.filter((item) => item.priority === priority);
     if (rows.length === 0) return null;
     return (
-      <div key={priority} className="border-b last:border-b-0">
+      <div key={priority} className={cn("border-b last:border-b-0", rows.every(isExtra) && PHONE_EXTRA)}>
         <h3 className={cn("border-b bg-muted px-5 py-1.5 text-xs font-semibold", text)}>
           {label} <span className="font-normal text-muted-foreground tabular-nums">({rows.length})</span>
         </h3>
         <ul className="divide-y">
           {rows.map((item) => (
-            <Row key={item.id} item={item} stageCodes={stageCodes} />
+            <Row key={item.id} item={item} stageCodes={stageCodes} extra={isExtra(item)} />
           ))}
         </ul>
       </div>
     );
   });
+  return ordered.length > ON_PHONE ? <PhoneFold label={`Show ${ordered.length - ON_PHONE} more here`}>{list}</PhoneFold> : list;
 }

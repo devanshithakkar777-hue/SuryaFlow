@@ -56,7 +56,7 @@ export const INTENTS = {
     roles: OFFICE_ROLES,
   },
   missing_documents: {
-    question: "Which documents are missing for this case?",
+    question: "Which documents are missing for this application?",
     meaning: "which documents one application still lacks, or are rejected or waiting for review",
     needs: "case",
     roles: OFFICE_ROLES,

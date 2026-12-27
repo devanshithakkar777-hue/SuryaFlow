@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { FormMessage } from "@/components/form-message";
 import { TextareaField } from "@/components/textarea-field";
 import { Button } from "@/components/ui/button";
 import { idleForm, type FormState } from "@/lib/form-state";
 import { formatDateTime } from "@/lib/format";
+import { useFormAction } from "@/lib/use-form-action";
 import { addCustomerNote } from "../actions";
 import type { CustomerRecords } from "../records";
 
@@ -15,7 +16,7 @@ const SHOWN = 3;
 export function CustomerNotes({ customerId, notes }: { customerId: string; notes: CustomerRecords["notes"] }) {
   // One id for each note, so sending the form twice saves it once.
   const [noteId, setNoteId] = useState(() => crypto.randomUUID());
-  const [state, action, pending] = useActionState(async (previous: FormState, form: FormData) => {
+  const [state, action, pending] = useFormAction(async (previous: FormState, form: FormData) => {
     const result = await addCustomerNote(previous, form);
     if (result.status === "success") setNoteId(crypto.randomUUID());
     return result;

@@ -18,12 +18,11 @@ type Props = {
 export function SearchForm({ label, placeholder, value, clearHref, children }: Props) {
   return (
     <FilterToolbar label={label}>
-      <div className="min-w-60 flex-1 space-y-1.5">
-        <Label htmlFor="q">{label}</Label>
-        <SearchInput key={value} id="q" name="q" placeholder={placeholder} defaultValue={value} />
-      </div>
-      {children}
-      <div className="flex gap-1">
+      <div className="flex min-w-0 basis-full items-end gap-2">
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <Label htmlFor="q">{label}</Label>
+          <SearchInput key={value} id="q" name="q" placeholder={placeholder} defaultValue={value} />
+        </div>
         <Button type="submit" variant="outline">
           Search
         </Button>
@@ -35,6 +34,7 @@ export function SearchForm({ label, placeholder, value, clearHref, children }: P
           </Button>
         )}
       </div>
+      {children}
     </FilterToolbar>
   );
 }

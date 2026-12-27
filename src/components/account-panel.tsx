@@ -1,12 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
 import { FormField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
 import { Section } from "@/components/section";
 import { ThemeChoice } from "@/components/theme-choice";
 import { Button } from "@/components/ui/button";
 import { idleForm } from "@/lib/form-state";
+import { useFormAction } from "@/lib/use-form-action";
 import { changePassword } from "@/modules/identity/actions";
 
 export function AccountPanel({ email }: { email: string }) {
@@ -27,7 +27,7 @@ export function AccountPanel({ email }: { email: string }) {
 }
 
 function PasswordForm() {
-  const [state, action, pending] = useActionState(changePassword, idleForm);
+  const [state, action, pending] = useFormAction(changePassword, idleForm);
   return (
     <form action={action} className="space-y-4" noValidate>
       <FormField

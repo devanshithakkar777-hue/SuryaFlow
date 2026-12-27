@@ -1,10 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
 import { FormMessage } from "@/components/form-message";
 import { TextareaField } from "@/components/textarea-field";
 import { Button } from "@/components/ui/button";
 import { idleForm } from "@/lib/form-state";
+import { useFormAction } from "@/lib/use-form-action";
 import { reviewTask } from "../actions";
 
 type Props = {
@@ -16,7 +16,7 @@ type Props = {
 
 /** The office accepts finished field work or sends it back with a reason. */
 export function ReviewForm({ taskId, version, canReturn }: Props) {
-  const [state, action, pending] = useActionState(reviewTask, idleForm);
+  const [state, action, pending] = useFormAction(reviewTask, idleForm);
   return (
     <form action={action} className="space-y-4 p-5" noValidate>
       <input type="hidden" name="taskId" value={taskId} />

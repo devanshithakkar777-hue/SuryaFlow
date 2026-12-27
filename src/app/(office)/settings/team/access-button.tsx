@@ -1,13 +1,14 @@
 "use client";
 
-import { startTransition, useActionState } from "react";
+import { startTransition } from "react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { idleForm } from "@/lib/form-state";
+import { useFormAction } from "@/lib/use-form-action";
 import { setMemberActive } from "@/modules/identity/actions";
 
 export function AccessButton({ memberId, name, active }: { memberId: string; name: string; active: boolean }) {
-  const [state, action, pending] = useActionState(setMemberActive, idleForm);
+  const [state, action, pending] = useFormAction(setMemberActive, idleForm);
   const label = active ? "Turn off access" : "Restore access";
 
   function apply() {

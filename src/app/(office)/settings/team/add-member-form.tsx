@@ -1,16 +1,16 @@
 "use client";
 
-import { useActionState } from "react";
 import { FormField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
 import { SelectField } from "@/components/select-field";
 import { Button } from "@/components/ui/button";
 import { idleForm } from "@/lib/form-state";
+import { useFormAction } from "@/lib/use-form-action";
 import { addMember } from "@/modules/identity/actions";
 import { ROLE_LABELS, STAFF_ROLES } from "@/modules/identity/roles";
 
 export function AddMemberForm() {
-  const [state, action, pending] = useActionState(addMember, idleForm);
+  const [state, action, pending] = useFormAction(addMember, idleForm);
   return (
     <form action={action} className="space-y-4" noValidate>
       <FormField

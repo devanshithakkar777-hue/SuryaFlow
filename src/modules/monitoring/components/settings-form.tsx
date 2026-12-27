@@ -1,16 +1,16 @@
 "use client";
 
-import { useActionState } from "react";
 import { FormField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
 import { Button } from "@/components/ui/button";
 import { idleForm } from "@/lib/form-state";
+import { useFormAction } from "@/lib/use-form-action";
 import { saveMonitoringSettings } from "../actions";
 
 type Props = { initial: Record<"inactivityDays" | "externalWaitDays" | "documentGraceDays" | "officialWarningDays", number>; canEdit: boolean };
 
 export function MonitoringSettingsForm({ initial, canEdit }: Props) {
-  const [state, action, pending] = useActionState(saveMonitoringSettings, idleForm);
+  const [state, action, pending] = useFormAction(saveMonitoringSettings, idleForm);
   const field = (name: keyof Props["initial"], min: number, max: number) => ({
     name,
     type: "number",

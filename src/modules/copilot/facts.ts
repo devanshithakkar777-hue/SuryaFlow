@@ -418,7 +418,7 @@ export function caseAttention(
 
 export function workspaceAttention(page: AttentionPage, today: string, wanted: "reasons" | "actions"): FactBook {
   const book = new FactBook();
-  book.add("confirmed", `Open or on-hold cases that need attention: ${page.total}. Cases that staff set aside are not counted.`, "application", "/applications?attention=1");
+  book.add("confirmed", `Open or on-hold applications that need attention: ${page.total}. Applications that staff set aside are not counted.`, "application", "/applications?attention=1");
   for (const item of page.cases) {
     const { state, conditions, nextAction } = assessCase(item.reasons, { applicationId: item.application_id, today });
     const about = `${book.hide("CASE", formatReference(item.reference_no))} for ${book.hide("CUSTOMER", item.customer_name)}`;
@@ -435,7 +435,7 @@ export function workspaceAttention(page: AttentionPage, today: string, wanted: "
     }
   }
   if (page.total > page.cases.length) {
-    book.add("confirmed", `Only the ${page.cases.length} most urgent of ${page.total} cases are listed here.`, "application", "/overview");
+    book.add("confirmed", `Only the ${page.cases.length} most urgent of ${page.total} applications are listed here.`, "application", "/overview");
   }
   return book;
 }

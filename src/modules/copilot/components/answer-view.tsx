@@ -103,7 +103,7 @@ export function AnswerView({ answer, onChoose, followUps, onFollowUp }: Props) {
         <Section
           id="answer"
           title={answer.question.replace(/\?$/, "")}
-          action={answer.subject ? <SubjectLink subject={answer.subject} /> : <span className="text-muted-foreground">All cases</span>}
+          action={answer.subject ? <SubjectLink subject={answer.subject} /> : <span className="text-muted-foreground">All applications</span>}
         >
           {answer.summary && (
             <div className="space-y-2 border-b bg-ai-surface px-5 py-4">

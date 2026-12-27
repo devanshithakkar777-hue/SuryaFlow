@@ -48,10 +48,10 @@ export default async function CustomerPage({ params, searchParams }: Props) {
 
   const query = await searchParams;
   // A tab with nothing in it is not offered.
-  const tabs = [
+  const tabs: { key: string; label: string; count?: number }[] = [
     { key: "", label: "Summary" },
-    ...(customer.documents.length > 0 ? [{ key: "documents", label: `Documents (${customer.documents.length})` }] : []),
-    ...(customer.tasks.length > 0 ? [{ key: "tasks", label: `Open tasks (${customer.tasks.length})` }] : []),
+    ...(customer.documents.length > 0 ? [{ key: "documents", label: "Documents", count: customer.documents.length }] : []),
+    ...(customer.tasks.length > 0 ? [{ key: "tasks", label: "Open tasks", count: customer.tasks.length }] : []),
     { key: "messages", label: "Messages" },
     { key: "history", label: "History" },
     { key: "details", label: "Edit details" },
@@ -96,8 +96,9 @@ export default async function CustomerPage({ params, searchParams }: Props) {
       <div className="mb-6 flex">
         <LinkTabs
           label="Customer"
-          tabs={tabs.map(({ key, label }) => ({
+          tabs={tabs.map(({ key, label, count }) => ({
             label,
+            count,
             href: listHref(`/customers/${customer.id}`, { tab: key }),
             active: key === tab,
           }))}
@@ -174,7 +175,7 @@ function Summary({ customer, records, duplicates }: SummaryProps) {
           id="contact"
           title="Contact"
           action={
-            <Link href={`/customers/${customer.id}?tab=details`} className="link text-xs">
+            <Link href={`/customers/${customer.id}?tab=details`} className="link inline-flex min-h-6 items-center text-xs max-md:min-h-11">
               Edit
             </Link>
           }

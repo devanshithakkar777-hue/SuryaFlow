@@ -186,7 +186,7 @@ async function findCase({ client }: Pick<Context, "client">, request: CopilotReq
       subjectId: match.id,
       label: `${formatReference(match.reference_no)}, ${match.customers.full_name}`,
     }));
-    return { answer: { status: "choose", message: "More than one case matches. Which one do you mean?", choices } };
+    return { answer: { status: "choose", message: "More than one application matches. Which one do you mean?", choices } };
   }
   return request.applicationId ? { id: request.applicationId } : null;
 }

@@ -44,7 +44,7 @@ export async function CasePicker({ title, back, path, search, notFound, hrefFor 
       <PageHeader
         back={back}
         title={title}
-        description={notFound ? "That case was not found. Choose another." : "Choose the customer or application."}
+        description={notFound ? "That application was not found. Choose another." : "Choose the customer or application."}
       />
       <div className="surface max-w-3xl overflow-clip">
         <SearchForm
@@ -54,7 +54,9 @@ export async function CasePicker({ title, back, path, search, notFound, hrefFor 
           clearHref={search ? path : undefined}
         />
         {rows.length === 0 ? (
-          <EmptyState title="Nothing matches">Check the spelling, or search by mobile number.</EmptyState>
+          <EmptyState title={search ? "Nothing matches" : "No customers yet"}>
+            {search ? "Check the spelling, or search by mobile number." : "Add a customer first."}
+          </EmptyState>
         ) : (
           <ul className="divide-y">
             {rows.map((row) => (

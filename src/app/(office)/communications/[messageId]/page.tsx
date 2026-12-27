@@ -43,7 +43,7 @@ export default async function MessagePage({ params }: { params: Promise<{ messag
           <span className="flex flex-wrap items-center gap-2">
             {message.customer_name}
             {message.application_id && message.reference_no !== null && (
-              <Link href={`/applications/${message.application_id}`} className="link font-mono text-xs">
+              <Link href={`/applications/${message.application_id}`} className="link inline-flex min-h-6 items-center font-mono text-xs max-md:min-h-11">
                 {formatReference(message.reference_no)}
               </Link>
             )}

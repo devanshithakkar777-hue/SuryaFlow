@@ -1,10 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
 import { FormField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
 import { Button } from "@/components/ui/button";
 import { idleForm } from "@/lib/form-state";
+import { useFormAction } from "@/lib/use-form-action";
 import { saveTargets } from "../actions";
 import type { StageTarget } from "../queries";
 
@@ -12,7 +12,7 @@ const days = (count: number) => `${count} ${count === 1 ? "day" : "days"}`;
 
 /** Days from one stage to another. An empty field means that monitoring raises nothing for that stage. */
 export function TargetsForm({ stages }: { stages: StageTarget[] }) {
-  const [state, action, pending] = useActionState(saveTargets, idleForm);
+  const [state, action, pending] = useFormAction(saveTargets, idleForm);
   return (
     <form action={action} className="space-y-5 p-5" noValidate>
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">

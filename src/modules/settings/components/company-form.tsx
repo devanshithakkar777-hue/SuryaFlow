@@ -1,15 +1,15 @@
 "use client";
 
-import { useActionState } from "react";
 import { FormField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
 import { TextareaField } from "@/components/textarea-field";
 import { Button } from "@/components/ui/button";
 import { idleForm } from "@/lib/form-state";
+import { useFormAction } from "@/lib/use-form-action";
 import { saveCompany } from "../actions";
 
 export function CompanyForm({ company }: { company: { name: string; address: string | null; email: string | null } }) {
-  const [state, action, pending] = useActionState(saveCompany, idleForm);
+  const [state, action, pending] = useFormAction(saveCompany, idleForm);
   return (
     <form action={action} className="space-y-4 p-5" noValidate>
       <FormField

@@ -102,7 +102,7 @@ export function caseReadiness({ application, checklist, team, today }: Input): C
       work: {
         state: "info",
         headline: status,
-        detail: onHold ? "Reminders are paused until it is opened again." : "No work is expected on this case.",
+        detail: onHold ? "Reminders are paused until it is opened again." : "No work is expected on this application.",
       },
       exceptions: [],
       next: onHold
@@ -152,7 +152,7 @@ export function caseReadiness({ application, checklist, team, today }: Input): C
       return { title: first.action, detail: `${first.label}: ${first.text}`, who: first.who, href: first.href, action: "Go there" };
     }
     if (!nextStage) {
-      return { title: "Every stage is recorded. Close the case when all work is done.", who: ownerName, href: "#status", action: "Change status" };
+      return { title: "Every stage is recorded. Close the application when all work is done.", who: ownerName, href: "#status", action: "Change status" };
     }
     const waiting = nextStage.actor !== "installer";
     return {

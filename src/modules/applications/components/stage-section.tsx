@@ -1,8 +1,10 @@
 import { Check } from "lucide-react";
 import Link from "next/link";
 import { Disclosure } from "@/components/disclosure";
+import { PhoneFold } from "@/components/phone-fold";
 import { Section } from "@/components/section";
 import { formatDate } from "@/lib/format";
+import { PHONE_EXTRA } from "@/lib/phone";
 import { cn } from "@/lib/utils";
 import { ACTOR_LABELS, SOURCE_LABELS } from "../labels";
 import { reachableStages } from "../progress";
@@ -16,6 +18,7 @@ const KIND_LABELS = { advance: "Reached", move_back: "Moved back to", import: "C
 export function StageSection({ application, canRecordOfficial, today }: Props) {
   const stages = application.scheme_versions.scheme_stages;
   const current = stages.find((stage) => stage.id === application.current_stage_id)!;
+  const at = stages.indexOf(current);
   const labelById = new Map(stages.map((stage) => [stage.id, stage.label]));
   // Events are newest first, so the first match is the latest time a stage was reached.
   const reached = (stageId: string) => application.events.find((event) => event.to_stage_id === stageId);
@@ -39,56 +42,61 @@ export function StageSection({ application, canRecordOfficial, today }: Props) {
 
   return (
     <Section id="stages" title="Progress" note="Recorded by staff. SuryaFlow does not read the National Portal.">
-      <ol className="px-5 py-5">
-        {stages.map((stage) => {
-          const event = stage.position <= current.position ? reached(stage.id) : undefined;
-          const isCurrent = stage.id === current.id;
-          const passed = stage.position < current.position;
-          return (
-            <li
-              key={stage.id}
-              aria-current={isCurrent ? "step" : undefined}
-              className={cn(
-                "relative flex gap-3 pb-4 before:absolute before:top-5 before:-bottom-0 before:left-[0.6875rem] before:w-px last:pb-0 last:before:hidden",
-                passed ? "before:bg-chart-1" : "before:bg-border-strong",
-              )}
-            >
-              <span
-                aria-hidden
+      <PhoneFold label={`Show all ${stages.length} stages`}>
+        <ol className="px-5 py-5">
+          {stages.map((stage, index) => {
+            // A phone starts with where the application stands and what comes next.
+            const near = index >= at - 1 && index <= at + 2;
+            const event = stage.position <= current.position ? reached(stage.id) : undefined;
+            const isCurrent = stage.id === current.id;
+            const passed = stage.position < current.position;
+            return (
+              <li
+                key={stage.id}
+                aria-current={isCurrent ? "step" : undefined}
                 className={cn(
-                  "z-[1] flex size-[1.4375rem] shrink-0 items-center justify-center rounded-full border",
-                  isCurrent
-                    ? "border-solar bg-solar-surface ring-4 ring-solar-surface"
-                    : event
-                      ? "border-chart-1 bg-chart-1 text-primary-foreground"
-                      : "border-border-strong bg-card",
+                  "relative flex gap-3 pb-4 before:absolute before:top-5 before:-bottom-0 before:left-[0.6875rem] before:w-px last:pb-0 last:before:hidden",
+                  passed ? "before:bg-chart-1" : "before:bg-border-strong",
+                  !near && PHONE_EXTRA,
                 )}
               >
-                {isCurrent ? (
-                  <span className="size-2 rounded-full bg-solar" />
-                ) : (
-                  event && <Check className="size-3.5" />
-                )}
-              </span>
-              <div className="min-w-0 flex-1 pt-px sm:flex sm:justify-between sm:gap-4">
-                <p className={cn(isCurrent ? "font-semibold" : !event && "text-muted-foreground")}>
-                  {stage.label}
-                  {isCurrent && <span className="font-normal text-muted-foreground"> (current)</span>}
-                </p>
-                <p className="shrink-0 text-xs leading-5 text-muted-foreground">
-                  {event
-                    ? `${formatDate(event.occurred_on)}${stage.is_official && !event.evidence_document_id ? ", no evidence attached" : ""}`
-                    : passed
-                      ? stage.is_skippable
-                        ? "Skipped"
-                        : "Not recorded"
-                      : `${ACTOR_LABELS[stage.actor]}${stage.is_skippable ? ", optional" : ""}`}
-                </p>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
+                <span
+                  aria-hidden
+                  className={cn(
+                    "z-[1] flex size-[1.4375rem] shrink-0 items-center justify-center rounded-full border",
+                    isCurrent
+                      ? "border-solar bg-solar-surface ring-4 ring-solar-surface"
+                      : event
+                        ? "border-chart-1 bg-chart-1 text-primary-foreground"
+                        : "border-border-strong bg-card",
+                  )}
+                >
+                  {isCurrent ? (
+                    <span className="size-2 rounded-full bg-solar" />
+                  ) : (
+                    event && <Check className="size-3.5" />
+                  )}
+                </span>
+                <div className="min-w-0 flex-1 pt-px sm:flex sm:justify-between sm:gap-4">
+                  <p className={cn(isCurrent ? "font-semibold" : !event && "text-muted-foreground")}>
+                    {stage.label}
+                    {isCurrent && <span className="font-normal text-muted-foreground"> (current)</span>}
+                  </p>
+                  <p className="shrink-0 text-xs leading-5 text-muted-foreground">
+                    {event
+                      ? `${formatDate(event.occurred_on)}${stage.is_official && !event.evidence_document_id ? ", no evidence attached" : ""}`
+                      : passed
+                        ? stage.is_skippable
+                          ? "Skipped"
+                          : "Not recorded"
+                        : `${ACTOR_LABELS[stage.actor]}${stage.is_skippable ? ", optional" : ""}`}
+                  </p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </PhoneFold>
       <div className="divide-y border-t">
         {application.status === "open" && next.length > 0 && (
           <Disclosure key={`record-${current.id}`} label="Record the next stage">
@@ -101,9 +109,9 @@ export function StageSection({ application, canRecordOfficial, today }: Props) {
           </p>
         )}
         {application.status === "open" && canCatchUp && later.length > 0 && (
-          <Disclosure key={`catch-${current.id}`} label="Catch up a case that was already under way">
+          <Disclosure key={`catch-${current.id}`} label="Catch up an application that was already under way">
             <p className="mb-4 max-w-2xl text-muted-foreground">
-              For work done before this case was added to SuryaFlow. Record each past stage with its real date, oldest
+              For work done before this application was added to SuryaFlow. Record each past stage with its real date, oldest
               first, so that deadlines are counted correctly.
             </p>
             <StageForm kind="import" stages={later.map(option)} {...form} />

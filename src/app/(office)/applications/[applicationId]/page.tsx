@@ -171,11 +171,11 @@ export default async function ApplicationPage({
             <DetailList items={facts} />
           </Section>
           <StatusSection application={application} canRecordOfficial={canRecordOfficial} nameById={nameById} />
-          <Section id="notes" title="Internal notes">
+          <Section foldOnPhone id="notes" title="Internal notes">
             <NoteSection applicationId={applicationId} notes={application.notes} />
           </Section>
           <CustomerMessages customerId={customer.id} customerName={customer.full_name} applicationId={applicationId} />
-          <Section id="history" title="History" note="Cannot be edited">
+          <Section foldOnPhone id="history" title="History" note="Cannot be edited">
             <ActivityList items={activity} showApplication={false} />
             {activity.length === HISTORY_SIZE && historyLimit === HISTORY_SIZE && (
               <p className="border-t px-5 py-3">

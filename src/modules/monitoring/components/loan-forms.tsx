@@ -1,17 +1,17 @@
 "use client";
 
-import { useActionState } from "react";
 import { FormField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
 import { SelectField } from "@/components/select-field";
 import { Button } from "@/components/ui/button";
 import { idleForm } from "@/lib/form-state";
+import { useFormAction } from "@/lib/use-form-action";
 import { recordLoanDate, takeBackLoanDate } from "../actions";
 
 type Option = { value: string; label: string };
 
 export function LoanDateForm({ applicationId, today, kinds, sources }: { applicationId: string; today: string; kinds: Option[]; sources: Option[] }) {
-  const [state, action, pending] = useActionState(recordLoanDate, idleForm);
+  const [state, action, pending] = useFormAction(recordLoanDate, idleForm);
   const field = (name: string) => ({
     id: `loan-${name}`,
     name,
@@ -36,7 +36,7 @@ export function LoanDateForm({ applicationId, today, kinds, sources }: { applica
 }
 
 export function TakeBackForm({ applicationId, kind }: { applicationId: string; kind: string }) {
-  const [state, action, pending] = useActionState(takeBackLoanDate, idleForm);
+  const [state, action, pending] = useFormAction(takeBackLoanDate, idleForm);
   return (
     <form action={action} className="flex flex-wrap items-end gap-3" noValidate>
       <input type="hidden" name="applicationId" value={applicationId} />

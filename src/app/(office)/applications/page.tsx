@@ -121,7 +121,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
               ]}
             />
           </div>
-          <div className="w-[calc(50%-0.375rem)] sm:w-48">
+          <div className="w-[calc(50%-0.375rem)] sm:w-44">
             <SelectField name="sort" label="Sort" defaultValue={filters.sort} options={toOptions(SORT_LABELS)} />
           </div>
           <label className="flex h-11 items-center gap-2 md:h-9">

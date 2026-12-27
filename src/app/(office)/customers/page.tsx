@@ -81,7 +81,8 @@ export default async function CustomersPage({ searchParams }: { searchParams: Se
         <LinkTabs
           label="Customer views"
           tabs={keysOf(CUSTOMER_VIEWS).map((key) => ({
-            label: `${CUSTOMER_VIEWS[key]} (${counts[key]})`,
+            label: CUSTOMER_VIEWS[key],
+            count: counts[key],
             href: listHref("/customers", { ...current, show: key === "all" ? "" : key }),
             active: key === view,
           }))}

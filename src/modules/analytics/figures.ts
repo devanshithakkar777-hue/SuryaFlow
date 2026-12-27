@@ -118,7 +118,7 @@ export const FIGURES = {
   field_finished: period("Field tasks finished", "Field tasks marked as done between the two dates.", { date: "Finished" }),
   stage_time: period(
     "Time spent at this stage",
-    "Applications that left this stage between the two dates. Cases caught up from old records and stages that were moved back are left out.",
+    "Applications that left this stage between the two dates. Applications caught up from old records and stages that were moved back are left out.",
     { date: "Left the stage", days: "Time spent" },
   ),
   review_time: period("Time to the first review", "Documents whose first decision falls between the two dates.", {

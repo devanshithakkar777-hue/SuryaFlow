@@ -41,16 +41,24 @@ const rowSchema = z.object({
 });
 export type DocumentRow = z.infer<typeof rowSchema>;
 
+/** Documents of a closed application are not work, so they count nowhere. The Overview and Analytics leave them out too. */
+const ACTIVE = ["open", "on_hold"] as const;
+/** Joins the application, to filter on its status. Named, because an application also points at its evidence document. */
+const WITH_APPLICATION = "applications!documents_org_id_application_id_fkey!inner(status)";
+
 /** Documents the member may see: what needs attention first, then the oldest upload. */
 export async function listDocuments(filters: DocumentFilters) {
   const supabase = await createClient();
+  // These lists are work to do. The others are for looking something up, closed applications included.
+  const work = filters.review === "pending_review" || filters.review === "rejected" || filters.needsAttention;
   let query = supabase
     .from("document_list")
-    .select(Object.keys(rowSchema.shape).join(", "), { count: "exact" })
+    .select([...Object.keys(rowSchema.shape), WITH_APPLICATION].join(", "), { count: "exact" })
     .order("attention", { ascending: false })
     .order("uploaded_at")
     .order("id")
     .range((filters.page - 1) * DOCUMENT_PAGE_SIZE, filters.page * DOCUMENT_PAGE_SIZE - 1);
+  if (work) query = query.in("applications.status", ACTIVE);
   if (filters.search) query = query.like("search_text", containsPattern(filters.search));
   query = filters.review === "current" ? query.neq("review", "superseded") : query.eq("review", filters.review);
   if (filters.processing) query = query.eq("processing", filters.processing);
@@ -66,7 +74,11 @@ export async function listDocuments(filters: DocumentFilters) {
 /** The figures above the list. Each counts exactly what its link shows. */
 export async function countDocuments() {
   const supabase = await createClient();
-  const count = () => supabase.from("document_list").select("id", { count: "exact", head: true });
+  const count = () =>
+    supabase
+      .from("document_list")
+      .select(`id, ${WITH_APPLICATION}`, { count: "exact", head: true })
+      .in("applications.status", ACTIVE);
   const results = await Promise.all([
     count().eq("review", "pending_review"),
     count().neq("review", "superseded").gt("attention", 0),

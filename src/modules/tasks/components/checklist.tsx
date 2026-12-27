@@ -1,12 +1,12 @@
 "use client";
 
 import { Check, CircleSlash } from "lucide-react";
-import { useActionState } from "react";
 import { FormMessage } from "@/components/form-message";
 import { Section } from "@/components/section";
 import { TextareaField } from "@/components/textarea-field";
 import { Button } from "@/components/ui/button";
 import { idleForm } from "@/lib/form-state";
+import { useFormAction } from "@/lib/use-form-action";
 import { cn } from "@/lib/utils";
 import { setChecklistItem } from "../actions";
 import { SECTION_LABELS } from "../labels";
@@ -15,7 +15,7 @@ import type { TaskDetail } from "../queries";
 type Item = TaskDetail["checklist"][number];
 
 function ChecklistItem({ item, canChange }: { item: Item; canChange: boolean }) {
-  const [state, action, pending] = useActionState(setChecklistItem, idleForm);
+  const [state, action, pending] = useFormAction(setChecklistItem, idleForm);
   const done = item.state === "done";
   const skipped = item.state === "not_needed";
   const mark = (

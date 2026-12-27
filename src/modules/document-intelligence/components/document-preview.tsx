@@ -32,7 +32,7 @@ export function DocumentPreview({ url, mimeType, label }: { url: string | null; 
         </div>
       )}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <a href={url} target="_blank" rel="noreferrer" className="link inline-flex items-center gap-1.5 text-xs">
+        <a href={url} target="_blank" rel="noreferrer" className="link inline-flex items-center gap-1.5 text-xs max-md:min-h-11">
           <ExternalLink className="size-3.5" aria-hidden />
           Open original in a new tab
         </a>

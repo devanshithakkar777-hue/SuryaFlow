@@ -1,14 +1,14 @@
 "use client";
 
-import { useActionState } from "react";
 import { FormField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
 import { Button } from "@/components/ui/button";
 import { idleForm } from "@/lib/form-state";
+import { useFormAction } from "@/lib/use-form-action";
 import { saveContactPhone } from "../actions";
 
 export function ContactPhoneForm({ phone }: { phone: string | null }) {
-  const [state, action, pending] = useActionState(saveContactPhone, idleForm);
+  const [state, action, pending] = useFormAction(saveContactPhone, idleForm);
   return (
     <form action={action} className="space-y-4" noValidate>
       <FormField

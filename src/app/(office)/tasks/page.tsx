@@ -127,7 +127,8 @@ export default async function TasksPage({ searchParams }: { searchParams: Search
           <LinkTabs
             label="Tasks to show"
             tabs={TASK_VIEWS.map((value) => ({
-              label: value === "done" ? VIEWS.done.label : `${VIEWS[value].label} ${counts[value] ?? 0}`,
+              label: VIEWS[value].label,
+              count: value === "done" ? undefined : (counts[value] ?? 0),
               href: listHref("/tasks", { show: value, ...kept }),
               active: value === view,
             }))}

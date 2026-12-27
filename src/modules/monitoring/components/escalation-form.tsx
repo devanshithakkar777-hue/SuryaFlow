@@ -1,18 +1,18 @@
 "use client";
 
-import { useActionState } from "react";
 import { FormField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
 import { SelectField } from "@/components/select-field";
 import { TextareaField } from "@/components/textarea-field";
 import { Button } from "@/components/ui/button";
 import { idleForm } from "@/lib/form-state";
+import { useFormAction } from "@/lib/use-form-action";
 import { escalateApplication } from "../actions";
 
 type Props = { applicationId: string; owners: { value: string; label: string }[]; today: string };
 
 export function EscalationForm({ applicationId, owners, today }: Props) {
-  const [state, action, pending] = useActionState(escalateApplication, idleForm);
+  const [state, action, pending] = useFormAction(escalateApplication, idleForm);
   return (
     <form action={action} className="space-y-4" noValidate>
       <input type="hidden" name="applicationId" value={applicationId} />

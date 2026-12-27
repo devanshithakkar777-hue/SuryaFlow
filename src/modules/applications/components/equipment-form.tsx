@@ -1,12 +1,13 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { FormField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
 import { SelectField } from "@/components/select-field";
 import { TextareaField } from "@/components/textarea-field";
 import { Button } from "@/components/ui/button";
 import { idleForm, type FormState } from "@/lib/form-state";
+import { useFormAction } from "@/lib/use-form-action";
 import { removeEquipment, saveEquipment } from "../actions";
 import { EQUIPMENT_LABELS, toOptions } from "../labels";
 import type { ApplicationDetail } from "../queries";
@@ -17,7 +18,7 @@ type Item = ApplicationDetail["equipment"][number];
 export function EquipmentForm({ applicationId, item }: { applicationId: string; item?: Item }) {
   // One id for each new entry, so sending the form twice saves it once.
   const [newId, setNewId] = useState(() => crypto.randomUUID());
-  const [state, action, pending] = useActionState(async (previous: FormState, form: FormData) => {
+  const [state, action, pending] = useFormAction(async (previous: FormState, form: FormData) => {
     const result = await saveEquipment(previous, form);
     if (result.status === "success" && !item) setNewId(crypto.randomUUID());
     return result;
@@ -64,7 +65,7 @@ export function EquipmentForm({ applicationId, item }: { applicationId: string; 
 }
 
 export function RemoveEquipmentForm({ equipmentId }: { equipmentId: string }) {
-  const [state, action, pending] = useActionState(removeEquipment, idleForm);
+  const [state, action, pending] = useFormAction(removeEquipment, idleForm);
   return (
     <form action={action} className="space-y-3 border-t pt-5" noValidate>
       <input type="hidden" name="equipmentId" value={equipmentId} />

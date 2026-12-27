@@ -1,12 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
 import { FormField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
 import { SelectField } from "@/components/select-field";
 import { TextareaField } from "@/components/textarea-field";
 import { Button } from "@/components/ui/button";
 import { idleForm } from "@/lib/form-state";
+import { useFormAction } from "@/lib/use-form-action";
 import { createApplication, updateApplication } from "../actions";
 import { FINANCING_LABELS, toOptions } from "../labels";
 
@@ -21,7 +21,7 @@ type Props = {
 
 export function ApplicationForm({ target, initial, utilities, owners }: Props) {
   const editing = "applicationId" in target;
-  const [state, action, pending] = useActionState(editing ? updateApplication : createApplication, idleForm);
+  const [state, action, pending] = useFormAction(editing ? updateApplication : createApplication, idleForm);
   const [[idName, id]] = Object.entries(target);
   const field = (name: string) => ({
     name,

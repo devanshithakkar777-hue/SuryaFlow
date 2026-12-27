@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { FormMessage } from "@/components/form-message";
 import { SelectField } from "@/components/select-field";
 import { TextareaField } from "@/components/textarea-field";
 import { Button } from "@/components/ui/button";
 import { idleForm } from "@/lib/form-state";
+import { useFormAction } from "@/lib/use-form-action";
 import { changeStatus } from "../actions";
 import { isLiveStatus, nextStatusesOf, STATUS_LABELS, type ApplicationStatus } from "../labels";
 
@@ -20,7 +21,7 @@ type Props = {
 };
 
 export function StatusForm({ applicationId, status, canRecordOfficial, evidence, unfinishedTasks }: Props) {
-  const [state, action, pending] = useActionState(changeStatus, idleForm);
+  const [state, action, pending] = useFormAction(changeStatus, idleForm);
   const [chosen, setChosen] = useState<ApplicationStatus | "">("");
 
   if (status === "closed_by_authority" && !canRecordOfficial) {

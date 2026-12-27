@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-export type LinkTab = { href: string; label: string; active: boolean };
+export type LinkTab = { href: string; label: string; active: boolean; /** How many are behind it. */ count?: number };
 
 /** Switches between views of one page. Each view has its own address. */
 export function LinkTabs({ label, tabs }: { label: string; tabs: LinkTab[] }) {
@@ -18,6 +18,8 @@ export function LinkTabs({ label, tabs }: { label: string; tabs: LinkTab[] }) {
           )}
         >
           {tab.label}
+          {tab.count !== undefined && " "}
+          {tab.count !== undefined && <span className="ml-1 font-normal tabular-nums">{tab.count}</span>}
         </Link>
       ))}
     </nav>

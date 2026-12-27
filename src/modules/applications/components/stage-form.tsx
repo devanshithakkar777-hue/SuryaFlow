@@ -1,12 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
 import { FormField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
 import { SelectField } from "@/components/select-field";
 import { TextareaField } from "@/components/textarea-field";
 import { Button } from "@/components/ui/button";
 import { idleForm } from "@/lib/form-state";
+import { useFormAction } from "@/lib/use-form-action";
 import { recordStage } from "../actions";
 import { SOURCE_LABELS, toOptions } from "../labels";
 
@@ -27,7 +27,7 @@ const TEXT = {
 };
 
 export function StageForm({ kind, applicationId, currentStageId, stages, evidence, today }: Props) {
-  const [state, action, pending] = useActionState(recordStage, idleForm);
+  const [state, action, pending] = useFormAction(recordStage, idleForm);
   const field = (name: string, initial?: string) => ({
     id: `${kind}-${name}`,
     name,

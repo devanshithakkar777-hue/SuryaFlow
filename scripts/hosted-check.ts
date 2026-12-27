@@ -228,8 +228,9 @@ type Step = {
 
 const OFFICE_PAGES = [
   "/overview", "/action-centre", "/applications", "/applications/new", "/customers", "/customers/new", "/documents",
-  "/tasks", "/communications", "/monitoring", "/copilot", "/evaluation", "/evaluation/history", "/settings/scheme",
-  "/settings/checklists", "/settings/monitoring", "/settings/account",
+  "/tasks", "/communications", "/communications/new", "/communications/contacts", "/communications/contacts/new",
+  "/monitoring", "/monitoring/history", "/copilot", "/evaluation", "/evaluation/history", "/settings/scheme",
+  "/settings/checklists", "/settings/monitoring", "/settings/ai", "/settings/company", "/settings/account",
 ];
 const OWNER_PAGES = ["/analytics", "/settings/team", "/settings/contact"];
 const FIELD_PAGES = ["/field", "/field/history", "/field/updates", "/field/account"];
@@ -362,7 +363,7 @@ const STEPS: Step[] = [
       as("admin");
       await go(documentsPage());
       await openDocument("Electricity bill");
-      const badge = section("Values on the document").getByText("Read by AI");
+      const badge = section("Values on the document").getByText("Read by AI").first();
       const again = page.getByRole("button", { name: "Read with AI" });
       await badge.or(again).first().waitFor();
       let first = "";
@@ -668,7 +669,7 @@ const STEPS: Step[] = [
       as("coordinator");
       await go(`/applications/${applicationId}`);
       await open("Change status");
-      const form = section("Case status");
+      const form = section("Application status");
       await form.getByLabel("New status").selectOption({ label: "Withdrawn" });
       await form.getByLabel("Reason").fill("Automatic check finished");
       await form.getByRole("button", { name: "Change status" }).click();

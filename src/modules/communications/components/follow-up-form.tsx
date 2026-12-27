@@ -1,11 +1,11 @@
 "use client";
 
-import { useActionState } from "react";
 import { FormField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
 import { SelectField } from "@/components/select-field";
 import { Button } from "@/components/ui/button";
 import { idleForm } from "@/lib/form-state";
+import { useFormAction } from "@/lib/use-form-action";
 import { addFollowUp } from "../actions";
 
 type Props = {
@@ -17,7 +17,7 @@ type Props = {
 };
 
 export function FollowUpForm({ source, sourceId, suggested, people, today }: Props) {
-  const [state, action, pending] = useActionState(addFollowUp, idleForm);
+  const [state, action, pending] = useFormAction(addFollowUp, idleForm);
   const field = (name: keyof typeof suggested) => ({
     name,
     defaultValue: state.values?.[name] ?? suggested[name],

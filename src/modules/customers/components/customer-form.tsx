@@ -1,18 +1,18 @@
 "use client";
 
-import { useActionState } from "react";
 import { FormField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
 import { UnsavedChanges } from "@/components/unsaved-changes";
 import { Button } from "@/components/ui/button";
 import { idleForm } from "@/lib/form-state";
+import { useFormAction } from "@/lib/use-form-action";
 import { saveCustomer, type CustomerFormState } from "../actions";
 import { DuplicateList } from "./duplicate-list";
 
 type Customer = { id: string; fullName: string; phone: string; email: string | null };
 
 export function CustomerForm({ customer }: { customer?: Customer }) {
-  const [state, action, pending] = useActionState<CustomerFormState, FormData>(saveCustomer, idleForm);
+  const [state, action, pending] = useFormAction<CustomerFormState>(saveCustomer, idleForm);
   const values = state.values;
   return (
     <form action={action} className="max-w-md space-y-4" noValidate>

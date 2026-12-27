@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef } from "react";
+import { useRef } from "react";
 import { TriangleAlert } from "lucide-react";
 import { Disclosure } from "@/components/disclosure";
 import { FormMessage } from "@/components/form-message";
@@ -9,6 +9,7 @@ import { SelectField } from "@/components/select-field";
 import { TextareaField } from "@/components/textarea-field";
 import { Button } from "@/components/ui/button";
 import { idleForm } from "@/lib/form-state";
+import { useFormAction } from "@/lib/use-form-action";
 import { updateTaskStatus } from "@/modules/tasks/actions";
 import { BLOCKER_LABELS, OUTCOME_LABELS, toOptions, type TaskStatus } from "@/modules/tasks/labels";
 import { mainAction } from "../work-list";
@@ -17,7 +18,7 @@ import { ActionBar } from "./action-bar";
 const BIG = "h-12 w-full text-base";
 
 function useUpdate(taskId: string, status: TaskStatus) {
-  const [state, action, pending] = useActionState(updateTaskStatus, idleForm);
+  const [state, action, pending] = useFormAction(updateTaskStatus, idleForm);
   const hidden = (
     <>
       <input type="hidden" name="taskId" value={taskId} />

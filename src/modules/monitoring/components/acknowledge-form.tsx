@@ -1,16 +1,16 @@
 "use client";
 
-import { useActionState } from "react";
 import { FormField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
 import { Button } from "@/components/ui/button";
 import { idleForm } from "@/lib/form-state";
+import { useFormAction } from "@/lib/use-form-action";
 import { acknowledgeCondition } from "../actions";
 
 type Props = { applicationId: string; conditionKey: string; earliest: string; latest: string };
 
 export function AcknowledgeForm({ applicationId, conditionKey, earliest, latest }: Props) {
-  const [state, action, pending] = useActionState(acknowledgeCondition, idleForm);
+  const [state, action, pending] = useFormAction(acknowledgeCondition, idleForm);
   return (
     <form action={action} className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_12rem]" noValidate>
       <input type="hidden" name="applicationId" value={applicationId} />
@@ -43,7 +43,7 @@ export function AcknowledgeForm({ applicationId, conditionKey, earliest, latest 
 
 /** Ends a set-aside early by moving its date to today. */
 export function BringBackForm({ applicationId, conditionKey, today }: { applicationId: string; conditionKey: string; today: string }) {
-  const [state, action, pending] = useActionState(acknowledgeCondition, idleForm);
+  const [state, action, pending] = useFormAction(acknowledgeCondition, idleForm);
   return (
     <form action={action} className="flex flex-wrap items-center gap-2">
       <input type="hidden" name="applicationId" value={applicationId} />

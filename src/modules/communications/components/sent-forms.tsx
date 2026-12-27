@@ -1,12 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
 import { FormField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
 import { SelectField } from "@/components/select-field";
 import { TextareaField } from "@/components/textarea-field";
 import { Button } from "@/components/ui/button";
 import { idleForm } from "@/lib/form-state";
+import { useFormAction } from "@/lib/use-form-action";
 import { toOptions } from "@/modules/applications/labels";
 import { recordSent, withdrawSent } from "../actions";
 import { CHANNEL_LABELS } from "../labels";
@@ -14,7 +14,7 @@ import { CHANNEL_LABELS } from "../labels";
 type SentProps = { messageId: string; reviewedOn: string; today: string };
 
 export function RecordSentForm({ messageId, reviewedOn, today }: SentProps) {
-  const [state, action, pending] = useActionState(recordSent, idleForm);
+  const [state, action, pending] = useFormAction(recordSent, idleForm);
   return (
     <form action={action} className="space-y-4" noValidate>
       <input type="hidden" name="messageId" value={messageId} />
@@ -48,7 +48,7 @@ export function RecordSentForm({ messageId, reviewedOn, today }: SentProps) {
 }
 
 export function WithdrawSentForm({ messageId }: { messageId: string }) {
-  const [state, action, pending] = useActionState(withdrawSent, idleForm);
+  const [state, action, pending] = useFormAction(withdrawSent, idleForm);
   return (
     <form action={action} className="space-y-4" noValidate>
       <input type="hidden" name="messageId" value={messageId} />

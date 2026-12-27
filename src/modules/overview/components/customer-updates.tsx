@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/states";
 import { listHref } from "@/lib/search-params";
 import type { CustomerUpdate } from "../customer-updates";
 
-const SHOWN = 5;
+const SHOWN = 3;
 
 const KINDS = {
   document_replacement: { icon: FileX2, title: "Ask for a new copy", action: "Write message" },

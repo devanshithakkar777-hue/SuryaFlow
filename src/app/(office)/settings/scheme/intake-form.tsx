@@ -1,16 +1,16 @@
 "use client";
 
-import { useActionState } from "react";
 import { FormField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
 import { SelectField } from "@/components/select-field";
 import { Button } from "@/components/ui/button";
 import { idleForm } from "@/lib/form-state";
+import { useFormAction } from "@/lib/use-form-action";
 import { recordIntakeStatus } from "@/modules/scheme/actions";
 import { INTAKE_LABELS } from "@/modules/scheme/labels";
 
 export function IntakeForm({ schemeCode, today }: { schemeCode: string; today: string }) {
-  const [state, action, pending] = useActionState(recordIntakeStatus, idleForm);
+  const [state, action, pending] = useFormAction(recordIntakeStatus, idleForm);
   const field = (name: string, initial = "") => ({
     name,
     defaultValue: state.values?.[name] ?? initial,
