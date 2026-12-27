@@ -12,8 +12,12 @@ Checked on 27 December 2026 against the full version. Security risks are in [sec
 
 ## AI and evaluation
 
-- **Only document reading was measured.** The quality of Ask SuryaFlow's wording and of the AI case summaries is not
-  measured. Their facts come from fixed code and are shown without AI wording if Gemini fails.
+- Ask SuryaFlow had [one run](copilot.md) with real Gemini, on synthetic cases by the same author. It recognised 42 of 44 questions;
+  the other 2 were failed calls. It showed 12 of 16 summaries: 2 calls failed and the checks stopped 2. All 21 sentences
+  shown matched the facts, as compared by Claude, not by an independent person.
+- The question that tries to trick Ask SuryaFlow got a failed call in that run, so this is untested with real Gemini.
+- **The AI case summaries on the monitoring page are not measured.** Both features show their facts without AI wording
+  if Gemini fails.
 - Document reading covers electricity bills, identity proofs and bank proofs. A person alone checks agreements,
   certificates and photos.
 - Accuracy was measured once, on 12 synthetic cases with 32 documents. They are printed, in English and in a few

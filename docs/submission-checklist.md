@@ -16,10 +16,10 @@ deployed. The fallback is `feature/platform-quality` at `3b3422a`. "Done" means 
 | Practice deployment | Open | A second Supabase project and Render: [deployment.md](deployment.md), part 1 |
 | Environment settings | Open | Never put `SEED_PASSWORD` on Render |
 | Database files | Open | After a backup and approval: start the new code, then `update-20261226001500.sql`, then `update-20261227.sql` |
-| Demo data | Open | Works on a fresh local database. Reset the hosted copy after rehearsal |
+| Demo data | Open | Works on a fresh local database. Only `suryaflow-rehearsal` may be reset or seeded, **never the real project, which holds the timed results** |
 | Demo accounts | Open | Sign in as all four roles on the deployed app |
 | Document extraction | Open | Run "Read with AI" once on the deployed app |
-| Ask SuryaFlow with real Gemini | Open | Check that no answer contains an invented fact, or switch the AI wording off |
+| Ask SuryaFlow with real Gemini | Measured once | 42 of 44 questions recognised, 12 of 16 summaries shown, no unsupported sentence among 21. Left: a trick question, which got a failed call |
 | AI evaluation, AI alone | Done | 144 of 144 values. [benchmark.md](benchmark.md) |
 | AI evaluation, time saved | Done | 12 of 12 cases, 6 by hand and 6 with AI help. 153.0 s saved per pair |
 | Permissions | Tested locally | Check the technician account on the deployed app |
