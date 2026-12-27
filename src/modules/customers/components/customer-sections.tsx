@@ -12,6 +12,7 @@ import { StatusBadge } from "@/modules/applications/components/status-badge";
 import { DOCUMENT_STATUS_LABELS, FINANCING_LABELS } from "@/modules/applications/labels";
 import { ReasonList } from "@/modules/overview/components/reason-list";
 import { DueDate } from "@/modules/tasks/components/due-date";
+import { PlannedVisit } from "@/modules/tasks/components/planned-visit";
 import { TaskBadge } from "@/modules/tasks/components/task-badge";
 import type { CustomerDetail } from "../workspace";
 
@@ -160,6 +161,7 @@ export function CustomerTasks({ customer, today }: { customer: CustomerDetail; t
             <DataCell>{task.assignee?.full_name ?? <span className="text-muted-foreground">Nobody</span>}</DataCell>
             <DataCell>
               <DueDate dueOn={task.due_on} status={task.status} today={today} />
+              <PlannedVisit task={task} />
             </DataCell>
             <DataCell>
               <TaskBadge status={task.status} />

@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { addDays, formatReference, todayInIndia } from "@/lib/format";
 import type { Database } from "@/lib/supabase/database.types";
+import { formatHours } from "@/modules/tasks/history";
 import { UNFINISHED } from "@/modules/tasks/labels";
 import { attentionReasonSchema, summariseAttention, type AttentionSummary } from "./attention";
 import type { Scope } from "./scope";
@@ -129,40 +130,47 @@ export async function getPipeline(db: Db, { memberId }: Scope): Promise<Pipeline
   return [...byCode.values()];
 }
 
-/** Unfinished tasks due from today to a week ahead, soonest first. */
+/** Unfinished tasks with a due date or a planned visit from today to a week ahead, soonest first. */
 export async function listUpcomingTasks(db: Db, { memberId }: Scope) {
   const today = todayInIndia();
+  const last = addDays(today, UPCOMING_DAYS);
+  const inWeek = (date: string | null): date is string => date !== null && date >= today && date <= last;
+  // Sorted and cut here, because the soonest of two dates cannot be sorted on in the request.
   let query = db
     .from("tasks")
     .select(
-      `id, title, due_on, status, is_field_task, application_id,
+      `id, title, due_on, visit_on, visit_from, visit_to, status, is_field_task, application_id,
        applications!inner(reference_no, site_city, customers(full_name)),
        assignee:profiles!tasks_org_id_assignee_id_fkey(full_name)`,
       { count: "exact" },
     )
     .in("status", UNFINISHED)
-    .gte("due_on", today)
-    .lte("due_on", addDays(today, UPCOMING_DAYS))
-    .order("due_on")
-    .order("id")
-    .limit(SHORT_LIST);
+    .or(`and(due_on.gte.${today},due_on.lte.${last}),and(visit_on.gte.${today},visit_on.lte.${last})`)
+    .order("id");
   if (memberId) query = query.eq("assignee_id", memberId);
   const { data, error, count } = await query;
   if (error) throw new Error("Could not load the upcoming tasks", { cause: error });
-  return {
-    total: count ?? 0,
-    tasks: data.map((task) => ({
+  const tasks = data.map((task) => {
+    const due = inWeek(task.due_on) ? task.due_on : null;
+    const visitOn = inWeek(task.visit_on) ? task.visit_on : null;
+    // On the same day the visit is shown, because it says when to be there.
+    const isVisit = visitOn !== null && (due === null || visitOn <= due);
+    return {
       id: task.id,
       title: task.title,
-      dueOn: task.due_on ?? today,
+      on: (isVisit ? visitOn : due) ?? today,
+      visit: isVisit ? { hours: formatHours(task.visit_from, task.visit_to) } : null,
       isFieldTask: task.is_field_task,
       applicationId: task.application_id,
       reference: formatReference(task.applications.reference_no),
       customerName: task.applications.customers.full_name,
       city: task.applications.site_city,
       assignee: task.assignee?.full_name ?? null,
-    })),
-  };
+    };
+  });
+  const orderOf = (task: (typeof tasks)[number]) => `${task.on} ${task.visit?.hours || "24:00"}`;
+  tasks.sort((a, b) => orderOf(a).localeCompare(orderOf(b)));
+  return { total: count ?? 0, tasks: tasks.slice(0, SHORT_LIST) };
 }
 export type UpcomingTask = Awaited<ReturnType<typeof listUpcomingTasks>>["tasks"][number];
 

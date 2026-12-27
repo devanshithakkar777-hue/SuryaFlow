@@ -13,10 +13,13 @@ export type TaskEvent = {
 
 const date = (value: string | null) => (value ? formatDate(value) : "no date");
 
+/** "10:00 to 12:00", or an empty text without a time. */
+export const formatHours = (from?: string | null, to?: string | null) =>
+  [from, to].filter(Boolean).map((time) => time!.slice(0, 5)).join(" to ");
+
 /** "2026-12-28 10:00:00 12:00:00" as people write it. */
 export function formatVisit(on: string, from?: string | null, to?: string | null): string {
-  const hours = [from, to].filter(Boolean).map((time) => time!.slice(0, 5));
-  return [formatDate(on), hours.join(" to ")].filter(Boolean).join(", ");
+  return [formatDate(on), formatHours(from, to)].filter(Boolean).join(", ");
 }
 
 /** What happened, as the words after a person's name. */
