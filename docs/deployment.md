@@ -1,6 +1,6 @@
 # Deploy SuryaFlow
 
-**Nothing is deployed yet.** First do a practice run on a second, empty Supabase project. Then, after approval, deploy
+**The real app is not deployed yet.** A practice copy runs since 27 December 2026. First do a practice run on a second, empty Supabase project. Then, after approval, deploy
 with the real project.
 
 > **Never use your current Supabase project for the practice run.** Its database holds your 12 timed results. The

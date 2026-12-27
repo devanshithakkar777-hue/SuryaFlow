@@ -59,7 +59,7 @@ soon as Phase 1 is merged and the 12 timed cases are saved, and to redeploy afte
 | Visit date and checklist for field tasks | 6, 11 | Columns and table |
 | Notification centre calculated from existing records | 14 | None at first; a table for read state |
 | Time spent per stage | 18 | None; a view helps |
-| Gujarati and Hindi message templates | 13 | None. A fluent reader must check them |
+| Gujarati and Hindi message templates | 13 | None. Built; Devanshi checked the wording |
 | AI reply drafts with their own evaluation | 13, 19 | New table. Needs a change to ADR-011 |
 | AI usage cap, Content-Security-Policy | 9, 20 | A counter for the cap |
 

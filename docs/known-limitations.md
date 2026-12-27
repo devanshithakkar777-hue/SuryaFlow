@@ -38,7 +38,9 @@ Checked on 27 December 2026 against the full version. Security risks are in [sec
 ## Product
 
 - SuryaFlow does not send messages. Staff copy them and record how they were sent, so "sent" is their word, not proof.
-- Messages are in English only. Hindi and Gujarati drafts exist but are switched off until a fluent reader checks them.
+- Hindi and Gujarati messages use fixed templates that Devanshi checked. Text that staff add is not translated.
+  In these two languages the wording check blocks guarantees and subsidy promises. The other checks, such as payment
+  promises, know English phrases only, so staff must read each message.
 - Notifications appear inside the app only. The blocked-task alert checks every 10 seconds, while the office has the
   app open.
 - Customer consent is not recorded yet. It is needed before real customer data is used.
@@ -52,7 +54,7 @@ Checked on 27 December 2026 against the full version. Security risks are in [sec
 
 - All customers and documents are synthetic. No installer has used the product.
 - Tests and the browser check run on a developer's computer. Nothing runs automatically on GitHub.
-- The app has not been deployed. The build and start commands work locally, but `render.yaml` itself is untested.
+- A practice copy runs on Render with synthetic data. The real deployment has not been done. [release-report.md](release-report.md) lists what was checked.
 - The free Render plan sleeps when idle, so the first page can take about a minute.
 - The accessibility scan and the test with 1,000 applications were run on the first version only, not on the new screens.
 - Not tested: a physical phone or a screen reader.

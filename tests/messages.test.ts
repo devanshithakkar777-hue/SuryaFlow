@@ -278,7 +278,7 @@ describe("states and input", () => {
     });
   });
 
-  it("takes messages only in languages a fluent reader has approved", () => {
+  it("takes messages in every language whose templates were checked", () => {
     const input = {
       customerId: "00000000-0000-4000-8000-000000000001",
       applicationId: "",
@@ -288,6 +288,6 @@ describe("states and input", () => {
       reviewed: "on",
     };
     const accepted = languages.filter((language) => reviewMessageSchema.safeParse({ ...input, language }).success);
-    expect(accepted).toEqual(["en"]);
+    expect(accepted).toEqual(["en", "hi", "gu"]);
   });
 });
