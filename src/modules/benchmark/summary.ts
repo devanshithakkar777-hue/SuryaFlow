@@ -13,6 +13,7 @@ export type Trial = {
   aiMs: number;
   costUsd: number | null;
   model: string | null;
+  promptVersion: string | null;
   final: Submission;
   /** What the AI proposed before the person changed anything. */
   ai: Submission | null;
@@ -55,20 +56,24 @@ function summariseMethod(trials: Trial[], dataset: Dataset): MethodSummary | nul
   };
 }
 
+const roundKey = (trial: Trial) => JSON.stringify([trial.participant, Math.ceil(trial.sequenceNo / ROUND_LENGTH)]);
+
+/** The trials of each person and round, in the order summariseTrials reports them. */
+export function groupRounds(trials: readonly Trial[]): Trial[][] {
+  return [...Map.groupBy(trials, roundKey).values()];
+}
+
 /** Trials of finished rounds. Scores of an unfinished round would hint at its remaining cases. */
 export function finishedRounds(trials: readonly Trial[]): Trial[] {
-  const key = (trial: Trial) => JSON.stringify([trial.participant, Math.ceil(trial.sequenceNo / ROUND_LENGTH)]);
-  const groups = Map.groupBy(trials, key);
-  return trials.filter((trial) => groups.get(key(trial))?.length === ROUND_LENGTH);
+  const groups = Map.groupBy(trials, roundKey);
+  return trials.filter((trial) => groups.get(roundKey(trial))?.length === ROUND_LENGTH);
 }
 
 /** One summary per person and round. Rounds are never mixed, because later ones repeat cases. */
 export function summariseTrials(trials: readonly Trial[], dataset: Dataset): RoundSummary[] {
-  const groups = Map.groupBy(trials, (trial) =>
-    JSON.stringify([trial.participant, Math.ceil(trial.sequenceNo / ROUND_LENGTH)]),
-  );
-  return [...groups].map(([key, group]) => {
-    const [participant, round] = JSON.parse(key) as [string, number];
+  return groupRounds(trials).map((group) => {
+    const { participant, sequenceNo } = group[0];
+    const round = Math.ceil(sequenceNo / ROUND_LENGTH);
     const manual = group.filter((trial) => trial.method === "manual");
     const assisted = group.filter((trial) => trial.method === "assisted");
     const pairOf = (trial: Trial) => dataset.cases.find((item) => item.code === trial.caseCode)?.pair;

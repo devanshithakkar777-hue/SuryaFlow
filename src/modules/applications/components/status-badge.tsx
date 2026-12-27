@@ -2,7 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { STATUS_LABELS, type ApplicationStatus } from "../labels";
 
 const TONES = {
-  open: "success",
+  open: "neutral",
   on_hold: "warning",
   completed: "neutral",
   withdrawn: "neutral",
