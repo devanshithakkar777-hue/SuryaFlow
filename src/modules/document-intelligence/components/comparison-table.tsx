@@ -3,12 +3,18 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import type { ComparisonRow } from "../comparison";
 
 const STATES = {
-  match: { label: "Matches", variant: "success" },
+  match: { label: "Matches", variant: null },
   variant: { label: "Short form", variant: "warning" },
   mismatch: { label: "Mismatch", variant: "danger" },
   missing: { label: "Missing", variant: "warning" },
   not_comparable: { label: "Cannot compare", variant: "neutral" },
 } as const;
+
+/** A match needs nobody, so it stays plain. */
+function State({ state }: { state: ComparisonRow["state"] }) {
+  const { label, variant } = STATES[state];
+  return variant ? <Badge variant={variant}>{label}</Badge> : <span className="text-muted-foreground">{label}</span>;
+}
 
 /** The document beside what we already hold. Fixed rules decide each state, not the AI. */
 export function ComparisonTable({ rows }: { rows: ComparisonRow[] }) {
@@ -32,7 +38,7 @@ export function ComparisonTable({ rows }: { rows: ComparisonRow[] }) {
               <span className="block text-xs text-muted-foreground">{row.source}</span>
             </TableCell>
             <TableCell>
-              <Badge variant={STATES[row.state].variant}>{STATES[row.state].label}</Badge>
+              <State state={row.state} />
             </TableCell>
           </TableRow>
         ))}

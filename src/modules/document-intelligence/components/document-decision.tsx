@@ -17,7 +17,7 @@ export function DocumentDecision({ documentId, waitingFor }: { documentId: strin
   const decide = (input: object) => start(async () => setFailure(await reviewDocument({ documentId, ...input })));
 
   return (
-    <div className="space-y-3 p-5">
+    <div className="space-y-2.5 px-5 py-4">
       <div className="flex flex-wrap items-center gap-2">
         <Button disabled={pending || waitingFor !== null} onClick={() => decide({ decision: "verified" })}>
           <BadgeCheck aria-hidden />

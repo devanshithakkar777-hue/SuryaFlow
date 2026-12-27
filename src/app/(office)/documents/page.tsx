@@ -2,6 +2,7 @@ import { FileCheck } from "lucide-react";
 import type { Metadata } from "next";
 import { z } from "zod";
 import { DataCell, DataRow, DataTable, RowArrow, RowLink } from "@/components/data-table";
+import { Metric, MetricStrip } from "@/components/metric-strip";
 import { PageHeader } from "@/components/page-header";
 import { Pager } from "@/components/pager";
 import { SearchForm } from "@/components/search-form";
@@ -11,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { formatDate, formatReference } from "@/lib/format";
 import { listHref, pageParam, param, type SearchParams } from "@/lib/search-params";
 import {
+  countDocuments,
   DOCUMENT_PAGE_SIZE,
   listDocuments,
   listDocumentTypes,
@@ -19,6 +21,7 @@ import {
   type DocumentFilters,
   type DocumentRow,
 } from "@/modules/document-intelligence/list";
+import { documentStep } from "@/modules/document-intelligence/next-step";
 import { listOfficeOptions } from "@/modules/identity/queries";
 import { OFFICE_ROLES } from "@/modules/identity/roles";
 import { requireMember } from "@/modules/identity/session";
@@ -44,14 +47,15 @@ const processingFilter = z.enum(["", ...PROCESSING_STATES]).catch("");
 const options = <T extends string>(states: readonly T[], labels: Record<T, { label: string }>) =>
   states.map((value) => ({ value, label: labels[value].label }));
 
-function Attention({ document }: { document: DocumentRow }) {
-  if (document.attention === 0) {
-    const checked = document.processing === "extracted" || document.processing === "not_needed";
-    return <span className="text-muted-foreground">{checked ? "None" : "Not checked"}</span>;
-  }
-  if (document.serious > 0) return <Badge variant="danger">{`${document.serious} serious`}</Badge>;
-  if (document.other_problems > 0) return <Badge variant="warning">{`${document.other_problems} to check`}</Badge>;
-  return <Badge variant="warning">Type or read again</Badge>;
+/** One badge only when somebody has to act. Everything else is plain text. */
+function Step({ document }: { document: DocumentRow }) {
+  const { tone, text, detail } = documentStep(document);
+  return (
+    <>
+      {tone === "neutral" ? text : <Badge variant={tone}>{text}</Badge>}
+      {detail && <span className="block text-xs text-muted-foreground max-lg:mt-0.5">{detail}</span>}
+    </>
+  );
 }
 
 export default async function DocumentsPage({ searchParams }: { searchParams: SearchParams }) {
@@ -66,8 +70,9 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Se
     needsAttention: param(params, "attention") === "1",
     page: pageParam(params),
   };
-  const [{ documents, total }, types, owners] = await Promise.all([
+  const [{ documents, total }, counts, types, owners] = await Promise.all([
     listDocuments(filters),
+    countDocuments(),
     listDocumentTypes(),
     listOfficeOptions(),
   ]);
@@ -78,8 +83,20 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Se
     <>
       <PageHeader
         title="Documents"
-        description={`${total} ${filtered ? "found" : "waiting for a person to verify or reject"}, most urgent first`}
+        description="Check what arrived, resolve problems and decide. Most urgent first."
       />
+      <MetricStrip className="mb-6">
+        <Metric label="To review" value={counts.toReview} note="Wait for a person's decision" href="/documents" />
+        <Metric
+          label="Need attention"
+          value={counts.needAttention}
+          note="Problems or a failed reading"
+          tone={counts.needAttention > 0 ? "danger" : "neutral"}
+          href="/documents?review=current&attention=1"
+        />
+        <Metric label="Not read yet" value={counts.notRead} note="Values still to be read or typed" href="/documents?processing=uploaded" />
+        <Metric label="Rejected" value={counts.rejected} note="Wait for a new copy" href="/documents?review=rejected" />
+      </MetricStrip>
       <div className="surface overflow-clip">
         <SearchForm
           label="Find a document"
@@ -120,48 +137,41 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Se
             {filtered ? "Change or clear the filters." : "Newly uploaded documents appear here."}
           </EmptyState>
         ) : (
-          <DataTable columns={["Document", "Customer", "Uploaded", "AI reading", "Review", "Problems", "Responsible"]}>
-            {documents.map((document) => (
-              <DataRow key={document.id}>
-                <DataCell>
-                  <RowLink href={`/applications/${document.application_id}/documents?document=${document.id}`}>
-                    {document.document_label}
-                  </RowLink>
-                  <span className="block max-w-52 truncate text-xs text-muted-foreground">{document.original_name}</span>
-                </DataCell>
-                <DataCell>
-                  {document.customer_name}
-                  <span className="block font-mono text-xs text-muted-foreground">{formatReference(document.reference_no)}</span>
-                </DataCell>
-                <DataCell className="text-muted-foreground md:whitespace-nowrap">
-                  <span className="md:hidden">Uploaded </span>
-                  {formatDate(document.uploaded_at)}
-                </DataCell>
-                <DataCell>
-                  {document.processing === "failed" ? (
-                    <Badge variant="danger">Reading failed</Badge>
-                  ) : document.typed_by_hand ? (
-                    "Typed by hand"
-                  ) : (
-                    PROCESSING[document.processing].label
-                  )}
-                </DataCell>
-                <DataCell>
-                  {document.review === "rejected" ? <Badge variant="danger">Rejected</Badge> : REVIEW[document.review].label}
-                </DataCell>
-                <DataCell>
-                  <span className="md:hidden">Problems: </span>
-                  <Attention document={document} />
-                </DataCell>
-                <DataCell className="text-muted-foreground">
-                  <span className="md:hidden">Responsible: </span>
-                  {document.owner_name}
-                  {document.reviewer_name && <span className="block text-xs">Reviewed by {document.reviewer_name}</span>}
-                </DataCell>
-                <RowArrow />
-              </DataRow>
-            ))}
-          </DataTable>
+          <>
+            {filtered && (
+              <p className="border-b px-5 py-2.5 text-xs text-muted-foreground" role="status">
+                {total} found
+              </p>
+            )}
+            <DataTable columns={["Document", "Customer", "What to do", "Uploaded", "Responsible"]}>
+              {documents.map((document) => (
+                <DataRow key={document.id}>
+                  <DataCell>
+                    <RowLink href={`/applications/${document.application_id}/documents?document=${document.id}`}>
+                      {document.document_label}
+                    </RowLink>
+                    <span className="block truncate text-xs text-muted-foreground lg:max-w-64">{document.original_name}</span>
+                  </DataCell>
+                  <DataCell>
+                    {document.customer_name}
+                    <span className="block font-mono text-xs text-muted-foreground">{formatReference(document.reference_no)}</span>
+                  </DataCell>
+                  <DataCell>
+                    <Step document={document} />
+                  </DataCell>
+                  <DataCell className="text-muted-foreground lg:whitespace-nowrap">
+                    <span className="lg:hidden">Uploaded </span>
+                    {formatDate(document.uploaded_at)}
+                  </DataCell>
+                  <DataCell className="text-muted-foreground">
+                    <span className="lg:hidden">Responsible: </span>
+                    {document.owner_name}
+                  </DataCell>
+                  <RowArrow />
+                </DataRow>
+              ))}
+            </DataTable>
+          </>
         )}
         <Pager
           page={filters.page}

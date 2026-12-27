@@ -13,7 +13,7 @@ export type HistoryEvent = {
   actorId: string | null;
   text: string;
   detail?: string;
-  kind: "file" | "ai" | "value" | "verified" | "rejected" | "reopened" | "problem";
+  kind: "file" | "ai" | "value" | "verified" | "rejected" | "reopened" | "problem" | "removed";
 };
 
 type HistoryRun = {
@@ -49,6 +49,9 @@ const textOf = (row: unknown, key: string): string | undefined => {
 type Reasons = Partial<Record<"rejection_reason" | "reopen_reason", string>>;
 
 function decisionOf({ before, after }: DocumentChange, reasons: Reasons): Pick<HistoryEvent, "text" | "detail" | "kind"> | null {
+  // Removing the file of an open review also closes it. That is one event, not two.
+  const removal = textOf(after, "file_removal_reason");
+  if (removal) return { kind: "removed", text: "File removed", detail: removal };
   switch (textOf(after, "status")) {
     case "verified":
       return { kind: "verified", text: "Verified" };
