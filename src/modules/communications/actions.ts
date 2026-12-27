@@ -7,7 +7,6 @@ import { formText, invalidForm, type FormState } from "@/lib/form-state";
 import { createClient } from "@/lib/supabase/server";
 import { OFFICE_ROLES } from "@/modules/identity/roles";
 import { getMember } from "@/modules/identity/session";
-import { LANGUAGE_LABELS, UNREVIEWED_LANGUAGES } from "./labels";
 import { checkMessage } from "./message-check";
 import { getMessageContext } from "./queries";
 import { contactPhoneSchema, recordSentSchema, reviewMessageSchema, withdrawSentSchema } from "./schemas";
@@ -26,12 +25,7 @@ export async function saveReviewedMessage(_previous: FormState, form: FormData):
   if (!(await isOfficeMember())) return failure("Only office staff can write to customers.");
   const input = reviewMessageSchema.safeParse(Object.fromEntries(form));
   if (!input.success) return invalidForm(input.error);
-  const { customerId, applicationId, category, language, draft, body, languageChecked } = input.data;
-
-  if (UNREVIEWED_LANGUAGES.includes(language) && !languageChecked) {
-    const message = `Confirm that you read ${LANGUAGE_LABELS[language]} and checked this text`;
-    return { ...failure("Check the highlighted fields."), fieldErrors: { languageChecked: [message] } };
-  }
+  const { customerId, applicationId, category, language, draft, body } = input.data;
 
   const context = await getMessageContext(applicationId ? { applicationId } : { customerId });
   if (!context || context.customer.id !== customerId) return failure("That customer or application was not found.");

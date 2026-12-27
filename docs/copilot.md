@@ -1,7 +1,7 @@
 # Operational copilot: architecture and threat model
 
-Status: 27 December 2026, for Devanshi's review. The questions marked "Built" work on the page `/copilot`, which
-is on a review branch and not in the menu yet. Nothing here is on `main` or deployed.
+Status: 27 December 2026. The questions marked "Built" work on the page `/copilot`, called "Ask SuryaFlow" in the
+menu of the full version. It has not been measured with real Gemini, and is not deployed.
 
 ## In short
 
