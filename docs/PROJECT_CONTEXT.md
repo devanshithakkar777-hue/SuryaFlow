@@ -1,7 +1,7 @@
 # Project context
 
 Read this first, then `docs/parallel-contract.md`. Edited only by the coordination thread; send checkpoints there.
-Updated 27 December 2026, 11:45 IST.
+Updated 27 December 2026, 11:50 IST.
 
 ## Product
 SuryaFlow is an operations platform for small rooftop solar installers in Gujarat, used by owners, coordinators, office staff and field technicians. PM Surya Ghar is its first scheme. It is not a government portal: official statuses are typed in by staff, with evidence. It is an assessment for Novixa Labs, due 27 December, 28 December at the latest. Synthetic data only.
@@ -47,7 +47,7 @@ Every planned part of the full version is on it.
 - Review branches may be pushed. `main`, merging to it, deployment and hosted SQL need Devanshi's approval each time.
 
 ## Blockers
-- Devanshi reports all 12 timed cases complete. They exist only in the hosted table `benchmark_trials`. Until the download is saved in Git: no reset, seed or new SQL on that database, no further timed case, and time saved is "not measured".
+- The timed round is finished: 153.0 s saved per pair (84.3%), one participant, synthetic cases, directional only. Files are in `benchmark/results`, details in `docs/benchmark.md`. Do not add a 13th case or change the hosted rows.
 - Nothing after `83ffc4d` has been checked on hosted Supabase or Render.
 
 ## Installing the update
@@ -57,6 +57,6 @@ Only after the timed results are saved, a backup and an approval: start the new 
 `npx supabase start`, `npx supabase db reset`, then `npm run check`. In cloud containers, set `SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io`.
 
 ## Next
-1. Save the timed results and correct the documents for the full version.
+1. Correct the documents for the full version.
 2. Rehearse on a second Supabase project and Render, with real Gemini and a real phone.
 3. Ask Devanshi for the merge, the hosted SQL and the deployment, each separately.

@@ -54,34 +54,56 @@ you will have seen the documents.
 
 ## Results
 
-Copy these from the **AI Evaluation** page after case 12. Write only what was measured.
-**Download results** gives the same figures as JSON.
+One round of 12 cases, finished on 27 December 2026. The unaltered files are
+`benchmark/results/suryaflow-benchmark-v1.json` (timed cases) and
+`benchmark/results/extraction-2026-12-26T19-16-10-619Z.json` (AI alone). Scoring the timed file again with the
+code in this repository gives the same scores.
 
 | | |
 | --- | --- |
-| Date, participant, familiarity | Not measured yet |
-| Model and prompt version | Not measured yet |
-| Interrupted or repeated cases | Not measured yet |
+| Participant | One person, signed in as Demo Owner, who also directed the product |
+| Familiarity, as recorded | "New to both" for 11 cases, "Has seen the documents before" for case 3 |
+| Model and prompt version | `gemini-3.5-flash-lite`. The prompt version is in the database and not in the downloaded file; the prompt was frozen at `2026-12-26.1` |
+| Interrupted or repeated cases | None reported. The reason for the different familiarity on case 3 is not recorded |
 
 | Measure | By hand | With AI help | AI alone |
 | --- | --- | --- | --- |
-| Cases | | | 12 |
-| AI time per case | None | | 5.8 s average, 3.6 s median, 1.7 to 28.3 s |
-| Person's time per case | | | None |
-| Total time per case | | | 5.8 s, with no review |
-| Values correct | | | 144 of 144 |
-| Problems: precision | | | 18 of 18 |
-| Problems: recall | | | 18 of 18 |
-| Missing documents: precision | | | 4 of 4 |
-| Missing documents: recall | | | 4 of 4 |
-| False positives | | | 0 |
-| False negatives | | | 0 |
-| AI values the person changed | None | | None |
-| Failed AI readings | None | | 0 of 32 documents |
+| Cases | 6 | 6 | 12 |
+| AI time per case | None | 4.6 s average, 3.1 to 6.5 s | 5.8 s average, 3.6 s median, 1.7 to 28.3 s |
+| Person's time per case | 181.5 s average, 137.5 to 249.2 s | 23.9 s average, 9.9 to 44.8 s | None |
+| Total time per case | 181.5 s | 28.5 s | 5.8 s, with no review |
+| Values correct | 67 of 72 | 72 of 72 | 144 of 144 |
+| Problems: precision | 4 of 5 | 9 of 9 | 18 of 18 |
+| Problems: recall | 4 of 9 | 9 of 9 | 18 of 18 |
+| Missing documents: precision | 2 of 2 | 2 of 2 | 4 of 4 |
+| Missing documents: recall | 2 of 2 | 2 of 2 | 4 of 4 |
+| False positives | 1 | 0 | 0 |
+| False negatives | 5 | 0 | 0 |
+| AI values the person changed | None | 0 | None |
+| Failed AI readings | None | 0 | 0 of 32 documents |
 
-Average time saved per matched pair: not measured yet.
+Missing documents are also counted in the problems above them.
 
-The same without the pair of case 1: not measured yet.
+**Average time saved per matched pair: 153.0 s, 84.3% of the time by hand,** with the AI's own time counted.
+All six pairs were faster with AI help, by 74.7% to 92.4%.
+
+| Average time saved | Seconds | Share |
+| --- | --- | --- |
+| All six pairs | 153.0 | 84.3% |
+| Without the pair of case 1 (earlier screens) | 137.5 | 81.9% |
+| Without the pair of case 3 (documents seen before) | 150.4 | 82.9% |
+| Person's time only, AI time left out | 157.6 | 86.8% |
+
+The row without case 1 was planned before any score was seen. The row without case 3 was added afterwards.
+
+### Reading the time saved
+
+- **One person did one round of 12 synthetic cases.** This is directional. It does not show what an installer's
+  staff would save on real files.
+- **The AI made no mistakes in the six assisted cases, so nothing had to be corrected.** The test does not show how
+  long a correction takes, or whether a person would notice an AI mistake. The shortest review took 9.9 s.
+- The participant directed the product, so the familiarity recorded as "New to both" may understate it.
+- The time covers typing values and marking problems. It leaves out collecting, uploading and following up documents.
 
 ### Reading the "AI alone" column
 
