@@ -34,7 +34,7 @@ or plain facts.
 
 | Feature | Sent | Not sent |
 | --- | --- | --- |
-| Reading a document | The whole file, when a person chooses **Read with AI** | What the application says, other documents |
+| Reading a document | The whole file, when a person uploads one of the three types that are read or chooses **Read with AI** | What the application says, other documents |
 | Ask SuryaFlow, recognising a question | The typed question, unless it matches a fixed phrase. **It holds a customer's name if staff type one** | Any record |
 | Ask SuryaFlow, wording the summary | Stage names, document types, statuses, dates and counts, with `[CUSTOMER_1]` style placeholders | Names, phone numbers, addresses, task titles, notes, the question, documents |
 | Case summary in monitoring | State, reason codes, document types, due dates and days waiting | Names, phone numbers, addresses, task titles, notes |
@@ -51,7 +51,8 @@ The AI history keeps the feature, person, time, model, tokens and result code. I
 | --- | --- | --- |
 | P1 | A member could register a file path that led into another installer's folder, then open the file. It needed three random ids that the app never shows them | The database accepts only the exact path, and the app refuses any other before it opens a file. Tested both ways |
 | P1 | A failed AI reading wrote the provider's whole request and reply to the log. No key was found in it | One safe line |
-| P2 | Page scripts could read the session cookie, and it was not limited to HTTPS | Both closed |
+| P2 | Page scripts could read the session cookie, and it was not limited to HTTPS | Both closed. `tests/session-security.test.ts` checks the flags on a renewed session |
+| P2 | A script that slipped into a page could run | Each response has its own script policy with a nonce, set in `src/proxy.ts`. The rules are in `src/lib/content-security.ts`. An added script did not run in a browser test |
 
 ## Still open
 
@@ -59,7 +60,7 @@ The AI history keeps the feature, person, time, model, tokens and result code. I
 | --- | --- | --- |
 | P1 before real customers | Google may use free Gemini content to improve its products | Use synthetic documents only, or move to a paid plan after a privacy review |
 | P1 before real customers | Customer consent is not recorded, and files are never deleted automatically | Add both |
-| P2 | No full content security policy for scripts. React escapes text, and a script in a customer name did not run in tests | Add a policy with nonces |
+| P3 | The policy still allows style attributes, because menus and bars set their size that way. They cannot run code | Move them to classes |
 | P2 | No limit on document readings. Questions and case summaries have a limit per person, kept in memory, so a restart clears it | Add a daily limit in the database |
 | P2 | An access token that was already copied works until it expires, up to an hour after signing out. Turning off a member's access takes effect at once | Shorten the token life in Supabase |
 | P2 | Sign-in limits count the server's address, so one attacker could slow sign-in for everyone | Add a limit per person |
