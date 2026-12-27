@@ -1,12 +1,12 @@
 # Submission checklist
 
 State on 27 December 2026 for the redesigned version, `claude/redesign-integration` at `a9b17f1`. It is not merged or deployed.
-The planned submission date is 29 December; **Dev has not confirmed it**. The fallback is `claude/project-thread-9zs1nq` at `82c3b8d`.
+The submission date is **29 December**, agreed with Dev by email on 27 December. The fallback is `claude/project-thread-9zs1nq` at `82c3b8d`.
 "Done" means checked, with the evidence beside it. **Repeat every check on the commit that you submit.**
 
 | Item | State | Evidence, or what is left |
 | --- | --- | --- |
-| Submission date | Open | The period agreed by email on 19 December has ended. Confirm 29 December with Dev |
+| Submission date | Agreed | 29 December, by email with Dev on 27 December |
 | Release version | Chosen | The redesigned version, if the hosted checks pass. Otherwise the fallback |
 | Quality pass | Done locally | [release-report.md](release-report.md) and [integration-report.md](integration-report.md) |
 | Git branch status | Open | Merging into `main` needs approval. Note the final commit |
