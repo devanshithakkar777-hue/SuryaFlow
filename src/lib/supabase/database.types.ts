@@ -589,6 +589,12 @@ isOneToOne: false
       foreignKeyName: "documents_task_fkey"
       columns: ["org_id","application_id","task_id"]
 isOneToOne: false
+      referencedRelation: "task_list"
+      referencedColumns: ["org_id","application_id","id"]
+    },{
+      foreignKeyName: "documents_task_fkey"
+      columns: ["org_id","application_id","task_id"]
+isOneToOne: false
       referencedRelation: "tasks"
       referencedColumns: ["org_id","application_id","id"]
     }
@@ -1069,6 +1075,12 @@ isOneToOne: false
       foreignKeyName: "task_checklist_items_org_id_application_id_task_id_fkey"
       columns: ["org_id","application_id","task_id"]
 isOneToOne: false
+      referencedRelation: "task_list"
+      referencedColumns: ["org_id","application_id","id"]
+    },{
+      foreignKeyName: "task_checklist_items_org_id_application_id_task_id_fkey"
+      columns: ["org_id","application_id","task_id"]
+isOneToOne: false
       referencedRelation: "tasks"
       referencedColumns: ["org_id","application_id","id"]
     },{
@@ -1113,6 +1125,12 @@ isOneToOne: false
       foreignKeyName: "task_events_org_id_application_id_task_id_fkey"
       columns: ["org_id","application_id","task_id"]
 isOneToOne: false
+      referencedRelation: "task_list"
+      referencedColumns: ["org_id","application_id","id"]
+    },{
+      foreignKeyName: "task_events_org_id_application_id_task_id_fkey"
+      columns: ["org_id","application_id","task_id"]
+isOneToOne: false
       referencedRelation: "tasks"
       referencedColumns: ["org_id","application_id","id"]
     },{
@@ -1125,14 +1143,14 @@ isOneToOne: false
                   ]
                 },"tasks": {
                   Row: {
-                    "application_id": string,"assignee_id": string | null,"blocker": string | null,"category": string,"completed_at": string | null,"completed_by": string | null,"completion_note": string | null,"created_at": string,"created_by": string | null,"due_on": string | null,"evidence_required": boolean,"id": string,"instructions": string | null,"is_field_task": boolean,"org_id": string,"outcome": string | null,"priority": string,"progress_note": string | null,"review": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"status": Database["public"]['Enums']["task_status"],"title": string,"updated_at": string,"version": number,"visit_from": string | null,"visit_on": string | null,"visit_to": string | null
+                    "application_id": string,"assignee_id": string | null,"blocker": string | null,"category": string,"completed_at": string | null,"completed_by": string | null,"completion_note": string | null,"created_at": string,"created_by": string | null,"due_on": string | null,"evidence_required": boolean,"id": string,"instructions": string | null,"is_field_task": boolean,"org_id": string,"outcome": string | null,"priority": string,"progress_note": string | null,"review": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"rule": string | null,"rule_key": string | null,"status": Database["public"]['Enums']["task_status"],"title": string,"updated_at": string,"version": number,"visit_from": string | null,"visit_on": string | null,"visit_to": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "application_id": string,"assignee_id"?: string | null,"blocker"?: string | null,"category"?: string,"completed_at"?: string | null,"completed_by"?: string | null,"completion_note"?: string | null,"created_at"?: string,"created_by"?: string | null,"due_on"?: string | null,"evidence_required"?: boolean,"id"?: string,"instructions"?: string | null,"is_field_task"?: boolean,"org_id": string,"outcome"?: string | null,"priority"?: string,"progress_note"?: string | null,"review"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["task_status"],"title": string,"updated_at"?: string,"version"?: number,"visit_from"?: string | null,"visit_on"?: string | null,"visit_to"?: string | null
+                    "application_id": string,"assignee_id"?: string | null,"blocker"?: string | null,"category"?: string,"completed_at"?: string | null,"completed_by"?: string | null,"completion_note"?: string | null,"created_at"?: string,"created_by"?: string | null,"due_on"?: string | null,"evidence_required"?: boolean,"id"?: string,"instructions"?: string | null,"is_field_task"?: boolean,"org_id": string,"outcome"?: string | null,"priority"?: string,"progress_note"?: string | null,"review"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"rule"?: string | null,"rule_key"?: string | null,"status"?: Database["public"]['Enums']["task_status"],"title": string,"updated_at"?: string,"version"?: number,"visit_from"?: string | null,"visit_on"?: string | null,"visit_to"?: string | null
                   }
                   Update: {
-                    "application_id"?: string,"assignee_id"?: string | null,"blocker"?: string | null,"category"?: string,"completed_at"?: string | null,"completed_by"?: string | null,"completion_note"?: string | null,"created_at"?: string,"created_by"?: string | null,"due_on"?: string | null,"evidence_required"?: boolean,"id"?: string,"instructions"?: string | null,"is_field_task"?: boolean,"org_id"?: string,"outcome"?: string | null,"priority"?: string,"progress_note"?: string | null,"review"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["task_status"],"title"?: string,"updated_at"?: string,"version"?: number,"visit_from"?: string | null,"visit_on"?: string | null,"visit_to"?: string | null
+                    "application_id"?: string,"assignee_id"?: string | null,"blocker"?: string | null,"category"?: string,"completed_at"?: string | null,"completed_by"?: string | null,"completion_note"?: string | null,"created_at"?: string,"created_by"?: string | null,"due_on"?: string | null,"evidence_required"?: boolean,"id"?: string,"instructions"?: string | null,"is_field_task"?: boolean,"org_id"?: string,"outcome"?: string | null,"priority"?: string,"progress_note"?: string | null,"review"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"rule"?: string | null,"rule_key"?: string | null,"status"?: Database["public"]['Enums']["task_status"],"title"?: string,"updated_at"?: string,"version"?: number,"visit_from"?: string | null,"visit_on"?: string | null,"visit_to"?: string | null
                   }
                   Relationships: [
                     {
@@ -1671,6 +1689,70 @@ isOneToOne: false
       referencedRelation: "utilities"
       referencedColumns: ["code"]
     },{
+      foreignKeyName: "tasks_org_id_application_id_fkey"
+      columns: ["org_id","application_id"]
+isOneToOne: false
+      referencedRelation: "application_list"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "tasks_org_id_application_id_fkey"
+      columns: ["org_id","application_id"]
+isOneToOne: false
+      referencedRelation: "application_worklist"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "tasks_org_id_application_id_fkey"
+      columns: ["org_id","application_id"]
+isOneToOne: false
+      referencedRelation: "applications"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "tasks_org_id_application_id_fkey"
+      columns: ["org_id","application_id"]
+isOneToOne: false
+      referencedRelation: "attention_queue"
+      referencedColumns: ["org_id","application_id"]
+    },{
+      foreignKeyName: "tasks_org_id_application_id_fkey"
+      columns: ["org_id","application_id"]
+isOneToOne: false
+      referencedRelation: "metric_applications"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "tasks_org_id_application_id_fkey"
+      columns: ["org_id","application_id"]
+isOneToOne: false
+      referencedRelation: "metric_requirements"
+      referencedColumns: ["org_id","application_id"]
+    },{
+      foreignKeyName: "tasks_org_id_assignee_id_fkey"
+      columns: ["org_id","assignee_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "tasks_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"task_counts": {
+                  Row: {
+                    "blocked": number,"due_soon": number,"mine": number,"needs_owner": number,"overdue": number,"review": number,"unfinished": number
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                },"task_list": {
+                  Row: {
+                    "application_id": string,"assignee_id": string | null,"assignee_name": string | null,"category": string,"completed_at": string | null,"completion_note": string | null,"created_at": string,"customer_name": string,"due_on": string | null,"id": string,"is_unfinished": boolean | null,"needs_owner": boolean | null,"org_id": string,"outcome": string | null,"priority": string,"progress_note": string | null,"reference_no": number,"review": string | null,"rule": string | null,"search_text": string | null,"site_city": string,"status": Database["public"]['Enums']["task_status"],"title": string,"visit_from": string | null,"visit_on": string | null,"visit_to": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
       foreignKeyName: "tasks_org_id_application_id_fkey"
       columns: ["org_id","application_id"]
 isOneToOne: false

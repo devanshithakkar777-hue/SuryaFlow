@@ -309,7 +309,7 @@ describe("4. closure by the authority", () => {
     expect(await setStatus("coordinator", id, "closed_by_authority", elsewhere)).toContain("not a current");
     expect(await setStatus("outsider", id, "closed_by_authority", letter)).toContain("not found");
     expect(await setStatus("coordinator", id, "withdrawn", letter)).toContain("only recorded for");
-    expect(await setStatus("coordinator", id, "closed_by_authority", letter)).toBe(0);
+    expect(await setStatus("coordinator", id, "closed_by_authority", letter)).toBe(1); // the automatic one
 
     const evidence = async () =>
       must(await admin.from("applications").select("status_evidence_id").eq("id", id).single()).status_evidence_id;
@@ -338,7 +338,7 @@ describe("5. closing an application", () => {
     await move("field", blocked, "blocked", "Gate locked");
     await move("field", done, "done", "Sent");
     expect(await setStatus("office_admin", id, "on_hold")).toBe(0);
-    expect(await setStatus("office_admin", id, "withdrawn")).toBe(2);
+    expect(await setStatus("office_admin", id, "withdrawn")).toBe(3); // with the automatic one
 
     const rows = must(await admin.from("tasks").select("id, status, progress_note").eq("application_id", id));
     const note = "Cancelled automatically because the application was withdrawn.";
@@ -346,7 +346,7 @@ describe("5. closing an application", () => {
     expect(rows.find((row) => row.id === blocked)).toMatchObject({ status: "cancelled", progress_note: note });
     expect(rows.find((row) => row.id === done)?.status).toBe("done");
     const cancelled = await activity(id, ["task_cancelled"]);
-    expect(cancelled).toHaveLength(2);
+    expect(cancelled).toHaveLength(3);
     expect(cancelled.every((entry) => entry.actor_id === people.office_admin.id && entry.detail?.endsWith(note))).toBe(true);
     // The technician no longer sees the customer's details.
     const sites = must(await people.field.client.rpc("my_task_sites")).map((site) => site.task_id);
@@ -357,7 +357,7 @@ describe("5. closing an application", () => {
   it("refuses new work until it is reopened, and reopening does not bring tasks back", async () => {
     const { id } = await newApplication();
     const task = await newTask(id, "Call customer");
-    expect(await setStatus("coordinator", id, "withdrawn")).toBe(1);
+    expect(await setStatus("coordinator", id, "withdrawn")).toBe(2);
     expect(await move("coordinator", task, "open")).toContain("application is closed");
     expect(await move("field", task, "done")).toContain("Ask the office");
     expect((await register("owner", id, "other")).error).toContain("application is closed");
@@ -366,7 +366,7 @@ describe("5. closing an application", () => {
 
     expect(await setStatus("coordinator", id, "open")).toBe(0);
     expect(must(await admin.from("tasks").select("status").eq("id", task).single()).status).toBe("cancelled");
-    expect(await move("coordinator", task, "open")).toBeUndefined();
+    expect(await move("coordinator", task, "open", "Customer came back")).toBeUndefined();
     expect((await add()).error).toBeNull();
   });
 
@@ -395,10 +395,10 @@ describe("5. closing an application", () => {
     const { id } = await newApplication();
     await newTask(id, "Call customer");
     const results = await Promise.all([setStatus("owner", id, "withdrawn"), setStatus("coordinator", id, "withdrawn")]);
-    expect(results).toContain(1);
+    expect(results).toContain(2);
     expect(results.filter((result) => typeof result === "string" && result.includes("already has that status"))).toHaveLength(1);
     expect(await activity(id, ["status_changed"])).toHaveLength(1);
-    expect(await activity(id, ["task_cancelled"])).toHaveLength(1);
+    expect(await activity(id, ["task_cancelled"])).toHaveLength(2);
   });
 
   it("leaves no unfinished task when a task is added while the application closes", async () => {
@@ -438,7 +438,8 @@ describe("application workspace", () => {
     await newTask(id, "Call the customer");
     await move("field", task, "blocked", "Gate locked");
     const listed = await row(id);
-    expect(listed).toMatchObject({ unfinished_tasks: 2, blocked_tasks: 1, overdue_tasks: 0 });
+    // Two added here and the automatic one.
+    expect(listed).toMatchObject({ unfinished_tasks: 3, blocked_tasks: 1, overdue_tasks: 0 });
     expect(listed?.top_reason).toMatchObject({ kind: "blocked_task" });
     const latest = await activity(id, ["task_blocked"]);
     expect(latest).toHaveLength(1);
@@ -564,7 +565,8 @@ describe("closing and reopening", () => {
       p_reason: "Customer travelling",
       p_expected_status: "open" as const,
     };
-    expect(await setStatus("coordinator", id, "withdrawn")).toBe(0);
+    // The automatic "collect the documents" task every new application starts with.
+    expect(await setStatus("coordinator", id, "withdrawn")).toBe(1);
     expect((await people.owner.client.rpc("set_application_status", stale)).error?.message).toContain("Someone else changed");
     for (const status of ["on_hold", "completed"] as const) {
       expect(await setStatus("owner", id, status)).toContain("Reopen it before");

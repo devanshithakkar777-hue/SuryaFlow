@@ -240,7 +240,8 @@ describe("current figures", () => {
 
   it("treat due today as not overdue, and undated work as neither", async () => {
     const { tasks, field } = await report(a.members.owner.client);
-    expect(tasks).toEqual({ unfinished: 5, to_do: 3, in_progress: 1, blocked: 1, overdue: 1, undated: 1 });
+    // Includes the document task that each of the four live applications gets when it is added.
+    expect(tasks).toEqual({ unfinished: 9, to_do: 7, in_progress: 1, blocked: 1, overdue: 1, undated: 1 });
     expect(field).toEqual({ unfinished: 2, to_do: 1, in_progress: 0, blocked: 1, overdue: 1, due_soon: 1 });
   });
 
@@ -352,7 +353,7 @@ describe("filters", () => {
     const all = await report(a.members.owner.client);
     const held = await report(a.members.owner.client, { p_status: "on_hold" });
     expect(held.current).toMatchObject({ active: 1, needs_attention: 0 });
-    expect(held.tasks.unfinished).toBe(0);
+    expect(held.tasks.unfinished).toBe(1); // its automatic document task
     expect([held.applications, held.period]).toEqual([all.applications, all.period]);
   });
 

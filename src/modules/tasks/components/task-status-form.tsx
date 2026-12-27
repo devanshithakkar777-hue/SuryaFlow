@@ -32,7 +32,7 @@ export function TaskStatusForm({ taskId, status, isOffice, version }: Props) {
         id={`${taskId}-note`}
         name="note"
         label="Note"
-        hint="What was done, or what is in the way."
+        hint={isOffice ? "Needed to block, cancel or reopen a task." : "What was done, or what is in the way."}
         defaultValue={state.values?.note}
         errors={state.fieldErrors?.note}
       />
