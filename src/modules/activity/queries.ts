@@ -18,6 +18,9 @@ const ACTIVITY_VERBS = {
   task_noted: "added a note to",
   task_reopened: "reopened task",
   task_cancelled: "cancelled task",
+  task_assigned: "changed who does",
+  task_rescheduled: "changed the dates of",
+  task_accepted: "accepted the work on",
   status_changed: "changed status to",
   details_updated: "changed",
 } as const;

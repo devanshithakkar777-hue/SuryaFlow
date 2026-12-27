@@ -139,7 +139,7 @@ function ConditionRow({
           <TaskForm
             applicationId={item.id}
             people={people}
-            task={{ id: "", title: action.taskTitle, instructions: null, assignee_id: responsible?.id ?? null, due_on: null }}
+            suggested={{ title: action.taskTitle, assigneeId: responsible?.id ?? null }}
           />
         </div>
       )}
