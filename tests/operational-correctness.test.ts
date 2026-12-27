@@ -585,3 +585,85 @@ describe("closing and reopening", () => {
     expect(error?.code).toBe("23505");
   });
 });
+
+describe("case timeline", () => {
+  const timeline = async (id: string, who: StaffRole | "outsider" = "office_admin") =>
+    must(
+      await people[who].client
+        .from("application_activity")
+        .select("kind, detail, actor_id")
+        .eq("application_id", id)
+        .order("at"),
+    );
+
+  it("shows internal notes and what staff recorded about customer messages", async () => {
+    const { id, customer } = await newApplication();
+    const { client } = people.office_admin;
+    await client.rpc("add_application_note", { p_id: randomUUID(), p_application_id: id, p_body: "n".repeat(300) }).throwOnError();
+    const message = must(
+      await client.rpc("save_reviewed_message", {
+        p_customer_id: customer,
+        p_application_id: id,
+        p_category: "progress_update",
+        p_language: "en",
+        p_template_version: "test",
+        p_body: "Hello Ops Customer, we are following up on your enquiry.",
+      }),
+    );
+    await client.rpc("record_message_event", { p_message_id: message, p_kind: "copied" }).throwOnError();
+    const sent = { p_message_id: message, p_kind: "recorded_sent", p_channel: "whatsapp", p_sent_on: today } as const;
+    await client.rpc("record_message_event", sent).throwOnError();
+    const undo = { p_message_id: message, p_kind: "sent_withdrawn", p_note: "Wrong number" } as const;
+    await client.rpc("record_message_event", undo).throwOnError();
+
+    const entries = (await timeline(id)).filter(({ kind }) => kind === "note_added" || kind?.startsWith("message_"));
+    expect(entries.map(({ kind }) => kind)).toEqual(["note_added", "message_prepared", "message_sent", "message_sent_withdrawn"]);
+    expect(entries[0].detail).toHaveLength(200);
+    expect(entries[2].detail).toMatch(/^progress update, by WhatsApp, on \d{2} \w{3} \d{4}$/);
+    expect(entries[3].detail).toBe("progress update: Wrong number");
+    for (const who of ["field", "outsider"] as const) {
+      expect((await timeline(id, who)).filter(({ kind }) => kind === "note_added" || kind?.startsWith("message_"))).toEqual([]);
+    }
+  });
+
+  it("keeps the review of a replaced document and says why it was replaced", async () => {
+    const { id } = await newApplication();
+    await verifiedDocument(id, "electricity_bill");
+    const next = randomUUID();
+    await people.owner.client
+      .rpc("register_document", {
+        p_id: next,
+        p_application_id: id,
+        p_document_type: "electricity_bill",
+        p_storage_path: `${orgId}/${id}/${next}.pdf`,
+        p_original_name: "new.pdf",
+        p_mime_type: "application/pdf",
+        p_size_bytes: 10,
+        p_sha256: randomBytes(32).toString("hex"),
+        p_replace_reason: "Newer bill",
+      })
+      .throwOnError();
+    expect((await review("coordinator", next, "rejected", "Unreadable")).error).toBeNull();
+    await register("coordinator", id, "electricity_bill");
+    const documents = (await timeline(id)).filter(({ kind }) => kind?.startsWith("document_"));
+    expect(documents.map(({ kind, detail }) => [kind, detail])).toEqual([
+      ["document_uploaded", "Electricity bill"],
+      ["document_verified", "Electricity bill"],
+      ["document_uploaded", "Electricity bill, replacing a verified copy: Newer bill"],
+      ["document_rejected", "Electricity bill"],
+      ["document_uploaded", "Electricity bill"],
+    ]);
+  });
+
+  it("keeps the completion of a task that was reopened", async () => {
+    const { id } = await newApplication();
+    const task = await newTask(id, "Survey the roof");
+    expect(await move("field", task, "done", "Measured")).toBeUndefined();
+    expect(await move("coordinator", task, "open", "Measure again")).toBeUndefined();
+    const entries = (await timeline(id)).filter(({ detail }) => detail?.startsWith("Survey the roof"));
+    const kinds = entries.map(({ kind }) => kind);
+    expect(kinds).toContain("task_completed");
+    expect(kinds.indexOf("task_completed")).toBeLessThan(kinds.indexOf("task_reopened"));
+    expect(kinds.filter((kind) => kind === "task_completed")).toHaveLength(1);
+  });
+});
