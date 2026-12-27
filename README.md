@@ -1,69 +1,102 @@
 # SuryaFlow
 
-Operations workspace for rooftop solar installers in Gujarat who manage PM Surya Ghar applications for
-many homeowners. It shows which applications need attention, keeps documents and stage evidence together,
-and gives field staff their own task view.
+An operations workspace for small rooftop solar installers in Gujarat who handle PM Surya Ghar applications for
+many homeowners.
 
-SuryaFlow is an installer's own record. It does not connect to the National Portal, does not store portal
-passwords or OTPs, and never decides eligibility or subsidy.
+**The problem.** An installer's office tracks dozens of applications in spreadsheets and chat messages. Files stall
+because a document is missing, a consumer number was typed wrongly, or nobody noticed a blocked site visit. SuryaFlow
+shows which applications need attention and why, and keeps the evidence for every step.
 
-Architecture, data model and security rules: [docs/architecture.md](docs/architecture.md).
-Decisions: [docs/decisions.md](docs/decisions.md).
+**What it is not.** SuryaFlow is the installer's own record. It does not connect to the National Portal or a DISCOM,
+stores no portal passwords or OTPs, and never decides eligibility or subsidy. Staff type in every official status.
 
-## Set up
+## Main features
 
-You need Node.js 22 or later and a Supabase project.
+- Customers and applications, with search and duplicate checks
+- Stage tracking against a versioned scheme. An official stage needs a source and evidence
+- An overview that lists the applications needing attention, each with its reason
+- Private documents. Gemini copies the values, fixed rules compare them, and a person decides
+- Tasks with a phone view for technicians, and an alert in the office when a task is blocked
+- A customer update made from recorded facts, which staff check, copy and send themselves
+- An append-only history of who did what
+- A built-in evaluation of the AI, and of the time taken by hand and with AI help
 
-1. Install packages: `npm ci`
-2. Create the database, one of:
-   - **SQL editor:** paste [supabase/setup.sql](supabase/setup.sql) and run it once, then run
-     [supabase/verify.sql](supabase/verify.sql). Every row should show `ok = true`. Then run each update
-     file once, in this order: `update-20261226000006.sql`, `update-20261226000008.sql`,
-     `update-20261226001000.sql`, `update-20261226001500.sql`.
-   - **CLI:** `npx supabase link --project-ref <ref>` then `npx supabase db push`
-3. In Supabase, turn off **Authentication > Sign In / Providers > Allow new users to sign up**. Owners add
-   staff from the Team page.
-4. Copy `.env.example` to `.env.local` and fill it in.
-5. Create the first owner, one of:
-   - **Demo:** `npm run seed:demo` creates a synthetic installer with 14 applications and four accounts. The
-     owner signs in as `owner@demo.suryaflow.test` with your `SEED_PASSWORD`.
-   - **Your own company:** follow the steps at the top of [supabase/create-owner.sql](supabase/create-owner.sql).
-6. Start the app: `npm run dev`
+## Roles
 
-## Deploy to Render
+| Role | Can do |
+| --- | --- |
+| Owner | Everything, including the team page |
+| Coordinator | All office work, including official stages, reopening a verified document and closure by the authority |
+| Office administrator | Customers, applications, documents, tasks and internal stages. No official stages |
+| Field technician | Own tasks, the site details they need, and photo uploads. Nothing else |
 
-1. In Render, choose **New > Blueprint** and select this repository. It reads [render.yaml](render.yaml).
-2. Enter the four values it asks for: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
-   `SUPABASE_SECRET_KEY` and `GEMINI_API_KEY`. Do not add `SEED_PASSWORD`; run the seed from your computer.
-3. Wait for the first deploy, then open the address Render shows and sign in.
+## How it is built
 
-The two `NEXT_PUBLIC_` values are built into the app, so redeploy after changing them. The free plan sleeps when
-idle and takes about a minute to wake, so open the app before a demonstration.
+Next.js 16, React 19, TypeScript and Tailwind in one application. Supabase provides PostgreSQL, sign-in and private
+file storage. Gemini reads documents. Render is the intended host.
 
-## Commands
+## Quick start
+
+You need Node.js 22 or later, and Docker for a local database.
+
+```
+npm ci
+npx supabase start
+npx supabase db reset
+cp .env.example .env.local      # fill it in: see docs/setup.md
+npm run seed:demo
+npm run seed:documents
+npm run dev
+```
+
+Open http://localhost:3000 and sign in as `owner@demo.suryaflow.test` with the `SEED_PASSWORD` you chose.
+`db reset` erases the local database. Never point it at a hosted one.
+
+### Environment variables
+
+| Name | Secret | Needed for |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | No | Everything |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | No | Everything |
+| `SUPABASE_SECRET_KEY` | Yes | Files, team accounts, AI results and seeding |
+| `GEMINI_API_KEY` | Yes | AI reading. Without it, staff type the values |
+| `GEMINI_MODEL` | No | Optional. The default is `gemini-3.5-flash-lite` |
+| `SEED_PASSWORD` | Yes | Demo accounts, on your computer only |
+
+## Checks
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Development server |
-| `npm run typecheck`, `npm run lint` | Static checks |
-| `npm test` | Unit and access-rule tests. Needs the local Supabase stack |
-| `npx supabase start` | Local Supabase in Docker |
-| `npm run db:reset` | Rebuild the local database from the migrations |
-| `npm run seed:documents` | Add two synthetic applications with documents, for trying the review screen |
-| `npm run eval:extraction` | Measure the AI alone on the 12 benchmark cases. Needs `GEMINI_API_KEY` |
-| `npm run benchmark:generate` | Redraw the synthetic documents after a change to `benchmark/cases.ts` |
-| `npm run db:types` | Regenerate TypeScript types after a migration |
-| `npm run db:bundle -- <version>` | Write an update file for the SQL editor, from that migration on |
+| `npm run check` | Type check, lint, tests and build, in that order |
+| `npm test` | Unit, database and access-rule tests. Needs the local database |
+| `npm run test:smoke` | Walks one case through the running app in a browser, in all four roles. Local only |
+| `npm run eval:extraction` | Measures the AI alone on 12 synthetic cases. Uses the real Gemini key |
 
-The access-rule tests create accounts and rows, so they refuse to run against anything but localhost.
+Other commands: `db:reset` rebuilds the local database, `db:types` regenerates the TypeScript types, `db:bundle`
+writes an update file for the SQL editor, and `benchmark:generate` redraws the synthetic documents.
 
-## Document intelligence and benchmark
+## Evaluation
 
-Design, limits and the evaluation protocol: [docs/document-intelligence.md](docs/document-intelligence.md).
+Design and limits: [document intelligence](docs/document-intelligence.md). How to run it, and the results:
+[benchmark](docs/benchmark.md). If you are about to do the timed cases, do not open `benchmark/cases.ts` or
+`benchmark/results/answers-*.json` first.
 
-1. Run every `supabase/update-*.sql` file your database does not have yet, in number order.
-2. Run `npm run seed:documents`, open **Documents**, choose Jignesh Harilal Parmar and read each document.
-3. Run `npm run eval:extraction` and commit the files it writes to `benchmark/results`.
-   Do not open `answers-*.json` or `benchmark/cases.ts` before your timed cases.
-4. Open **AI Evaluation**, choose **Start a timed case** and do all 12 cases with one account. Then use
-   **Download results** and commit that file too.
+## Documentation
+
+| For | Read |
+| --- | --- |
+| Setting up a computer and the demo accounts | [docs/setup.md](docs/setup.md) |
+| Putting it on Render | [docs/deployment.md](docs/deployment.md) |
+| Database changes | [docs/migrations.md](docs/migrations.md) |
+| Something does not work | [docs/troubleshooting.md](docs/troubleshooting.md) |
+| Structure, data flow and rules | [docs/architecture.md](docs/architecture.md) |
+| Protection, and what is still open | [docs/security.md](docs/security.md) |
+| Checking each role by hand | [docs/smoke-test.md](docs/smoke-test.md) |
+| Whether this version is ready | [docs/release-report.md](docs/release-report.md) |
+| What it cannot do | [docs/known-limitations.md](docs/known-limitations.md) |
+| Why it is built this way | [docs/engineering-note.md](docs/engineering-note.md), [docs/decisions.md](docs/decisions.md) |
+| Showing it, or changing it live | [docs/demo-script.md](docs/demo-script.md), [docs/live-change-guide.md](docs/live-change-guide.md) |
+| How AI was used to build it | [docs/ai-collaboration.md](docs/ai-collaboration.md) |
+| What is left before submission | [docs/submission-checklist.md](docs/submission-checklist.md) |
+
+All customers and documents in this repository are synthetic. Do not upload real ones.

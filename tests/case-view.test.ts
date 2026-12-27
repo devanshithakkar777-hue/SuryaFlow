@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { containsPattern, listHref } from "@/lib/search-params";
+import { nextStatusesOf } from "@/modules/applications/labels";
 import { reachableStages } from "@/modules/applications/progress";
 import { customerSchema } from "@/modules/customers/schemas";
 import { nextStatuses } from "@/modules/tasks/labels";
@@ -42,5 +43,14 @@ describe("input", () => {
   it("treats wildcards in a search as text and drops empty filters from links", () => {
     expect(containsPattern("50%_A\\")).toBe("%50\\%\\_a\\\\%");
     expect(listHref("/tasks", { q: "", page: 2 })).toBe("/tasks?page=2");
+  });
+});
+
+describe("status choices", () => {
+  it("offers only reopening on a closed case", () => {
+    expect(nextStatusesOf("open")).toEqual(["on_hold", "completed", "withdrawn", "closed_by_authority"]);
+    for (const status of ["completed", "withdrawn", "closed_by_authority"] as const) {
+      expect(nextStatusesOf(status)).toEqual(["open"]);
+    }
   });
 });

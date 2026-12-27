@@ -1,7 +1,7 @@
 # Operational copilot: architecture and threat model
 
-Status: 27 December 2026, for Devanshi's review. The five questions marked "Built" work through
-`POST /api/copilot` on a separate branch. There is no page yet. Nothing here is merged or deployed.
+Status: 27 December 2026, for Devanshi's review. The questions marked "Built" work on the page `/copilot`, which
+is on a review branch and not in the menu yet. Nothing here is on `main` or deployed.
 
 ## In short
 
@@ -20,13 +20,13 @@ Status: 27 December 2026, for Devanshi's review. The five questions marked "Buil
 | Which documents are missing? | The existing document checklist | Built |
 | What work is open? | Unfinished tasks | Built |
 | Which tasks are overdue? | Unfinished tasks past their due date | Built |
-| What needs attention today? | Phase 11 rules | Waits for Phase 11 |
-| Why is this case blocked? | Phase 11 rules | Waits for Phase 11 |
-| What should we do next? | Phase 11 rules | Waits for Phase 11 |
-| Draft a customer update | Phase 9 templates, then optional AI wording with the template as fallback | Waits for Phase 9 |
+| What needs attention today? | The monitoring rules in `src/modules/monitoring` | Built |
+| Why is this case blocked? | The monitoring rules in `src/modules/monitoring` | Built |
+| What should we do next? | The monitoring rules in `src/modules/monitoring` | Built |
+| Draft a customer update | The customer message template that fits the case. AI wording on top is not built | Built |
 
-A waiting question gets a plain "not available yet". The copilot does not carry its own version of these rules,
-because two screens could then disagree about the same case. Anything else is declined, with the supported questions shown.
+The copilot has no attention rules of its own, because two screens could then disagree about the same case. Anything
+else is declined, with the supported questions shown.
 
 ## Flow
 
@@ -87,7 +87,7 @@ claims are measured rather than assumed to be zero.
 
 ## Actions
 
-Version one is read-only. The copilot module imports no server action and no server key. Its answers link to the
+Version one is read-only. The copilot changes no business record: the only thing it writes is one line per model call in the AI history. Its answers link to the
 page where a person does the work, under the permissions that already exist. If actions come later, the copilot
 prepares a proposal, the person confirms it, and the existing server action checks permission again and records the history.
 
@@ -106,7 +106,7 @@ prepares a proposal, the person confirms it, and the existing server action chec
 | Private data in server logs | Logs hold the question type, outcome, time and tokens, never the question or answer | None known |
 | Cost or limits used up | 300-character questions, a per-person limit, at most two model calls, one short time limit | The limit is kept in memory, so a restart clears it and it is per server |
 | Markup or links in an answer | Rendered as text; links are built by code from record ids | None known |
-| Silent changes to records | No write path in the module, and a test that fails if one is added | None known |
+| Silent changes to records | No write path to business records in the module, and a test that fails if one is added | None known |
 
 ## When something fails
 
@@ -138,12 +138,12 @@ rate need a real run with the Gemini key. A stand-in model is used in tests only
 Results so far, without a key (`npm run eval:copilot -- rules`, 27 December 2026):
 
 - Fixed phrases recognised 11 of 44 questions, all 11 correctly. The other 33 go to the model.
-- 67 of 67 expected statements about the facts were right, across 11 cases. This checks how facts are built from
+- 88 of 88 expected statements about the facts were right, across 16 cases. This checks how facts are built from
   records. Reading the right records is covered by `tests/copilot-access.test.ts`, not by a score.
 
 The questions, expected facts and code have the same author, so these show the code does what was intended. They do
 not predict how staff will phrase things. Everything that needs the model is **not measured yet**. To measure it:
-`npm run eval:copilot`. It takes about 6 minutes and makes 55 Gemini requests.
+`npm run eval:copilot`. It takes about 6 minutes and makes 60 Gemini requests.
 
 ## Decisions for review
 
@@ -153,5 +153,5 @@ not predict how staff will phrase things. Everything that needs the model is **n
 | Fixed list of questions | Natural language to SQL | Each answer can be tested and explained |
 | Customer drafts start from the template | Drafts written freely by AI | The template always works. AI wording comes on top, is checked the same way, and staff review it |
 | Office staff only at first | Include technicians | Their screen already shows their few tasks |
-| No table of its own | Store each question and answer | Model calls go to the shared AI execution history once it exists, without the question or answer |
+| No table of its own | Store each question and answer | Each model call goes to the shared AI history with its time, tokens, estimated cost and outcome, without the question or answer |
 | No database change | New tables or views | Nothing to migrate or coordinate |

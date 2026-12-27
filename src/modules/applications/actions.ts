@@ -119,6 +119,7 @@ export async function changeStatus(_previous: FormState, form: FormData): Promis
     p_id: input.data.applicationId,
     p_status: input.data.status,
     p_reason: input.data.reason,
+    p_expected_status: input.data.expectedStatus,
     p_evidence_document_id: input.data.evidenceDocumentId || undefined,
   });
   if (error?.code === "23505") {

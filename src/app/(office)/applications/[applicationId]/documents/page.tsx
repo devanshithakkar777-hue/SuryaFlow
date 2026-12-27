@@ -139,7 +139,7 @@ function DocumentReview({ document, findings, comparison, history, canReopen }: 
             run
               ? typed
                 ? "Typed by hand"
-                : `Read by ${run.model} in ${((run.duration_ms ?? 0) / 1000).toFixed(1)} s`
+                : <span className="flex flex-wrap items-center gap-2"><Badge variant="ai">Read by AI</Badge>{`${run.model}, ${((run.duration_ms ?? 0) / 1000).toFixed(1)} s`}</span>
               : undefined
           }
         >
@@ -272,6 +272,10 @@ export default async function ReviewPage({
             <div className="p-5">
               <DocumentUpload
                 applicationId={applicationId}
+                verifiedTypes={EXTRACTABLE_TYPES.filter((type) =>
+                  documents.some((document) => document.document_type === type && document.status === "verified"),
+                )}
+                canReplaceVerified={member.role !== "office_admin"}
                 // Missing documents first, because they are the likely next upload.
                 documentTypes={[...types].sort(
                   (a, b) => Number(missing.some((type) => type === b.code)) - Number(missing.some((type) => type === a.code)),

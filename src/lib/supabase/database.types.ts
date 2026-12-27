@@ -341,6 +341,26 @@ isOneToOne: false
       referencedColumns: ["org_id","id"]
     }
                   ]
+                },"checklist_templates": {
+                  Row: {
+                    "id": string,"is_active": boolean,"items": NonNullable<Json>,"name": string,"org_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"is_active"?: boolean,"items": NonNullable<Json>,"name": string,"org_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "id"?: string,"is_active"?: boolean,"items"?: NonNullable<Json>,"name"?: string,"org_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "checklist_templates_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"customer_message_events": {
                   Row: {
                     "channel": Database["public"]['Enums']["message_channel"] | null,"id": number,"kind": Database["public"]['Enums']["message_event_kind"],"message_id": string,"note": string | null,"org_id": string,"recorded_at": string,"recorded_by": string,"sent_on": string | null
@@ -471,14 +491,14 @@ isOneToOne: false
                   ]
                 },"documents": {
                   Row: {
-                    "application_id": string,"document_type": string,"id": string,"mime_type": string,"org_id": string,"original_name": string,"rejection_reason": string | null,"reopen_reason": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"sha256": string,"size_bytes": number,"status": Database["public"]['Enums']["document_status"],"storage_path": string,"supersedes_id": string | null,"task_id": string | null,"uploaded_at": string,"uploaded_by": string
+                    "application_id": string,"document_type": string,"id": string,"mime_type": string,"org_id": string,"original_name": string,"rejection_reason": string | null,"reopen_reason": string | null,"replace_reason": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"sha256": string,"size_bytes": number,"status": Database["public"]['Enums']["document_status"],"storage_path": string,"supersedes_id": string | null,"task_id": string | null,"uploaded_at": string,"uploaded_by": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "application_id": string,"document_type": string,"id"?: string,"mime_type": string,"org_id": string,"original_name": string,"rejection_reason"?: string | null,"reopen_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"sha256": string,"size_bytes": number,"status"?: Database["public"]['Enums']["document_status"],"storage_path": string,"supersedes_id"?: string | null,"task_id"?: string | null,"uploaded_at"?: string,"uploaded_by": string
+                    "application_id": string,"document_type": string,"id"?: string,"mime_type": string,"org_id": string,"original_name": string,"rejection_reason"?: string | null,"reopen_reason"?: string | null,"replace_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"sha256": string,"size_bytes": number,"status"?: Database["public"]['Enums']["document_status"],"storage_path": string,"supersedes_id"?: string | null,"task_id"?: string | null,"uploaded_at"?: string,"uploaded_by": string
                   }
                   Update: {
-                    "application_id"?: string,"document_type"?: string,"id"?: string,"mime_type"?: string,"org_id"?: string,"original_name"?: string,"rejection_reason"?: string | null,"reopen_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"sha256"?: string,"size_bytes"?: number,"status"?: Database["public"]['Enums']["document_status"],"storage_path"?: string,"supersedes_id"?: string | null,"task_id"?: string | null,"uploaded_at"?: string,"uploaded_by"?: string
+                    "application_id"?: string,"document_type"?: string,"id"?: string,"mime_type"?: string,"org_id"?: string,"original_name"?: string,"rejection_reason"?: string | null,"reopen_reason"?: string | null,"replace_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"sha256"?: string,"size_bytes"?: number,"status"?: Database["public"]['Enums']["document_status"],"storage_path"?: string,"supersedes_id"?: string | null,"task_id"?: string | null,"uploaded_at"?: string,"uploaded_by"?: string
                   }
                   Relationships: [
                     {
@@ -1027,16 +1047,92 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"tasks": {
+                },"task_checklist_items": {
                   Row: {
-                    "application_id": string,"assignee_id": string | null,"completed_at": string | null,"completed_by": string | null,"completion_note": string | null,"created_at": string,"created_by": string | null,"due_on": string | null,"id": string,"instructions": string | null,"is_field_task": boolean,"org_id": string,"progress_note": string | null,"status": Database["public"]['Enums']["task_status"],"title": string,"updated_at": string
+                    "application_id": string,"id": string,"is_required": boolean,"label": string,"note": string | null,"org_id": string,"position": number,"section": string,"state": string,"task_id": string,"updated_at": string | null,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "application_id": string,"assignee_id"?: string | null,"completed_at"?: string | null,"completed_by"?: string | null,"completion_note"?: string | null,"created_at"?: string,"created_by"?: string | null,"due_on"?: string | null,"id"?: string,"instructions"?: string | null,"is_field_task"?: boolean,"org_id": string,"progress_note"?: string | null,"status"?: Database["public"]['Enums']["task_status"],"title": string,"updated_at"?: string
+                    "application_id": string,"id"?: string,"is_required": boolean,"label": string,"note"?: string | null,"org_id": string,"position": number,"section": string,"state"?: string,"task_id": string,"updated_at"?: string | null,"updated_by"?: string | null
                   }
                   Update: {
-                    "application_id"?: string,"assignee_id"?: string | null,"completed_at"?: string | null,"completed_by"?: string | null,"completion_note"?: string | null,"created_at"?: string,"created_by"?: string | null,"due_on"?: string | null,"id"?: string,"instructions"?: string | null,"is_field_task"?: boolean,"org_id"?: string,"progress_note"?: string | null,"status"?: Database["public"]['Enums']["task_status"],"title"?: string,"updated_at"?: string
+                    "application_id"?: string,"id"?: string,"is_required"?: boolean,"label"?: string,"note"?: string | null,"org_id"?: string,"position"?: number,"section"?: string,"state"?: string,"task_id"?: string,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "task_checklist_items_org_id_application_id_task_id_fkey"
+      columns: ["org_id","application_id","task_id"]
+isOneToOne: false
+      referencedRelation: "metric_tasks"
+      referencedColumns: ["org_id","application_id","id"]
+    },{
+      foreignKeyName: "task_checklist_items_org_id_application_id_task_id_fkey"
+      columns: ["org_id","application_id","task_id"]
+isOneToOne: false
+      referencedRelation: "tasks"
+      referencedColumns: ["org_id","application_id","id"]
+    },{
+      foreignKeyName: "task_checklist_items_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "task_checklist_items_org_id_updated_by_fkey"
+      columns: ["org_id","updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["org_id","id"]
+    }
+                  ]
+                },"task_events": {
+                  Row: {
+                    "actor_id": string | null,"application_id": string,"at": string,"from_value": string | null,"id": number,"kind": string,"org_id": string,"reason": string | null,"task_id": string,"to_value": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id"?: string | null,"application_id": string,"at"?: string,"from_value"?: string | null,"id"?: never,"kind": string,"org_id": string,"reason"?: string | null,"task_id": string,"to_value"?: string | null
+                  }
+                  Update: {
+                    "actor_id"?: string | null,"application_id"?: string,"at"?: string,"from_value"?: string | null,"id"?: never,"kind"?: string,"org_id"?: string,"reason"?: string | null,"task_id"?: string,"to_value"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "task_events_org_id_actor_id_fkey"
+      columns: ["org_id","actor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "task_events_org_id_application_id_task_id_fkey"
+      columns: ["org_id","application_id","task_id"]
+isOneToOne: false
+      referencedRelation: "metric_tasks"
+      referencedColumns: ["org_id","application_id","id"]
+    },{
+      foreignKeyName: "task_events_org_id_application_id_task_id_fkey"
+      columns: ["org_id","application_id","task_id"]
+isOneToOne: false
+      referencedRelation: "tasks"
+      referencedColumns: ["org_id","application_id","id"]
+    },{
+      foreignKeyName: "task_events_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"tasks": {
+                  Row: {
+                    "application_id": string,"assignee_id": string | null,"blocker": string | null,"category": string,"completed_at": string | null,"completed_by": string | null,"completion_note": string | null,"created_at": string,"created_by": string | null,"due_on": string | null,"evidence_required": boolean,"id": string,"instructions": string | null,"is_field_task": boolean,"org_id": string,"outcome": string | null,"priority": string,"progress_note": string | null,"review": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"status": Database["public"]['Enums']["task_status"],"title": string,"updated_at": string,"version": number,"visit_from": string | null,"visit_on": string | null,"visit_to": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "application_id": string,"assignee_id"?: string | null,"blocker"?: string | null,"category"?: string,"completed_at"?: string | null,"completed_by"?: string | null,"completion_note"?: string | null,"created_at"?: string,"created_by"?: string | null,"due_on"?: string | null,"evidence_required"?: boolean,"id"?: string,"instructions"?: string | null,"is_field_task"?: boolean,"org_id": string,"outcome"?: string | null,"priority"?: string,"progress_note"?: string | null,"review"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["task_status"],"title": string,"updated_at"?: string,"version"?: number,"visit_from"?: string | null,"visit_on"?: string | null,"visit_to"?: string | null
+                  }
+                  Update: {
+                    "application_id"?: string,"assignee_id"?: string | null,"blocker"?: string | null,"category"?: string,"completed_at"?: string | null,"completed_by"?: string | null,"completion_note"?: string | null,"created_at"?: string,"created_by"?: string | null,"due_on"?: string | null,"evidence_required"?: boolean,"id"?: string,"instructions"?: string | null,"is_field_task"?: boolean,"org_id"?: string,"outcome"?: string | null,"priority"?: string,"progress_note"?: string | null,"review"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["task_status"],"title"?: string,"updated_at"?: string,"version"?: number,"visit_from"?: string | null,"visit_on"?: string | null,"visit_to"?: string | null
                   }
                   Relationships: [
                     {
@@ -1099,6 +1195,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "organisations"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tasks_org_id_reviewed_by_fkey"
+      columns: ["org_id","reviewed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["org_id","id"]
     }
                   ]
                 },"utilities": {
@@ -1639,9 +1741,14 @@ isOneToOne: false
 "management_analytics":
 { Args: { "p_from": string,"p_person"?: string,"p_status"?: Database["public"]['Enums']["application_status"],"p_to": string,"p_utility"?: string }; Returns: Json
                            },
+"my_finished_sites":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "reference_no": number,"site_city": string,"task_id": string
+            }[]
+                           },
 "my_task_sites":
 { Args: Record<PropertyKey, never>; Returns: {
-              "capacity_kwp": number,"customer_name": string,"customer_phone": string,"reference_no": number,"site_address": string,"site_city": string,"site_pincode": string,"task_id": string
+              "capacity_kwp": number,"customer_name": string,"customer_phone": string,"office_contact": string,"reference_no": number,"site_address": string,"site_city": string,"site_pincode": string,"task_id": string
             }[]
                            },
 "record_ai_outcome":
@@ -1660,7 +1767,7 @@ isOneToOne: false
 { Args: { "p_application_id": string,"p_evidence_document_id"?: string,"p_expected_stage_id": string,"p_kind": Database["public"]['Enums']["stage_event_kind"],"p_note"?: string,"p_occurred_on": string,"p_source": Database["public"]['Enums']["stage_source"],"p_to_stage_id": string }; Returns: undefined
                            },
 "register_document":
-{ Args: { "p_application_id": string,"p_document_type": string,"p_id": string,"p_mime_type": string,"p_original_name": string,"p_sha256": string,"p_size_bytes": number,"p_storage_path": string,"p_task_id"?: string }; Returns: undefined
+{ Args: { "p_application_id": string,"p_document_type": string,"p_id": string,"p_mime_type": string,"p_original_name": string,"p_replace_reason"?: string,"p_sha256": string,"p_size_bytes": number,"p_storage_path": string,"p_task_id"?: string }; Returns: undefined
                            },
 "reopen_document_review":
 { Args: { "p_document_id": string,"p_reason": string }; Returns: undefined
@@ -1674,6 +1781,12 @@ isOneToOne: false
 "review_finding":
 { Args: { "p_decision": Database["public"]['Enums']["finding_status"],"p_finding_id": string,"p_note"?: string }; Returns: undefined
                            },
+"review_task":
+{ Args: { "p_accept": boolean,"p_expected_version"?: number,"p_id": string,"p_reason"?: string }; Returns: undefined
+                           },
+"save_checklist_template":
+{ Args: { "p_id"?: string,"p_is_active"?: boolean,"p_items": Json,"p_name": string }; Returns: string
+                           },
 "save_customer":
 { Args: { "p_email"?: string,"p_full_name": string,"p_id"?: string,"p_phone": string }; Returns: string
                            },
@@ -1684,16 +1797,19 @@ isOneToOne: false
 { Args: { "p_application_id"?: string,"p_body": string,"p_category": Database["public"]['Enums']["message_category"],"p_customer_id": string,"p_language": Database["public"]['Enums']["message_language"],"p_template_version": string }; Returns: string
                            },
 "save_task":
-{ Args: { "p_application_id": string,"p_assignee_id"?: string,"p_due_on"?: string,"p_id"?: string,"p_instructions"?: string,"p_title": string }; Returns: string
+{ Args: { "p_application_id": string,"p_assignee_id"?: string,"p_category"?: string,"p_checklist_id"?: string,"p_due_on"?: string,"p_evidence_required"?: boolean,"p_expected_version"?: number,"p_id"?: string,"p_instructions"?: string,"p_priority"?: string,"p_reason"?: string,"p_title": string,"p_visit_from"?: string,"p_visit_on"?: string,"p_visit_to"?: string }; Returns: string
                            },
 "set_application_status":
-{ Args: { "p_evidence_document_id"?: string,"p_id": string,"p_reason": string,"p_status": Database["public"]['Enums']["application_status"] }; Returns: number
+{ Args: { "p_evidence_document_id"?: string,"p_expected_status"?: Database["public"]['Enums']["application_status"],"p_id": string,"p_reason": string,"p_status": Database["public"]['Enums']["application_status"] }; Returns: number
+                           },
+"set_checklist_item":
+{ Args: { "p_item_id": string,"p_note"?: string,"p_state": string }; Returns: undefined
                            },
 "set_contact_phone":
 { Args: { "p_phone": string }; Returns: undefined
                            },
 "set_task_status":
-{ Args: { "p_id": string,"p_note"?: string,"p_status": Database["public"]['Enums']["task_status"] }; Returns: undefined
+{ Args: { "p_blocker"?: string,"p_expected_version"?: number,"p_id": string,"p_note"?: string,"p_outcome"?: string,"p_status": Database["public"]['Enums']["task_status"] }; Returns: undefined
                            },
 "start_extraction":
 { Args: { "p_contract_version": string,"p_document_id": string,"p_model": string,"p_org_id": string,"p_prompt_version": string,"p_provider": string,"p_requested_by": string }; Returns: string

@@ -1,4 +1,5 @@
 import "server-only";
+import { isDocumentPath } from "@/lib/document-path";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { documentHistory } from "./history";
@@ -46,6 +47,10 @@ export type ReviewedDocument = ReviewCase["documents"][number];
 
 /** A short-lived link to one file. Call it only with a path read through the member's own access. */
 export async function createFileLink(storagePath: string): Promise<string | null> {
+  if (!isDocumentPath(storagePath)) {
+    console.error("Refused a link to an unexpected storage path");
+    return null;
+  }
   const { data } = await createAdminClient().storage.from("documents").createSignedUrl(storagePath, LINK_SECONDS);
   return data?.signedUrl ?? null;
 }
@@ -55,7 +60,7 @@ export async function getDocumentHistory(applicationId: string, documentId: stri
   const supabase = await createClient();
   const { data: document, error } = await supabase
     .from("documents")
-    .select("document_type, uploaded_at, uploaded_by")
+    .select("document_type, uploaded_at, uploaded_by, replace_reason")
     .eq("application_id", applicationId)
     .eq("id", documentId)
     .maybeSingle();

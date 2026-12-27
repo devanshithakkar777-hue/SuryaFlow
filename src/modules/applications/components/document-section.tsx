@@ -5,6 +5,7 @@ import { Section } from "@/components/section";
 import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/format";
 import { DocumentUpload } from "@/modules/document-intelligence/components/document-upload";
+import { EXTRACTABLE_TYPES } from "@/modules/document-intelligence/extraction-contract";
 import { DOCUMENT_STATUS_LABELS } from "../labels";
 import { hasConflict, type ChecklistItem } from "../progress";
 import type { ApplicationDetail } from "../queries";
@@ -18,9 +19,11 @@ type Props = {
   checklist: ChecklistItem[];
   documentTypes: { code: string; label: string }[];
   canUpload: boolean;
+  /** Whether this member may replace a verified copy. */
+  canReplaceVerified: boolean;
 };
 
-export function DocumentSection({ applicationId, documents, checklist, documentTypes, canUpload }: Props) {
+export function DocumentSection({ applicationId, documents, checklist, documentTypes, canUpload, canReplaceVerified }: Props) {
   const required = new Set(checklist.map((item) => item.type));
   // What is needed next comes first, because it is the likely next upload.
   const wanted = new Set(
@@ -85,7 +88,14 @@ export function DocumentSection({ applicationId, documents, checklist, documentT
         )}
         {canUpload && (
           <Disclosure label="Upload a document">
-            <DocumentUpload applicationId={applicationId} documentTypes={types} />
+            <DocumentUpload
+              applicationId={applicationId}
+              documentTypes={types}
+              verifiedTypes={EXTRACTABLE_TYPES.filter((type) =>
+                documents.some((document) => document.document_type === type && document.status === "verified"),
+              )}
+              canReplaceVerified={canReplaceVerified}
+            />
           </Disclosure>
         )}
       </div>

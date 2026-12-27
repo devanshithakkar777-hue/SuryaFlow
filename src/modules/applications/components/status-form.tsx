@@ -7,7 +7,7 @@ import { TextareaField } from "@/components/textarea-field";
 import { Button } from "@/components/ui/button";
 import { idleForm } from "@/lib/form-state";
 import { changeStatus } from "../actions";
-import { isLiveStatus, STATUS_LABELS, toOptions, type ApplicationStatus } from "../labels";
+import { isLiveStatus, nextStatusesOf, STATUS_LABELS, type ApplicationStatus } from "../labels";
 
 type Props = {
   applicationId: string;
@@ -28,14 +28,15 @@ export function StatusForm({ applicationId, status, canRecordOfficial, evidence,
       <p className="text-muted-foreground">An owner or application coordinator can reverse a closure by the authority.</p>
     );
   }
-  const options = toOptions(STATUS_LABELS).filter(
-    ({ value }) => value !== status && (canRecordOfficial || value !== "closed_by_authority"),
-  );
+  const options = nextStatusesOf(status)
+    .filter((value) => canRecordOfficial || value !== "closed_by_authority")
+    .map((value) => ({ value, label: STATUS_LABELS[value] }));
   // After a change the page shows the new status, which is no longer a choice here.
   const next = chosen === status ? "" : chosen;
   return (
     <form action={action} className="space-y-4" noValidate>
       <input type="hidden" name="applicationId" value={applicationId} />
+      <input type="hidden" name="expectedStatus" value={status} />
       <SelectField
         key={status}
         name="status"

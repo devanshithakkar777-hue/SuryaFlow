@@ -9,6 +9,8 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
+    "test:smoke": "tsx --env-file=.env.local scripts/smoke-test.ts",
+    "check": "npm run typecheck && npm run lint && npm test && npm run build",
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts",
     "seed:demo": "tsx --env-file=.env.local scripts/seed-demo.ts",
@@ -17,7 +19,6 @@
     "eval:extraction": "tsx --env-file-if-exists=.env.local scripts/eval-extraction.ts",
     "eval:monitoring": "tsx --env-file=.env.local scripts/eval-monitoring.ts",
     "eval:copilot": "tsx --env-file-if-exists=.env.local scripts/eval-copilot.ts",
-    "check": "npm run typecheck && npm run lint && npm test && npm run build",
     "seed:documents": "tsx --env-file=.env.local scripts/seed-documents.ts"
   },
   "dependencies": {

@@ -1,4 +1,5 @@
 import "server-only";
+import { errorSummary } from "@/lib/error-summary";
 import { refreshFindings } from "./service";
 
 /**
@@ -8,6 +9,6 @@ import { refreshFindings } from "./service";
 export async function recheckDocuments(applicationIds: string[]): Promise<void> {
   const results = await Promise.allSettled(applicationIds.map(refreshFindings));
   results.forEach((result, index) => {
-    if (result.status === "rejected") console.error("Document check failed", applicationIds[index], result.reason);
+    if (result.status === "rejected") console.error("Document check failed", applicationIds[index], errorSummary(result.reason));
   });
 }

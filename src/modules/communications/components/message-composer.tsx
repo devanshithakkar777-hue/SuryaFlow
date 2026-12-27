@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import { FormMessage } from "@/components/form-message";
 import { TextareaField } from "@/components/textarea-field";
 import { Button } from "@/components/ui/button";
+import { UnsavedChanges } from "@/components/unsaved-changes";
 import { idleForm } from "@/lib/form-state";
 import { saveReviewedMessage } from "../actions";
 import { LANGUAGE_LABELS, UNREVIEWED_LANGUAGES, type MessageCategory, type MessageLanguage } from "../labels";
@@ -38,6 +39,7 @@ export function MessageComposer({ customerId, applicationId, category, language,
 
   return (
     <form action={action} className="space-y-4 p-5" noValidate>
+      <UnsavedChanges />
       <input type="hidden" name="customerId" value={customerId} />
       <input type="hidden" name="applicationId" value={applicationId ?? ""} />
       <input type="hidden" name="category" value={category} />

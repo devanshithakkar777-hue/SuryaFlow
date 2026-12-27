@@ -20,8 +20,8 @@ import { listTasks, TASK_PAGE_SIZE } from "@/modules/tasks/queries";
 
 export const metadata: Metadata = { title: "Tasks" };
 
-const SHOW_LABELS = { unfinished: "Unfinished", blocked: "Blocked", overdue: "Overdue", done: "Done" } as const;
-const showFilter = z.enum(["unfinished", "blocked", "overdue", "done"]).catch("unfinished");
+const SHOW_LABELS = { unfinished: "Unfinished", blocked: "Blocked", overdue: "Overdue", review: "To check", done: "Done" } as const;
+const showFilter = z.enum(["unfinished", "blocked", "overdue", "review", "done"]).catch("unfinished");
 
 export default async function TasksPage({ searchParams }: { searchParams: SearchParams }) {
   await requireMember(OFFICE_ROLES);
@@ -34,7 +34,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Search
   const today = todayInIndia();
   return (
     <>
-      <PageHeader title="Tasks" description="Open an application to add or update its tasks." />
+      <PageHeader title="Tasks" description="Open a task to update it. New tasks are added from an application." />
       <div className="surface overflow-clip">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b px-5 py-4">
           <LinkTabs
@@ -72,7 +72,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Search
               return (
                 <DataRow key={task.id}>
                   <DataCell className="md:max-w-sm">
-                    <RowLink href={`/applications/${task.applications.id}#tasks`}>{task.title}</RowLink>
+                    <RowLink href={`/tasks/${task.id}`}>{task.title}</RowLink>
                     {(task.completion_note ?? task.progress_note) && (
                       <p className="text-xs text-muted-foreground">{task.completion_note ?? task.progress_note}</p>
                     )}

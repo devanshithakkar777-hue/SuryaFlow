@@ -4,6 +4,7 @@ import { containsPattern } from "@/lib/search-params";
 import { todayInIndia } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { attentionReasonSchema, describeReasons } from "@/modules/overview/attention";
+import { reasonSchema } from "@/modules/monitoring/rules";
 import { keysOf, STATUS_LABELS, type ApplicationStatus } from "./labels";
 
 export const APPLICATION_PAGE_SIZE = 25;
@@ -177,7 +178,7 @@ export async function getApplication(id: string) {
     if (error) throw new Error("Could not load the application", { cause: error });
   }
   if (!application.data) return null;
-  const reasons = z.array(attentionReasonSchema).parse(attention.data?.reasons ?? []);
+  const reasons = z.array(reasonSchema).parse(attention.data?.reasons ?? []);
   return {
     ...application.data,
     documents: documents.data ?? [],

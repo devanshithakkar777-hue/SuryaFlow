@@ -2,6 +2,7 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { env } from "@/lib/env";
+import { SESSION_COOKIE } from "./cookie-options";
 import type { Database } from "./database.types";
 
 /** Client that acts as the signed-in member. Row-level security applies. */
@@ -11,6 +12,7 @@ export async function createClient() {
     env.NEXT_PUBLIC_SUPABASE_URL,
     env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     {
+      cookieOptions: SESSION_COOKIE,
       cookies: {
         getAll: () => cookieStore.getAll(),
         setAll(cookiesToSet) {

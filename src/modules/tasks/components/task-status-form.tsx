@@ -9,15 +9,16 @@ import { idleForm } from "@/lib/form-state";
 import { updateTaskStatus } from "../actions";
 import { nextStatuses, TASK_STATUS_LABELS, type TaskStatus } from "../labels";
 
-type Props = { taskId: string; status: TaskStatus; isOffice: boolean };
+type Props = { taskId: string; status: TaskStatus; isOffice: boolean; version?: number };
 
-export function TaskStatusForm({ taskId, status, isOffice }: Props) {
+export function TaskStatusForm({ taskId, status, isOffice, version }: Props) {
   const [state, action, pending] = useActionState(updateTaskStatus, idleForm);
   const choices = nextStatuses(status, isOffice);
   if (choices.length === 0) return null;
   return (
     <form action={action} className="space-y-4" noValidate>
       <input type="hidden" name="taskId" value={taskId} />
+      {version && <input type="hidden" name="version" value={version} />}
       <SelectField
         id={`${taskId}-status`}
         name="status"
