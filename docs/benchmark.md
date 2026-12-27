@@ -64,7 +64,7 @@ code in this repository gives the same scores.
 | Participant | One person, signed in as Demo Owner, who also directed the product |
 | Familiarity, as recorded | "New to both" for 11 cases, "Has seen the documents before" for case 3 |
 | Model and prompt version | `gemini-3.5-flash-lite`. The prompt version is in the database and not in the downloaded file; the prompt was frozen at `2026-12-26.1` |
-| Interrupted or repeated cases | None reported. The reason for the different familiarity on case 3 is not recorded |
+| Interrupted or repeated cases | Case 3 (by hand): the participant had opened it before the timed attempt that was saved. No other case was reported |
 
 | Measure | By hand | With AI help | AI alone |
 | --- | --- | --- | --- |
@@ -102,6 +102,8 @@ The row without case 1 was planned before any score was seen. The row without ca
   staff would save on real files.
 - **The AI made no mistakes in the six assisted cases, so nothing had to be corrected.** The test does not show how
   long a correction takes, or whether a person would notice an AI mistake. The shortest review took 9.9 s.
+- Case 3 had been opened earlier. Knowing the documents would tend to make the time by hand shorter, so it is unlikely
+  to have raised the time saved. It stays in the average.
 - The participant directed the product, so the familiarity recorded as "New to both" may understate it.
 - The time covers typing values and marking problems. It leaves out collecting, uploading and following up documents.
 
