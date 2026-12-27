@@ -2,7 +2,8 @@ import { formatDate, formatReference } from "@/lib/format";
 import { isLiveStatus, STATUS_LABELS } from "@/modules/applications/labels";
 import { documentChecklist } from "@/modules/applications/progress";
 import { isUnfinished, TASK_STATUS_LABELS } from "@/modules/tasks/labels";
-import type { CaseRecord, CustomerRecord, TaskPage, TaskRecord } from "./retrieval";
+import { assessCase, STATE_LABELS, type Condition, type ConditionCode } from "@/modules/monitoring/rules";
+import type { AttentionPage, AttentionRecord, CaseRecord, CustomerRecord, TaskPage, TaskRecord } from "./retrieval";
 
 export type FactGroup = "confirmed" | "next" | "missing";
 export type RecordKind = "application" | "customer" | "task" | "document" | "stage";
@@ -70,7 +71,7 @@ function addTask(book: FactBook, task: TaskRecord, today: string, applicationId:
   const note = task.status === "blocked" && task.progress_note ? ` Note: ${book.hide("NOTE", task.progress_note)}.` : "";
   book.add(
     "confirmed",
-    `Task ${book.hide("TASK", task.title)}${caseText} ${due}. Task status: "${TASK_STATUS_LABELS[task.status]}". ${assigned}.${note}`,
+    `Task “${book.hide("TASK", task.title)}”${caseText} ${due}. Task status: "${TASK_STATUS_LABELS[task.status]}". ${assigned}.${note}`,
     "task",
     `${applicationHref(applicationId)}#tasks`,
   );
@@ -151,7 +152,7 @@ function addCaseTasks(book: FactBook, record: CaseRecord, today: string, overdue
   const listed = overdueOnly ? overdue : unfinished;
   for (const task of listed.slice(0, TASK_LIMIT)) addTask(book, task, today, record.id);
   if (listed.length > TASK_LIMIT) {
-    book.add("missing", `Only the first ${TASK_LIMIT} of ${listed.length} tasks are listed here.`, "task", href);
+    book.add("confirmed", `Only the first ${TASK_LIMIT} of ${listed.length} tasks are listed here.`, "task", href);
   }
   addTaskGaps(book, unfinished, href);
 }
@@ -250,7 +251,87 @@ export function workspaceTasks(
     addTask(book, task, today, task.applications.id, ` for ${customer} on ${reference}`);
   }
   if (page.total > page.tasks.length) {
-    book.add("missing", `Only the first ${page.tasks.length} of ${page.total} tasks are listed here.`, "task", href);
+    book.add("confirmed", `Only the first ${page.tasks.length} of ${page.total} tasks are listed here.`, "task", href);
+  }
+  return book;
+}
+
+/** Longest list of cases written out. The count before it always covers all of them. */
+export const CASE_LIMIT = 8;
+
+/** Conditions whose text holds only dates and names from our own lists. Any other may repeat typed text. */
+const WITHOUT_TYPED_TEXT: ReadonlySet<ConditionCode> = new Set([
+  "official_deadline",
+  "internal_target",
+  "inactive",
+  "missing_evidence",
+  "missing_document",
+  "unverified_document",
+]);
+const RECORD_KIND = { application: "application", task: "task", document: "document", stage_event: "stage" } as const;
+
+function addCondition(book: FactBook, condition: Condition): void {
+  const text = WITHOUT_TYPED_TEXT.has(condition.code) ? `"${condition.text}"` : book.hide("NOTE", condition.text);
+  const until = condition.acknowledged
+    ? ` Staff set this aside until ${formatDate(condition.acknowledged.until)}: ${book.hide("NOTE", condition.acknowledged.note)}.`
+    : "";
+  book.add("confirmed", `"${condition.label}": ${text}.${until}`, RECORD_KIND[condition.record.kind], condition.action.href);
+}
+
+/** Why a case needs attention, or what to do about it. The monitoring rules decide both. */
+export function caseAttention(
+  record: CaseRecord,
+  attention: AttentionRecord | null,
+  today: string,
+  wanted: "reasons" | "actions",
+): FactBook {
+  const book = new FactBook();
+  const href = applicationHref(record.id);
+  addCaseHeading(book, record);
+  if (!isLiveStatus(record.status)) {
+    book.add("missing", "The attention rules do not check closed applications, so nothing was checked for this one.", "application", href);
+    return book;
+  }
+  if (record.status === "on_hold") {
+    book.add("missing", "Not every attention rule runs while an application is on hold.", "application", href);
+  }
+  const { state, conditions } = assessCase(attention?.reasons ?? [], { applicationId: record.id, today });
+  book.add("confirmed", `The attention rules mark this case "${STATE_LABELS[state]}". Reasons found: ${conditions.length}.`, "application", href);
+  if (wanted === "reasons") for (const condition of conditions) addCondition(book, condition);
+  // The same action can answer several reasons.
+  const actions = new Map(
+    conditions.filter((condition) => !condition.acknowledged).map((condition) => [condition.action.label, condition] as const),
+  );
+  const listed = [...actions.values()].slice(0, wanted === "reasons" ? 1 : TASK_LIMIT);
+  for (const { action, label, record: source } of listed) {
+    book.add("next", `"${action.label}". This answers "${label}".`, RECORD_KIND[source.kind], action.href);
+  }
+  if (conditions.length > 0 && listed.length === 0) {
+    book.add("confirmed", "Staff have set every reason aside for now.", "application", href);
+  }
+  return book;
+}
+
+export function workspaceAttention(page: AttentionPage, today: string, wanted: "reasons" | "actions"): FactBook {
+  const book = new FactBook();
+  book.add("confirmed", `Open or on-hold cases that need attention: ${page.total}. Cases that staff set aside are not counted.`, "application", "/applications?attention=1");
+  for (const item of page.cases) {
+    const { state, conditions, nextAction } = assessCase(item.reasons, { applicationId: item.application_id, today });
+    const about = `${book.hide("CASE", formatReference(item.reference_no))} for ${book.hide("CUSTOMER", item.customer_name)}`;
+    const labels = [...new Set(conditions.filter((condition) => !condition.acknowledged).map((condition) => `"${condition.label}"`))];
+    if (wanted === "actions" && nextAction) {
+      book.add("next", `${about}: "${nextAction.label}". Most urgent reason: ${labels[0]}.`, "application", nextAction.href);
+    } else {
+      book.add(
+        "confirmed",
+        `${about} is marked "${STATE_LABELS[state]}" at stage "${item.stage_label}". Reasons: ${labels.join(", ")}.`,
+        "application",
+        applicationHref(item.application_id),
+      );
+    }
+  }
+  if (page.total > page.cases.length) {
+    book.add("confirmed", `Only the ${page.cases.length} most urgent of ${page.total} cases are listed here.`, "application", "/overview");
   }
   return book;
 }

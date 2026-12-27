@@ -508,3 +508,79 @@ describe("application workspace", () => {
     expect(results.filter((message) => message === undefined)).toHaveLength(1);
   });
 });
+
+describe("replacing a verified document", () => {
+  const replace = async (who: StaffRole, applicationId: string, type: string, reason?: string) => {
+    const id = randomUUID();
+    const { error } = await people[who].client.rpc("register_document", {
+      p_id: id,
+      p_application_id: applicationId,
+      p_document_type: type,
+      p_storage_path: `${orgId}/${applicationId}/${id}.pdf`,
+      p_original_name: "new.pdf",
+      p_mime_type: "application/pdf",
+      p_size_bytes: 10,
+      p_sha256: randomBytes(32).toString("hex"),
+      p_replace_reason: reason,
+    });
+    return { id, error: error?.message };
+  };
+  const read = async (id: string) =>
+    must(await admin.from("documents").select("status, supersedes_id, replace_reason").eq("id", id).single());
+
+  it("needs an owner or coordinator and a reason, keeps the old copy, and needs a new verification", async () => {
+    const { id } = await newApplication();
+    const [bill] = await Promise.all(
+      ["electricity_bill", "identity_proof", "bank_proof"].map((type) => verifiedDocument(id, type)),
+    );
+    await compare(id);
+    expect((await replace("office_admin", id, "electricity_bill", "Newer bill")).error).toContain("owner or application coordinator");
+    expect((await replace("coordinator", id, "electricity_bill")).error).toContain("reason");
+    expect((await replace("coordinator", id, "electricity_bill", " x ")).error).toContain("reason");
+    expect(await read(bill)).toMatchObject({ status: "verified" });
+
+    const next = await replace("coordinator", id, "electricity_bill", " Newer bill ");
+    expect(next.error).toBeUndefined();
+    expect(await read(bill)).toMatchObject({ status: "superseded" });
+    expect(await read(next.id)).toEqual({ status: "pending_review", supersedes_id: bill, replace_reason: "Newer bill" });
+    expect(await advance(id)).toBeDefined();
+  });
+
+  it("lets any office member replace a copy that is not verified, and add more files of other types", async () => {
+    const { id } = await newApplication();
+    const first = await register("office_admin", id, "electricity_bill");
+    const second = await replace("office_admin", id, "electricity_bill", "Not needed here");
+    expect(await read(second.id)).toMatchObject({ supersedes_id: first.id, replace_reason: null });
+    await verifiedDocument(id, "discom_letter");
+    expect((await register("office_admin", id, "discom_letter")).error).toBeUndefined();
+  });
+});
+
+describe("closing and reopening", () => {
+  it("only reopens a closed application, and refuses a form opened before someone else's change", async () => {
+    const { id } = await newApplication();
+    const stale = {
+      p_id: id,
+      p_status: "on_hold" as const,
+      p_reason: "Customer travelling",
+      p_expected_status: "open" as const,
+    };
+    expect(await setStatus("coordinator", id, "withdrawn")).toBe(0);
+    expect((await people.owner.client.rpc("set_application_status", stale)).error?.message).toContain("Someone else changed");
+    for (const status of ["on_hold", "completed"] as const) {
+      expect(await setStatus("owner", id, status)).toContain("Reopen it before");
+    }
+    expect(await setStatus("owner", id, "open")).toBe(0);
+    expect((await people.owner.client.rpc("set_application_status", stale)).error).toBeNull();
+  });
+
+  it("does not reopen a case when its connection already has another live one", async () => {
+    const { id, customer, details } = await newApplication();
+    await setStatus("coordinator", id, "withdrawn");
+    must(
+      await people.owner.client.rpc("create_application", { p_customer_id: customer, p_scheme_code: "PMSG", ...details }),
+    );
+    const { error } = await people.owner.client.rpc("set_application_status", { p_id: id, p_status: "open", p_reason: "Came back" });
+    expect(error?.code).toBe("23505");
+  });
+});

@@ -1,4 +1,5 @@
 import "server-only";
+import { isDocumentPath } from "@/lib/document-path";
 import { todayInIndia } from "@/lib/format";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -185,6 +186,7 @@ export async function runExtraction(documentId: string, memberId: string): Promi
   };
 
   try {
+    if (!isDocumentPath(document.storage_path)) throw new Error("Unexpected storage path");
     const file = await admin.storage.from("documents").download(document.storage_path);
     if (file.error) throw new Error("Could not download the document", { cause: file.error });
     const outcome = await extractDocument(model, {

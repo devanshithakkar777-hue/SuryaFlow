@@ -15,12 +15,14 @@ type Option = { value: string; label: string };
 type Props = {
   applicationId: string;
   people: Option[];
-  checklists: Option[];
+  checklists?: Option[];
   task?: Omit<TaskDetail, "files" | "events">;
+  /** Starting values for a new task. The person can change them before saving. */
+  suggested?: { title: string; assigneeId: string | null };
 };
 
 /** Adds a task, or changes one. A change needs a reason when it affects work that is under way or late. */
-export function TaskForm({ applicationId, people, checklists, task }: Props) {
+export function TaskForm({ applicationId, people, checklists = [], task, suggested }: Props) {
   const [state, action, pending] = useActionState(saveTask, idleForm);
   const field = (name: string, initial?: string | null) => ({
     id: `${task?.id ?? "new"}-${name}`,
@@ -30,7 +32,7 @@ export function TaskForm({ applicationId, people, checklists, task }: Props) {
   });
   const evidence = state.values ? state.values.evidenceRequired === "on" : (task?.evidence_required ?? false);
   // Someone who has left stays selected until another person is chosen.
-  const holder = task?.assignee_id;
+  const holder = task ? task.assignee_id : suggested?.assigneeId;
   const choices =
     holder && !people.some((person) => person.value === holder)
       ? [{ value: holder, label: "Current person (access is off)" }, ...people]
@@ -41,7 +43,7 @@ export function TaskForm({ applicationId, people, checklists, task }: Props) {
       <input type="hidden" name="taskId" value={task?.id ?? ""} />
       {task && <input type="hidden" name="version" value={task.version} />}
       <div className="sm:col-span-2">
-        <FormField {...field("title", task?.title)} label="What needs doing" autoComplete="off" />
+        <FormField {...field("title", task?.title ?? suggested?.title)} label="What needs doing" autoComplete="off" />
       </div>
       <SelectField {...field("assigneeId", holder)} label="Assigned to" placeholder="Nobody yet" options={choices} />
       <FormField {...field("dueOn", task?.due_on)} label="Finish by" type="date" />

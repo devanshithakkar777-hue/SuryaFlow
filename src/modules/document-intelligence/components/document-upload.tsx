@@ -15,13 +15,27 @@ type Props = {
   documentTypes: { code: string; label: string }[];
   /** Links the file to a field task. Required for technicians. */
   taskId?: string;
+  /** Types whose current copy is verified and would be replaced. The database asks for a reason. */
+  verifiedTypes?: readonly string[];
+  /** Whether this member may replace a verified copy. */
+  canReplaceVerified?: boolean;
 };
 
 /** Uploads one document, then has it read when it is a type the AI handles. */
-export function DocumentUpload({ applicationId, documentTypes, taskId }: Props) {
+export function DocumentUpload({
+  applicationId,
+  documentTypes,
+  taskId,
+  verifiedTypes = [],
+  canReplaceVerified = false,
+}: Props) {
   const router = useRouter();
   const id = useId();
   const form = useRef<HTMLFormElement>(null);
+  const [chosen, setChosen] = useState("");
+  const type = documentTypes.some(({ code }) => code === chosen) ? chosen : documentTypes[0]?.code;
+  const replacesVerified = verifiedTypes.includes(type);
+  const refused = replacesVerified && !canReplaceVerified;
   const [step, setStep] = useState<"idle" | "uploading" | "reading">("idle");
   const [message, setMessage] = useState<{ text: string; failed: boolean } | null>(null);
 
@@ -73,6 +87,8 @@ export function DocumentUpload({ applicationId, documentTypes, taskId }: Props) 
               id={`${id}-type`}
               name="documentType"
               className={selectClass}
+              value={type}
+              onChange={(event) => setChosen(event.target.value)}
             >
               {documentTypes.map((type) => (
                 <option key={type.code} value={type.code}>
@@ -86,10 +102,22 @@ export function DocumentUpload({ applicationId, documentTypes, taskId }: Props) 
           <Label htmlFor={`${id}-file`}>{documentTypes.length === 1 ? documentTypes[0].label : "File"}</Label>
           <Input id={`${id}-file`} name="file" type="file" accept={ACCEPTED_FILES} aria-describedby={`${id}-hint`} />
         </div>
-        <Button type="submit" disabled={step !== "idle"}>
+        <Button type="submit" disabled={step !== "idle" || refused}>
           {step === "uploading" ? "Uploading…" : step === "reading" ? "Reading…" : "Upload"}
         </Button>
       </div>
+      {replacesVerified &&
+        (refused ? (
+          <p className="text-warning">
+            The current copy is verified. An owner or application coordinator can replace it.
+          </p>
+        ) : (
+          <div className="max-w-xl space-y-1.5">
+            <Label htmlFor={`${id}-reason`}>Why replace the verified copy?</Label>
+            <Input id={`${id}-reason`} name="replaceReason" required minLength={3} maxLength={500} />
+            <p className="text-xs text-muted-foreground">Kept in the history. The new copy must be verified again.</p>
+          </div>
+        ))}
       <p id={`${id}-hint`} className="text-xs text-muted-foreground">
         PDF, JPEG, PNG or WebP, up to 8 MB.
       </p>

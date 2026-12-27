@@ -1,8 +1,9 @@
-import { PenLine, TriangleAlert } from "lucide-react";
+import { CircleCheck, Copy, PenLine, Send, TriangleAlert, Undo2 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { ActivityTimeline, TimelineItem } from "@/components/activity-timeline";
 import { Disclosure } from "@/components/disclosure";
 import { PageHeader } from "@/components/page-header";
 import { Section } from "@/components/section";
@@ -104,6 +105,12 @@ export default async function MessagePage({ params }: { params: Promise<{ messag
   );
 }
 
+const EVENT_LOOK = {
+  copied: { icon: Copy, tone: "neutral" },
+  recorded_sent: { icon: Send, tone: "success" },
+  sent_withdrawn: { icon: Undo2, tone: "warning" },
+} as const;
+
 function describeEvent(event: SavedMessage["events"][number]): string {
   if (event.kind === "copied") return "copied the text";
   if (event.kind === "sent_withdrawn") return `corrected the sent entry: ${event.note}`;
@@ -112,27 +119,17 @@ function describeEvent(event: SavedMessage["events"][number]): string {
 }
 
 function MessageHistory({ message }: { message: SavedMessage }) {
-  const entries = [
-    ...message.events.map((event) => ({
-      key: String(event.id),
-      author: event.author,
-      text: describeEvent(event),
-      at: event.recorded_at,
-    })),
-    { key: "review", author: message.author, text: "reviewed and saved the message", at: message.reviewed_at },
-  ];
+  const at = (value: string) => <time dateTime={value}>{formatDateTime(value)}</time>;
   return (
-    <ol className="divide-y">
-      {entries.map((entry) => (
-        <li key={entry.key} className="px-5 py-3">
-          <p className="break-words">
-            <span className="font-medium">{entry.author}</span> {entry.text}
-          </p>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            <time dateTime={entry.at}>{formatDateTime(entry.at)}</time>
-          </p>
-        </li>
+    <ActivityTimeline>
+      {message.events.map((event) => (
+        <TimelineItem key={event.id} {...EVENT_LOOK[event.kind]} meta={at(event.recorded_at)}>
+          <span className="font-medium">{event.author}</span> {describeEvent(event)}
+        </TimelineItem>
       ))}
-    </ol>
+      <TimelineItem icon={CircleCheck} tone="accent" meta={at(message.reviewed_at)}>
+        <span className="font-medium">{message.author}</span> reviewed and saved the message
+      </TimelineItem>
+    </ActivityTimeline>
   );
 }

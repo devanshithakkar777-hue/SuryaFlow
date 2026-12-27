@@ -1,10 +1,63 @@
 # SuryaFlow architecture
 
-Status: 26 December 2026. The items marked "built" are on `main` and tested. Everything else is planned.
+Status: 27 December 2026, release 1. What was tested, and where: [release-report.md](release-report.md).
 
 One Next.js application on Render, with Supabase for PostgreSQL, sign-in and private file storage. There is no
 separate AI service: extraction runs in a server route. If long documents or queues ever need one, the boundary
 is already drawn at `src/modules/document-intelligence`, which takes a file and returns validated JSON.
+
+```mermaid
+flowchart TB
+  office["Owner, coordinator, office administrator"]
+  tech["Field technician on a phone"]
+  subgraph render["Render: one Next.js application"]
+    proxy["proxy.ts: refreshes the session, sends signed-out visitors to sign-in"]
+    pages["Pages and server actions"]
+    routes["Server routes: uploads, AI reading, blocked-task alert"]
+    checks["Fixed rules: compare the values"]
+  end
+  subgraph supabase["Supabase"]
+    auth["Auth"]
+    db[("PostgreSQL: access rules, checked functions, append-only history")]
+    files[("Private file storage")]
+  end
+  gemini["Gemini API"]
+  portal["National Portal and DISCOM"]
+  office --> proxy
+  tech --> proxy
+  proxy --> pages
+  proxy --> routes
+  proxy <--> auth
+  pages -- "as the signed-in person" --> db
+  routes -- "server key, after an access check" --> files
+  routes -- "one file, no tools" --> gemini
+  gemini -- "values in a strict format" --> checks
+  checks -- "values and problems, for a person to decide" --> db
+  office -. "look up the status, then type it in" .-> portal
+```
+
+SuryaFlow has no connection to the National Portal or a DISCOM.
+
+### How a request is handled
+
+1. **Sign-in.** Supabase Auth checks the password. The session lives in a cookie that page scripts cannot read.
+2. **Role.** Each page and action loads the member's profile. An inactive member gets nothing.
+3. **Reading.** Queries run as the signed-in person, so row-level security decides which rows come back.
+4. **Writing.** Input is checked with Zod, then passed to a database function. It checks role, company and rules, and
+   writes the history in the same transaction.
+5. **Files.** The server checks access through the person's own session, then uses the server key to store the file or
+   make a 15-minute link.
+
+### How a document is handled
+
+Upload, content check, Gemini copies the values, format check and masking, fixed rules compare, a person accepts or
+corrects, a person verifies. If Gemini fails, the person types the values and the rest is the same. If the application changes
+after verification, the documents are compared again: see "Rules for keeping records correct".
+
+### Deployment boundary
+
+Render runs the application and holds the secrets. Supabase holds all data. The browser only gets pages, the public
+key and short-lived file links. Google receives the document being read and nothing else.
 
 ## 1. Database
 
@@ -73,6 +126,7 @@ A navigation item is shown only when its page works (`src/components/shell/nav.t
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | No | Access as the signed-in person |
 | `SUPABASE_SECRET_KEY` | Yes | Creating accounts, signing file links, saving AI results |
 | `GEMINI_API_KEY` | Yes | Document extraction |
+| `GEMINI_MODEL` | No | Optional. The default is `gemini-3.5-flash-lite` |
 | `SEED_PASSWORD` | Yes | Local demo seed only. Do not set it on Render |
 
 The two `NEXT_PUBLIC_` values are fixed when the app is built, so changing them on Render needs a new build.
@@ -85,7 +139,7 @@ The two `NEXT_PUBLIC_` values are fixed when the app is built, so changing them 
 | 2 | Shell, overview, attention queue, demo data | 1 | Built |
 | 3 | Customers and applications: create, search, list | 1 | Built |
 | 4 | Application workspace: stage recording, tasks, history | 3 | Built |
-| 5 | Upload, extraction, review, benchmark | 1 | Built. Real Gemini run and timed benchmark still to do |
+| 5 | Upload, extraction, review, benchmark | 1 | Built. Timed benchmark still to do |
 | 6 | Field tasks and site evidence | 4, upload from 5 | Built |
 | 7 | Customer status brief | 4 | Built |
 | 8 | Render deployment, one-page note, AI chat history | all | |
@@ -126,11 +180,14 @@ Also in `20261226001500_operational_correctness.sql`.
 2. Tables start read-only. A module adds a write only through a policy or a function that checks the caller's role.
 3. Technicians cannot read customers or applications. `my_task_sites()` returns only
    the site details of their own unfinished tasks.
-4. Files have no member access rules at all. The server checks access, then issues a link that expires.
+4. Files have no member access rules at all. The server checks access, then issues a link that expires. The database and
+   the server both refuse a file path that is not `company/application/document.extension`.
 5. `SUPABASE_SECRET_KEY` is read only in `src/lib/supabase/admin.ts`, which cannot be imported by browser code.
 6. Only the last four digits of identity and account numbers are stored as text. Demo files are synthetic.
 7. No portal password or OTP is requested or stored. Staff record every official status with its source.
 8. Turning off a member's access takes effect on their next request, even in an open session.
+
+What was tested and what is still open: [security.md](security.md).
 
 ## 6. Extraction and review contracts
 
@@ -152,11 +209,11 @@ Defined in `src/modules/document-intelligence/extraction-contract.ts` and owned 
 | 3 | The overview explains why each application needs attention, and reasons clear | Tested |
 | 4 | Staff create a customer and application; a duplicate connection is refused | Tested |
 | 5 | An official stage needs a date, a source and evidence, and keeps its history | Tested |
-| 6 | A document is extracted, reviewed and verified by a person, and works manually if AI fails | Manual path tested; extraction tested with a stand-in model |
+| 6 | A document is extracted, reviewed and verified by a person, and works manually if AI fails | Tested. The real model was measured on 12 synthetic cases: [engineering-note.md](engineering-note.md) |
 | 7 | A technician completes a task with a photo on a phone | Tested |
 | 8 | A status brief uses recorded facts only and is copied by staff | Tested |
-| 9 | A real benchmark run reports time and accuracy with its limits | Planned |
-| 10 | The app runs on Render from a clean clone | Configuration written, not deployed |
+| 9 | A real benchmark run reports time and accuracy with its limits | Accuracy measured. Time not finished |
+| 10 | The app runs on Render from a clean clone | Clean build tested locally. Not deployed |
 
 ## Assumptions to know about
 

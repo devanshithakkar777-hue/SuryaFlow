@@ -7,13 +7,14 @@ const today = "2026-12-27";
 const stage = (id: string, position: number, is_official = false, actor = "installer") => ({
   id, code: id, label: `Stage ${id}`, position, actor, is_official, is_skippable: false, deadline_note: null,
 });
-const event = (to: string, recorded_at: string, evidence: string | null = null) => ({
+const event = (to: string, recorded_at: string) => ({
   id: `event-${to}`, kind: "advance", to_stage_id: to, occurred_on: recorded_at.slice(0, 10), source: "phone_call",
-  note: null, recorded_at, evidence_document_id: evidence, profiles: { full_name: "Asha" }, documents: null,
+  note: null, recorded_at, evidence_document_id: null, profiles: { full_name: "Asha" }, documents: null,
 });
-const document = (id: string, type: string, extra: object = {}) => ({
-  id, document_type: type, original_name: `${id}.pdf`, status: "verified", rejection_reason: null,
-  uploaded_at: "2026-12-20T10:00:00Z", document_types: { label: type }, findings: [], ...extra,
+const reason = (kind: string, detail: string, extra: object = {}) => ({
+  kind, detail, state: "needs_attention", key: `${kind}-${detail}`, due_on: null, since: null, note: null,
+  record_kind: "application", record_id: "case", document_type: null, responsible_id: null, responsible_name: null,
+  acknowledged_until: null, acknowledged_note: null, acknowledged_by: null, ...extra,
 });
 const task = (id: string, extra: object = {}) => ({
   id, title: `Task ${id}`, instructions: null, assignee_id: "tech", due_on: null, status: "open",
@@ -47,52 +48,40 @@ describe("case readiness", () => {
     expect(result.official).toMatchObject({ state: "info", headline: "None recorded yet" });
   });
 
-  it("links every problem to the place where it is fixed, most urgent first", () => {
-    const { exceptions, next } = assess(
-      {
-        documents: [
-          document("bill", "Bill", { findings: [{ severity: "blocker", status: "open" }] }),
-          document("id", "Identity", { status: "pending_review" }),
-        ],
-        tasks: [task("late", { due_on: "2026-12-20" }), task("stuck", { status: "blocked" })],
-        attention: [
-          { kind: "official_deadline", detail: "Stage b", due_on: "2026-12-26" },
-          { kind: "inactive", detail: "9 days without recorded progress", due_on: null },
-        ],
-      },
-      [item("Bill", "conflict"), item("Identity", "pending_review"), item("Bank", "missing"), item("Letter", "rejected")],
-    );
-    expect(exceptions.map(({ label, href }) => [label, href])).toEqual([
-      ["Official limit passed", "#stages"],
-      ["Document problem", "/applications/case/documents?document=bill"],
-      ["Task blocked", "#tasks"],
-      ["Rejected document", "#documents"],
-      ["Task overdue", "#tasks"],
-      ["No progress", "#stages"],
-      ["Missing document", "#documents"],
-      ["To review", "/applications/case/documents?document=id"],
+  it("takes problems from the monitoring rules, in their order, and links each to its place", () => {
+    const { exceptions, next } = assess({
+      attention: [
+        reason("official_deadline", "Stage b", { due_on: "2026-12-26" }),
+        reason("document_conflict", "Bill: Another number", { state: "blocked", note: "Another number", record_kind: "document", record_id: "bill" }),
+        reason("blocked_task", "Survey", { state: "blocked", note: "Gate locked", responsible_id: "tech", responsible_name: "Ravi" }),
+        reason("inactive", "9 days without recorded progress"),
+        reason("missing_document", "Bank proof"),
+      ],
+    });
+    expect(exceptions.map(({ label, tone, who, href }) => [label, tone, who, href])).toEqual([
+      ["Official limit passed", "danger", "Asha", "#stages"],
+      ["Document mismatch", "danger", "Asha", "/applications/case/documents?document=bill"],
+      ["Task blocked", "danger", "Ravi", "#tasks"],
+      ["No progress", "warning", "Asha", "#stages"],
+      ["Document missing", "neutral", "Asha", "/applications/case/documents"],
     ]);
-    expect(next).toMatchObject({ href: "#stages", who: "Asha" });
+    expect(next).toMatchObject({ who: "Asha", href: "#stages", detail: expect.stringContaining("Official limit passed") });
   });
 
-  it("names the assignee of an overdue task, and the case owner for a blocked one", () => {
-    expect(assess({ tasks: [task("1", { due_on: "2026-12-20" })] }).next?.who).toBe("Ravi");
-    expect(assess({ tasks: [task("1", { status: "blocked" })] }).next?.who).toBe("Asha");
-  });
-
-  it("asks for evidence of an official stage until a later file or the entry provides it", () => {
-    const at = { current_stage_id: "b", events: [event("b", "2026-12-22T10:00:00Z")] };
-    const labels = (extra: object) => assess({ ...at, ...extra }).exceptions.map(({ label }) => label);
-    expect(labels({})).toEqual(["Evidence missing"]);
-    expect(labels({ documents: [document("old", "stage_evidence")] })).toEqual(["Evidence missing"]);
-    expect(labels({ documents: [document("new", "stage_evidence", { uploaded_at: "2026-12-23T10:00:00Z" })] })).toEqual([]);
-    expect(labels({ documents: [document("x", "other")], events: [event("b", "2026-12-22T10:00:00Z", "x")] })).toEqual([]);
+  it("keeps an acknowledged problem listed, but moves on to the next action", () => {
+    const seen = { acknowledged_until: "2026-12-30", acknowledged_note: "Called them", acknowledged_by: "Asha" };
+    const { exceptions, next } = assess({
+      attention: [reason("inactive", "9 days", seen), reason("missing_document", "Bank proof")],
+    });
+    expect(exceptions[0].acknowledged).toMatchObject({ by: "Asha", until: "2026-12-30" });
+    expect(next?.detail).toContain("Bank proof");
   });
 
   it("says who a quiet case is waiting for, and flags an owner who left", () => {
     expect(assess().next?.title).toBe("Waiting for the DISCOM: Stage b");
-    const left = assess({}, [], [{ ...team[0], is_active: false }]);
-    expect(left.next).toMatchObject({ href: "/applications/case/edit", action: "Choose a new owner" });
+    const left = assess({ attention: [reason("inactive_owner", "Asha")] }, [], [{ ...team[0], is_active: false }]);
+    expect(left.work).toMatchObject({ state: "not_ready", headline: "No active owner" });
+    expect(left.next?.href).toBe("/applications/case/edit");
   });
 
   it("asks for nothing on a closed case, and only for a decision on a paused one", () => {
