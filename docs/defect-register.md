@@ -4,7 +4,7 @@ Known faults, with how to see each one and what proves the repair. A missing fea
 [master checklist](SURYAFLOW_MASTER_CHECKLIST.md). Security risks without a fault are in [security.md](security.md).
 Only the audit thread edits this file. Other threads send new faults to it.
 
-**State on 27 December 2026:** 3 open, 11 fixed locally. No open fault stops the core workflow. No repair is confirmed on
+**State on 27 December 2026:** 1 open, only in the smaller release, and 13 fixed locally. No repair is confirmed on
 the hosted app yet.
 
 | Severity | Meaning |
@@ -18,8 +18,6 @@ the hosted app yet.
 
 | ID | Severity | Fault | Features | How to see it | Next step |
 | --- | --- | --- | --- | --- | --- |
-| D-01 | P2 | Choosing **Read with AI** in the instant an automatic reading ends reads the document twice. The second reading replaces the first on screen, and both stay in the AI history | F02, F13 | Upload a document, then press the button exactly as the reading ends | Refuse a reading that starts within seconds of a finished one |
-| D-02 | P2 | The limit on questions and case summaries is kept in memory, so a restart clears it | K14, P23 | Use up the limit, restart the server, ask again | Keep the count in the database, together with P23 |
 | D-03 | P1, smaller release only | Each save reloads the document preview and can interrupt typing | F09 in `3b3422a` | Edit a value beside the preview, save, go on typing | Fixed in the full version as D-13. The smaller release stays unchanged as a fallback |
 
 ## Fixed
@@ -28,6 +26,8 @@ the hosted app yet.
 
 | ID | Severity | Fault | Features | How it showed | Repair | Proof |
 | --- | --- | --- | --- | --- | --- | --- |
+| D-01 | P2 | Choosing **Read with AI** in the instant an automatic reading ends read the document twice | F02, F13 | Upload a document, then press the button exactly as the reading ends | `66cee75`, migration `20261228050000`, not merged yet | `document-safety` |
+| D-02 | P2 | The limit on questions and case summaries was kept in memory, so a restart cleared it | K14, P23 | Use up the limit, restart the server, ask again | `66cee75`, migration `20261228050000`, not merged yet | `document-safety`, `copilot` |
 | D-04 | P1 | A blocked field task did not alert the office | G09, G10, J06 | Technician blocks a visit; the office sees nothing until it opens the task | `88ac9ed` | `operational-correctness`, `notifications` |
 | D-05 | P1 | A verified document still counted after it stopped matching the application | D08, E12, J07 | Verify a bill, change the consumer number, record the next stage | `88ac9ed` | `operational-correctness` |
 | D-06 | P1 | A wrong verification could not be reversed | E09, E11 | Verify the wrong file; no action takes it back | `88ac9ed` | `operational-correctness` |

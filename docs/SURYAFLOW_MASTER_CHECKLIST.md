@@ -20,25 +20,25 @@ At the start of a session, read this summary and the module you work on, not the
 | Module | Fully verified | Existing, not fully verified | Partial | Not started | Blocked on you |
 | --- | --- | --- | --- | --- | --- |
 | A. Authentication and role-based access | 0 | 12 | 0 | 0 | 0 |
-| B. Executive and operational dashboard | 0 | 11 | 2 | 1 | 0 |
+| B. Executive and operational dashboard | 0 | 14 | 0 | 0 | 0 |
 | C. Customer management | 0 | 16 | 1 | 0 | 0 |
-| D. Solar application lifecycle | 1 | 16 | 3 | 0 | 0 |
+| D. Solar application lifecycle | 1 | 19 | 0 | 0 | 0 |
 | E. Document management | 0 | 17 | 0 | 0 | 0 |
 | F. AI document intelligence | 9 | 14 | 1 | 0 | 0 |
 | G. Tasks and team | 0 | 17 | 0 | 0 | 0 |
-| H. Field operations | 0 | 13 | 1 | 0 | 0 |
-| I. Customer communication | 0 | 14 | 2 | 2 | 0 |
-| J. Application monitoring | 0 | 14 | 1 | 0 | 0 |
+| H. Field operations | 0 | 14 | 0 | 0 | 0 |
+| I. Customer communication | 0 | 18 | 0 | 0 | 0 |
+| J. Application monitoring | 0 | 15 | 0 | 0 | 0 |
 | K. Ask SuryaFlow | 0 | 15 | 0 | 0 | 0 |
 | L. Analytics | 0 | 16 | 0 | 0 | 0 |
-| M. Activity history and accountability | 0 | 10 | 1 | 0 | 0 |
-| N. Settings and administration | 1 | 4 | 3 | 1 | 0 |
-| O. Product UI and UX redesign | 0 | 0 | 27 | 1 | 0 |
-| P. Engineering quality and security | 8 | 12 | 2 | 1 | 0 |
+| M. Activity history and accountability | 0 | 11 | 0 | 0 | 0 |
+| N. Settings and administration | 1 | 8 | 0 | 0 | 0 |
+| O. Product UI and UX redesign | 0 | 0 | 28 | 0 | 0 |
+| P. Engineering quality and security | 8 | 12 | 3 | 0 | 0 |
 | Q. Hosted production verification | 4 | 16 | 0 | 0 | 0 |
 | R. AI evaluation and assessment evidence | 14 | 1 | 0 | 0 | 0 |
 | S. Novixa handover | 1 | 19 | 4 | 1 | 2 |
-| **Total: 332** | 38 | 237 | 48 | 7 | 2 |
+| **Total: 332** | 38 | 254 | 37 | 1 | 2 |
 
 "Existing, not fully verified" holds three statuses: hosted verification pending, locally tested and implemented. The
 count shows breadth, not readiness. Readiness is judged by area:
@@ -75,13 +75,13 @@ nothing was checked. Priorities: P0 is needed for the submission, P1 makes the p
 | No. | Gap | Where | What goes wrong | Priority | Migration |
 | --- | --- | --- | --- | --- | --- |
 | 1 | The hosted app is checked for sign-in, one AI reading and Ask SuryaFlow only, and on no real phone | Practice app | A fault in sign-in, storage or keys would first show in front of Dev | P0 | No |
-| 2 | The Overview does not say which customers can be updated today | `(office)/overview` | The office still waits for customers to call. The defining morning view is incomplete | P1 | Probably not: a new read query |
+| 2 | **Closed locally in `f0b5562`.** The Overview does not say which customers can be updated today | `(office)/overview` | The office still waits for customers to call. The defining morning view is incomplete | P1 | Probably not: a new read query |
 | 3 | **Closed locally in `5f85f2b`.** The customer page has no planned installation date, technician or list of messages | `(office)/customers/[customerId]` | Staff open several cases to answer one call | P1 | No |
-| 4 | The technician sees whom to contact, but no phone number | `src/app/field` | A blocked technician has to look for the number | P1 | No: the office number is stored, and technicians may read it |
+| 4 | **Closed locally in `d4d37fc`.** The technician sees whom to contact, but no phone number | `src/app/field` | A blocked technician has to look for the number | P1 | No: the office number is stored, and technicians may read it |
 | 5 | **Closed locally in `5f85f2b`.** Changes to a customer's contact details are not in the history | Customer history | Nobody sees who changed a number. The change is stored in `audit_log` | P1 | Yes, one that only adds. Devanshi asked for it if it is safe and leaves a record |
 | 6 | **Closed locally in `27e93f3`.** The practice project still has demo data without a rejected file, blocked task or saved message | `scripts/demo-data.ts` | Those screens look empty in a demo there | P1 | No. Adding it to the practice project needs Devanshi's yes |
-| 7 | Settings does not show whether AI is available | `(office)/settings` | The owner finds out only when a reading fails | P2 | No |
-| 8 | The header search finds applications only | Header | A customer without an application seems to be missing | P1 | No |
+| 7 | **Closed locally in `afc641b`.** Settings does not show whether AI is available | `(office)/settings` | The owner finds out only when a reading fails | P2 | No |
+| 8 | **Closed locally in `f0b5562`.** The header search finds applications only | Header | A customer without an application seems to be missing | P1 | No |
 | 9 | No backup of the real database, and no way back after `update-20261227.sql` | Real Supabase project | A failed update could not be undone | P0 before that step | No |
 
 ## The 14 audit points
@@ -169,7 +169,7 @@ Nothing below has been changed, merged or taken out of the 332.
 | F18 to F23 with R04, R05, R06, R09 | The same benchmark results | Keep, with shared evidence |
 | B12 | Loading, empty and error states, also asked for in the redesign module | Keep. B12 is the Overview only |
 | S24, S26, S27 | Only Devanshi can do these. No code completes them | Keep as Blocked or Not started until done |
-| I14 | Fixed templates were chosen first. The target of 332 brings AI-worded drafts back | Build them behind the same wording check and staff review |
+| I14 | Fixed templates were chosen first. The target of 332 brings AI-worded drafts back | Built behind the wording check and staff review; not run with real Gemini yet |
 | Part 2, items marked Deferred or Not applicable | They are outside the 332. Leaving them out for good needs an approval | Approve for this submission. They stay on the roadmap |
 
 ## Part 1. Feature register
@@ -183,7 +183,7 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 | Local | Smoke test: a scripted browser step covers it. Page only: its page was opened in a walkthrough, but no step proves this feature |
 | Hosted, Phone, Roles | As in the status table above. Roles: Tested means that wrong roles and companies were tried |
 | UI | Review against the new design. Open until the page is redesigned and reviewed |
-| Regr. | Pass: still passes in the last full run: 382 tests at `27e93f3`, 397 at `5f85f2b` for Customers, 396 at `cee20a7` for Analytics, 401 at `ffc96d4` for Ask SuryaFlow without the smoke test 410 at `f43e9f4` for Monitoring (all three run by their threads) |
+| Regr. | Pass: still passes in the last full run: 382 tests at `27e93f3`, 397 at `5f85f2b` for Customers, 396 at `cee20a7` for Analytics, 401 at `ffc96d4` for Ask SuryaFlow without the smoke test, 410 at `ca25f4d` for Monitoring (smoke test only at `f43e9f4`), 387 at `56c3a28` for AI Evaluation, 415 at `66cee75` for Documents, 397 at `d4d37fc` for Tasks and Technician, 395 at `f0b5562` for the Overview, 429 at `db90a06` for Applications, 499 at `0b91794` merged with `fbf5ce1` for Messages, 498 at `afc641b` for Settings (all but Customers run by their threads) |
 | Evidence | Test files in `tests/`, and step numbers of `scripts/smoke-test.ts` |
 | Hosted | Seen by Devanshi on the practice app at `0962e7c`, before the redesign. The cell names the role or page that was seen |
 | Final | Complete only when the status is Fully verified |
@@ -197,7 +197,7 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 
 | ID | Feature | Priority | Status | Tests | Local | Hosted | Roles | Phone | UI | Regr. | Blocker | Owner | Evidence | Final | Remaining work and limits |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A01 | Secure login and logout | P0 | Hosted verification pending | Pass | Smoke test | Sign-in page only | Tested | Emulated | Open | Pass | – | Foundation | `access-rules`; smoke 1,2,11 | Open | No password reset in the app |
+| A01 | Secure login and logout | P0 | Hosted verification pending | Pass | Smoke test | Sign-in page only | Tested | Emulated | Open | Pass | – | Foundation | `access-rules`; smoke 1,2,11 | Open | An owner can reset a colleague's password in Settings (`afc641b`). No "forgot password" on the sign-in page |
 | A02 | Owner dashboard | P0 | Hosted verification pending | Pass | Smoke test | Start page only | Tested | Emulated | Open | Pass | – | Foundation | `overview`; smoke 11; Devanshi's report, 27 Dec 13:05 IST | Open |  |
 | A03 | Office administrator workspace | P0 | Hosted verification pending | Pass | Smoke test | Start page only | Tested | Emulated | Open | Pass | – | Foundation | `case-work`; smoke 2 to 5; Devanshi's report, 27 Dec 13:05 IST | Open |  |
 | A04 | Application coordinator workspace | P0 | Hosted verification pending | Pass | Smoke test | Coordinator only | Tested | Emulated | Open | Pass | – | Foundation | `case-work`; smoke 6,7; hosted screenshot, 27 Dec 12:59 IST | Open | Sees all applications of the company. "Yours" is a filter |
@@ -219,20 +219,20 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 
 | ID | Feature | Priority | Status | Tests | Local | Hosted | Roles | Phone | UI | Regr. | Blocker | Owner | Evidence | Final | Remaining work and limits |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| B01 | Active application count | P0 | Hosted verification pending | Pass | Page only | Coordinator only | Tested | Emulated | Open | Pass | – | Foundation | `overview`, `metrics`; hosted screenshot, 27 Dec 12:59 IST | Open |  |
-| B02 | Applications requiring attention | P0 | Hosted verification pending | Pass | Page only | Coordinator only | Tested | Emulated | Open | Pass | – | Foundation | `overview`, `attention`; hosted screenshot, 27 Dec 12:59 IST | Open |  |
-| B03 | Pending document verification | P0 | Hosted verification pending | Pass | Page only | Coordinator only | Tested | Emulated | Open | Pass | – | Foundation | `overview`; hosted screenshot, 27 Dec 12:59 IST | Open |  |
-| B04 | Overdue tasks | P0 | Hosted verification pending | Pass | Page only | Coordinator only | Tested | Emulated | Open | Pass | – | Foundation | `overview`, `metrics`; hosted screenshot, 27 Dec 12:59 IST | Open |  |
-| B05 | Subsidy pipeline visibility | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | Foundation | `overview` | Open | Count per stage. No blocked, scheduled or completed figure |
-| B06 | Upcoming activities | P0 | Hosted verification pending | Pass | Page only | Coordinator only | Tested | Emulated | Open | Pass | – | Foundation | `overview`; hosted screenshot, 27 Dec 12:59 IST | Open | Visits without a due date were missing; fixed in `2a7a7a9`, which the practice app does not have yet |
-| B07 | Critical deadline alerts | P1 | Partially implemented | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | Foundation | `monitoring-rules` | Open | Official limits and overdue work are listed. No message when a date comes near |
-| B08 | Recently updated applications | P2 | Partially implemented | None | Page only | Pending | Tested | Emulated | Open | – | – | Foundation | – | Open | Recent activity shows the last eight entries, not a list of applications |
-| B09 | Personal workload view | P1 | Hosted verification pending | Pass | Page only | Coordinator only | Tested | Emulated | Open | Pass | – | Foundation | `overview`; hosted screenshot, 27 Dec 12:59 IST | Open |  |
-| B10 | Organisation-wide view | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | Foundation | `overview` | Open |  |
-| B11 | Clickable actionable metrics | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | Foundation | `metrics` | Open |  |
-| B12 | Meaningful loading, empty and error states | P1 | Hosted verification pending | None | Page only | Pending | Tested | Emulated | Open | – | – | Foundation | – | Open |  |
-| B13 | Dashboard prioritisation based on urgency | P0 | Hosted verification pending | Pass | Page only | Coordinator only | Tested | Emulated | Open | Pass | – | Foundation | `attention`, `overview`; hosted screenshot, 27 Dec 12:59 IST | Open |  |
-| B14 | Customer updates that can be sent today | P1 | Not started | – | – | – | – | – | Open | – | – | Foundation | – | Open | **Gap 2.** Your defining experience asks for it. The case page suggests a message, the Overview does not. **Flag:** Added by the audit from the wish for a morning view, not in the list of 27 December |
+| B01 | Active application count | P0 | Hosted verification pending | Pass | Page only | Coordinator only | Tested | Emulated | Redesigned, review open | Pass | – | Foundation | `overview`, `metrics`; hosted screenshot, 27 Dec 12:59 IST | Open |  |
+| B02 | Applications requiring attention | P0 | Hosted verification pending | Pass | Page only | Coordinator only | Tested | Emulated | Redesigned, review open | Pass | – | Foundation | `overview`, `attention`; hosted screenshot, 27 Dec 12:59 IST | Open |  |
+| B03 | Pending document verification | P0 | Hosted verification pending | Pass | Page only | Coordinator only | Tested | Emulated | Redesigned, review open | Pass | – | Foundation | `overview`; hosted screenshot, 27 Dec 12:59 IST | Open |  |
+| B04 | Overdue tasks | P0 | Hosted verification pending | Pass | Page only | Coordinator only | Tested | Emulated | Redesigned, review open | Pass | – | Foundation | `overview`, `metrics`; hosted screenshot, 27 Dec 12:59 IST | Open |  |
+| B05 | Subsidy pipeline visibility | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | Foundation | `overview` | Open | Count per stage. No blocked, scheduled or completed figure |
+| B06 | Upcoming activities | P0 | Hosted verification pending | Pass | Page only | Coordinator only | Tested | Emulated | Redesigned, review open | Pass | – | Foundation | `overview`; hosted screenshot, 27 Dec 12:59 IST | Open | Visits without a due date were missing; fixed in `2a7a7a9`, which the practice app does not have yet |
+| B07 | Critical deadline alerts | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | Foundation | `overview`, `monitoring-rules`; `f0b5562` on `claude/redesign-overview`, reported by the Overview thread | Open | Alerts stand on the Overview. No message outside the app |
+| B08 | Recently updated applications | P2 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | Foundation | `overview`; `f0b5562` on `claude/redesign-overview`, reported by the Overview thread | Open | A list of applications by last change |
+| B09 | Personal workload view | P1 | Hosted verification pending | Pass | Page only | Coordinator only | Tested | Emulated | Redesigned, review open | Pass | – | Foundation | `overview`; hosted screenshot, 27 Dec 12:59 IST | Open |  |
+| B10 | Organisation-wide view | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | Foundation | `overview` | Open |  |
+| B11 | Clickable actionable metrics | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | Foundation | `metrics` | Open |  |
+| B12 | Meaningful loading, empty and error states | P1 | Hosted verification pending | None | Page only | Pending | Tested | Emulated | Redesigned, review open | – | – | Foundation | – | Open |  |
+| B13 | Dashboard prioritisation based on urgency | P0 | Hosted verification pending | Pass | Page only | Coordinator only | Tested | Emulated | Redesigned, review open | Pass | – | Foundation | `attention`, `overview`; hosted screenshot, 27 Dec 12:59 IST | Open |  |
+| B14 | Customer updates that can be sent today | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | – | Redesigned, review open | Pass | – | Foundation | `overview`; `f0b5562` on `claude/redesign-overview`, reported by the Overview thread | Open | Closes gap 2. **Flag:** Added by the audit from the wish for a morning view, not in the list of 27 December |
 
 ### C. Customer management
 
@@ -258,7 +258,7 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 | C13 | Customer timeline | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A2 | `customers`, `access-sweep`; browser check at `5f85f2b` | Open | Contact changes with old and new value, notes, consent and all application work in one history. Needs migration `20261228010100` |
 | C14 | Edit and update customer details | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A2 | `case-work` | Open |  |
 | C15 | Duplicate prevention or warnings | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A2 | `customers` | Open | A warning; staff decide |
-| C16 | Customer data privacy | P1 | Partially implemented | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A2, then B | `customers`, `access-sweep`; browser check at `5f85f2b` | Open | Access is limited, and consent is recorded per purpose (migration `20261228010200`). Removing a stored file is still missing |
+| C16 | Customer data privacy | P1 | Partially implemented | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A2, then B | `customers`, `access-sweep`, `document-safety`; browser checks at `5f85f2b` and `66cee75` | Open | Consent is recorded per purpose, and an owner can remove a stored file with a reason (migrations `20261228010200`, `20261228050100`). Open: both on one version, and a decision on deleting a whole customer |
 | C17 | Planned installation date and technician | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A2 | `customers`; browser check at `5f85f2b` | Open | From the task of the kind Installation. **Flag:** Added by the audit, not in the list of 27 December |
 
 ### D. Solar application lifecycle
@@ -270,25 +270,25 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 
 | ID | Feature | Priority | Status | Tests | Local | Hosted | Roles | Phone | UI | Regr. | Blocker | Owner | Evidence | Final | Remaining work and limits |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D01 | Application creation | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | A1 | `case-work`; smoke 2 | Open |  |
-| D02 | Unique application identifier | P0 | Hosted verification pending | None | Smoke test | Coordinator only | Tested | Emulated | Open | – | – | A1 | smoke 2; hosted screenshot, 27 Dec 12:59 IST | Open | SF number |
-| D03 | Installation details | P1 | Partially implemented | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | A1 | `customers`; smoke 2 | Open | Site, size and installed date. No equipment record |
-| D04 | System capacity | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | A1 | `case-work`; smoke 2 | Open |  |
-| D05 | Vendor and DISCOM details | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | A1 | `case-work`; smoke 2 | Open | The vendor is your own company |
-| D06 | Application stage management | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | A1 | `case-work`; smoke 3,5,6 | Open | 15 stages, 11 of them official |
-| D07 | Manual official portal status recording | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | A1 | `case-work`; smoke 6 | Open |  |
-| D08 | Stage-specific requirements | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | A1 | `case-work`; smoke 3 | Open |  |
-| D09 | Application status history | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | A1 | `operational-correctness` | Open |  |
-| D10 | Progress timeline | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | A1 | `operational-correctness`; smoke 10 | Open |  |
-| D11 | Pending actions | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | A1 | `case-readiness` | Open |  |
-| D12 | Responsible staff assignment | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | A1 | `case-work` | Open |  |
-| D13 | Deadline tracking | P1 | Partially implemented | Pass | Browser check | Pending | Tested | Emulated | Open | Pass | Waits for the parts on the application page (A1) | C2, then A1 | `monitoring-history`; browser check at `f43e9f4`, reported by the monitoring thread | Open | Two official loan limits (rule PMSG-025) and recorded loan dates are built. They were seen on the application page only in a local copy that is not saved |
-| D14 | Blocked application handling | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | A1 | `operational-correctness` | Open |  |
-| D15 | Escalation mechanism | P1 | Partially implemented | Pass | Browser check | Pending | Tested | Emulated | Open | Pass | Waits for the parts on the application page (A1) | C2, then A1 | `monitoring-history`; browser check at `f43e9f4`, reported by the monitoring thread | Open | A named owner gets a task and a notice, with who and why. Built, but not yet on the application page |
-| D16 | Application hold and reopening rules | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | A1 | `operational-correctness` | Open | Reopening does not bring cancelled tasks back |
-| D17 | Closure with appropriate evidence | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | A1 | `operational-correctness` | Open |  |
-| D18 | Separate installation, application, approval and disbursement states | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | A1 | `case-readiness` | Open |  |
-| D19 | Prevention of invalid stage transitions | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | A1 | `case-work`, `case-view`; smoke 3,5 | Open |  |
+| D01 | Application creation | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A1 | `case-work`; smoke 2 | Open |  |
+| D02 | Unique application identifier | P0 | Hosted verification pending | None | Smoke test | Coordinator only | Tested | Emulated | Redesigned, review open | – | – | A1 | smoke 2; hosted screenshot, 27 Dec 12:59 IST | Open | SF number |
+| D03 | Installation details | P1 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A1 | `equipment`, `access-sweep`; smoke 2; `db90a06` on `claude/redesign-a1`, reported by the applications thread | Open | Site, size, installed date and equipment (migration `20261228060000`, before the new code). Staff type serial numbers; no register checks them |
+| D04 | System capacity | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A1 | `case-work`; smoke 2 | Open |  |
+| D05 | Vendor and DISCOM details | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A1 | `case-work`; smoke 2 | Open | The vendor is your own company |
+| D06 | Application stage management | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A1 | `case-work`; smoke 3,5,6 | Open | 15 stages, 11 of them official |
+| D07 | Manual official portal status recording | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A1 | `case-work`; smoke 6 | Open |  |
+| D08 | Stage-specific requirements | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A1 | `case-work`; smoke 3 | Open |  |
+| D09 | Application status history | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A1 | `operational-correctness` | Open |  |
+| D10 | Progress timeline | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A1 | `operational-correctness`; smoke 10 | Open |  |
+| D11 | Pending actions | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A1 | `case-readiness` | Open |  |
+| D12 | Responsible staff assignment | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A1 | `case-work` | Open |  |
+| D13 | Deadline tracking | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | Waits for the parts on the application page (A1) | C2, then A1 | `monitoring-history`; browser check at `f43e9f4`, reported by the monitoring thread; on the page at `db90a06` | Open | Two official loan limits (rule PMSG-025) and recorded loan dates, on the application page |
+| D14 | Blocked application handling | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A1 | `operational-correctness` | Open |  |
+| D15 | Escalation mechanism | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | Waits for the parts on the application page (A1) | C2, then A1 | `monitoring-history`; browser check at `f43e9f4`, reported by the monitoring thread; on the page at `db90a06` | Open | A named owner gets a task and a notice, with who and why, from the application page |
+| D16 | Application hold and reopening rules | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A1 | `operational-correctness` | Open | Reopening does not bring cancelled tasks back |
+| D17 | Closure with appropriate evidence | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A1 | `operational-correctness` | Open |  |
+| D18 | Separate installation, application, approval and disbursement states | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A1 | `case-readiness` | Open |  |
+| D19 | Prevention of invalid stage transitions | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A1 | `case-work`, `case-view`; smoke 3,5 | Open |  |
 | D20 | No simulated government API integration presented as real | P0 | Fully verified | None | Read | n/a | n/a | n/a | n/a | n/a | – | A1 | Read | Complete | None exists, and the screens say that staff record the status |
 
 ### E. Document management
@@ -300,23 +300,23 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 
 | ID | Feature | Priority | Status | Tests | Local | Hosted | Roles | Phone | UI | Regr. | Blocker | Owner | Evidence | Final | Remaining work and limits |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| E01 | Document checklist by application stage | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | B | `case-work`, `task-automation`; smoke 3 | Open |  |
-| E02 | Upload documents | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | B | `document-workspace`, `safe-output`; smoke 4 | Open |  |
-| E03 | Secure document storage | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | B | `access-rules`, `safe-output` | Open | Private bucket, links last 15 minutes |
-| E04 | Document preview | P0 | Hosted verification pending | None | Smoke test | Coordinator only | Tested | Emulated | Open | – | – | B | smoke 4; Devanshi's report, 27 Dec 13:04 IST | Open |  |
-| E05 | Document categorisation | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | B | `document-review`; smoke 4 | Open | Staff choose the type |
-| E06 | Missing document detection | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | B | `task-automation`; smoke 3 | Open |  |
-| E07 | Document replacement | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | B | `operational-correctness` | Open |  |
-| E08 | Version history | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | B | `operational-correctness` | Open |  |
-| E09 | Verification workflow | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | B | `document-review`; smoke 4 | Open |  |
-| E10 | Rejection workflow with reasons | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | B | `extraction-contract`, `task-automation` | Open |  |
-| E11 | Reversal of mistaken verification | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | B | `operational-correctness` | Open | Owner or coordinator, with a reason |
-| E12 | Document mismatch warnings | P0 | Hosted verification pending | Pass | Page only | Coordinator only | Tested | Emulated | Open | Pass | – | B | `operational-correctness`; Devanshi's report, 27 Dec 13:04 IST | Open |  |
-| E13 | Mandatory evidence for relevant decisions | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | B | `access-rules`, `operational-correctness`; smoke 6 | Open |  |
-| E14 | Role-based document access | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | B | `access-sweep`, `document-review` | Open |  |
-| E15 | File-type and size validation | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | B | `document-workspace` | Open | 8 MB; PDF, JPG, PNG, WebP. No virus scan |
-| E16 | Application-specific document organisation | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | B | `access-rules`; smoke 4 | Open |  |
-| E17 | Synthetic demonstration documents | P0 | Hosted verification pending | Pass | Smoke test | Pending | n/a | Emulated | Open | Pass | – | B | `document-workspace`; smoke 4 | Open | The rejected file is not in the practice project yet (gap 6) |
+| E01 | Document checklist by application stage | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `case-work`, `task-automation`; smoke 3 | Open |  |
+| E02 | Upload documents | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `document-workspace`, `safe-output`; smoke 4 | Open |  |
+| E03 | Secure document storage | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `access-rules`, `safe-output` | Open | Private bucket, links last 15 minutes |
+| E04 | Document preview | P0 | Hosted verification pending | None | Smoke test | Coordinator only | Tested | Emulated | Redesigned, review open | – | – | B | smoke 4; Devanshi's report, 27 Dec 13:04 IST; browser check at `66cee75`, reported by the documents thread | Open |  |
+| E05 | Document categorisation | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `document-review`; smoke 4 | Open | Staff choose the type |
+| E06 | Missing document detection | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `task-automation`; smoke 3 | Open |  |
+| E07 | Document replacement | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `operational-correctness` | Open |  |
+| E08 | Version history | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `operational-correctness`; browser check at `66cee75`, reported by the documents thread | Open |  |
+| E09 | Verification workflow | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `document-review`; smoke 4 | Open |  |
+| E10 | Rejection workflow with reasons | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `extraction-contract`, `task-automation` | Open |  |
+| E11 | Reversal of mistaken verification | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `operational-correctness`; browser check at `66cee75`, reported by the documents thread | Open | Owner or coordinator, with a reason |
+| E12 | Document mismatch warnings | P0 | Hosted verification pending | Pass | Browser check | Coordinator only | Tested | Emulated | Redesigned, review open | Pass | – | B | `operational-correctness`; Devanshi's report, 27 Dec 13:04 IST; browser check at `66cee75`, reported by the documents thread | Open |  |
+| E13 | Mandatory evidence for relevant decisions | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `access-rules`, `operational-correctness`; smoke 6 | Open |  |
+| E14 | Role-based document access | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `access-sweep`, `document-review`; browser check at `66cee75`, reported by the documents thread | Open |  |
+| E15 | File-type and size validation | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `document-workspace`; browser check at `66cee75`, reported by the documents thread | Open | 8 MB; PDF, JPG, PNG, WebP. No virus scan |
+| E16 | Application-specific document organisation | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `access-rules`; smoke 4 | Open |  |
+| E17 | Synthetic demonstration documents | P0 | Hosted verification pending | Pass | Smoke test | Pending | n/a | Emulated | Redesigned, review open | Pass | – | B | `document-workspace`; smoke 4 | Open | The rejected file is not in the practice project yet (gap 6) |
 
 ### F. AI document intelligence
 
@@ -327,21 +327,21 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 
 | ID | Feature | Priority | Status | Tests | Local | Hosted | Roles | Phone | UI | Regr. | Blocker | Owner | Evidence | Final | Remaining work and limits |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| F01 | AI-assisted document classification | P2 | Partially implemented | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | B | `document-checks` | Open | Staff choose the type. The AI flags a file that is not of that type |
-| F02 | Structured field extraction | P0 | Hosted verification pending | Pass | Page only | Coordinator only | Tested | Emulated | Open | Pass | – | B | `extraction-pipeline`, `extraction-contract`; Devanshi's report, 27 Dec 13:04 IST | Open |  |
-| F03 | Document completeness analysis | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | B | `document-workspace` | Open | Fixed rules |
-| F04 | Missing information identification | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | B | `extraction-contract` | Open |  |
-| F05 | Cross-document consistency checks | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | B | `document-workspace` | Open | Fixed rules |
-| F06 | Mismatch detection | P0 | Hosted verification pending | Pass | Page only | Coordinator only | Tested | Emulated | Open | Pass | – | B | `document-checks`, `document-workspace`; Devanshi's report, 27 Dec 13:04 IST | Open |  |
-| F07 | Confidence or uncertainty indication | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | B | `extraction-contract` | Open | The model's own confidence, not a measured probability |
-| F08 | Human review before verification | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | B | `document-review`; smoke 4 | Open |  |
-| F09 | Editable extracted information | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | B | `document-review`; smoke 4 | Open |  |
-| F10 | AI-generated review suggestions | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | B | `document-workspace` | Open | Suggestions come from fixed rules, not from AI |
-| F11 | Unsupported document handling | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | B | `document-workspace` | Open |  |
-| F12 | Poor-quality document handling | P1 | Locally tested | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | B | `document-workspace` | Open | Unreadable files are flagged. Tried only with simulated scans and photos |
-| F13 | Failure and fallback states | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | B | `extraction-pipeline`; smoke 4 | Open | Manual entry always works |
-| F14 | AI request audit trail | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | B | `document-review` | Open |  |
-| F15 | No automatic official eligibility decisions | P0 | Hosted verification pending | None | Page only | Pending | Tested | Emulated | Open | – | – | B | – | Open |  |
+| F01 | AI-assisted document classification | P2 | Partially implemented | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `document-next-step`, `access-sweep`; browser check at `66cee75`, reported by the documents thread | Open | AI suggests the type and a person has to accept it. No request to real Gemini yet, and its accuracy is not measured |
+| F02 | Structured field extraction | P0 | Hosted verification pending | Pass | Browser check | Coordinator only | Tested | Emulated | Redesigned, review open | Pass | – | B | `extraction-pipeline`, `extraction-contract`; Devanshi's report, 27 Dec 13:04 IST; browser check at `66cee75`, reported by the documents thread | Open |  |
+| F03 | Document completeness analysis | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `document-workspace` | Open | Fixed rules |
+| F04 | Missing information identification | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `extraction-contract` | Open |  |
+| F05 | Cross-document consistency checks | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `document-workspace`; browser check at `66cee75`, reported by the documents thread | Open | Fixed rules |
+| F06 | Mismatch detection | P0 | Hosted verification pending | Pass | Browser check | Coordinator only | Tested | Emulated | Redesigned, review open | Pass | – | B | `document-checks`, `document-workspace`; Devanshi's report, 27 Dec 13:04 IST; browser check at `66cee75`, reported by the documents thread | Open |  |
+| F07 | Confidence or uncertainty indication | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `extraction-contract`; browser check at `66cee75`, reported by the documents thread | Open | The model's own confidence, not a measured probability |
+| F08 | Human review before verification | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `document-review`; smoke 4 | Open |  |
+| F09 | Editable extracted information | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `document-review`; smoke 4 | Open |  |
+| F10 | AI-generated review suggestions | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `document-workspace` | Open | Suggestions come from fixed rules, not from AI |
+| F11 | Unsupported document handling | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `document-workspace` | Open |  |
+| F12 | Poor-quality document handling | P1 | Locally tested | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `document-workspace` | Open | Unreadable files are flagged. Tried only with simulated scans and photos |
+| F13 | Failure and fallback states | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `extraction-pipeline`; smoke 4 | Open | Manual entry always works |
+| F14 | AI request audit trail | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | B | `document-review`; browser check at `66cee75`, reported by the documents thread | Open |  |
+| F15 | No automatic official eligibility decisions | P0 | Hosted verification pending | None | Page only | Pending | Tested | Emulated | Redesigned, review open | – | – | B | – | Open |  |
 | F16 | Real Gemini integration verification | P0 | Fully verified | None | Real run | Pass | Tested | Emulated | Open | – | – | B | [benchmark.md](benchmark.md); Devanshi's report, 27 Dec 13:04 IST | Complete | 144 of 144 values from a computer. One document read on the practice app. Repeat after the redesign is deployed |
 | F17 | Controlled benchmark dataset | P0 | Fully verified | Pass | Page only | n/a | n/a | n/a | n/a | Pass | – | B | `evaluation` | Complete |  |
 | F18 | Ground-truth comparison | P0 | Fully verified | Pass | Page only | n/a | n/a | n/a | n/a | Pass | – | B | `benchmark` | Complete |  |
@@ -361,23 +361,23 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 
 | ID | Feature | Priority | Status | Tests | Local | Hosted | Roles | Phone | UI | Regr. | Blocker | Owner | Evidence | Final | Remaining work and limits |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| G01 | Manual task creation | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | C1 | `field-work`; smoke 7 | Open | From an application only |
-| G02 | Automatic or recommended task creation | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C1 | `task-automation` | Open | Three fixed triggers: collect, replace, resolve a serious problem |
-| G03 | Task assignment | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | C1 | `field-work`; smoke 7 | Open |  |
-| G04 | Due dates | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | C1 | `field-work`; smoke 7 | Open |  |
-| G05 | Priority levels | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C1 | `metrics` | Open |  |
-| G06 | Personal task list | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | C1 | `field-work-list`; smoke 8 | Open |  |
-| G07 | Organisation task list | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C1 | `task-automation` | Open |  |
-| G08 | Task status updates | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | C1 | `field-work`, `case-work`; smoke 8 | Open |  |
-| G09 | Blocked-task reporting | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C1 | `field-work` | Open |  |
-| G10 | Immediate office notification when blocked | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C1 | `operational-correctness`, `notifications` | Open | Within 10 seconds while the app is open. Nothing outside the app |
-| G11 | Task reassignment | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C1 | `field-work` | Open |  |
-| G12 | Task completion history | P1 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | C1 | `field-work`; smoke 9 | Open |  |
-| G13 | Overdue task detection | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C1 | `metrics`, `monitoring-rules` | Open |  |
-| G14 | Application-linked tasks | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | C1 | `field-work`; smoke 7 | Open |  |
-| G15 | Task cancellation or closure when appropriate | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C1 | `operational-correctness` | Open |  |
-| G16 | Technician-specific view | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | C1 | `field-work`, `access-sweep`; smoke 8 | Open |  |
-| G17 | Mobile-friendly task workflow | P0 | Hosted verification pending | None | Smoke test | Pending | Tested | Emulated | Open | – | – | C1 | smoke 8 | Open | Real phone open |
+| G01 | Manual task creation | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C1 | `field-work`; smoke 7 | Open | From an application only |
+| G02 | Automatic or recommended task creation | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C1 | `task-automation` | Open | Three fixed triggers: collect, replace, resolve a serious problem |
+| G03 | Task assignment | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C1 | `field-work`; smoke 7 | Open |  |
+| G04 | Due dates | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C1 | `field-work`; smoke 7 | Open |  |
+| G05 | Priority levels | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C1 | `metrics`; `field-work` | Open | High priority seen in the browser; the filter was not used |
+| G06 | Personal task list | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C1 | `field-work-list`; smoke 8 | Open | The view of own tasks was not opened after the redesign |
+| G07 | Organisation task list | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C1 | `task-automation` | Open |  |
+| G08 | Task status updates | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C1 | `field-work`, `case-work`; smoke 8 | Open | After the redesign tried from the technician side only, not on the office form |
+| G09 | Blocked-task reporting | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C1 | `field-work`; browser check at `d4d37fc`, reported by the tasks thread | Open |  |
+| G10 | Immediate office notification when blocked | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C1 | `operational-correctness`, `notifications`; `action-items` | Open | Within 10 seconds while the app is open. Nothing outside the app. The pop-up was not watched after the redesign |
+| G11 | Task reassignment | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C1 | `field-work`; browser check at `d4d37fc`, reported by the tasks thread | Open |  |
+| G12 | Task completion history | P1 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C1 | `field-work`; smoke 9 | Open |  |
+| G13 | Overdue task detection | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C1 | `metrics`, `monitoring-rules` | Open |  |
+| G14 | Application-linked tasks | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C1 | `field-work`; smoke 7 | Open |  |
+| G15 | Task cancellation or closure when appropriate | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C1 | `operational-correctness` | Open | Not tried in a browser after the redesign |
+| G16 | Technician-specific view | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C1 | `field-work`, `access-sweep`; smoke 8 | Open |  |
+| G17 | Mobile-friendly task workflow | P0 | Hosted verification pending | None | Smoke test | Pending | Tested | Emulated | Redesigned, review open | – | – | C1 | smoke 8; `scripts/phone-check.ts` at 360, 390 and 430 px, started by hand, not part of `npm test` | Open | Emulated phone only. Real phone open |
 
 ### H. Field operations
 
@@ -388,20 +388,20 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 
 | ID | Feature | Priority | Status | Tests | Local | Hosted | Roles | Phone | UI | Regr. | Blocker | Owner | Evidence | Final | Remaining work and limits |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| H01 | Technician-specific dashboard | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | G | `field-work-list`; smoke 8 | Open |  |
-| H02 | Assigned site visits | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | G | `field-work`; smoke 8 | Open |  |
-| H03 | Installation-related tasks | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | G | `field-work`; smoke 8 | Open |  |
-| H04 | Inspection preparation | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | G | `field-work` | Open | A checklist template. The installer's own list, not an official one |
-| H05 | Visit date and time | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | G | `field-work` | Open |  |
-| H06 | Site address visibility | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | G | `case-work`; smoke 8 | Open |  |
-| H07 | Visit status | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | G | `field-work` | Open |  |
-| H08 | On-site observations | P1 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | G | `field-work`; smoke 8 | Open | Notes and checklist |
-| H09 | Completion notes | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | G | `field-work`; smoke 8 | Open |  |
-| H10 | Issue/blocker reporting | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | G | `field-work` | Open | Photos attach to the task, not to the blocker |
-| H11 | Evidence/photo upload | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | G | `field-work`; smoke 8 | Open | Phone camera and weak signal not tried |
-| H12 | Office-field coordination | P1 | Partially implemented | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | G | `notifications`; smoke 9 | Open | **Gap 4.** The technician sees a name to contact, but no phone number |
-| H13 | Responsive phone interface | P0 | Hosted verification pending | None | Smoke test | Pending | Tested | Emulated | Open | – | – | G | smoke 8 | Open | Real phone open |
-| H14 | Appropriate restricted customer information | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | G | `case-work`, `access-sweep`; smoke 8 | Open |  |
+| H01 | Technician-specific dashboard | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | G | `field-work-list`; smoke 8 | Open |  |
+| H02 | Assigned site visits | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | G | `field-work`; smoke 8 | Open |  |
+| H03 | Installation-related tasks | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | G | `field-work`; smoke 8 | Open |  |
+| H04 | Inspection preparation | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | G | `field-work`; browser check at `d4d37fc`, reported by the tasks thread | Open | A checklist template. The installer's own list, not an official one |
+| H05 | Visit date and time | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | G | `field-work`; browser check at `d4d37fc`, reported by the tasks thread | Open |  |
+| H06 | Site address visibility | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | G | `case-work`; smoke 8 | Open | Address seen; the map link was not opened after the redesign |
+| H07 | Visit status | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | G | `field-work`; browser check at `d4d37fc`, reported by the tasks thread | Open |  |
+| H08 | On-site observations | P1 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | G | `field-work`; smoke 8 | Open | Notes and checklist. "Add a note" was not submitted after the redesign |
+| H09 | Completion notes | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | G | `field-work`; smoke 8 | Open |  |
+| H10 | Issue/blocker reporting | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | G | `field-work`; browser check at `d4d37fc`, reported by the tasks thread | Open | Photos attach to the task, not to the blocker |
+| H11 | Evidence/photo upload | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | G | `field-work`; smoke 8 | Open | Phone camera and weak signal not tried |
+| H12 | Office-field coordination | P1 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | G | `notifications`; smoke 9; `field-work` "office phone number", 2 tests; browser check at `d4d37fc`, reported by the tasks thread | Open | The technician sees the office phone number with a call link. Open: a real call, and an office number in the demo data |
+| H13 | Responsive phone interface | P0 | Hosted verification pending | None | Smoke test | Pending | Tested | Emulated | Redesigned, review open | – | – | G | smoke 8; `scripts/phone-check.ts` at 360, 390 and 430 px, started by hand, not part of `npm test` | Open | Emulated phone only. Real phone open |
+| H14 | Appropriate restricted customer information | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | G | `case-work`, `access-sweep`; smoke 8 | Open |  |
 
 ### I. Customer communication
 
@@ -412,24 +412,24 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 
 | ID | Feature | Priority | Status | Tests | Local | Hosted | Roles | Phone | UI | Regr. | Blocker | Owner | Evidence | Final | Remaining work and limits |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| I01 | Application-linked communication history | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | D | `messages-access`; smoke 10 | Open |  |
-| I02 | Customer contact log | P1 | Partially implemented | None | Page only | Pending | Tested | Emulated | Open | – | Probably needs a migration | D | – | Open | Outgoing messages only. No record of an incoming call |
-| I03 | Internal communication notes | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | D | `operational-correctness` | Open | Notes on the application |
-| I04 | Follow-up reminders | P1 | Not started | – | – | – | – | – | Open | – | – | D | – | Open | Staff can add a task by hand |
-| I05 | Pending document request templates | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | D | `messages` | Open |  |
-| I06 | Application progress templates | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | D | `messages`; smoke 10 | Open |  |
-| I07 | Installation update templates | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | D | `messages` | Open |  |
-| I08 | Delay and escalation templates | P2 | Partially implemented | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | D | `messages` | Open | Delay only. No escalation template |
-| I09 | Hindi communication support | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | D | `messages` | Open | Not in the practice app yet. The wording check covers fewer phrases than in English |
-| I10 | Gujarati communication support | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | D | `messages` | Open | As for Hindi |
-| I11 | English communication support | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | D | `messages`; smoke 10 | Open |  |
-| I12 | Human approval before sending | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | D | `messages-access`; smoke 10 | Open |  |
-| I13 | Copy-ready WhatsApp messages | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | D | `messages-access`; smoke 10 | Open |  |
-| I14 | AI-generated drafts | P2 | Not started | – | – | – | – | – | Open | – | – | D | – | Open | **Your decision.** You chose templates first; a later brief asked for AI drafts |
-| I15 | Fact-grounded communication | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | D | `messages`; smoke 10 | Open |  |
-| I16 | No invented subsidy promises or timelines | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | D | `messages` | Open |  |
+| I01 | Application-linked communication history | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `messages-access`; smoke 10 | Open |  |
+| I02 | Customer contact log | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `customer-contacts`, `access-sweep`; browser check at `0b91794`, reported by the messages thread | Open | Calls and visits are logged by hand; an entry is not edited, only marked as wrong. Needs migration `20261228020000` |
+| I03 | Internal communication notes | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `operational-correctness` | Open | Notes on the application |
+| I04 | Follow-up reminders | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `customer-contacts`; browser check at `0b91794`, reported by the messages thread | Open | A dated task from a message or contact entry (migration `20261228021000`). No notice on the day itself |
+| I05 | Pending document request templates | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `messages` | Open |  |
+| I06 | Application progress templates | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `messages`; smoke 10 | Open |  |
+| I07 | Installation update templates | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `messages` | Open |  |
+| I08 | Delay and escalation templates | P2 | Locally tested | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `messages`; browser check at `0b91794`, reported by the messages thread | Open | Delay in three languages, escalation in English only (migration `20261228022000`). Hindi and Gujarati escalation texts need your check |
+| I09 | Hindi communication support | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `messages` | Open | Not in the practice app yet. The wording check covers fewer phrases than in English |
+| I10 | Gujarati communication support | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `messages` | Open | As for Hindi |
+| I11 | English communication support | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `messages`; smoke 10 | Open |  |
+| I12 | Human approval before sending | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `messages-access`; smoke 10 | Open |  |
+| I13 | Copy-ready WhatsApp messages | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `messages-access`; smoke 10 | Open |  |
+| I14 | AI-generated drafts | P2 | Implemented | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `message-wording`, `customer-contacts`; browser check at `0b91794`, reported by the messages thread, with a stand-in for Gemini | Open | AI rewords an English template, and staff review it. Refused or failed wording falls back to the template. Never run with real Gemini (migration `20261228023000`) |
+| I15 | Fact-grounded communication | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `messages`; smoke 10 | Open |  |
+| I16 | No invented subsidy promises or timelines | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `messages` | Open |  |
 | I17 | Fluent Hindi and Gujarati review | P1 | Locally tested | None | Your report | n/a | n/a | n/a | n/a | n/a | – | D | Your report | Open | You reported on 27 December that you checked the templates |
-| I18 | Clear distinction between drafted and actually sent messages | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | D | `messages-access`, `messages` | Open |  |
+| I18 | Clear distinction between drafted and actually sent messages | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `messages-access`, `messages` | Open |  |
 
 ### J. Application monitoring
 
@@ -440,21 +440,21 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 
 | ID | Feature | Priority | Status | Tests | Local | Hosted | Roles | Phone | UI | Regr. | Blocker | Owner | Evidence | Final | Remaining work and limits |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| J01 | Stalled application detection | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `monitoring-rules` | Open |  |
-| J02 | Overdue task detection | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `monitoring-rules` | Open |  |
-| J03 | Missing evidence detection | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `monitoring-rules` | Open |  |
-| J04 | Missing document detection | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `monitoring-rules` | Open |  |
-| J05 | Approaching deadline detection | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `attention`, `monitoring-rules` | Open | For the official limit |
-| J06 | Blocked application detection | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `operational-correctness` | Open |  |
-| J07 | Prioritised action queue | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `operational-correctness`, `overview` | Open |  |
-| J08 | Reason for each alert | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `attention` | Open |  |
-| J09 | Suggested next action | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `monitoring-explanation` | Open |  |
-| J10 | Responsible person | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `attention` | Open |  |
-| J11 | Alert resolution tracking | P2 | Partially implemented | Pass | Browser check | Pending | Tested | Emulated | Open | Pass | Waits for the parts on the application page (A1) | C2, then A1 | `monitoring-history`; browser check at `f43e9f4`, reported by the monitoring thread | Open | When a reason began and ended is recorded, and `/monitoring/history` shows it. The list per application is not yet on its page |
-| J12 | Explainable monitoring rules | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `monitoring-explanation` | Open |  |
-| J13 | Distinction between configured operational thresholds and official government deadlines | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `monitoring-explanation` | Open |  |
-| J14 | No fabricated portal updates | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `monitoring-explanation` | Open |  |
-| J15 | AI case summary | P1 | Locally tested | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | C2 | `monitoring-explanation` | Open | Never measured with real Gemini. Plain facts appear if it fails. **Flag:** Added by the audit |
+| J01 | Stalled application detection | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C2 | `monitoring-rules`; browser check at `ca25f4d`, reported by the monitoring thread | Open |  |
+| J02 | Overdue task detection | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C2 | `monitoring-rules`; browser check at `ca25f4d`, reported by the monitoring thread | Open |  |
+| J03 | Missing evidence detection | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C2 | `monitoring-rules`; browser check at `ca25f4d`, reported by the monitoring thread | Open |  |
+| J04 | Missing document detection | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C2 | `monitoring-rules`; browser check at `ca25f4d`, reported by the monitoring thread | Open |  |
+| J05 | Approaching deadline detection | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C2 | `attention`, `monitoring-rules`; browser check at `ca25f4d`, reported by the monitoring thread | Open | For the official limit |
+| J06 | Blocked application detection | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C2 | `operational-correctness`; browser check at `ca25f4d`, reported by the monitoring thread | Open |  |
+| J07 | Prioritised action queue | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C2 | `operational-correctness`, `overview`; browser check at `ca25f4d`, reported by the monitoring thread | Open |  |
+| J08 | Reason for each alert | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C2 | `attention`; browser check at `ca25f4d`, reported by the monitoring thread | Open |  |
+| J09 | Suggested next action | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C2 | `monitoring-explanation`; browser check at `ca25f4d`, reported by the monitoring thread | Open |  |
+| J10 | Responsible person | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C2 | `attention`; browser check at `ca25f4d`, reported by the monitoring thread | Open |  |
+| J11 | Alert resolution tracking | P2 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | Waits for the parts on the application page (A1) | C2, then A1 | `monitoring-history`; browser check at `f43e9f4`, reported by the monitoring thread; on the page at `db90a06` | Open | When a reason began and ended is recorded and shown on `/monitoring/history` and on the application page |
+| J12 | Explainable monitoring rules | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C2 | `monitoring-explanation`; browser check at `ca25f4d`, reported by the monitoring thread | Open |  |
+| J13 | Distinction between configured operational thresholds and official government deadlines | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C2 | `monitoring-explanation`; browser check at `ca25f4d`, reported by the monitoring thread | Open |  |
+| J14 | No fabricated portal updates | P0 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C2 | `monitoring-explanation`; browser check at `ca25f4d`, reported by the monitoring thread | Open |  |
+| J15 | AI case summary | P1 | Implemented | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | C2 | `monitoring-explanation`; browser check at `ca25f4d`, reported by the monitoring thread | Open | The present prompt (monitoring-2) has never run on real Gemini. Plain facts appear if the AI fails |
 
 ### K. Ask SuryaFlow
 
@@ -516,17 +516,17 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 
 | ID | Feature | Priority | Status | Tests | Local | Hosted | Roles | Phone | UI | Regr. | Blocker | Owner | Evidence | Final | Remaining work and limits |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| M01 | Application activity timeline | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | A1 | `operational-correctness`; smoke 10 | Open |  |
-| M02 | Document review history | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | A1 | `document-workspace` | Open |  |
-| M03 | Status-change history | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | A1 | `operational-correctness` | Open |  |
-| M04 | Task assignment history | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | A1 | `field-work` | Open |  |
-| M05 | User attribution | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | A1 | `operational-correctness`; smoke 10 | Open |  |
-| M06 | Timestamps | P0 | Hosted verification pending | None | Smoke test | Pending | Tested | Emulated | Open | – | – | A1 | smoke 10 | Open |  |
-| M07 | Previous and new values where appropriate | P1 | Partially implemented | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | A1 | `field-work-list`, `operational-correctness` | Open | Shown for stages, status, tasks, document values and contact details. Changes to application details do not show the old value yet |
-| M08 | Closure evidence | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | A1 | `operational-correctness` | Open |  |
-| M09 | AI-assisted action history | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | A1 | `document-review` | Open |  |
-| M10 | Audit records protected from ordinary modification | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | A1 | `access-rules`, `field-work` | Open | Not even the server key can edit them |
-| M11 | Traceability of consequential decisions | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | A1 | `operational-correctness` | Open |  |
+| M01 | Application activity timeline | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A1 | `operational-correctness`; smoke 10 | Open |  |
+| M02 | Document review history | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A1 | `document-workspace` | Open |  |
+| M03 | Status-change history | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A1 | `operational-correctness` | Open |  |
+| M04 | Task assignment history | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A1 | `field-work` | Open |  |
+| M05 | User attribution | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A1 | `operational-correctness`; smoke 10 | Open |  |
+| M06 | Timestamps | P0 | Hosted verification pending | None | Smoke test | Pending | Tested | Emulated | Redesigned, review open | – | – | A1 | smoke 10 | Open |  |
+| M07 | Previous and new values where appropriate | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A1 | `equipment`, `field-work-list`, `operational-correctness`; `db90a06` on `claude/redesign-a1`, reported by the applications thread | Open | Application details, status, task person and dates, equipment, document values and contact details. If two records of one kind change in the same moment, the values are left out |
+| M08 | Closure evidence | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A1 | `operational-correctness` | Open |  |
+| M09 | AI-assisted action history | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A1 | `document-review` | Open |  |
+| M10 | Audit records protected from ordinary modification | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A1 | `access-rules`, `field-work` | Open | Not even the server key can edit them |
+| M11 | Traceability of consequential decisions | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A1 | `operational-correctness` | Open |  |
 
 ### N. Settings and administration
 
@@ -537,15 +537,15 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 
 | ID | Feature | Priority | Status | Tests | Local | Hosted | Roles | Phone | UI | Regr. | Blocker | Owner | Evidence | Final | Remaining work and limits |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| N01 | Organisation information | P2 | Partially implemented | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | F (settings) | `messages-access` | Open | Name in the menu and the office phone number. No company page |
-| N02 | User and role visibility | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | F (settings) | `access-rules` | Open |  |
-| N03 | Staff management | P1 | Partially implemented | Pass | Page only | Pending | Tested | Emulated | Open | Pass | Probably needs a migration | F (settings) | `access-rules` | Open | Add a person, turn access off or on. No role change or password reset |
-| N04 | Workflow configuration | P2 | Partially implemented | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | F (settings) | `field-work` | Open | Checklists can be edited. Stages come from a published version, on purpose |
-| N05 | Operational threshold settings | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | F (settings) | `monitoring-rules`, `monitoring-page` | Open | Owner only |
-| N06 | AI availability indication | P2 | Not started | – | – | – | – | – | Open | – | – | F (settings) | – | Open | **Gap 7.** Each feature says so when AI is off. Settings does not |
-| N07 | Safe handling of configuration | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | F (settings) | `access-rules` | Open |  |
+| N01 | Organisation information | P2 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | F (settings) | `settings`; browser check at `afc641b`, reported by the settings thread | Open | A company page: the owner edits, the office reads. Changes are in the history (migration `20261228040000`) |
+| N02 | User and role visibility | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | F (settings) | `access-rules` | Open |  |
+| N03 | Staff management | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | F (settings) | `settings`, `access-rules`; browser check at `afc641b`, reported by the settings thread | Open | Add a person, change a role, reset a password, turn access off. The last owner is protected. After a reset an open session can last up to an hour; turning off access works at once |
+| N04 | Workflow configuration | P2 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | F (settings) | `settings`, `field-work`; browser check at `afc641b`, reported by the settings thread | Open | Checklists and company time targets. Official stages are read-only, on purpose. Loan steps keep fixed targets |
+| N05 | Operational threshold settings | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | F (settings) | `monitoring-rules`, `monitoring-page` | Open | Owner only |
+| N06 | AI availability indication | P2 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | F (settings) | `settings`; browser check at `afc641b`, reported by the settings thread | Open | Shows set up or not set up, the last answer and failure, and the use today. Seen only without a key; not tried with a real one |
+| N07 | Safe handling of configuration | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | F (settings) | `access-rules`; `settings`; browser check at `afc641b`, reported by the settings thread | Open |  |
 | N08 | No exposed API keys or privileged credentials | P0 | Fully verified | None | Search | n/a | n/a | n/a | n/a | n/a | – | F (settings) | Search | Complete | Search of files, history and browser code at `7591ede` |
-| N09 | Settings permission enforcement | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | F (settings) | `access-rules`, `messages-access` | Open |  |
+| N09 | Settings permission enforcement | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | F (settings) | `access-rules`, `messages-access`; `settings`; browser check at `afc641b`, reported by the settings thread | Open |  |
 
 ### O. Product UI and UX redesign
 
@@ -556,8 +556,8 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 
 | ID | Feature | Priority | Status | Tests | Local | Hosted | Roles | Phone | UI | Regr. | Blocker | Owner | Evidence | Final | Remaining work and limits |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| O01 | Cohesive design system | P0 | Partially implemented | None | Browser | Pending | n/a | Emulated | Open | – | – | Foundation, then each page | – | Open | Foundation in progress |
-| O02 | Distinct visual identity | P0 | Partially implemented | None | Browser | Pending | n/a | Emulated | Open | – | – | Foundation, then each page | – | Open | Foundation in progress |
+| O01 | Cohesive design system | P0 | Partially implemented | None | Browser | Pending | n/a | Emulated | Open | – | – | Foundation, then each page | `e5295da`, `docs/product/design-system.md` | Open | Foundation merged into the integration branch. Review on the merged version is open |
+| O02 | Distinct visual identity | P0 | Partially implemented | None | Browser | Pending | n/a | Emulated | Open | – | – | Foundation, then each page | `e5295da`, `docs/product/design-system.md` | Open | Foundation merged into the integration branch. Review on the merged version is open |
 | O03 | Solar-inspired branding without generic solar clichés | P1 | Partially implemented | None | Browser | Pending | n/a | Emulated | Open | – | – | Foundation, then each page | – | Open |  |
 | O04 | Modern typography | P1 | Partially implemented | None | Browser | Pending | n/a | Emulated | Open | – | – | Foundation, then each page | – | Open |  |
 | O05 | Refined colour palette | P1 | Partially implemented | None | Browser | Pending | n/a | Emulated | Open | – | – | Foundation, then each page | – | Open |  |
@@ -565,9 +565,9 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 | O07 | Better information hierarchy | P0 | Partially implemented | None | Browser | Pending | n/a | Emulated | Open | – | – | Foundation, then each page | – | Open |  |
 | O08 | Less repetitive boxed-card design | P1 | Partially implemented | None | Browser | Pending | n/a | Emulated | Open | – | – | Foundation, then each page | – | Open |  |
 | O09 | Purposeful dashboard composition | P0 | Partially implemented | None | Browser | Pending | n/a | Emulated | Open | – | – | Foundation, then each page | – | Open |  |
-| O10 | Professional sidebar | P1 | Partially implemented | None | Browser | Pending | n/a | Emulated | Open | – | – | Foundation, then each page | – | Open | Works and folds; new look to come |
-| O11 | Clear active navigation | P1 | Partially implemented | None | Browser | Pending | n/a | Emulated | Open | – | – | Foundation, then each page | – | Open | Works; new look to come |
-| O12 | Better application detail pages | P0 | Partially implemented | None | Browser | Pending | n/a | Emulated | Open | – | – | Foundation, then each page | – | Open |  |
+| O10 | Professional sidebar | P1 | Partially implemented | None | Browser | Pending | n/a | Emulated | Open | – | – | Foundation, then each page | `e5295da`, `docs/product/design-system.md` | Open | Foundation merged into the integration branch. Review on the merged version is open |
+| O11 | Clear active navigation | P1 | Partially implemented | None | Browser | Pending | n/a | Emulated | Open | – | – | Foundation, then each page | `e5295da`, `docs/product/design-system.md` | Open | Foundation merged into the integration branch. Review on the merged version is open |
+| O12 | Better application detail pages | P0 | Partially implemented | None | Browser | Pending | n/a | Emulated | Open | – | – | Foundation, then each page | `db90a06` on `claude/redesign-a1`, reported by the applications thread | Open | Checked at 1440 and 390 px light and dark, 820 px light only |
 | O13 | Elegant data tables | P1 | Partially implemented | None | Browser | Pending | n/a | Emulated | Open | – | – | Foundation, then each page | – | Open |  |
 | O14 | Readable status indicators | P0 | Partially implemented | None | Browser | Pending | n/a | Emulated | Open | – | – | Foundation, then each page | – | Open | Words, icon and colour already |
 | O15 | Meaningful visual prioritisation | P0 | Partially implemented | None | Browser | Pending | n/a | Emulated | Open | – | – | Foundation, then each page | – | Open |  |
@@ -577,11 +577,11 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 | O19 | Consistent buttons, forms and dialogs | P1 | Partially implemented | None | Browser | Pending | n/a | Emulated | Open | – | – | Foundation, then each page | – | Open |  |
 | O20 | Thoughtful loading states | P1 | Partially implemented | None | Browser | Pending | n/a | Emulated | Open | – | – | Foundation, then each page | – | Open | Missing on Documents, Ask SuryaFlow, AI Evaluation and Settings |
 | O21 | Useful empty states | P1 | Partially implemented | None | Browser | Pending | n/a | Emulated | Open | – | – | Foundation, then each page | – | Open |  |
-| O22 | Accessible contrast | P0 | Partially implemented | None | Browser | Pending | n/a | Emulated | Open | – | – | Foundation, then each page | – | Open | Scan passed on the first version only |
+| O22 | Accessible contrast | P0 | Partially implemented | None | Browser | Pending | n/a | Emulated | Open | – | – | Foundation, then each page | – | Open | axe without findings on the views checked at `e5295da`, `5f85f2b` and `db90a06`. Not yet on one merged version |
 | O23 | Keyboard accessibility where practical | P1 | Partially implemented | None | Browser | Pending | n/a | Emulated | Open | – | – | Foundation, then each page | – | Open | No full keyboard pass |
-| O24 | Responsive desktop and mobile layouts | P0 | Partially implemented | None | Browser | Pending | n/a | Emulated | Open | – | – | Foundation, then each page | – | Open | Tablet width not checked |
+| O24 | Responsive desktop and mobile layouts | P0 | Partially implemented | None | Browser | Pending | n/a | Emulated | Open | – | – | Foundation, then each page | – | Open | 1440, 820 and 390 px on each branch. Not yet on one merged version |
 | O25 | Field-technician mobile usability | P0 | Partially implemented | None | Browser | Pending | n/a | Emulated | Open | – | – | Foundation, then each page | – | Open |  |
-| O26 | Consistent redesign across every module, not just the dashboard | P0 | Not started | None | – | – | – | – | Open | – | – | Foundation, then each page | – | Open | Starts after the foundation |
+| O26 | Consistent redesign across every module, not just the dashboard | P0 | Partially implemented | None | Browser | – | – | – | Open | – | – | Foundation, then each page | – | Open | Pages of every workstream that reported are redesigned on their branches. They are not on one version yet |
 | O27 | Preserve functionality and accessibility during redesign | P0 | Partially implemented | None | Browser | Pending | n/a | Emulated | Open | – | – | Foundation, then each page | – | Open | Tests stay as strict as they are |
 | O28 | Avoid decorative complexity that slows office staff | P1 | Partially implemented | None | Browser | Pending | n/a | Emulated | Open | – | – | Foundation, then each page | – | Open |  |
 
@@ -616,7 +616,7 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 | P20 | Maintainable documentation | P1 | Partially implemented | None | Read | n/a | n/a | n/a | n/a | n/a | – | Integration | Read | Open | Must be reconciled after the redesign |
 | P21 | Deployment configuration | P0 | Partially implemented | None | Read | Practice only | n/a | n/a | n/a | n/a | – | Integration | Read | Open | `render.yaml` is written. Whether the practice app used it, and whether Auto Sync is off, is not confirmed |
 | P22 | No unnecessary dependencies | P1 | Fully verified | Pass | Pass | n/a | n/a | n/a | n/a | Pass | – | Integration | 382 tests | Complete | 0 known vulnerabilities |
-| P23 | Limit on AI readings, script security policy | P1 | Not started | None | – | – | – | – | n/a | – | Probably needs a migration | Integration | – | Open | Open P2 security points. **Flag:** Added by the audit, from the open security points. It holds two separate things |
+| P23 | Limit on AI readings, script security policy | P1 | Partially implemented | Pass | Test | – | Tested | – | n/a | Pass | – | B, then Quality | `document-safety`, `copilot` | Open | Daily AI limits are kept in the database (migration `20261228050000`). The script security policy is missing. **Flag:** Added by the audit, from the open security points. It holds two separate things |
 
 ### Q. Hosted production verification
 
@@ -671,7 +671,7 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 | R12 | Limitations disclosed | P0 | Fully verified | n/a | Real run | n/a | n/a | n/a | n/a | n/a | – | E2 | [benchmark.md](benchmark.md) | Complete | One participant, who directed the product; synthetic documents |
 | R13 | Reproducible evaluation procedure | P0 | Fully verified | n/a | Real run | n/a | n/a | n/a | n/a | n/a | – | E2 | [benchmark.md](benchmark.md) | Complete |  |
 | R14 | No invented measurements | P0 | Fully verified | n/a | Real run | n/a | n/a | n/a | n/a | n/a | – | E2 | [benchmark.md](benchmark.md) | Complete |  |
-| R15 | Evaluation dashboard reflects actual recorded results | P0 | Hosted verification pending | Pass | Real run | Pending | n/a | n/a | n/a | Pass | – | E2 | [benchmark.md](benchmark.md) | Open | Checked locally with the real files |
+| R15 | Evaluation dashboard reflects actual recorded results | P0 | Hosted verification pending | Pass | Browser check | Pending | n/a | n/a | Redesigned, review open | Pass | – | E2 | [benchmark.md](benchmark.md); browser check at `56c3a28`, reported by the evaluation thread | Open | The saved results give the same figures before and after the redesign, on a local copy. The downloaded file lacks the prompt version, so it was filled in there. States without results were not opened |
 
 ### S. Novixa handover
 
@@ -914,7 +914,7 @@ Where: `checks.ts`, `comparison.ts`. Evidence: `document-checks` and `document-w
 
 #### 9.1 Operational monitoring
 
-Where: `src/modules/monitoring`. Evidence: `monitoring-rules` tests; rules matched 39 of 39 synthetic cases. Open: Limit: the same team wrote cases and rules.
+Where: `src/modules/monitoring`. Evidence: `monitoring-rules` tests; rules matched 47 of 47 synthetic cases. Open: Limit: the same team wrote cases and rules.
 
 - **Hosted verification pending:** Identify stalled applications; Identify overdue tasks; Identify upcoming deadlines; Identify missing evidence; Identify blocked field operations; Identify applications requiring staff attention; Identify workflow inconsistencies; Prioritise operational risks; Provide understandable reasons for alerts; Recommend appropriate next actions; Assign or display responsible staff; Link alerts to source applications; Link alerts to source tasks.
 - **Partially implemented:** Maintain monitoring history (Setting a reason aside is kept. When a reason first appeared is not).

@@ -1,6 +1,7 @@
 # Role permissions
 
-Read from the database functions, access rules and page checks at `2a7a7a9`, and Customers at `5f85f2b`, on 27 December 2026. The database enforces every
+Read from the database functions, access rules and page checks at `2a7a7a9`, Customers at `5f85f2b`, and the threads' notes for
+Messages `0b91794`, Settings `afc641b` and Documents `66cee75`, on 27 December 2026. The database enforces every
 row, so a hidden button is never the only protection. Tests: `access-sweep`, `access-rules`, `case-work`, `customers`, `field-work`.
 
 | Action | Owner | Coordinator | Office administrator | Technician |
@@ -20,11 +21,15 @@ row, so a hidden button is never the only protection. Tests: `access-sweep`, `ac
 | Start, block or finish a task | Yes | Yes | Yes | Own task only |
 | Cancel or reopen a task | Yes | Yes | Yes | No |
 | Prepare, copy and record customer messages | Yes | Yes | Yes | No |
+| Record calls and visits, set a reminder | Yes | Yes | Yes | No |
 | Set a monitoring reason aside | Yes | Yes | Yes | No |
 | Record whether the official scheme takes applications | Yes | Yes | **No** | No |
 | Ask SuryaFlow, AI Evaluation, AI history | Yes | Yes | Yes | No |
 | Analytics | Yes | **No** | **No** | No |
-| Add staff, turn access off or on | Yes | **No** | **No** | No |
+| Add staff, turn access off or on, change a role, reset a password | Yes, never their own role or access | **No** | **No** | No |
+| Remove a stored document file, with a reason | Yes | **No** | **No** | No |
+| Change company details and the company's time targets | Yes | **No** | **No** | No |
+| Read the company, scheme reference and AI pages in Settings | Yes | Yes | Yes | No |
 | Change monitoring limits and the office phone number | Yes | **No** | **No** | No |
 
 ## Nobody can do this in the app
@@ -34,7 +39,7 @@ row, so a hidden button is never the only protection. Tests: `access-sweep`, `ac
 - Mark a document as verified without a named reviewer.
 - Skip an official stage's evidence and source.
 - Let AI verify a document, record a status or send a message.
-- Change a colleague's role or reset their password. This is done in Supabase.
+- Change their own role or access, or leave the company without an active owner.
 
 A technician sees the site address and customer contact only while they hold the open task. After a hand-over or once the
 work is finished, only the case number and town remain.
