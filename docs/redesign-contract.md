@@ -135,7 +135,7 @@ One at a time, with type check, lint, tests and build after each step, and the b
 A finished workstream goes in as soon as it is ready; it does not wait for the ones before it. Unfinished features are
 reported in the register with the reason. They are never dropped silently.
 
-**Dates (IST).** Devanshi asked Dev for submission by 29 December; Dev has not confirmed yet. The coordination thread plans:
+**Dates (IST).** The submission date is 29 December, agreed with Dev by email on 27 December. The coordination thread plans:
 
 | When | What |
 | --- | --- |
