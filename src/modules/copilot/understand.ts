@@ -27,8 +27,9 @@ const PHRASES: [Intent, RegExp][] = [
   ["overdue_tasks", new RegExp(`^(?:show |list )?(?:(?:which|what) (?:of )?)?(?:my |our |the )?(?:assigned )?(?:tasks are overdue|overdue tasks)${ABOUT}$`)],
   ["open_tasks", new RegExp(`^(?:what (?:work|tasks) (?:is|are) (?:still )?(?:open|outstanding|pending)|(?:show |list )?(?:my |our |the )?open tasks|summari[sz]e the outstanding work)${ABOUT}$`)],
   ["needs_attention", /^(?:which|what) (?:applications|cases) need (?:my |our )?attention(?: today| now)?$/],
-  ["case_blockers", new RegExp(`^why is (?:${THIS_CASE}|(?<subject>.+?)) (?:blocked|stuck|delayed)$`)],
-  ["next_actions", /^what should (?:we|i|the coordinator) (?:do|review) next$/],
+  ["case_blockers", new RegExp(`^why is ${THIS_CASE} (?:blocked|stuck|delayed)${ABOUT}$`)],
+  ["case_blockers", new RegExp("^why is (?<subject>.+?)(?:'s application|'s case|'s file)? (?:blocked|stuck|delayed)$")],
+  ["next_actions", new RegExp(`^what should (?:we|i|the coordinator) (?:do|review) next${ABOUT}$`)],
   ["customer_draft", new RegExp(`^draft (?:a|an) (?:customer )?(?:update|message)(?: for the customer)?(?: based on this application)?${ABOUT}$`)],
 ];
 

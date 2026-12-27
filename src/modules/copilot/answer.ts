@@ -5,10 +5,13 @@ import type { Member } from "@/modules/identity/session";
 import { checkSummary, type SummaryCheck } from "./check-summary";
 import {
   applicationSummary,
+  CASE_LIMIT,
+  caseAttention,
   caseTasks,
   customerSummary,
   missingDocuments,
   TASK_LIMIT,
+  workspaceAttention,
   workspaceTasks,
   type Fact,
   type FactBook,
@@ -40,13 +43,23 @@ export type CopilotAnswer =
       note: string | null;
       facts: Fact[];
     }
+  | {
+      /** A template filled with recorded facts. No model is involved, and a person reviews it at href. */
+      status: "draft";
+      subject: { label: string; href: string };
+      text: string;
+      warnings: string[];
+      href: string;
+    }
   | { status: "choose"; message: string; choices: Choice[] }
-  | { status: "needs_subject" | "not_found" | "not_available"; message: string }
+  | { status: "needs_subject" | "not_found"; message: string }
   | { status: "unsupported"; message: string; suggestions: Suggestion[] };
 
 /** One model request, without the question or the answer. */
 export type ModelCall = {
   purpose: "understand" | "wording";
+  /** The case the facts came from. Null for a question about a customer or every case. */
+  applicationId: string | null;
   provider: string;
   model: string;
   outcome: "ok" | ModelFailure;
@@ -55,10 +68,12 @@ export type ModelCall = {
   outputTokens: number;
 };
 
-type ModelContext = { model: TextModel; onModelCall?: (call: ModelCall) => void };
+type ModelContext = { model: TextModel; applicationId?: string | null; onModelCall?: (call: ModelCall) => void };
 type Context = ModelContext & {
   client: records.MemberClient;
   member: Pick<Member, "id" | "role">;
+  /** The customer message template that fits the case, read with the same member's session. */
+  loadDraft: (applicationId: string) => Promise<{ text: string; warnings: string[]; href: string } | null>;
   now?: Date;
 };
 
@@ -66,7 +81,7 @@ type Attempt<T> = { ok: true; value: T } | { ok: false; failure: ModelFailure };
 
 /** Runs one model step: one attempt, one time limit, and every failure turned into a code. */
 async function attempt<T>(
-  { model, onModelCall }: ModelContext,
+  { model, applicationId = null, onModelCall }: ModelContext,
   purpose: ModelCall["purpose"],
   timeoutMs: number,
   step: (ask: AskModel) => Promise<Attempt<T>>,
@@ -91,6 +106,7 @@ async function attempt<T>(
   }
   onModelCall?.({
     purpose,
+    applicationId,
     provider: model.provider,
     model: model.model,
     outcome: result.ok ? "ok" : result.failure,
@@ -134,6 +150,12 @@ type Found = { id: string } | { answer: CopilotAnswer } | null;
 
 const NOT_FOUND: CopilotAnswer = { status: "not_found", message: "No matching case found. Check the name or reference." };
 
+/** The case whose page the question was opened from, for the label next to the question. */
+export async function openCase(client: records.MemberClient, applicationId: string) {
+  const record = await records.findCaseById(client, applicationId);
+  return record && { id: record.id, label: `${formatReference(record.reference_no)}, ${record.customers.full_name}` };
+}
+
 /** Decides which case is meant: one picked from a list, then one named in the question, then the open page. */
 async function findCase({ client }: Pick<Context, "client">, request: CopilotRequest, asked: Understood): Promise<Found> {
   if (request.subjectId) return { id: request.subjectId };
@@ -170,14 +192,18 @@ async function findCustomer({ client }: Context, request: CopilotRequest, asked:
   return customerId ? { id: customerId } : { answer: NOT_FOUND };
 }
 
-type Retrieved = { book: FactBook; subject: { label: string; href: string } | null };
+type Retrieved = { book: FactBook; subject: { label: string; href: string } | null; applicationId?: string };
 
 const caseSubject = (record: records.CaseRecord) => ({
   label: `${formatReference(record.reference_no)}, ${record.customers.full_name}`,
   href: `/applications/${record.id}`,
 });
 
-async function retrieve(context: Context, request: CopilotRequest, asked: Understood & { intent: Intent }) {
+async function retrieve(
+  context: Context,
+  request: CopilotRequest,
+  asked: Understood & { intent: Intent },
+): Promise<Retrieved | { answer: CopilotAnswer } | null> {
   const { client, member } = context;
   const today = todayInIndia(context.now);
   const overdueOnly = asked.intent === "overdue_tasks";
@@ -188,32 +214,52 @@ async function retrieve(context: Context, request: CopilotRequest, asked: Unders
     const customer = await records.loadCustomer(client, found.id);
     if (!customer) return { answer: NOT_FOUND };
     const subject = { label: customer.full_name, href: `/customers/${customer.id}` };
-    return { book: customerSummary(customer, today), subject } satisfies Retrieved;
+    return { book: customerSummary(customer, today), subject };
   }
 
+  const { needs } = definitionOf(asked.intent);
   // "My tasks" means everywhere, even when a case happens to be open.
-  const everywhere = asked.mine && !asked.subject && asked.referenceNo === null && !request.subjectId;
+  const everywhere =
+    needs === "all" || (asked.mine && !asked.subject && asked.referenceNo === null && !request.subjectId);
   const found = everywhere ? null : await findCase(context, request, asked);
   if (found && "answer" in found) return found;
   if (!found) {
-    if (definitionOf(asked.intent).needs !== "case_or_all") return null;
+    if (needs !== "all" && needs !== "case_or_all") return null;
+    if (asked.intent === "needs_attention" || asked.intent === "next_actions") {
+      const page = await records.loadAttention(client, CASE_LIMIT);
+      const wanted = asked.intent === "next_actions" ? "actions" : "reasons";
+      return { book: workspaceAttention(page, today, wanted), subject: null };
+    }
     const page = await records.loadTasks(client, {
       overdueBefore: overdueOnly ? today : undefined,
       assigneeId: asked.mine ? member.id : undefined,
       limit: TASK_LIMIT,
     });
-    return { book: workspaceTasks(page, today, { overdueOnly, mine: asked.mine }), subject: null } satisfies Retrieved;
+    return { book: workspaceTasks(page, today, { overdueOnly, mine: asked.mine }), subject: null };
   }
 
   const record = await records.loadCase(client, found.id);
   if (!record) return { answer: NOT_FOUND };
-  const book =
-    asked.intent === "application_summary"
-      ? applicationSummary(record, today)
-      : asked.intent === "missing_documents"
-        ? missingDocuments(record)
-        : caseTasks(record, today, overdueOnly);
-  return { book, subject: caseSubject(record) } satisfies Retrieved;
+  if (asked.intent === "customer_draft") {
+    const draft = await context.loadDraft(found.id);
+    return { answer: draft ? { status: "draft", subject: caseSubject(record), ...draft } : NOT_FOUND };
+  }
+  const bookFor = async () => {
+    switch (asked.intent) {
+      case "application_summary":
+        return applicationSummary(record, today);
+      case "missing_documents":
+        return missingDocuments(record);
+      case "case_blockers":
+      case "next_actions": {
+        const attention = await records.loadCaseAttention(client, record.id);
+        return caseAttention(record, attention, today, asked.intent === "next_actions" ? "actions" : "reasons");
+      }
+      default:
+        return caseTasks(record, today, overdueOnly);
+    }
+  };
+  return { book: await bookFor(), subject: caseSubject(record), applicationId: record.id };
 }
 
 /**
@@ -235,9 +281,6 @@ export async function answerQuestion(context: Context, request: CopilotRequest):
   if (intent === "unsupported") return declined;
   const definition = definitionOf(intent);
   if (!definition.roles.includes(context.member.role)) return declined;
-  if (definition.waitingFor) {
-    return { status: "not_available", message: `I cannot answer this yet. ${definition.waitingFor}` };
-  }
 
   const retrieved = await retrieve(context, request, { ...understood.value, intent });
   if (!retrieved) {
@@ -246,8 +289,8 @@ export async function answerQuestion(context: Context, request: CopilotRequest):
   }
   if ("answer" in retrieved) return retrieved.answer;
 
-  const { book, subject } = retrieved;
-  const wording = book.facts.length >= MIN_FACTS_FOR_SUMMARY ? await wordSummary(context, intent, book.facts) : null;
+  const { book, subject, applicationId } = retrieved;
+  const wording = book.facts.length >= MIN_FACTS_FOR_SUMMARY ? await wordSummary({ ...context, applicationId }, intent, book.facts) : null;
   return {
     status: "answered",
     intent,
