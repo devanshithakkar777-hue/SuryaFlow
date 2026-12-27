@@ -26,6 +26,7 @@ Do one step at a time. If something looks different from what is written, stop a
    3. `supabase/update-20261226001000.sql`
    4. `supabase/update-20261226001500.sql`
    5. `supabase/update-20261227.sql`
+   6. `supabase/update-20261228.sql`
 6. Run `supabase/verify.sql`. All six rows must show `ok = true`. If a file failed, stop. Do not run the next one.
 7. Open **Storage**. There is one bucket, `documents`, and it is not public. `setup.sql` made it.
 8. Open **Authentication > Sign In / Providers**. Turn off **Allow new users to sign up** and save.
@@ -81,7 +82,25 @@ Your existing SuryaFlow folder points to the real project, so do not run these c
 6. Open the address Render shows. The sign-in page should load.
 7. Do the [hosted check](smoke-test.md#after-a-deployment).
 
-### D. Afterwards
+### D. Updating the practice app
+
+This order was tested on a local copy. Each step needs Devanshi's yes.
+
+1. In the SQL editor of `suryaflow-rehearsal`, run `supabase/update-20261228.sql` once. Then run `supabase/verify.sql`.
+2. In Render, open the practice service and choose **Manual Deploy > Deploy latest commit**. Wait for **Live**.
+3. In PowerShell, in the `suryaflow-rehearsal` folder:
+
+   ```
+   git pull
+   npm ci
+   npm run seed:demo
+   npx tsx --env-file=.env.local scripts/hosted-check.ts
+   ```
+
+   The last command goes through the app as all four roles in about five minutes. It refuses the project that holds the
+   timed results, and never shows the password.
+
+### E. Afterwards
 
 Keep the rehearsal until the real deployment works. Then suspend its Render service and pause its Supabase project.
 A free Supabase project pauses by itself after about seven quiet days, and can be resumed.
@@ -95,9 +114,9 @@ A free Supabase project pauses by itself after about seven quiet days, and can b
    `benchmark/results/suryaflow-benchmark-v1.json` is in the repository. It is the copy of the 12 timed results.
 3. **Approval:** merge the final commit into `main`.
 4. **Approval:** in Render, create a second Blueprint as in part C, with the branch `main` and the values of the real
-   project. Wait until it shows **Live**. The app now names the two SQL files it is missing. This is expected.
-5. **Approval:** in the real Supabase project, run `update-20261226001500.sql`, then `update-20261227.sql`. Run nothing
-   else. In particular, do not run `setup.sql` or the older update files there again.
+   project. Wait until it shows **Live**. The app now names the three SQL files it is missing. This is expected.
+5. **Approval:** in the real Supabase project, run `update-20261226001500.sql`, then `update-20261227.sql`,
+   then `update-20261228.sql`. Run nothing else. In particular, do not run `setup.sql` or the older update files there again.
 6. Run `verify.sql`. All six rows must show `ok = true`.
 7. Open **AI Evaluation**. It must still show all 12 timed cases.
 8. Do the [hosted check](smoke-test.md#after-a-deployment). The demo accounts keep their old password there.
