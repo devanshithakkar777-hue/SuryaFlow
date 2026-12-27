@@ -106,7 +106,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Se
               label="Need attention"
               value={onHold ? "–" : current.needs_attention}
               note={onHold ? notChecked : `${current.no_recent_progress} with no recent progress`}
-              tone={!onHold && current.needs_attention > 0 ? "danger" : "neutral"}
+              tone={!onHold && current.needs_attention > 0 ? "warning" : "neutral"}
             />
             <Metric
               label="Waiting for documents"

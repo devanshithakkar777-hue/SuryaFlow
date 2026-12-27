@@ -1,5 +1,5 @@
 import { formatDate } from "@/lib/format";
-import { assessCase, type Condition } from "@/modules/monitoring/rules";
+import { assessCase, conditionTone, type Condition } from "@/modules/monitoring/rules";
 import { isUnfinished } from "@/modules/tasks/labels";
 import { ACTOR_LABELS, isLiveStatus, SOURCE_LABELS, STATUS_LABELS } from "./labels";
 import type { ChecklistItem } from "./progress";
@@ -42,12 +42,6 @@ type Input = {
 };
 
 const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
-
-/** Red needs someone now, amber soon. Paperwork that is simply still to come stays plain. */
-function toneOf({ state, code }: Condition): Tone {
-  if (state === "blocked" || code === "official_deadline" || code === "overdue_task") return "danger";
-  return code === "missing_document" || code === "unverified_document" ? "neutral" : "warning";
-}
 
 /** Links to the case page itself go to the part where the work is done. */
 function linkFrom(page: string, href: string): string {
@@ -126,7 +120,7 @@ export function caseReadiness({ application, checklist, team, today }: Input): C
   const { conditions } = assessCase(application.attention, { applicationId: application.id, today });
   const exceptions = conditions.map((condition): CaseException => ({
     key: condition.key,
-    tone: toneOf(condition),
+    tone: conditionTone(condition.code),
     label: condition.label,
     text: condition.text,
     who: condition.responsible?.name ?? ownerName,

@@ -44,6 +44,28 @@ export const CONDITION_NAMES: Record<ConditionCode, string> = {
   unverified_document: "Waiting for review",
 };
 
+export type Priority = "urgent" | "high" | "normal";
+/** How soon each kind of cause needs someone. Every screen takes its order of importance and colour from here. */
+export const CONDITION_PRIORITY: Record<ConditionCode, Priority> = {
+  official_deadline: "urgent",
+  document_conflict: "urgent",
+  blocked_task: "urgent",
+  documents_unchecked: "urgent",
+  unresolved_finding: "urgent",
+  rejected_document: "urgent",
+  overdue_task: "urgent",
+  inactive_owner: "high",
+  unassigned_task: "high",
+  internal_target: "high",
+  inactive: "high",
+  missing_evidence: "high",
+  missing_document: "normal",
+  unverified_document: "normal",
+};
+const PRIORITY_TONES = { urgent: "danger", high: "warning", normal: "neutral" } as const;
+/** Red needs someone now, amber soon. Paperwork that is simply still to come stays plain. */
+export const conditionTone = (code: ConditionCode) => PRIORITY_TONES[CONDITION_PRIORITY[code]];
+
 export type AttentionState = "on_track" | "needs_attention" | "blocked";
 export const STATE_LABELS: Record<AttentionState, string> = {
   on_track: "On track",

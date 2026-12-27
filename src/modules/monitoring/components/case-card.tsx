@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/format";
 import { TaskForm } from "@/modules/tasks/components/task-form";
 import type { MonitoredCase } from "../queries";
-import { formatDays, STATE_LABELS, type AttentionState, type Condition } from "../rules";
+import { conditionTone, formatDays, STATE_LABELS, type AttentionState, type Condition } from "../rules";
 import { AcknowledgeForm, BringBackForm } from "./acknowledge-form";
 import { CaseSummary } from "./case-summary";
 
@@ -35,13 +35,13 @@ export function CaseCard({ item, people, open, hrefFor, dates }: Props) {
     <li id={item.id} className="scroll-mt-20 px-5 py-5">
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
         <div className="min-w-0">
-          <h3 className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h2 className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <Link href={`/applications/${item.id}`} className="focus-ring rounded-sm font-medium hover:underline">
               {item.customerName}
             </Link>
             <StateBadge state={assessment.state} />
             {item.onHold && <Badge variant="neutral">On hold</Badge>}
-          </h3>
+          </h2>
           <p className="mt-1 text-xs text-muted-foreground">
             <span className="font-mono">{item.reference}</span>, {item.city}. Stage: {item.stage}
           </p>
@@ -88,9 +88,7 @@ function ConditionRow({
     <li className="px-4 py-3">
       <div className="grid gap-x-6 gap-y-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_12.5rem] lg:items-start">
         <div className="min-w-0 space-y-1">
-          <Badge variant={condition.state === "blocked" || condition.code === "official_deadline" ? "danger" : "warning"}>
-            {condition.label}
-          </Badge>
+          <Badge variant={conditionTone(condition.code)}>{condition.label}</Badge>
           <p className="break-words">{condition.text}</p>
         </div>
         <div className="min-w-0 space-y-1">
