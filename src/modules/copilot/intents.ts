@@ -71,7 +71,6 @@ export const INTENTS = {
     meaning: "write or draft a message to a customer",
     needs: "case",
     roles: OFFICE_ROLES,
-    waitingFor: "The application page has a customer update you can edit and copy.",
   },
 } as const satisfies Record<string, IntentDefinition>;
 

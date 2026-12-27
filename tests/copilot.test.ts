@@ -33,8 +33,14 @@ const noDatabase = new Proxy({} as MemberClient, {
   },
 });
 const office = { id: "00000000-0000-4000-8000-000000000001", role: "coordinator" } as const;
+const noDraft = async () => {
+  throw new Error("A draft was loaded");
+};
 const ask = (question: string, reply: unknown, role: "coordinator" | "field" = "coordinator") =>
-  answerQuestion({ client: noDatabase, member: { ...office, role }, model: standIn(reply) }, { question });
+  answerQuestion(
+    { client: noDatabase, member: { ...office, role }, model: standIn(reply), loadDraft: noDraft },
+    { question },
+  );
 
 describe("recognising the question", () => {
   it("reads the usual wordings without a model", () => {
@@ -207,7 +213,7 @@ describe("limits and boundaries", () => {
 
   it("has no way to change a record or use the server key", () => {
     const folder = "src/modules/copilot";
-    for (const file of readdirSync(folder)) {
+    for (const file of readdirSync(folder, { recursive: true, encoding: "utf8" }).filter((name) => /\.tsx?$/.test(name))) {
       const code = readFileSync(`${folder}/${file}`, "utf8");
       expect(code, file).not.toMatch(/\.(?:insert|update|upsert|rpc)\(|supabase\/admin|SECRET_KEY|\/actions"|"use server"/);
       if (/\.from\(/.test(code)) expect(code, file).not.toMatch(/\.delete\(/);

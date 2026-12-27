@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { answerQuestion } from "@/modules/copilot/answer";
+import { loadCustomerDraft } from "@/modules/copilot/customer-draft";
 import { createGeminiTextModel } from "@/modules/copilot/gemini";
 import { mayAsk } from "@/modules/copilot/limit";
 import { copilotRequestSchema } from "@/modules/copilot/schemas";
@@ -22,6 +23,7 @@ export async function POST(request: Request) {
       {
         client: await createClient(),
         member,
+        loadDraft: loadCustomerDraft,
         model: createGeminiTextModel(process.env.GEMINI_API_KEY, process.env.GEMINI_MODEL || undefined),
         // Never the question or the answer: both can name a customer.
         onModelCall: (call) => console.info("Copilot model call", JSON.stringify(call)),

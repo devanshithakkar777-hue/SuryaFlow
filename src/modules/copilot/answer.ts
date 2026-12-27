@@ -40,6 +40,14 @@ export type CopilotAnswer =
       note: string | null;
       facts: Fact[];
     }
+  | {
+      /** A template filled with recorded facts. No model is involved, and a person reviews it at href. */
+      status: "draft";
+      subject: { label: string; href: string };
+      text: string;
+      warnings: string[];
+      href: string;
+    }
   | { status: "choose"; message: string; choices: Choice[] }
   | { status: "needs_subject" | "not_found" | "not_available"; message: string }
   | { status: "unsupported"; message: string; suggestions: Suggestion[] };
@@ -59,6 +67,8 @@ type ModelContext = { model: TextModel; onModelCall?: (call: ModelCall) => void 
 type Context = ModelContext & {
   client: records.MemberClient;
   member: Pick<Member, "id" | "role">;
+  /** The customer message template that fits the case, read with the same member's session. */
+  loadDraft: (applicationId: string) => Promise<{ text: string; warnings: string[]; href: string } | null>;
   now?: Date;
 };
 
@@ -134,6 +144,12 @@ type Found = { id: string } | { answer: CopilotAnswer } | null;
 
 const NOT_FOUND: CopilotAnswer = { status: "not_found", message: "No matching case found. Check the name or reference." };
 
+/** The case whose page the question was opened from, for the label next to the question. */
+export async function openCase(client: records.MemberClient, applicationId: string) {
+  const record = await records.findCaseById(client, applicationId);
+  return record && { id: record.id, label: `${formatReference(record.reference_no)}, ${record.customers.full_name}` };
+}
+
 /** Decides which case is meant: one picked from a list, then one named in the question, then the open page. */
 async function findCase({ client }: Pick<Context, "client">, request: CopilotRequest, asked: Understood): Promise<Found> {
   if (request.subjectId) return { id: request.subjectId };
@@ -177,7 +193,11 @@ const caseSubject = (record: records.CaseRecord) => ({
   href: `/applications/${record.id}`,
 });
 
-async function retrieve(context: Context, request: CopilotRequest, asked: Understood & { intent: Intent }) {
+async function retrieve(
+  context: Context,
+  request: CopilotRequest,
+  asked: Understood & { intent: Intent },
+): Promise<Retrieved | { answer: CopilotAnswer } | null> {
   const { client, member } = context;
   const today = todayInIndia(context.now);
   const overdueOnly = asked.intent === "overdue_tasks";
@@ -188,7 +208,7 @@ async function retrieve(context: Context, request: CopilotRequest, asked: Unders
     const customer = await records.loadCustomer(client, found.id);
     if (!customer) return { answer: NOT_FOUND };
     const subject = { label: customer.full_name, href: `/customers/${customer.id}` };
-    return { book: customerSummary(customer, today), subject } satisfies Retrieved;
+    return { book: customerSummary(customer, today), subject };
   }
 
   // "My tasks" means everywhere, even when a case happens to be open.
@@ -202,18 +222,22 @@ async function retrieve(context: Context, request: CopilotRequest, asked: Unders
       assigneeId: asked.mine ? member.id : undefined,
       limit: TASK_LIMIT,
     });
-    return { book: workspaceTasks(page, today, { overdueOnly, mine: asked.mine }), subject: null } satisfies Retrieved;
+    return { book: workspaceTasks(page, today, { overdueOnly, mine: asked.mine }), subject: null };
   }
 
   const record = await records.loadCase(client, found.id);
   if (!record) return { answer: NOT_FOUND };
+  if (asked.intent === "customer_draft") {
+    const draft = await context.loadDraft(found.id);
+    return { answer: draft ? { status: "draft", subject: caseSubject(record), ...draft } : NOT_FOUND };
+  }
   const book =
     asked.intent === "application_summary"
       ? applicationSummary(record, today)
       : asked.intent === "missing_documents"
         ? missingDocuments(record)
         : caseTasks(record, today, overdueOnly);
-  return { book, subject: caseSubject(record) } satisfies Retrieved;
+  return { book, subject: caseSubject(record) };
 }
 
 /**

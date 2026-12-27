@@ -85,8 +85,14 @@ async function addInstaller(label: string): Promise<Installer> {
 
 let a: Installer;
 let b: Installer;
+const drafted: string[] = [];
+/** Stands in for the message templates, which have their own tests. Notes which cases it was asked about. */
+const loadDraft = async (applicationId: string) => {
+  drafted.push(applicationId);
+  return { text: "Hello", warnings: [], href: `/communications/new?application=${applicationId}` };
+};
 const ask = (person: Person, request: CopilotRequest) =>
-  answerQuestion({ client: person.client, member: person, model: noModel, now: NOW }, request);
+  answerQuestion({ client: person.client, member: person, model: noModel, now: NOW, loadDraft }, request);
 const reference = (installer: Installer) => `SF-${installer.reference}`;
 
 beforeAll(async () => {
@@ -194,6 +200,13 @@ describe("what a member may not read", () => {
     const text = JSON.stringify(await ask(a.people.owner, { question: "Which tasks are overdue?" }));
     expect(text).toContain("alpha late task");
     expect(text).not.toContain("beta");
+  });
+
+  it("drafts only for a case the member can see", async () => {
+    const draft = (applicationId: string) => ask(a.people.owner, { question: "Draft a customer update", applicationId });
+    expect(await draft(a.applicationId)).toMatchObject({ status: "draft", text: "Hello" });
+    expect((await draft(b.applicationId)).status).toBe("not_found");
+    expect(drafted).toEqual([a.applicationId]);
   });
 
   it("gives nothing to a technician or a deactivated member", async () => {

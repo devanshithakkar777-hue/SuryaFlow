@@ -1,7 +1,7 @@
 # Operational copilot: architecture and threat model
 
-Status: 27 December 2026, for Devanshi's review. The five questions marked "Built" work through
-`POST /api/copilot` on a separate branch. There is no page yet. Nothing here is merged or deployed.
+Status: 27 December 2026, for Devanshi's review. The questions marked "Built" work on the page `/copilot`, which
+is on a review branch and not in the menu yet. Nothing here is on `main` or deployed.
 
 ## In short
 
@@ -23,7 +23,7 @@ Status: 27 December 2026, for Devanshi's review. The five questions marked "Buil
 | What needs attention today? | Phase 11 rules | Waits for Phase 11 |
 | Why is this case blocked? | Phase 11 rules | Waits for Phase 11 |
 | What should we do next? | Phase 11 rules | Waits for Phase 11 |
-| Draft a customer update | Phase 9 templates, then optional AI wording with the template as fallback | Waits for Phase 9 |
+| Draft a customer update | The customer message template that fits the case. AI wording on top is not built | Built |
 
 A waiting question gets a plain "not available yet". The copilot does not carry its own version of these rules,
 because two screens could then disagree about the same case. Anything else is declined, with the supported questions shown.

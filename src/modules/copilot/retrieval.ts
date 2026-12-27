@@ -104,15 +104,14 @@ const searchWords = (name: string) => name.replace(/'s\b/gi, "").split(/\s+/).fi
 export type CaseMatch = { id: string; reference_no: number; customer_id: string; customers: { full_name: string } };
 const MATCH_COLUMNS = "id, reference_no, customer_id, customers!inner(full_name)" as const;
 
-export async function findCaseByReference(client: MemberClient, referenceNo: number): Promise<CaseMatch | null> {
-  const { data, error } = await client
-    .from("applications")
-    .select(MATCH_COLUMNS)
-    .eq("reference_no", referenceNo)
-    .maybeSingle();
+async function findCase(client: MemberClient, column: "id" | "reference_no", value: string | number) {
+  const { data, error } = await client.from("applications").select(MATCH_COLUMNS).eq(column, value).maybeSingle();
   if (error) failed("the application", error);
-  return data;
+  return data satisfies CaseMatch | null;
 }
+export const findCaseById = (client: MemberClient, id: string) => findCase(client, "id", id);
+export const findCaseByReference = (client: MemberClient, referenceNo: number) =>
+  findCase(client, "reference_no", referenceNo);
 
 export async function findCasesByCustomer(client: MemberClient, name: string): Promise<CaseMatch[]> {
   let query = client
