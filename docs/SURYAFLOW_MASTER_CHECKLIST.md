@@ -27,7 +27,7 @@ At the start of a session, read this summary and the module you work on, not the
 | F. AI document intelligence | 9 | 14 | 1 | 0 | 0 |
 | G. Tasks and team | 0 | 17 | 0 | 0 | 0 |
 | H. Field operations | 0 | 14 | 0 | 0 | 0 |
-| I. Customer communication | 0 | 14 | 2 | 2 | 0 |
+| I. Customer communication | 0 | 17 | 0 | 1 | 0 |
 | J. Application monitoring | 0 | 15 | 0 | 0 | 0 |
 | K. Ask SuryaFlow | 0 | 15 | 0 | 0 | 0 |
 | L. Analytics | 0 | 16 | 0 | 0 | 0 |
@@ -38,7 +38,7 @@ At the start of a session, read this summary and the module you work on, not the
 | Q. Hosted production verification | 4 | 16 | 0 | 0 | 0 |
 | R. AI evaluation and assessment evidence | 14 | 1 | 0 | 0 | 0 |
 | S. Novixa handover | 1 | 19 | 4 | 1 | 2 |
-| **Total: 332** | 38 | 246 | 42 | 4 | 2 |
+| **Total: 332** | 38 | 249 | 40 | 3 | 2 |
 
 "Existing, not fully verified" holds three statuses: hosted verification pending, locally tested and implemented. The
 count shows breadth, not readiness. Readiness is judged by area:
@@ -169,7 +169,7 @@ Nothing below has been changed, merged or taken out of the 332.
 | F18 to F23 with R04, R05, R06, R09 | The same benchmark results | Keep, with shared evidence |
 | B12 | Loading, empty and error states, also asked for in the redesign module | Keep. B12 is the Overview only |  |  |  |  |  |  | Redesigned, review open |  |  |  |  |  |  |
 | S24, S26, S27 | Only Devanshi can do these. No code completes them | Keep as Blocked or Not started until done |
-| I14 | Fixed templates were chosen first. The target of 332 brings AI-worded drafts back | Build them behind the same wording check and staff review |
+| I14 | Fixed templates were chosen first. The target of 332 brings AI-worded drafts back | Built behind the wording check and staff review; not run with real Gemini yet |
 | Part 2, items marked Deferred or Not applicable | They are outside the 332. Leaving them out for good needs an approval | Approve for this submission. They stay on the roadmap |
 
 ## Part 1. Feature register
@@ -183,7 +183,7 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 | Local | Smoke test: a scripted browser step covers it. Page only: its page was opened in a walkthrough, but no step proves this feature |
 | Hosted, Phone, Roles | As in the status table above. Roles: Tested means that wrong roles and companies were tried |
 | UI | Review against the new design. Open until the page is redesigned and reviewed |
-| Regr. | Pass: still passes in the last full run: 382 tests at `27e93f3`, 397 at `5f85f2b` for Customers, 396 at `cee20a7` for Analytics, 401 at `ffc96d4` for Ask SuryaFlow without the smoke test, 410 at `ca25f4d` for Monitoring (smoke test only at `f43e9f4`), 387 at `56c3a28` for AI Evaluation, 415 at `66cee75` for Documents, 397 at `d4d37fc` for Tasks and Technician, 395 at `f0b5562` for the Overview, 429 at `db90a06` for Applications (all but Customers run by their threads) |
+| Regr. | Pass: still passes in the last full run: 382 tests at `27e93f3`, 397 at `5f85f2b` for Customers, 396 at `cee20a7` for Analytics, 401 at `ffc96d4` for Ask SuryaFlow without the smoke test, 410 at `ca25f4d` for Monitoring (smoke test only at `f43e9f4`), 387 at `56c3a28` for AI Evaluation, 415 at `66cee75` for Documents, 397 at `d4d37fc` for Tasks and Technician, 395 at `f0b5562` for the Overview, 429 at `db90a06` for Applications, 499 at `0b91794` merged with `fbf5ce1` for Messages (all but Customers run by their threads) |
 | Evidence | Test files in `tests/`, and step numbers of `scripts/smoke-test.ts` |
 | Hosted | Seen by Devanshi on the practice app at `0962e7c`, before the redesign. The cell names the role or page that was seen |
 | Final | Complete only when the status is Fully verified |
@@ -412,24 +412,24 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 
 | ID | Feature | Priority | Status | Tests | Local | Hosted | Roles | Phone | UI | Regr. | Blocker | Owner | Evidence | Final | Remaining work and limits |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| I01 | Application-linked communication history | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | D | `messages-access`; smoke 10 | Open |  |
-| I02 | Customer contact log | P1 | Partially implemented | None | Page only | Pending | Tested | Emulated | Open | – | Probably needs a migration | D | – | Open | Outgoing messages only. No record of an incoming call |
-| I03 | Internal communication notes | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | D | `operational-correctness` | Open | Notes on the application |
-| I04 | Follow-up reminders | P1 | Not started | – | – | – | – | – | Open | – | – | D | – | Open | Staff can add a task by hand |
-| I05 | Pending document request templates | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | D | `messages` | Open |  |
-| I06 | Application progress templates | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | D | `messages`; smoke 10 | Open |  |
-| I07 | Installation update templates | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | D | `messages` | Open |  |
-| I08 | Delay and escalation templates | P2 | Partially implemented | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | D | `messages` | Open | Delay only. No escalation template |
-| I09 | Hindi communication support | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | D | `messages` | Open | Not in the practice app yet. The wording check covers fewer phrases than in English |
-| I10 | Gujarati communication support | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | D | `messages` | Open | As for Hindi |
-| I11 | English communication support | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | D | `messages`; smoke 10 | Open |  |
-| I12 | Human approval before sending | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | D | `messages-access`; smoke 10 | Open |  |
-| I13 | Copy-ready WhatsApp messages | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | D | `messages-access`; smoke 10 | Open |  |
+| I01 | Application-linked communication history | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `messages-access`; smoke 10 | Open |  |
+| I02 | Customer contact log | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `customer-contacts`, `access-sweep`; browser check at `0b91794`, reported by the messages thread | Open | Calls and visits are logged by hand; an entry is not edited, only marked as wrong. Needs migration `20261228020000` |
+| I03 | Internal communication notes | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `operational-correctness` | Open | Notes on the application |
+| I04 | Follow-up reminders | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `customer-contacts`; browser check at `0b91794`, reported by the messages thread | Open | A dated task from a message or contact entry (migration `20261228021000`). No notice on the day itself |
+| I05 | Pending document request templates | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `messages` | Open |  |
+| I06 | Application progress templates | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `messages`; smoke 10 | Open |  |
+| I07 | Installation update templates | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `messages` | Open |  |
+| I08 | Delay and escalation templates | P2 | Locally tested | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `messages`; browser check at `0b91794`, reported by the messages thread | Open | Delay in three languages, escalation in English only (migration `20261228022000`). Hindi and Gujarati escalation texts need your check |
+| I09 | Hindi communication support | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `messages` | Open | Not in the practice app yet. The wording check covers fewer phrases than in English |
+| I10 | Gujarati communication support | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `messages` | Open | As for Hindi |
+| I11 | English communication support | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `messages`; smoke 10 | Open |  |
+| I12 | Human approval before sending | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `messages-access`; smoke 10 | Open |  |
+| I13 | Copy-ready WhatsApp messages | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `messages-access`; smoke 10 | Open |  |
 | I14 | AI-generated drafts | P2 | Not started | – | – | – | – | – | Open | – | – | D | – | Open | **Your decision.** You chose templates first; a later brief asked for AI drafts |
-| I15 | Fact-grounded communication | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Open | Pass | – | D | `messages`; smoke 10 | Open |  |
-| I16 | No invented subsidy promises or timelines | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | D | `messages` | Open |  |
+| I15 | Fact-grounded communication | P0 | Hosted verification pending | Pass | Smoke test | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `messages`; smoke 10 | Open |  |
+| I16 | No invented subsidy promises or timelines | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `messages` | Open |  |
 | I17 | Fluent Hindi and Gujarati review | P1 | Locally tested | None | Your report | n/a | n/a | n/a | n/a | n/a | – | D | Your report | Open | You reported on 27 December that you checked the templates |
-| I18 | Clear distinction between drafted and actually sent messages | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Open | Pass | – | D | `messages-access`, `messages` | Open |  |
+| I18 | Clear distinction between drafted and actually sent messages | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | D | `messages-access`, `messages` | Open |  |
 
 ### J. Application monitoring
 
