@@ -565,7 +565,7 @@ describe("closing and reopening", () => {
       p_reason: "Customer travelling",
       p_expected_status: "open" as const,
     };
-    expect(await setStatus("coordinator", id, "withdrawn")).toBe(0);
+    expect(await setStatus("coordinator", id, "withdrawn")).toBe(1); // the automatic document task
     expect((await people.owner.client.rpc("set_application_status", stale)).error?.message).toContain("Someone else changed");
     for (const status of ["on_hold", "completed"] as const) {
       expect(await setStatus("owner", id, status)).toContain("Reopen it before");
