@@ -19,11 +19,31 @@ hosted project or on Render. Results: [release-report.md](release-report.md).
 | Access | The database decides. Row-level security covers every table, and signed-out visitors have no table access. Hidden buttons are only a convenience |
 | Writing | Signed-in people have almost no direct write access. Database functions check the role, the company and the rules first |
 | Company isolation | Every row carries its company. Linked rows must share it, even if server code has a mistake |
+| Technicians | They read only their own tasks, the site while the work is open, and their own field photos. After a hand-over, the earlier technician sees none of it |
 | Files | A private bucket with no member access. The server checks access, then gives a link that lasts 15 minutes. It refuses any path that is not in the exact form it creates |
 | Uploads | 8 MB limit. The type is read from the content, not the name |
-| AI | The model gets one file and has no tools. Its answer must fit a strict format, and long identity and account numbers are cut to four digits. A person decides on every value |
+| AI | The model has no tools and no access to the database. Every answer must fit a strict format and pass checks in code. A person decides on every document value. See below |
+| Messages | SuryaFlow sends nothing. A person confirms that they read the text, copies it and sends it. The database refuses a message with an identity, account or consumer number |
 | Errors and logs | People see a plain message. Logs hold one short line without file contents, keys or whole provider replies |
 | Headers | HTTPS enforced, no framing, forms only to this site, no type guessing |
+
+## What Gemini receives
+
+Every call comes from the server, asks Google not to store it, and works without a key by falling back to manual entry
+or plain facts.
+
+| Feature | Sent | Not sent |
+| --- | --- | --- |
+| Reading a document | The whole file, when a person chooses **Read with AI** | What the application says, other documents |
+| Ask SuryaFlow, recognising a question | The typed question, unless it matches a fixed phrase. **It holds a customer's name if staff type one** | Any record |
+| Ask SuryaFlow, wording the summary | Stage names, document types, statuses, dates and counts, with `[CUSTOMER_1]` style placeholders | Names, phone numbers, addresses, task titles, notes, the question, documents |
+| Case summary in monitoring | State, reason codes, document types, due dates and days waiting | Names, phone numbers, addresses, task titles, notes |
+
+Code rejects a summary with an unknown number, date or placeholder, or a claim about approval, eligibility or payment.
+Staff then see the facts alone. These checks cannot prove that every sentence has the right meaning, so the facts always
+stay beside it. Details: [copilot.md](copilot.md).
+
+The AI history keeps the feature, person, time, model, tokens and result code. It never keeps a question, prompt or answer.
 
 ## Fixed in this release
 
@@ -40,14 +60,18 @@ hosted project or on Render. Results: [release-report.md](release-report.md).
 | P1 before real customers | Google may use free Gemini content to improve its products | Use synthetic documents only, or move to a paid plan after a privacy review |
 | P1 before real customers | Customer consent is not recorded, and files are never deleted automatically | Add both |
 | P2 | No full content security policy for scripts. React escapes text, and a script in a customer name did not run in tests | Add a policy with nonces |
-| P2 | No limit on AI readings per person or company | Add a daily limit |
+| P2 | No limit on document readings. Questions and case summaries have a limit per person, kept in memory, so a restart clears it | Add a daily limit in the database |
 | P2 | An access token that was already copied works until it expires, up to an hour after signing out. Turning off a member's access takes effect at once | Shorten the token life in Supabase |
 | P2 | Sign-in limits count the server's address, so one attacker could slow sign-in for everyone | Add a limit per person |
 | P2 | Two-step sign-in is not offered | Add it for owners first |
 | P3 | Uploaded files are not scanned for viruses | Add a scanner before opening uploads to customers |
 
 Instructions hidden inside a document were not tested against the live model. The protection is in the design: the model
-has no tools, its answer is checked, and a person decides.
+has no tools, its answer is checked, and a person decides. The two summary features never receive text that a person
+wrote in a record, so hidden instructions there cannot reach the model.
+
+`tests/access-sweep.test.ts` tries every table, view and function as a technician without the task, another company's
+owner and a signed-out caller. A new one fails the test until someone decides who may use it.
 
 ## Keys
 

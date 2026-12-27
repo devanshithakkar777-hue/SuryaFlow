@@ -3,6 +3,8 @@
 Use the demo accounts from [setup.md](setup.md) and synthetic data only. `npm run test:smoke` does the parts marked
 **A** automatically, on a local copy. Do the rest by hand.
 
+Start the app for the automatic test **without** `GEMINI_API_KEY`, because it types the values itself. It has 11 steps.
+
 ## Every role
 
 - [ ] A wrong password shows "Email or password is incorrect." **A**
@@ -17,7 +19,9 @@ Use the demo accounts from [setup.md](setup.md) and synthetic data only. `npm ru
 - [ ] Add a team member with an invented address, sign in as them in a private window, then turn their access off. Their next click shows "Your account has no access".
 - [ ] **Settings > Scheme** shows the scheme status and its source.
 - [ ] An application's **History** names who did each step. **A**
-- [ ] **AI Evaluation** opens. Do not start a timed case.
+- [ ] **AI Evaluation** opens. On the real project it shows the 12 timed cases. Do not start a new one.
+- [ ] **Analytics** opens, and its numbers match the application list.
+- [ ] Change a limit in **Settings > Monitoring**. The monitoring page uses it.
 
 ## Office administrator
 
@@ -27,11 +31,16 @@ Use the demo accounts from [setup.md](setup.md) and synthetic data only. `npm ru
 - [ ] A text file renamed to `.pdf` is refused.
 - [ ] An internal stage can be recorded. An official one is not offered. **A**
 - [ ] A verified document has no **Reopen review**, and **Closed by authority** is not offered.
-- [ ] `/settings/team` leads back to the overview. **A**
+- [ ] `/settings/team` leads back to the overview. **A** So does `/analytics`.
 
 ## Coordinator
 
 - [ ] An official stage without evidence is refused, and accepted with it. **A**
+- [ ] Finished field work waits for a check. **Accept work** (**A**) and **Send back** both work.
+- [ ] A customer message cannot be saved until you confirm that you read it. **A** Only English is offered.
+- [ ] Rejecting a document creates one task for a new file. Uploading the file closes the task.
+- [ ] **Monitoring** gives a reason and a next step for each case.
+- [ ] **Ask SuryaFlow**: "Which documents are missing?" on a case gives facts with links.
 - [ ] A verified document can be reopened with a reason. The history keeps the first decision.
 - [ ] After changing the consumer number on an application with a verified bill, the next stage is refused.
 - [ ] **Closed by authority** needs a portal screenshot, receipt or DISCOM letter.
@@ -42,21 +51,10 @@ Use the demo accounts from [setup.md](setup.md) and synthetic data only. `npm ru
 
 - [ ] Only their own tasks are shown, with the site address.
 - [ ] `/overview`, `/customers` and an application's address lead back to **My tasks**. **A**
-- [ ] Upload a photo and finish the task with a note. **A**
-- [ ] Mark a task as **Blocked** with a reason. An office page shows the alert within about 10 seconds.
+- [ ] Choose **Start work**, upload a photo, then **Finish and send to office** with a note. **A**
+- [ ] **I cannot do this now** with a reason. An office page shows the alert within about 10 seconds.
+- [ ] A new task appears under updates. Another technician does not see it.
 - [ ] Nothing scrolls sideways.
-
-## Release 2 only
-
-Some words differ from release 1. A technician chooses **Start work**, then **Finish and send to office**, or
-**I cannot do this now** for a blocked task.
-
-- [ ] Owner: **Analytics** opens. A coordinator does not get the page.
-- [ ] Owner: change a monitoring limit in **Settings**. The monitoring page uses it.
-- [ ] Coordinator: finished field work waits for a check. **Accept work** and **Send back** both work. Accepting is **A**
-- [ ] Coordinator: write a customer message. It cannot be saved until you confirm that you checked it. **A**
-- [ ] Coordinator: rejecting a document creates one task for a new file. Uploading the file closes it.
-- [ ] Technician: a new task appears under updates. Another technician does not see it.
 
 ## One case from start to finish
 
@@ -72,9 +70,9 @@ Write down the result of each step. Use an invented name and number.
 | 6 | Office administrator | Record the internal stage | Recorded. The next stage is official and not offered |
 | 7 | Coordinator | Record the official stage with a synthetic screenshot | Recorded with date, source and evidence |
 | 8 | Coordinator | Add a task for the technician, due today | "Task added." |
-| 9 | Technician | Open it on a phone, add a photo, mark it **Blocked** with a reason | The office sees the alert and the reason |
-| 10 | Coordinator | Set the task back to **To do**. The technician then finishes it | The overview reason goes away |
-| 11 | Coordinator | Open **Update for the customer** and copy the message | Recorded facts only. No promise of approval, dates or money |
+| 9 | Technician | Open it on a phone, **Start work**, add a photo, then choose **I cannot do this now** with a reason | The office sees the alert and the reason |
+| 10 | Technician, then coordinator | **Resume work** and **Finish and send to office**. The coordinator chooses **Accept work** | The blocked reason goes away |
+| 11 | Coordinator | Under **Messages to the customer**, **Write a message**, confirm, save and copy it | Recorded facts only. No promise of approval, dates or money |
 | 12 | Owner | Read the application's **History** | Every step, with the person and time |
 | 13 | Owner | Withdraw the application with the reason "Smoke test" | Closed. It leaves the list of live applications |
 
@@ -86,7 +84,9 @@ Do not run `npm run test:smoke` against a hosted app. It refuses. Check by hand:
 - [ ] The overview loads without a database message.
 - [ ] Open one stored document.
 - [ ] Choose **Read with AI** on one synthetic document.
+- [ ] Ask **Ask SuryaFlow** one question in your own words. The facts appear, with or without a summary.
 - [ ] As the technician, open `/overview`. It leads back to **My tasks**.
-- [ ] Upload a photo from a real phone.
+- [ ] Do one visit on a real phone: start, checklist, photo, finish.
+- [ ] On the real project, **AI Evaluation** shows all 12 timed cases.
 - [ ] Close the browser, wait over an hour, and open the app again. You are still signed in.
 - [ ] Render's logs contain no names, numbers or keys.

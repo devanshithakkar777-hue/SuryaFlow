@@ -12,28 +12,33 @@ stores no portal passwords or OTPs, and never decides eligibility or subsidy. St
 
 ## Main features
 
-- Customers and applications, with search and duplicate checks
-- Stage tracking against a versioned scheme. An official stage needs a source and evidence
-- An overview that lists the applications needing attention, each with its reason
-- Private documents. Gemini copies the values, fixed rules compare them, and a person decides
-- Tasks with a phone view for technicians, and an alert in the office when a task is blocked
-- A customer update made from recorded facts, which staff check, copy and send themselves
-- An append-only history of who did what
-- A built-in evaluation of the AI, and of the time taken by hand and with AI help
+- **Applications and customers:** search, duplicate checks, and one page per case with readiness, notes and a full timeline
+- **Stages:** a versioned scheme. An official stage needs a source and evidence
+- **Documents:** Gemini copies the values, fixed rules compare them with the application, and a person decides
+- **Monitoring:** which cases need attention, why, who should act and what to do next, from fixed rules
+- **Field work:** planned visits, checklists, blockers and photos on a phone, checked by the office afterwards
+- **Tasks and notifications:** automatic tasks for missing, rejected and mismatched documents, and an action centre.
+  Notifications stay inside the app
+- **Messages:** English templates filled from recorded facts. Staff check, copy and send them outside SuryaFlow, then
+  record that they did
+- **Ask SuryaFlow:** nine supported questions, answered from the records with links. It cannot change anything
+- **Analytics:** counts, delays and workload, for owners
+- **AI Evaluation:** accuracy, and the time taken by hand and with AI help. A history of every AI call
 
 ## Roles
 
 | Role | Can do |
 | --- | --- |
-| Owner | Everything, including the team page |
-| Coordinator | All office work, including official stages, reopening a verified document and closure by the authority |
-| Office administrator | Customers, applications, documents, tasks and internal stages. No official stages |
-| Field technician | Own tasks, the site details they need, and photo uploads. Nothing else |
+| Owner | Everything, including the team, analytics, monitoring limits and the office phone number |
+| Coordinator | All office work, including official stages, reopening or replacing a verified document, and closure by the authority |
+| Office administrator | Customers, applications, documents, tasks, messages and internal stages. No official stages |
+| Field technician | Own visits and tasks, the site details they need, checklists and photos. Nothing else |
 
 ## How it is built
 
 Next.js 16, React 19, TypeScript and Tailwind in one application. Supabase provides PostgreSQL, sign-in and private
-file storage. Gemini reads documents. Render is the intended host.
+file storage. Render is the intended host. Gemini reads documents and words two short summaries; without it, the app
+still works. What it receives: [docs/security.md](docs/security.md#what-gemini-receives).
 
 ## Quick start
 
@@ -59,7 +64,7 @@ Open http://localhost:3000 and sign in as `owner@demo.suryaflow.test` with the `
 | `NEXT_PUBLIC_SUPABASE_URL` | No | Everything |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | No | Everything |
 | `SUPABASE_SECRET_KEY` | Yes | Files, team accounts, AI results and seeding |
-| `GEMINI_API_KEY` | Yes | AI reading. Without it, staff type the values |
+| `GEMINI_API_KEY` | Yes | AI reading, free questions in Ask SuryaFlow, and AI summaries. Without it, staff type values and see plain facts |
 | `GEMINI_MODEL` | No | Optional. The default is `gemini-3.5-flash-lite` |
 | `SEED_PASSWORD` | Yes | Demo accounts, on your computer only |
 
@@ -69,8 +74,9 @@ Open http://localhost:3000 and sign in as `owner@demo.suryaflow.test` with the `
 | --- | --- |
 | `npm run check` | Type check, lint, tests and build, in that order |
 | `npm test` | Unit, database and access-rule tests. Needs the local database |
-| `npm run test:smoke` | Walks one case through the running app in a browser, in all four roles. Local only |
+| `npm run test:smoke` | Walks one case through the running app in a browser, in all four roles. Local only, with the app started without a Gemini key |
 | `npm run eval:extraction` | Measures the AI alone on 12 synthetic cases. Uses the real Gemini key |
+| `npm run eval:copilot` | Measures Ask SuryaFlow. Makes about 60 Gemini requests. Add `-- rules` to run the part without AI |
 
 Other commands: `db:reset` rebuilds the local database, `db:types` regenerates the TypeScript types, `db:bundle`
 writes an update file for the SQL editor, and `benchmark:generate` redraws the synthetic documents.
@@ -78,18 +84,19 @@ writes an update file for the SQL editor, and `benchmark:generate` redraws the s
 ## Evaluation
 
 Design and limits: [document intelligence](docs/document-intelligence.md). How to run it, and the results:
-[benchmark](docs/benchmark.md). If you are about to do the timed cases, do not open `benchmark/cases.ts` or
-`benchmark/results/answers-*.json` first.
+[benchmark](docs/benchmark.md). In one round of 12 synthetic cases with one participant, a case took 181.5 seconds by
+hand and 28.5 seconds with AI help, review included. This is directional, not proof for real installers.
 
 ## Documentation
 
 | For | Read |
 | --- | --- |
 | Setting up a computer and the demo accounts | [docs/setup.md](docs/setup.md) |
-| Putting it on Render | [docs/deployment.md](docs/deployment.md) |
+| Practice run and deployment on Render | [docs/deployment.md](docs/deployment.md) |
 | Database changes | [docs/migrations.md](docs/migrations.md) |
 | Something does not work | [docs/troubleshooting.md](docs/troubleshooting.md) |
 | Structure, data flow and rules | [docs/architecture.md](docs/architecture.md) |
+| Ask SuryaFlow: design and limits | [docs/copilot.md](docs/copilot.md) |
 | Protection, and what is still open | [docs/security.md](docs/security.md) |
 | Checking each role by hand | [docs/smoke-test.md](docs/smoke-test.md) |
 | Whether this version is ready | [docs/release-report.md](docs/release-report.md) |

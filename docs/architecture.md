@@ -1,9 +1,9 @@
 # SuryaFlow architecture
 
-Status: 27 December 2026, release 1. What was tested, and where: [release-report.md](release-report.md).
+Status: 27 December 2026, full version. What was tested, and where: [release-report.md](release-report.md).
 
 One Next.js application on Render, with Supabase for PostgreSQL, sign-in and private file storage. There is no
-separate AI service: extraction runs in a server route. If long documents or queues ever need one, the boundary
+separate AI service: every AI call runs on the server. If long documents or queues ever need one, the boundary
 is already drawn at `src/modules/document-intelligence`, which takes a file and returns validated JSON.
 
 ```mermaid
@@ -13,8 +13,8 @@ flowchart TB
   subgraph render["Render: one Next.js application"]
     proxy["proxy.ts: refreshes the session, sends signed-out visitors to sign-in"]
     pages["Pages and server actions"]
-    routes["Server routes: uploads, AI reading, blocked-task alert"]
-    checks["Fixed rules: compare the values"]
+    routes["Server routes: uploads, AI, alerts and notifications"]
+    checks["Fixed rules: compare values, check AI wording"]
   end
   subgraph supabase["Supabase"]
     auth["Auth"]
@@ -30,8 +30,8 @@ flowchart TB
   proxy <--> auth
   pages -- "as the signed-in person" --> db
   routes -- "server key, after an access check" --> files
-  routes -- "one file, no tools" --> gemini
-  gemini -- "values in a strict format" --> checks
+  routes -- "one document, a typed question, or facts without names" --> gemini
+  gemini -- "answers in a strict format" --> checks
   checks -- "values and problems, for a person to decide" --> db
   office -. "look up the status, then type it in" .-> portal
 ```
@@ -57,7 +57,28 @@ after verification, the documents are compared again: see "Rules for keeping rec
 ### Deployment boundary
 
 Render runs the application and holds the secrets. Supabase holds all data. The browser only gets pages, the public
-key and short-lived file links. Google receives the document being read and nothing else.
+key and short-lived file links. What Google receives: [security.md](security.md#what-gemini-receives).
+
+### Where AI is used
+
+| Use | AI does | Code or a person does |
+| --- | --- | --- |
+| Reading a document | Copies printed values | Fixed rules compare them. A person decides |
+| Ask SuryaFlow | Recognises the question, and words a summary of chosen facts | Code reads the records, picks the facts and refuses unsupported sentences |
+| Case summary in monitoring | Words the reasons that the rules found | The rules decide the state, reasons and next step |
+
+Customer messages, automatic tasks, notifications and analytics use no AI. If AI fails, the first use falls back to
+typing and the other two to plain facts. Each call is recorded in the AI history without its text.
+
+### One owner for each rule
+
+- **Attention:** the database views `application_attention` and `attention_queue` find the reasons. `assessCase()` in
+  `src/modules/monitoring/rules.ts` gives the wording, person and next step. Every screen uses both.
+- **Numbers:** the overview and analytics count with `src/modules/metrics`.
+- **Visits:** a visit is a task with a day, a time window, a checklist and an office check. There is no second table.
+- **Automatic tasks:** three causes (documents to collect, a rejected document, a serious mismatch), one task per cause.
+  A task closes by itself when its cause is gone.
+- **Notifications:** written from the task history, one per person and event.
 
 ## 1. Database
 
@@ -78,6 +99,15 @@ erDiagram
   applications ||--o{ tasks : needs
   applications ||--o{ documents : collects
   tasks ||--o{ documents : "site evidence"
+  tasks ||--o{ task_checklist_items : "checked with"
+  tasks ||--o{ task_events : history
+  task_events ||--o{ notifications : tells
+  applications ||--o{ application_notes : has
+  applications ||--o{ attention_acknowledgements : "reason set aside"
+  customers ||--o{ customer_messages : "written to"
+  customer_messages ||--o{ customer_message_events : history
+  organisations ||--o{ ai_runs : "AI calls"
+  organisations ||--o{ checklist_templates : keeps
   documents ||--o{ stage_events : evidences
   documents ||--o{ extraction_runs : "read by AI"
   extraction_runs ||--o{ extracted_fields : produces
@@ -104,11 +134,12 @@ erDiagram
 src/app/                    routes only: load data, compose components
   login, no-access
   (office)/                 owner, office admin, coordinator
-    overview                built
-    customers, applications, applications/[applicationId], tasks   built
-    applications/[applicationId]/documents, documents, evaluation   built
-    settings/{team,scheme,account}   built
-  field/                    technician: own tasks with site details, account
+    overview, action-centre
+    customers, applications, documents, tasks, communications
+    monitoring, copilot (Ask SuryaFlow), analytics (owner), evaluation
+    settings/{team,scheme,monitoring,contact,checklists,account}
+  field/                    technician: visits and tasks, updates, history, account
+  api/                      uploads, AI reading, copilot, blocked tasks, notifications, benchmark
 src/modules/<name>/         queries, actions, schemas and components of one area
 src/components/             shell, states and shared form parts; ui/ is shadcn
 src/lib/                    environment, Supabase clients, formatting
@@ -125,28 +156,20 @@ A navigation item is shown only when its page works (`src/components/shell/nav.t
 | `NEXT_PUBLIC_SUPABASE_URL` | No | All database access |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | No | Access as the signed-in person |
 | `SUPABASE_SECRET_KEY` | Yes | Creating accounts, signing file links, saving AI results |
-| `GEMINI_API_KEY` | Yes | Document extraction |
+| `GEMINI_API_KEY` | Yes | Document reading, Ask SuryaFlow and case summaries |
 | `GEMINI_MODEL` | No | Optional. The default is `gemini-3.5-flash-lite` |
 | `SEED_PASSWORD` | Yes | Local demo seed only. Do not set it on Render |
 
 The two `NEXT_PUBLIC_` values are fixed when the app is built, so changing them on Render needs a new build.
 
-## 4. Implementation order
+## 4. State and rules
 
-| # | Module | Needs | Status |
-| --- | --- | --- | --- |
-| 1 | Schema, access rules, sign-in, roles, team | | Built |
-| 2 | Shell, overview, attention queue, demo data | 1 | Built |
-| 3 | Customers and applications: create, search, list | 1 | Built |
-| 4 | Application workspace: stage recording, tasks, history | 3 | Built |
-| 5 | Upload, extraction, review, benchmark | 1 | Built. Timed benchmark still to do |
-| 6 | Field tasks and site evidence | 4, upload from 5 | Built |
-| 7 | Customer status brief | 4 | Built |
-| 8 | Render deployment, one-page note, AI chat history | all | |
+Modules 1 to 7 of the first plan and all parts of the full version are built: monitoring, field work, automatic tasks,
+messages, notifications, analytics, Ask SuryaFlow and AI history. Open: deployment and the submission package.
 
 ### Rules for recording a stage
 
-`record_stage` holds all of them (newest version in `20261226001500_operational_correctness.sql`), so no screen can get around them.
+`record_stage` holds all of them (in `supabase/migrations`, newest version last), so no screen can get around them.
 
 - Stages are recorded in order. Only optional stages can be passed over.
 - An official stage needs an outside source and a current document of the same application as evidence.
@@ -159,7 +182,7 @@ The two `NEXT_PUBLIC_` values are fixed when the app is built, so changing them 
 
 ### Rules for keeping records correct
 
-Also in `20261226001500_operational_correctness.sql`.
+From `20261226001500_operational_correctness.sql`, extended by `20261227110000_case_rules.sql`.
 
 - **Blocked tasks.** A blocked task needs attention at once, whatever its due date. Every office page checks for
   blocked tasks every 10 seconds while it is open, except the evaluation pages. Nothing is sent outside the app.
@@ -179,7 +202,7 @@ Also in `20261226001500_operational_correctness.sql`.
 1. The database decides access. Pages and actions check roles too, but only for a clear message.
 2. Tables start read-only. A module adds a write only through a policy or a function that checks the caller's role.
 3. Technicians cannot read customers or applications. `my_task_sites()` returns only
-   the site details of their own unfinished tasks.
+   the site details of their own unfinished tasks. After a hand-over, the earlier technician sees nothing of the task.
 4. Files have no member access rules at all. The server checks access, then issues a link that expires. The database and
    the server both refuse a file path that is not `company/application/document.extension`.
 5. `SUPABASE_SECRET_KEY` is read only in `src/lib/supabase/admin.ts`, which cannot be imported by browser code.
@@ -211,8 +234,8 @@ Defined in `src/modules/document-intelligence/extraction-contract.ts` and owned 
 | 5 | An official stage needs a date, a source and evidence, and keeps its history | Tested |
 | 6 | A document is extracted, reviewed and verified by a person, and works manually if AI fails | Tested. The real model was measured on 12 synthetic cases: [engineering-note.md](engineering-note.md) |
 | 7 | A technician completes a task with a photo on a phone | Tested |
-| 8 | A status brief uses recorded facts only and is copied by staff | Tested |
-| 9 | A real benchmark run reports time and accuracy with its limits | Accuracy measured. Time not finished |
+| 8 | A customer message uses recorded facts only and is copied by staff | Tested |
+| 9 | A real benchmark run reports time and accuracy with its limits | Done: [benchmark.md](benchmark.md) |
 | 10 | The app runs on Render from a clean clone | Clean build tested locally. Not deployed |
 
 ## Assumptions to know about
