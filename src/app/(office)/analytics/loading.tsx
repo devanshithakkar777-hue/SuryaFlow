@@ -1,12 +1,14 @@
-import { Skeleton, SkeletonRows } from "@/components/states";
+import { PageHeader } from "@/components/page-header";
+import { SkeletonMetrics, SkeletonSection } from "@/components/states";
 
 export default function Loading() {
   return (
-    <div role="status" aria-label="Loading analytics" className="space-y-6">
-      <Skeleton className="h-8 w-40" />
-      <Skeleton className="h-24 w-full" />
-      <div className="surface">
-        <SkeletonRows rows={6} />
+    <div aria-busy="true">
+      <PageHeader title="Analytics" description="Counting your records…" />
+      <div className="space-y-6">
+        <SkeletonMetrics />
+        <SkeletonSection rows={4} />
+        <SkeletonSection rows={6} />
       </div>
     </div>
   );

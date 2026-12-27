@@ -42,7 +42,7 @@ const OFFICE_ONLY = [
   "attention_queue", "audit_log", "benchmark_trials", "checklist_templates", "customer_list",
   "customer_message_events", "customer_message_list", "customer_messages", "customers", "document_list",
   "extracted_fields", "extraction_runs", "findings", "metric_applications", "metric_document_decisions",
-  "metric_documents", "metric_requirements", "metric_stage_visits", "metric_tasks", "scheme_intake_status",
+  "metric_documents", "metric_messages", "metric_requirements", "metric_stage_visits", "metric_tasks", "scheme_intake_status",
   "stage_events", "task_list",
 ];
 /** No company column, so each has its own test. */
@@ -219,6 +219,7 @@ const FUNCTIONS: Record<string, { for: "office" | "owner" | "member" | "server";
   add_team_member: { for: "owner", own: true, args: () => ({ p_user_id: ids.newAccount, p_full_name: "Not Mine", p_role: "owner" }) },
   complete_extraction: { for: "server", args: () => ({ p_run_id: ids.run, p_result: {} }) },
   create_application: { for: "office", args: () => application(ids.customer, people.owner.id, connection + 1) },
+  analytics_records: { for: "owner", own: true, args: () => ({ p_figure: "active", p_from: today, p_to: today }) },
   management_analytics: { for: "owner", own: true, args: () => ({ p_from: today, p_to: today }) },
   mark_notifications_read: { for: "member", own: true, args: () => ({}) },
   my_finished_sites: { for: "member", own: true, args: () => ({}) },

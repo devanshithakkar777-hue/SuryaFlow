@@ -1,8 +1,12 @@
+import { Disclosure } from "@/components/disclosure";
 import { formatDate } from "@/lib/format";
+import { recordsHref } from "../figures";
+import { addDays, type AnalyticsFilters } from "../filters";
 import { MIN_WEEKS, type Report } from "../report";
+import { CountLink } from "./count-link";
 
 /** Applications added and completed per whole week, on one scale. */
-export function WeeklyChart({ weeks }: { weeks: Report["weeks"] }) {
+export function WeeklyChart({ weeks, filters }: { weeks: Report["weeks"]; filters: AnalyticsFilters }) {
   if (weeks.length < MIN_WEEKS) {
     return (
       <p className="px-5 py-6 text-muted-foreground">
@@ -48,25 +52,35 @@ export function WeeklyChart({ weeks }: { weeks: Report["weeks"] }) {
           </span>
         ))}
       </div>
-      <table className="sr-only">
-        <caption>Applications added and completed by week</caption>
-        <thead>
-          <tr>
-            <th scope="col">Week starting</th>
-            <th scope="col">Added</th>
-            <th scope="col">Completed</th>
-          </tr>
-        </thead>
-        <tbody>
-          {weeks.map((week) => (
-            <tr key={week.starts_on}>
-              <th scope="row">{formatDate(week.starts_on)}</th>
-              <td>{week.added}</td>
-              <td>{week.completed}</td>
+      <Disclosure label="Show the numbers by week">
+        <table className="w-full max-w-md text-left">
+          <caption className="sr-only">Applications added and completed by week</caption>
+          <thead className="text-xs text-muted-foreground">
+            <tr>
+              <th scope="col" className="py-1 font-medium">Week starting</th>
+              <th scope="col" className="py-1 text-right font-medium">Added</th>
+              <th scope="col" className="py-1 text-right font-medium">Completed</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {weeks.map((week) => {
+              const only = { ...filters, from: week.starts_on, to: addDays(week.starts_on, 6) };
+              const label = `in the week of ${formatDate(week.starts_on)}`;
+              return (
+                <tr key={week.starts_on} className="border-t">
+                  <th scope="row" className="py-1.5 font-normal">{formatDate(week.starts_on)}</th>
+                  <td className="py-1.5 text-right">
+                    <CountLink value={week.added} href={recordsHref("added", only)} label={`added ${label}`} />
+                  </td>
+                  <td className="py-1.5 text-right">
+                    <CountLink value={week.completed} href={recordsHref("completed", only)} label={`completed ${label}`} />
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </Disclosure>
     </figure>
   );
 }

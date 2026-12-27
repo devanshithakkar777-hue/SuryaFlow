@@ -392,6 +392,12 @@ isOneToOne: false
       referencedRelation: "customer_messages"
       referencedColumns: ["org_id","id"]
     },{
+      foreignKeyName: "customer_message_events_org_id_message_id_fkey"
+      columns: ["org_id","message_id"]
+isOneToOne: false
+      referencedRelation: "metric_messages"
+      referencedColumns: ["org_id","id"]
+    },{
       foreignKeyName: "customer_message_events_org_id_recorded_by_fkey"
       columns: ["org_id","recorded_by"]
 isOneToOne: false
@@ -1538,7 +1544,7 @@ isOneToOne: false
                   ]
                 },"metric_applications": {
                   Row: {
-                    "awaiting_documents": boolean,"awaiting_official_update": boolean | null,"completed_at": string | null,"created_at": string,"days_at_stage": number | null,"id": string,"is_active": boolean | null,"needs_attention": boolean | null,"next_actor": Database["public"]['Enums']["stage_actor"] | null,"next_stage_label": string | null,"no_recent_progress": boolean,"org_id": string,"owner_id": string,"stage_code": string,"stage_label": string,"stage_position": number,"status": Database["public"]['Enums']["application_status"],"utility_code": string
+                    "awaiting_documents": boolean,"awaiting_official_update": boolean | null,"completed_at": string | null,"created_at": string,"days_at_stage": number | null,"id": string,"is_active": boolean | null,"is_blocked": boolean,"needs_attention": boolean | null,"next_actor": Database["public"]['Enums']["stage_actor"] | null,"next_stage_label": string | null,"no_recent_progress": boolean,"org_id": string,"owner_id": string,"stage_code": string,"stage_label": string,"stage_position": number,"status": Database["public"]['Enums']["application_status"],"utility_code": string
                   }
                   ComputedFields: never
                   Relationships: [
@@ -1632,6 +1638,56 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"metric_messages": {
+                  Row: {
+                    "application_id": string | null,"category": Database["public"]['Enums']["message_category"],"customer_id": string,"customer_name": string,"id": string,"org_id": string,"reference_no": number | null,"reviewed_at": string,"reviewed_by": string,"sent_on": string | null,"utility_code": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "applications_utility_code_fkey"
+      columns: ["utility_code"]
+isOneToOne: false
+      referencedRelation: "utilities"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "customer_messages_org_id_application_id_customer_id_fkey"
+      columns: ["org_id","application_id","customer_id"]
+isOneToOne: false
+      referencedRelation: "application_list"
+      referencedColumns: ["org_id","id","customer_id"]
+    },{
+      foreignKeyName: "customer_messages_org_id_application_id_customer_id_fkey"
+      columns: ["org_id","application_id","customer_id"]
+isOneToOne: false
+      referencedRelation: "applications"
+      referencedColumns: ["org_id","id","customer_id"]
+    },{
+      foreignKeyName: "customer_messages_org_id_customer_id_fkey"
+      columns: ["org_id","customer_id"]
+isOneToOne: false
+      referencedRelation: "customer_list"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "customer_messages_org_id_customer_id_fkey"
+      columns: ["org_id","customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "customer_messages_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organisations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "customer_messages_org_id_reviewed_by_fkey"
+      columns: ["org_id","reviewed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["org_id","id"]
+    }
+                  ]
                 },"metric_requirements": {
                   Row: {
                     "application_id": string,"document_type": string,"field_can_upload": boolean,"org_id": string,"owner_id": string,"state": string | null,"utility_code": string
@@ -1722,7 +1778,7 @@ isOneToOne: false
                   ]
                 },"metric_tasks": {
                   Row: {
-                    "application_id": string,"application_status": Database["public"]['Enums']["application_status"],"assignee_id": string | null,"completed_at": string | null,"created_at": string,"due_on": string | null,"id": string,"is_blocked": boolean | null,"is_due_soon": boolean | null,"is_field_task": boolean,"is_overdue": boolean | null,"is_unfinished": boolean | null,"org_id": string,"owner_id": string,"status": Database["public"]['Enums']["task_status"],"utility_code": string
+                    "application_id": string,"application_status": Database["public"]['Enums']["application_status"],"assignee_id": string | null,"completed_at": string | null,"created_at": string,"due_on": string | null,"id": string,"is_blocked": boolean | null,"is_due_soon": boolean | null,"is_field_task": boolean,"is_overdue": boolean | null,"is_to_check": boolean | null,"is_unfinished": boolean | null,"org_id": string,"owner_id": string,"status": Database["public"]['Enums']["task_status"],"utility_code": string,"visit_on": string | null,"visit_state": string | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -1857,6 +1913,11 @@ isOneToOne: false
                            },
 "add_team_member":
 { Args: { "p_full_name": string,"p_role": Database["public"]['Enums']["staff_role"],"p_user_id": string }; Returns: undefined
+                           },
+"analytics_records":
+{ Args: { "p_figure": string,"p_from": string,"p_limit"?: number,"p_offset"?: number,"p_person"?: string,"p_stage"?: string,"p_status"?: Database["public"]['Enums']["application_status"],"p_to": string,"p_unassigned"?: boolean,"p_utility"?: string }; Returns: {
+              "application_id": string,"customer_name": string,"days": number,"happened_on": string,"kind": string,"person": string,"record_id": string,"reference_no": number,"title": string,"total": number
+            }[]
                            },
 "complete_extraction":
 { Args: { "p_result": Json,"p_run_id": string }; Returns: undefined
