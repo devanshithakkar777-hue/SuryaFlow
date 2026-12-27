@@ -14,11 +14,11 @@ export function MobileNav({ isOwner, brand, footer }: Props) {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="size-11 md:hidden" aria-label="Open menu">
+        <Button variant="ghost" size="icon" className="size-11 lg:hidden" aria-label="Open menu">
           <Menu aria-hidden />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="w-72 gap-0 border-0 bg-canvas">
+      <SheetContent side="left" className="theme-deep w-72 gap-0 border-0">
         <SheetTitle className="sr-only">Menu</SheetTitle>
         <SheetDescription className="sr-only">Main navigation</SheetDescription>
         {brand}

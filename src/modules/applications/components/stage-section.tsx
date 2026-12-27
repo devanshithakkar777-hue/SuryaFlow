@@ -60,7 +60,7 @@ export function StageSection({ application, canRecordOfficial, today }: Props) {
                   isCurrent
                     ? "border-solar bg-solar-surface ring-4 ring-solar-surface"
                     : event
-                      ? "border-chart-1 bg-chart-1 text-white"
+                      ? "border-chart-1 bg-chart-1 text-primary-foreground"
                       : "border-border-strong bg-card",
                 )}
               >

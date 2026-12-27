@@ -12,6 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { ThemeChoice } from "@/components/theme-choice";
 import { signOut } from "@/modules/identity/actions";
 
 type Props = { name: string; email: string; roleLabel: string; canManageTeam: boolean };
@@ -51,6 +52,8 @@ export function AccountMenu({ name, email, roleLabel, canManageTeam }: Props) {
             </Link>
           </DropdownMenuItem>
         )}
+        <DropdownMenuSeparator />
+        <ThemeChoice className="my-1" />
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => startTransition(() => signOut())}>
           <LogOut aria-hidden />

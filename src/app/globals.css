@@ -1,65 +1,104 @@
 @import "tailwindcss";
 
-/* There is no dark theme yet. Without this line, dark: classes would follow the operating system. */
-@custom-variant dark (&:is(.dark *));
+/* `dark:` follows the theme the person chose, not only the operating system. Prefer the tokens to `dark:`. */
+@custom-variant dark {
+  &:where([data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where([data-theme="system"] *) {
+      @slot;
+    }
+  }
+}
 
-/* Light theme only: office screens and outdoor phone use both favour it. */
+/* Each value is light-dark(light, dark). The scheme on <html> decides which one applies. */
 :root {
   color-scheme: light;
 
   /* Surfaces, from the frame inwards: the work is the brightest thing on the page. */
-  --canvas: #efece4;
-  --background: #fbfaf7;
-  --card: #ffffff;
-  --popover: #ffffff;
-  --muted: #f6f4ee;
-  --secondary: #ebe7dd;
-  --accent: #e9f0ea;
+  --canvas: light-dark(#f8f9f6, #0d1614);
+  --background: light-dark(#f8f9f6, #0d1614);
+  --card: light-dark(#ffffff, #14201d);
+  --popover: light-dark(#ffffff, #1a2925);
+  --muted: light-dark(#f3f5f1, #192723);
+  --secondary: light-dark(#e9ede7, #20302b);
+  --accent: light-dark(#e4f2eb, #1b3a31);
 
-  /* Text. Every pair below meets 4.5:1 on the surfaces above. */
-  --foreground: #1a1f1c;
-  --popover-foreground: #1a1f1c;
-  --secondary-foreground: #1a1f1c;
-  --muted-foreground: #59615b;
-  --accent-foreground: #1b4433;
+  /* Text. tests/design-tokens.test.ts checks every pair below at 4.5:1, in both themes. */
+  --foreground: light-dark(#17211f, #e8eeea);
+  --popover-foreground: light-dark(#17211f, #e8eeea);
+  --secondary-foreground: light-dark(#17211f, #e8eeea);
+  --muted-foreground: light-dark(#586560, #a3b3ac);
+  --accent-foreground: light-dark(#14664d, #a5dcc4);
 
-  /* Forest green is the main action. */
-  --primary: #1f4d3a;
-  --primary-hover: #173b2c;
-  --primary-foreground: #ffffff;
-  --ring: #2c6e52;
+  /* Solar green is the main action. */
+  --primary: light-dark(#18795c, #4fbf97);
+  --primary-hover: light-dark(#126148, #6bd0ab);
+  --primary-foreground: light-dark(#ffffff, #08150f);
+  --ring: light-dark(#18795c, #6bd0ab);
 
   /* Solar amber marks where you are: the current page, the current stage. Never text. */
-  --solar: #e3a12f;
-  --solar-surface: #fdf3df;
+  --solar: #f4ad38;
+  --solar-surface: light-dark(#fdf1da, #35280f);
 
-  /* The deep brand panel: sign-in and the technician header. */
-  --brand-deep: #12281e;
-  --brand-deep-foreground: #f3f1e9;
-  --brand-deep-muted: #a9bbb0;
-  --brand-deep-border: #24402f;
+  /* The deep brand panel: navigation rail, sign-in and the technician header. The same in both themes. */
+  --brand-mark: #18795c;
+  --brand-deep: #102c26;
+  --brand-deep-foreground: #f8f9f6;
+  --brand-deep-muted: #9db8ad;
+  --brand-deep-border: #21443b;
 
-  /* Status. Red: act now. Amber: check soon. Blue: waiting on someone outside. Always with words. */
-  --destructive: #a1301f;
-  --destructive-surface: #fbeeea;
-  --warning: #7d4c00;
-  --warning-surface: #fcf2dc;
-  --info: #1f4e79;
-  --info-surface: #e9f0f7;
-  --success: #1f5c41;
-  --success-surface: #e8f2ea;
+  /* Status. Red: act now. Amber: check soon. Blue: waiting on someone outside. Green: verified by a person. Always with words. */
+  --destructive: light-dark(#a8321f, #f5978a);
+  --destructive-foreground: light-dark(#ffffff, #2a0f0a);
+  --destructive-surface: light-dark(#fcede9, #3a1b16);
+  --warning: light-dark(#855000, #f4c06a);
+  --warning-surface: light-dark(#fdf1da, #35280f);
+  --info: light-dark(#1c5382, #9cc6ee);
+  --info-surface: light-dark(#e8f0f8, #17293b);
+  --success: light-dark(#14664d, #86d6b4);
+  --success-surface: light-dark(#e4f2eb, #15332a);
 
-  /* Read or suggested by AI. The words "by AI" always stand beside it. */
-  --ai: #0f5c66;
-  --ai-surface: #e8f3f3;
+  /* Read or suggested by AI, not yet checked by a person. The words "by AI" always stand beside it. */
+  --ai: light-dark(#0e5e69, #7fd0da);
+  --ai-surface: light-dark(#e3f2f3, #12323a);
 
-  /* Chart pair, checked for colour-blind separation and 3:1 against white. */
-  --chart-1: #1f8058;
-  --chart-2: #c98210;
+  /* Chart series, always in this order. Checked for colour-blind separation and 3:1 on the card, in both themes. */
+  --chart-1: light-dark(#0b7d5b, #2f9e79);
+  --chart-2: light-dark(#c07a0c, #c98a26);
+  --chart-3: light-dark(#2f6fb0, #4d8fce);
 
-  --border: #e7e2d7;
-  --border-strong: #d3ccbd;
-  --input: #8f897a;
+  /* Lines. `input` outlines controls at 3:1. */
+  --border: light-dark(#e1e6df, #25352f);
+  --border-strong: light-dark(#c9d1c8, #3a4d46);
+  --input: light-dark(#838d88, #6f827a);
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+[data-theme="system"] {
+  color-scheme: light dark;
+}
+
+/* Everything inside the forest rail uses the usual class names with these light-on-dark values. */
+.theme-deep {
+  color-scheme: dark;
+  --background: #102c26;
+  --card: #1c443a;
+  --secondary: #183a32;
+  --muted: #183a32;
+  --accent: #21443b;
+  --foreground: #eef3ef;
+  --muted-foreground: #9db8ad;
+  --accent-foreground: #eef3ef;
+  --primary: #f4ad38;
+  --primary-foreground: #17211f;
+  --ring: #f4ad38;
+  --border: #21443b;
+  --border-strong: #33604f;
+  background: var(--background);
+  color: var(--foreground);
 }
 
 @theme inline {
@@ -78,6 +117,7 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-brand-mark: var(--brand-mark);
   --color-solar: var(--solar);
   --color-solar-surface: var(--solar-surface);
   --color-brand-deep: var(--brand-deep);
@@ -85,6 +125,7 @@
   --color-brand-deep-muted: var(--brand-deep-muted);
   --color-brand-deep-border: var(--brand-deep-border);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-destructive-surface: var(--destructive-surface);
   --color-warning: var(--warning);
   --color-warning-surface: var(--warning-surface);
@@ -96,18 +137,19 @@
   --color-ai-surface: var(--ai-surface);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-inter);
   --font-mono: var(--font-geist-mono);
   --radius-sm: 5px;
   --radius-md: 7px;
   --radius-lg: 8px;
-  --radius-xl: 12px;
-  --shadow-card: 0 1px 2px rgb(26 31 28 / 0.04);
-  --shadow-raised: 0 1px 2px rgb(26 31 28 / 0.06), 0 8px 24px -8px rgb(26 31 28 / 0.18);
+  --radius-xl: 10px;
+  --shadow-card: 0 1px 2px rgb(16 44 38 / 0.05);
+  --shadow-raised: 0 1px 2px rgb(16 44 38 / 0.08), 0 12px 32px -12px rgb(16 44 38 / 0.28);
 }
 
 @layer base {
@@ -118,23 +160,23 @@
     @apply bg-canvas text-foreground font-sans text-sm antialiased;
   }
   h1 {
-    @apply text-[1.625rem] leading-8 font-semibold tracking-[-0.02em] text-balance;
+    @apply text-2xl leading-8 font-semibold tracking-[-0.022em] text-balance;
   }
   h2 {
-    @apply text-[0.9375rem] leading-6 font-semibold tracking-tight;
+    @apply text-[0.9375rem] leading-6 font-semibold tracking-[-0.011em];
   }
   h3 {
     @apply text-sm font-semibold;
   }
   ::selection {
-    background: #cfe2d5;
+    background: color-mix(in srgb, var(--primary) 28%, transparent);
   }
 }
 
 @layer components {
   /* A white work surface. Every card, table and form sits on one. */
   .surface {
-    @apply rounded-xl border bg-card;
+    @apply rounded-xl border bg-card shadow-card;
   }
   /* A text link inside content. */
   .link {
@@ -165,7 +207,10 @@
     animation: slide-in-left 180ms ease-out;
   }
   [data-slot="dialog-content"],
+  [data-slot="toast"],
+  [data-slot="tooltip"],
+  [data-slot="dropdown-menu-content"],
   [data-slot="sheet-overlay"] {
-    animation: fade-in 180ms ease-out;
+    animation: fade-in 150ms ease-out;
   }
 }
