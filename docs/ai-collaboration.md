@@ -16,7 +16,7 @@ indexes the conversations. Times are India time, taken from the conversations an
 | Interface | Rejected the first look and set the visual direction | Designed and built the screens |
 | Setup | Created the repository, the Supabase project and the keys. Ran the database files and demo data | Wrote the files and instructions |
 | Testing | Used the app on my computer and reported failures with screenshots | Wrote and ran automated tests, and traced the failures |
-| Evaluation | Made measured time saving a requirement. Ran the AI test and do the timed cases myself | Wrote the synthetic cases, answers, scoring and evaluation page |
+| Evaluation | Made measured time saving a requirement. Ran the AI test and did all 12 timed cases myself | Wrote the synthetic cases, answers, scoring and evaluation page |
 
 ## Moments worth reading
 
@@ -27,6 +27,8 @@ indexes the conversations. Times are India time, taken from the conversations an
 - 26 Dec, 19:33: long specifications stopped, and the separate Python service was dropped.
 - 27 Dec, 00:26: the interface was judged too plain and was redesigned.
 - 27 Dec, 00:49: building stopped for a read-only audit, which found five workflow gaps.
+- 27 Dec, 01:15: the work was split into six parallel workstreams, each on its own branch.
+- 27 Dec, 11:38: the full version was chosen after a comparison with the smaller release.
 
 **Where Claude was wrong or challenged the plan**
 
@@ -58,7 +60,18 @@ chat. The others are threads, listed by title.
 | 27 Dec, 00:32 to 00:46 | AI evaluation: first timed case, practice and baseline | Main chat, and Build document intelligence and benchmark | `b348a1d` |
 | 27 Dec, 00:49 | Testing: read-only audit | Audit SuryaFlow before the next build phase | |
 | 27 Dec, from 01:00 | Workflow fixes: alerts, mismatches, reopening, evidence and closing | Audit SuryaFlow before the next build phase | `88ac9ed` |
-| 27 Dec, 01:06 to 01:20 | Prompts for the later phases and working rules | Main chat, and one thread for each phase | **[ADD COMMITS IF MERGED]** |
+| 27 Dec, 01:06 to 01:20 | Prompts for the later phases and working rules | Main chat | `docs/parallel-contract.md` |
+| 27 Dec | Parallel work: ownership, shared contracts and merging | Coordinate six parallel workstreams | `1d40a63`, `b3f11d0` |
+| 27 Dec | Design system, overview and customer pages | Build the SuryaFlow assessment MVP | `400458b`, `780eeed`, `a00ae95` |
+| 27 Dec | Application workspace and case rules | Audit SuryaFlow before the next build phase | `f1e22b8`, `3d2b700` |
+| 27 Dec | Field visits, automatic tasks and notifications | Build field work, tasks and notifications | `b887e57`, `ecc9fb4` |
+| 27 Dec | Customer messages | Build customer communication workspace | `53b868f` |
+| 27 Dec | Monitoring rules | Build application monitoring workspace | `0ae7a51`, `84b3c54` |
+| 27 Dec | Ask SuryaFlow | Build SuryaFlow operational copilot | `54e8c8f`, `51692d0` |
+| 27 Dec | Analytics for owners | Build management analytics workspace | `2f7b6ec` |
+| 27 Dec | Document list and evaluation page | Build document intelligence and benchmark | `a6934ec`, `03a9428` |
+| 27 Dec, to 11:40 | Timed cases finished and results recorded | Main chat, and Build document intelligence and benchmark | `756c389` |
+| 27 Dec, from 11:32 | Choosing the full version, with the smaller release as a fallback | Coordinate six parallel workstreams | `docs/release-report.md` |
 | 27 Dec | Release checks and deployment | Prepare SuryaFlow release candidate | `e9600ab`, `ef18eae`. **[ADD DEPLOYMENT IF DONE]** |
 | 27 Dec | Final review and handover | Prepare Novixa Labs handover package | This page |
 | **[ADD, OR DELETE THIS ROW]** | Conversations in any other tool, such as ChatGPT | **[ADD]** | |

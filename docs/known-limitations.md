@@ -1,7 +1,6 @@
 # Known limitations
 
-Checked on 27 December 2026 against the release 1 candidate, `ef18eae`: `main` at `83ffc4d`, the approved
-workflow fixes (Phase 1) and the security fixes. Security risks are in [security.md](security.md).
+Checked on 27 December 2026 against the full version. Security risks are in [security.md](security.md).
 
 ## Government status
 
@@ -13,35 +12,41 @@ workflow fixes (Phase 1) and the security fixes. Security risks are in [security
 
 ## AI and evaluation
 
-- It reads three document types: electricity bill, identity proof and bank proof. Agreements, certificates and
-  photos are checked by a person only.
+- **Only document reading was measured.** The quality of Ask SuryaFlow's wording and of the AI case summaries is not
+  measured. Their facts come from fixed code and are shown without AI wording if Gemini fails.
+- Document reading covers electricity bills, identity proofs and bank proofs. A person alone checks agreements,
+  certificates and photos.
 - Accuracy was measured once, on 12 synthetic cases with 32 documents. They are printed, in English and in a few
   simple layouts, and the scans and photos are simulated. Real bills, handwriting and Gujarati text are untested.
-- The timed comparison has one participant, who helped build the product. It is directional, not conclusive.
+- The timed comparison had one participant, who directed the product. It covers reading, typing and checking only.
+- The AI made no mistakes in the six assisted cases. Whether a person would notice one, and how long a correction
+  takes, was not tested.
 - The team that made the documents also wrote the answers and the checks.
-- A person must review every value. The model's confidence is not a measured probability.
-- Google may use free-tier content to improve its products, so only synthetic documents may be uploaded. Real
-  customers need a paid plan and a privacy review.
-- There is no limit on how many AI readings one company can run.
+- The model's confidence is not a measured probability.
+- Ask SuryaFlow answers nine kinds of question. A question that matches no fixed phrase goes to Gemini as staff typed
+  it, so a customer name in it is sent too. Names from the records are not sent for these answers.
+- Google may use free-tier content to improve its products, so use only synthetic documents and names. Real customers
+  need a paid plan and a privacy review.
+- There is no limit on document readings. Questions and case summaries have a limit per person, which a restart clears.
 
 ## Product
 
-- Messages are not sent. Staff copy the update, in English only, into WhatsApp or SMS. Calls are not logged.
+- SuryaFlow does not send messages. Staff copy them and record how they were sent, so "sent" is their word, not proof.
+- Messages are in English only. Hindi and Gujarati drafts exist but are switched off until a fluent reader checks them.
+- Notifications appear inside the app only. The blocked-task alert checks every 10 seconds, while the office has the
+  app open.
 - Customer consent is not recorded yet. It is needed before real customer data is used.
-- There are no email, SMS or push notifications. The blocked-task alert checks every 10 seconds, only while the
-  office has the app open. It is paused on AI Evaluation so that it cannot disturb a timed case.
-- Closing an application cancels its unfinished tasks. Reopening it does not bring them back.
 - There is no Excel import, customer login or offline use. A technician needs a signal to save.
 - Photos are not checked for location or content.
+- Closing an application cancels its unfinished tasks. Reopening it does not bring them back.
 - A forgotten password or a wrong role is fixed in Supabase, not in the app.
-- The seven-day "no progress" limit is stored for each company, but there is no screen to change it.
 - Uploaded files have no automatic expiry or deletion.
 
 ## Testing and deployment
 
 - All customers and documents are synthetic. No installer has used the product.
-- Tests cover the rules, access and AI pipeline. The browser test, `npm run test:smoke`, is for local use
-  only, and nothing runs automatically on GitHub.
-- The app has not been deployed. Its Render build and start commands work locally, but `render.yaml` itself is untested.
+- Tests and the browser check run on a developer's computer. Nothing runs automatically on GitHub.
+- The app has not been deployed. The build and start commands work locally, but `render.yaml` itself is untested.
 - The free Render plan sleeps when idle, so the first page can take about a minute.
-- Not tested: a physical phone, a screen reader, or thousands of applications.
+- The accessibility scan and the test with 1,000 applications were run on the first version only, not on the new screens.
+- Not tested: a physical phone or a screen reader.

@@ -1,39 +1,40 @@
 # Submission checklist
 
-State on 27 December 2026, 05:45 IST. Candidate: `ef18eae` on `feature/platform-quality`, which is `main` (`83ffc4d`)
-plus Phase 1 and the security fixes. It is not merged.
-"Done" means checked, with the evidence beside it. Repeat every "Done" check on the commit that you submit.
+State on 27 December 2026, 12:00 IST, for the full version on `claude/project-thread-9zs1nq`. It is not merged or
+deployed. The fallback is `feature/platform-quality` at `3b3422a`. "Done" means checked, with the evidence beside it.
+**Repeat every check on the commit that you submit.**
 
 | Item | State | Evidence, or what is left |
 | --- | --- | --- |
-| Release version chosen | Open | Recommended: `ef18eae`. Phase 1 is approved, the merge is not |
-| Git branch status | Open | Merge the approved branches into `main`. Note the final commit |
-| Tests | Done for `ef18eae` | 94 of 94 passed on a local database, and 10 of 10 browser steps |
-| Type checking | Done for `ef18eae` | `npm run typecheck`, no errors |
-| Lint | Done for `ef18eae` | `npm run lint`, no errors |
-| Production build | Done for `ef18eae` | `npm run build` completed |
-| Dependency audit | Done for `ef18eae` | `npm audit`, 0 vulnerabilities |
-| Secrets | Done for `ef18eae` | No key patterns found in the files or history. `.env.local` is ignored by Git |
-| Environment settings | Open | Four values on Render. Never `SEED_PASSWORD` |
-| Database files | Open | All files up to `001000` are reported run on the hosted project. Phase 1 adds `update-20261226001500.sql`. Start the new code first, then run it, only after the last timed case |
+| Release version | Chosen | Full version, if the gates in [release-report.md](release-report.md) pass by 20:00 IST. Otherwise the fallback |
+| Git branch status | Open | Merging into `main` needs approval. Note the final commit |
+| Tests | Done for `7591ede` | 381 of 381 passed on a local database |
+| Type checking, lint, build | Done for `7591ede` | No errors |
+| Browser journey, four roles | Done for `b3f11d0` | 11 of 11 steps, in the release report |
+| Dependency audit | Done for `7591ede` | `npm audit`, 0 vulnerabilities |
+| Secrets | Done for this branch | No key patterns in the files or in the commits since `main`. `.env.local` is ignored by Git |
+| Practice deployment | Open | A second Supabase project and Render: [deployment.md](deployment.md), part 1 |
+| Environment settings | Open | Never put `SEED_PASSWORD` on Render |
+| Database files | Open | After a backup and approval: start the new code, then `update-20261226001500.sql`, then `update-20261227.sql` |
 | Demo data | Open | Works on a fresh local database. Reset the hosted copy after rehearsal |
 | Demo accounts | Open | Sign in as all four roles on the deployed app |
 | Document extraction | Open | Run "Read with AI" once on the deployed app |
-| AI evaluation, AI alone | Done | First full run, 27 Dec. Commit its result files after the last timed case |
-| AI evaluation, time saved | Open | 1 of 12 cases saved. Then fill the gap in the note |
-| Permissions | Tested locally | Access tests pass. Check the technician account on the deployed app |
-| Deployment | Open | Not deployed. Needs approval |
-| README and technical documents | Done | See `docs/release-report.md` for results and open risks |
-| One-page note | Open | Needs the time result. Read it aloud once: it must sound like you |
-| Demo script | Open | Rehearse on the deployed app with the real AI, and time it |
-| Live changes | Open | Do exercises 1 and 3 yourself, once each |
+| Ask SuryaFlow with real Gemini | Open | Check that no answer contains an invented fact, or switch the AI wording off |
+| AI evaluation, AI alone | Done | 144 of 144 values. [benchmark.md](benchmark.md) |
+| AI evaluation, time saved | Done | 12 of 12 cases, 6 by hand and 6 with AI help. 153.0 s saved per pair |
+| Permissions | Tested locally | Check the technician account on the deployed app |
+| Real phone | Open | Do one field task on your phone |
+| README and technical documents | Done | Updated in `9056185` |
+| One-page note | Written | Read it aloud once: it must sound like you |
+| Demo script | Rehearsed locally | Rehearse on the deployed app with the real AI, and time it |
+| Live changes | Open | Do exercises 1 and 5 yourself, once each |
 | AI history | Open | Export, remove private parts, check, then share |
-| Access for Dev | Open | The repository is private. Invite Dev on GitHub or send a ZIP |
+| Access for Dev | Open | The repository is private. Invite Dev on GitHub or send a ZIP. It contains the evaluation answers, which is fine now that the round is finished |
 | Submission email | Drafted | Fill the gaps, open every link in a private window, then send |
 
 ## Preparing the AI history
 
-1. **Do this after the last timed case.** The threads may discuss the benchmark.
+1. The timed cases are finished, so the threads can be exported now.
 2. In Claude on the web, open **Settings > Privacy > Export data**. The emailed link lasts 24 hours.
 3. The export covers your whole account. Keep only SuryaFlow conversations. Never forward the original file.
 4. Check that the main chat and every thread in the index are there. If any are missing, save those pages as PDF.

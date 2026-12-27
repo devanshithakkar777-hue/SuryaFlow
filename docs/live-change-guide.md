@@ -13,7 +13,7 @@ For the walkthrough call. Work on a branch and against a local database, never t
 | Validation | First Zod in `schemas.ts`, on the server. Then constraints and functions in the database |
 | Who may do what | `requireMember` in `identity/session.ts` guards pages. Row-level security and `private.require_office()` decide in the database |
 | AI request | `api/documents/[documentId]/extract/route.ts` calls `service.ts`, then `pipeline.ts` (time limit, retries, validation), then `gemini.ts`. The prompt is in `prompt.ts` |
-| Evaluation | `benchmark/scoring.ts` compares values and problems with the known answers. `benchmark/summary.ts` compares the pairs. `scripts/eval-extraction.ts` measures the AI alone |
+| Evaluation | In `src/modules/benchmark`: `scoring.ts` compares values and problems with the known answers, and `summary.ts` compares the pairs. `scripts/eval-extraction.ts` measures the AI alone |
 
 **One change, end to end:** form, server action, Zod schema, database function, row-level security, page refresh.
 
@@ -26,31 +26,36 @@ editor. Add a check for it in `src/lib/supabase/required-updates.ts`.
 
 ## Five likely exercises
 
-Exercises 1 to 3 were built on a scratch copy of `83ffc4d`, and the type check passed. The SQL for 4 and 5 was run
-and rolled back.
+All were tried on a scratch copy of the full version on 27 December 2026. Exercises 1, 2, 3 and 5 were built together:
+the type check and lint passed, and the only tests that failed at the end are the two named below. The SQL for 4 ran and was rolled back.
 
-### 1. Add a line to the customer update (easiest)
+### 1. Add a line to the customer message (easiest)
 
-- Change `src/modules/applications/status-message.ts`.
-- `tests/case-view.test.ts` compares the full message, so it fails until you add the line there. Say so before you
+- Change `src/modules/communications/templates.ts`: add the phrase to the `Phrases` type and to all three languages,
+  use it in the right case of `paragraphs`, and raise `TEMPLATE_VERSION`. The type check fails if a language is left out.
+- `tests/messages.test.ts` compares a full message, so it fails until you add the line there. Say so before you
   run it: the test exists because customers read this text.
 - If asked for an AI-written message: explain that a template cannot invent a date or an amount.
 
 ### 2. Add a "Due today" tab to Tasks
 
-- `src/modules/tasks/queries.ts`: add `"today"` to `TaskFilters` and a condition using `todayInIndia()`.
-- `src/app/(office)/tasks/page.tsx`: add it to `SHOW_LABELS` and `showFilter`.
-- No database change. Mention that "today" means today in India, not on the server.
+- `src/modules/tasks/queries.ts`: add `"due_today"` to `TASK_VIEWS` and a condition using `today`.
+- `src/app/(office)/tasks/page.tsx`: add its label to `VIEWS`.
+- New migration for the number on the tab: `create or replace view public.task_counts`, with `due_today` as the **last**
+  column. Then `npm run db:types`.
+- `tests/task-automation.test.ts` compares all the counts, so add the new one there.
+- Mention that "today" means today in India, not on the server.
 
 ### 3. Add a second phone number to customers
 
 1. New migration: add the column, then **drop** and recreate `save_customer` with the new argument. Creating it without
    dropping leaves two versions, and calls become ambiguous. Repeat its `revoke` and `grant` lines.
 2. `npm run db:types`.
-3. In `src/modules/customers`: `schemas.ts`, `actions.ts`, `queries.ts` and `components/customer-form.tsx`.
+3. In `src/modules/customers`: `schemas.ts`, `actions.ts`, `components/customer-form.tsx`, and `getCustomerWorkspace`
+   in `workspace.ts`. Leave the list query alone: it reads the view `customer_list`, which does not have the column.
 4. `src/app/(office)/customers/[customerId]/page.tsx` passes the value to the form.
 
-An existing phone test fails if the new schema field is required, because it submits no value. Use `.default("")`.
+Use `.default("")` for the new schema field, because other callers do not send it.
 
 ### 4. Require a new document before a stage
 
@@ -59,10 +64,13 @@ An existing phone test fails if the new schema field is required, because it sub
 - The checklist, missing-document warning and stage rule then work without code changes.
 - Open applications stay on version 1. Say that this is deliberate: a rule change should not alter old cases silently.
 
-### 5. Warn after 3 days instead of 7
+### 5. Add a reason why a technician is blocked
 
-- `update organisations set inactivity_threshold_days = 3` for the company. With demo data, the "no progress" cases went from 4 to 9.
-- For a proper screen: a database function for owners only, a form under `src/app/(office)/settings`, and an access test.
+- `src/modules/tasks/labels.ts`: add for example `no_power: "No electricity at the site"` to `BLOCKER_LABELS`.
+- New migration: drop `tasks_blocker_check` and add it again with the new value. Without this the form offers the
+  reason and the database refuses it. This shows why the rule sits in both places.
+
+**If asked to warn after 3 days instead of 7:** no code is needed. An owner changes it in **Settings > Monitoring**.
 
 **If asked to change a document check or the prompt:** the code is in `checks.ts` and `prompt.ts`. Say first that the
 published accuracy belongs to the current version, so a change means measuring again and reporting both results.
@@ -71,8 +79,10 @@ published accuracy belongs to the current version, so a change means measuring a
 
 | Question | Short answer |
 | --- | --- |
-| Why one AI component when we asked for agents? | It removes the most typing, and I could measure it properly |
+| Where are the agents? | Three narrow uses of Gemini: reading documents, wording answers and wording case summaries. None can act alone, because a wrong status or promise harms a customer |
+| Which part did you measure? | Document reading only. The wording of answers and summaries is not measured |
+| Why does a case need attention? | `src/modules/monitoring/rules.ts`, the only place that decides it |
 | Why rules and not AI for mismatches? | They give the same answer every time, cost nothing and can be explained |
 | How do you stop one installer seeing another's data? | Row-level security on every table, plus tests that sign in as a second installer |
-| Is 100% accuracy believable? | Only for these synthetic documents. Real scans are the first thing I would test |
+| Is 100% accuracy believable? | Only for these 12 synthetic cases. Real scans are the first thing I would test |
 | What did the AI write and what did you do? | See `ai-collaboration.md` |
