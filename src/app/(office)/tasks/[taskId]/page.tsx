@@ -16,7 +16,7 @@ import { TaskFiles } from "@/modules/tasks/components/task-files";
 import { TaskForm } from "@/modules/tasks/components/task-form";
 import { TaskHistory } from "@/modules/tasks/components/task-history";
 import { TaskStatusForm } from "@/modules/tasks/components/task-status-form";
-import { BLOCKER_LABELS, CATEGORY_LABELS, isUnfinished, labelOf, OUTCOME_LABELS } from "@/modules/tasks/labels";
+import { BLOCKER_LABELS, CATEGORY_LABELS, isUnfinished, labelOf, OUTCOME_LABELS, RULE_LABELS } from "@/modules/tasks/labels";
 import { getTask, getTaskCase, listChecklists } from "@/modules/tasks/queries";
 
 export const metadata: Metadata = { title: "Task" };
@@ -55,6 +55,9 @@ export default async function TaskPage({ params }: { params: Promise<{ taskId: s
             </Section>
           )}
           <Section id="details" title="Details" note={labelOf(CATEGORY_LABELS, task.category)}>
+            {task.rule && (
+              <p className="border-b px-5 py-3 text-muted-foreground">{labelOf(RULE_LABELS, task.rule)}</p>
+            )}
             <dl className="grid gap-4 p-5 sm:grid-cols-2">
               <div>
                 <dt className="text-xs text-muted-foreground">Application</dt>
