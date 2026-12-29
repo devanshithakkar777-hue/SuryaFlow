@@ -34,11 +34,11 @@ At the start of a session, read this summary and the module you work on, not the
 | M. Activity history and accountability | 0 | 11 | 0 | 0 | 0 |
 | N. Settings and administration | 1 | 8 | 0 | 0 | 0 |
 | O. Product UI and UX redesign | 0 | 28 | 0 | 0 | 0 |
-| P. Engineering quality and security | 8 | 13 | 2 | 0 | 0 |
+| P. Engineering quality and security | 8 | 15 | 0 | 0 | 0 |
 | Q. Hosted production verification | 4 | 16 | 0 | 0 | 0 |
 | R. AI evaluation and assessment evidence | 14 | 1 | 0 | 0 | 0 |
 | S. Novixa handover | 1 | 19 | 4 | 1 | 2 |
-| **Total: 332** | 38 | 283 | 8 | 1 | 2 |
+| **Total: 332** | 38 | 285 | 6 | 1 | 2 |
 
 "Existing, not fully verified" holds three statuses: hosted verification pending, locally tested and implemented. The
 count shows breadth, not readiness. Readiness is judged by area:
@@ -183,7 +183,7 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 | Local | Smoke test: a scripted browser step covers it. Page only: its page was opened in a walkthrough, but no step proves this feature |
 | Hosted, Phone, Roles | As in the status table above. Roles: Tested means that wrong roles and companies were tried |
 | UI | Review against the new design. Open until the page is redesigned and reviewed |
-| Regr. | Pass: still passes in the last full run, 546 tests at `2f502f9` on 27 December, with types, lint, build, the 16-step walkthrough and smoke 11 of 11. Run by the coordination thread, local only. The quality pass had 549 tests, 29 of 29 journey steps and smoke 11 of 11 at `96ca57c`, which is not merged yet |
+| Regr. | Pass: still passes in the last full run, 549 tests at `a9b17f1` on 27 December, with types, lint, build, the 16-step walkthrough and smoke 11 of 11. The hosted check in local mode passed 28 of 29 there, because no AI key was set, and 29 of 29 with a stand-in at `96ca57c`. Run by the coordination and release threads, local only |
 | Evidence | Test files in `tests/`, and step numbers of `scripts/smoke-test.ts` |
 | Hosted | Seen by Devanshi on the practice app at `0962e7c`, before the redesign. The cell names the role or page that was seen |
 | Final | Complete only when the status is Fully verified |
@@ -258,7 +258,7 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 | C13 | Customer timeline | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A2 | `customers`, `access-sweep`; browser check at `5f85f2b` | Open | Contact changes with old and new value, notes, consent and all application work in one history. Needs migration `20261228010100` |
 | C14 | Edit and update customer details | P0 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A2 | `case-work` | Open |  |
 | C15 | Duplicate prevention or warnings | P1 | Hosted verification pending | Pass | Page only | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A2 | `customers` | Open | A warning; staff decide |
-| C16 | Customer data privacy | P1 | Partially implemented | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A2, then B | `customers`, `access-sweep`, `document-safety`; browser checks at `5f85f2b` and `66cee75` | Open | Consent is recorded per purpose, and an owner can remove a stored file with a reason; both are on the merged version `2f502f9`. Open: your decision on deleting a whole customer |
+| C16 | Customer data privacy | P1 | Partially implemented | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A2, then B | `customers`, `access-sweep`, `document-safety`; browser checks at `5f85f2b` and `66cee75` | Open | Consent is recorded per purpose, and an owner can remove a stored file with a reason; both are merged. Open: your decision on deleting a whole customer |
 | C17 | Planned installation date and technician | P1 | Hosted verification pending | Pass | Browser check | Pending | Tested | Emulated | Redesigned, review open | Pass | – | A2 | `customers`; browser check at `5f85f2b` | Open | From the task of the kind Installation. **Flag:** Added by the audit, not in the list of 27 December |
 
 ### D. Solar application lifecycle
@@ -581,7 +581,7 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 | O23 | Keyboard accessibility where practical | P1 | Hosted verification pending | None | Browser check | Pending | n/a | Emulated | Redesigned, review open | – | – | Foundation, then each page | page check of 686 views at `96ca57c`, reported by the release thread | Open | Sign-in, skip link, 21 page walks, search and menus by keyboard only. Screen reader open |
 | O24 | Responsive desktop and mobile layouts | P0 | Hosted verification pending | None | Browser check | Pending | n/a | Emulated | Redesigned, review open | – | – | Foundation, then each page | page check of 686 views at `96ca57c`, reported by the release thread | Open | Desktop and phone for four roles, tablet for the owner. Real phone, Safari and Firefox open |
 | O25 | Field-technician mobile usability | P0 | Hosted verification pending | None | Browser check | Pending | n/a | Emulated | Redesigned, review open | – | – | Foundation, then each page | page check of 686 views at `96ca57c`, reported by the release thread | Open | Emulated phone only. A visit on a real phone is open |
-| O26 | Consistent redesign across every module, not just the dashboard | P0 | Hosted verification pending | None | Browser check | Pending | – | Emulated | Redesigned, review open | – | – | Foundation, then each page | page check of 686 views at `96ca57c`, reported by the release thread | Open | Every page, on one version |
+| O26 | Consistent redesign across every module, not just the dashboard | P0 | Hosted verification pending | None | Browser check | Pending | – | Emulated | Redesigned, review open | – | – | Foundation, then each page | page check of 686 views at `96ca57c`, reported by the release thread | Open | Every page, on one version, `a9b17f1` |
 | O27 | Preserve functionality and accessibility during redesign | P0 | Hosted verification pending | None | Browser check | Pending | n/a | Emulated | Redesigned, review open | Pass | – | Foundation, then each page | page check of 686 views at `96ca57c`, reported by the release thread | Open | 549 tests, the journeys and the smoke test pass |
 | O28 | Avoid decorative complexity that slows office staff | P1 | Implemented | None | Browser check | Pending | n/a | Emulated | Redesigned, review open | – | – | Foundation, then each page | page check of 686 views at `96ca57c`, reported by the release thread | Open | On every page of the merged version. Whether the look is right is your judgement; your review is open |
 
@@ -594,28 +594,28 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 
 | ID | Feature | Priority | Status | Tests | Local | Hosted | Roles | Phone | UI | Regr. | Blocker | Owner | Evidence | Final | Remaining work and limits |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| P01 | TypeScript validation | P0 | Fully verified | Pass | Pass | n/a | n/a | n/a | n/a | Pass | – | Integration | 546 tests at `2f502f9` | Complete |  |
-| P02 | Production build | P0 | Fully verified | Pass | Pass | n/a | n/a | n/a | n/a | Pass | – | Integration | 546 tests at `2f502f9` | Complete |  |
-| P03 | Linting | P0 | Fully verified | Pass | Pass | n/a | n/a | n/a | n/a | Pass | – | Integration | 546 tests at `2f502f9` | Complete |  |
-| P04 | Unit tests | P0 | Fully verified | Pass | Pass | n/a | n/a | n/a | n/a | Pass | – | Integration | 546 tests at `2f502f9` | Complete | Not run automatically on GitHub |
-| P05 | Integration tests | P0 | Fully verified | Pass | Pass | n/a | n/a | n/a | n/a | Pass | – | Integration | 546 tests at `2f502f9` | Complete |  |
-| P06 | End-to-end critical workflow tests | P0 | Hosted verification pending | Pass | Pass | Pending | Tested | Emulated | n/a | Pass | – | Release | 546 tests at `2f502f9` | Open | 11-step smoke test, and a 16-step walkthrough with a stand-in for Gemini, both at `2f502f9` |
-| P07 | Database migration verification | P0 | Hosted verification pending | Pass | Pass | Practice only | n/a | n/a | n/a | Pass | – | Integration | 546 tests at `2f502f9` | Open | The first files ran on the clean practice project (`verify.sql` 6 of 6, your report). `update-20261228.sql` holds 14 migrations. With 8 of them it kept all rows on a filled local database; the run with all 14 is to come |
-| P08 | Input validation | P0 | Hosted verification pending | Pass | Test | Pending | n/a | n/a | n/a | Pass | – | Integration | 546 tests at `2f502f9` | Open |  |
-| P09 | Server-side authorisation | P0 | Hosted verification pending | Pass | Test | Pending | Tested | n/a | n/a | Pass | – | Integration | 546 tests at `2f502f9` | Open |  |
-| P10 | Row-level security | P0 | Hosted verification pending | Pass | Test | Pending | Tested | n/a | n/a | Pass | – | Integration | 546 tests at `2f502f9` | Open | All 28 tables of the version before the redesign; each new table has its own cases in `access-sweep` |
-| P11 | Secure storage policies | P0 | Hosted verification pending | Pass | Test | Pending | Tested | n/a | n/a | Pass | – | Integration | 546 tests at `2f502f9` | Open |  |
+| P01 | TypeScript validation | P0 | Fully verified | Pass | Pass | n/a | n/a | n/a | n/a | Pass | – | Integration | 549 tests at `a9b17f1` | Complete |  |
+| P02 | Production build | P0 | Fully verified | Pass | Pass | n/a | n/a | n/a | n/a | Pass | – | Integration | 549 tests at `a9b17f1` | Complete |  |
+| P03 | Linting | P0 | Fully verified | Pass | Pass | n/a | n/a | n/a | n/a | Pass | – | Integration | 549 tests at `a9b17f1` | Complete |  |
+| P04 | Unit tests | P0 | Fully verified | Pass | Pass | n/a | n/a | n/a | n/a | Pass | – | Integration | 549 tests at `a9b17f1` | Complete | Not run automatically on GitHub |
+| P05 | Integration tests | P0 | Fully verified | Pass | Pass | n/a | n/a | n/a | n/a | Pass | – | Integration | 549 tests at `a9b17f1` | Complete |  |
+| P06 | End-to-end critical workflow tests | P0 | Hosted verification pending | Pass | Pass | Pending | Tested | Emulated | n/a | Pass | – | Release | 549 tests at `a9b17f1` | Open | 11-step smoke test, and a 16-step walkthrough with a stand-in for Gemini, both at `a9b17f1` |
+| P07 | Database migration verification | P0 | Hosted verification pending | Pass | Pass | Practice only | n/a | n/a | n/a | Pass | – | Integration | 549 tests at `a9b17f1` | Open | The first files ran on the clean practice project (`verify.sql` 6 of 6, your report). `update-20261228.sql`, 14 migrations, ran on a filled local database: no row lost, `verify.sql` 6 of 6, same schema as a new database. Not run on a hosted project |
+| P08 | Input validation | P0 | Hosted verification pending | Pass | Test | Pending | n/a | n/a | n/a | Pass | – | Integration | 549 tests at `a9b17f1` | Open |  |
+| P09 | Server-side authorisation | P0 | Hosted verification pending | Pass | Test | Pending | Tested | n/a | n/a | Pass | – | Integration | 549 tests at `a9b17f1` | Open |  |
+| P10 | Row-level security | P0 | Hosted verification pending | Pass | Test | Pending | Tested | n/a | n/a | Pass | – | Integration | 549 tests at `a9b17f1` | Open | All 28 tables of the version before the redesign; each new table has its own cases in `access-sweep` |
+| P11 | Secure storage policies | P0 | Hosted verification pending | Pass | Test | Pending | Tested | n/a | n/a | Pass | – | Integration | 549 tests at `a9b17f1` | Open |  |
 | P12 | Environment variable safety | P0 | Hosted verification pending | None | Browser | Pending | n/a | n/a | n/a | – | – | Integration | Browser | Open |  |
 | P13 | No secrets in repository | P0 | Fully verified | None | Search | n/a | n/a | n/a | n/a | n/a | – | Integration | Search | Complete | Repeat on the final commit |
 | P14 | Error handling | P0 | Hosted verification pending | Pass | Browser check | Pending | n/a | n/a | n/a | Pass | – | Integration | `form-text`; browser check at `96ca57c`, reported by the release thread | Open | Lost connection on 40 forms, record not found, a stopped database and Try again. A very slow database shows no message of its own |
-| P15 | Database query reliability | P1 | Hosted verification pending | Pass | Test | Pending | n/a | n/a | n/a | Pass | – | Integration | 546 tests at `2f502f9` | Open | 1,000 applications were tested on the first version only |
-| P16 | Graceful AI failure handling | P0 | Hosted verification pending | Pass | Test | Pending | n/a | n/a | n/a | Pass | – | Integration | 546 tests at `2f502f9` | Open |  |
-| P17 | Seed data reproducibility | P0 | Hosted verification pending | Pass | Pass | Practice only | n/a | n/a | n/a | Pass | – | Integration | 546 tests at `2f502f9` | Open | Ran on the practice project, your report |
-| P18 | Demo account reproducibility | P0 | Hosted verification pending | Pass | Pass | Pending | n/a | n/a | n/a | Pass | – | Integration | 546 tests at `2f502f9` | Open | Created there. Sign-in not reported |
+| P15 | Database query reliability | P1 | Hosted verification pending | Pass | Test | Pending | n/a | n/a | n/a | Pass | – | Integration | 549 tests at `a9b17f1` | Open | 1,000 applications were tested on the first version only |
+| P16 | Graceful AI failure handling | P0 | Hosted verification pending | Pass | Test | Pending | n/a | n/a | n/a | Pass | – | Integration | 549 tests at `a9b17f1` | Open |  |
+| P17 | Seed data reproducibility | P0 | Hosted verification pending | Pass | Pass | Practice only | n/a | n/a | n/a | Pass | – | Integration | 549 tests at `a9b17f1` | Open | Ran on the practice project, your report |
+| P18 | Demo account reproducibility | P0 | Hosted verification pending | Pass | Pass | Pending | n/a | n/a | n/a | Pass | – | Integration | 549 tests at `a9b17f1` | Open | Created there. Sign-in not reported |
 | P19 | Clean repository structure | P1 | Fully verified | None | Read | n/a | n/a | n/a | n/a | n/a | – | Integration | Read | Complete |  |
-| P20 | Maintainable documentation | P1 | Partially implemented | None | Read | n/a | n/a | n/a | n/a | n/a | – | Integration | Read | Open | Must be reconciled after the redesign |
-| P21 | Deployment configuration | P0 | Partially implemented | None | Read | Practice only | n/a | n/a | n/a | n/a | – | Integration | Read | Open | `render.yaml` is written. Whether the practice app used it, and whether Auto Sync is off, is not confirmed |
-| P22 | No unnecessary dependencies | P1 | Fully verified | Pass | Pass | n/a | n/a | n/a | n/a | Pass | – | Integration | 546 tests at `2f502f9` | Complete | 0 known vulnerabilities |
+| P20 | Maintainable documentation | P1 | Implemented | None | Read | n/a | n/a | n/a | n/a | n/a | – | Integration | Read | Open | Setup, security, migration and deployment documents describe the merged version. The demo script is S16 |
+| P21 | Deployment configuration | P0 | Hosted verification pending | None | Read | Practice only | n/a | n/a | n/a | n/a | – | Integration | Read | Open | `render.yaml` is written with automatic deploys off, and the steps are in `docs/deployment.md`. Not confirmed: whether the practice app used the file, and whether Auto Sync is off there |
+| P22 | No unnecessary dependencies | P1 | Fully verified | Pass | Pass | n/a | n/a | n/a | n/a | Pass | – | Integration | 549 tests at `a9b17f1` | Complete | 0 known vulnerabilities |
 | P23 | Limit on AI readings, script security policy | P1 | Hosted verification pending | Pass | Test | Pending | Tested | – | n/a | Pass | – | B, then Quality | `document-safety`, `copilot`, `session-security` | Open | Daily AI limits are kept in the database (migration `20261228050000`). Only the app's own scripts may run (`content-security.ts`). **Flag:** Added by the audit, from the open security points. It holds two separate things |
 
 ### Q. Hosted production verification
