@@ -15,7 +15,7 @@ documents and the feature register merged in. Not merged to `main`, not deployed
 ## Features
 
 332 in [the register](SURYAFLOW_MASTER_CHECKLIST.md), which holds the per-feature evidence. Fully verified 38, built
-and awaiting a hosted or manual check 285, partly built 6, not started 1, blocked 2.
+and awaiting a hosted or manual check 287, partly built 4, not started 1, blocked 2.
 
 | Open | What it needs |
 | --- | --- |
