@@ -15,14 +15,14 @@ documents and the feature register merged in. Not merged to `main`, not deployed
 ## Features
 
 332 in [the register](SURYAFLOW_MASTER_CHECKLIST.md), which holds the per-feature evidence. Fully verified 38, built
-and awaiting a hosted or manual check 283, partly built 8, not started 1, blocked 2.
+and awaiting a hosted or manual check 285, partly built 6, not started 1, blocked 2.
 
 | Open | What it needs |
 | --- | --- |
 | C16 delete a whole customer | Owner's decision. It removes records permanently |
 | F01 AI type suggestion | One run with real Gemini. Accuracy is not measured |
 | P20, P21 documents and deployment settings | The deployed version |
-| S16, S19 walkthrough and stalled case | Written; to be run once by the presenter on the deployed app |
+| S16, S19 walkthrough and stalled case (built, unverified) | To be run once by the presenter on the deployed app |
 | S23 submission email | App link, history link, call times |
 | S24, S26 AI chat history | Export by Devanshi |
 | S25 AI contributions | Devanshi confirms `ai-collaboration.md` |

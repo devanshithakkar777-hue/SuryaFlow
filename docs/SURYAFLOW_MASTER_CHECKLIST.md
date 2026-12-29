@@ -37,8 +37,8 @@ At the start of a session, read this summary and the module you work on, not the
 | P. Engineering quality and security | 8 | 15 | 0 | 0 | 0 |
 | Q. Hosted production verification | 4 | 16 | 0 | 0 | 0 |
 | R. AI evaluation and assessment evidence | 14 | 1 | 0 | 0 | 0 |
-| S. Novixa handover | 1 | 19 | 4 | 1 | 2 |
-| **Total: 332** | 38 | 285 | 6 | 1 | 2 |
+| S. Novixa handover | 1 | 21 | 2 | 1 | 2 |
+| **Total: 332** | 38 | 287 | 4 | 1 | 2 |
 
 "Existing, not fully verified" holds three statuses: hosted verification pending, locally tested and implemented. The
 count shows breadth, not readiness. Readiness is judged by area:
@@ -697,10 +697,10 @@ for the rest. A spreadsheet copy in the project files repeats all 17 fields on e
 | S13 | Local setup instructions | P0 | Implemented | n/a | Read | n/a | n/a | n/a | n/a | n/a | – | Handover | Document read | Open |  |
 | S14 | Deployment instructions | P0 | Implemented | n/a | Read | n/a | n/a | n/a | n/a | n/a | – | Handover | Document read | Open | Name the final branch |
 | S15 | Demo account instructions | P0 | Implemented | n/a | Read | n/a | n/a | n/a | n/a | n/a | – | Handover | Document read | Open | Send the password privately |
-| S16 | Live walkthrough script | P0 | Partially implemented | n/a | Read | n/a | n/a | n/a | n/a | n/a | – | Handover | Document read | Open | Fits the version before the redesign. No Analytics or architecture step |
+| S16 | Live walkthrough script | P0 | Implemented | n/a | Read | n/a | n/a | n/a | n/a | n/a | – | Handover | Document read | Open | `DEMO_WALKTHROUGH.md` covers onboarding, Analytics, architecture and the benchmark. Not yet run by the presenter on the deployed app |
 | S17 | Example application lifecycle | P1 | Implemented | n/a | Read | n/a | n/a | n/a | n/a | n/a | – | Handover | Document read | Open | In the script and `smoke-test.md` |
 | S18 | Example AI document workflow | P0 | Implemented | n/a | Read | n/a | n/a | n/a | n/a | n/a | – | Handover | Document read | Open | In the script |
-| S19 | Example stalled-case recovery | P1 | Partially implemented | n/a | Read | n/a | n/a | n/a | n/a | n/a | – | Handover | Document read | Open | The script shows a blocked task, not a stalled case from start to finish |
+| S19 | Example stalled-case recovery | P1 | Implemented | n/a | Read | n/a | n/a | n/a | n/a | n/a | – | Handover | Document read | Open | The walkthrough takes the Esha case from stalled to resolved, rehearsed locally on `a9b17f1`. Not yet run on the deployed app |
 | S20 | Example field-team workflow | P0 | Implemented | n/a | Read | n/a | n/a | n/a | n/a | n/a | – | Handover | Document read | Open | In the script |
 | S21 | Example customer communication workflow | P0 | Implemented | n/a | Read | n/a | n/a | n/a | n/a | n/a | – | Handover | Document read | Open | In the script |
 | S22 | Architecture diagram | P0 | Implemented | n/a | Read | n/a | n/a | n/a | n/a | n/a | – | Handover | Document read | Open |  |
