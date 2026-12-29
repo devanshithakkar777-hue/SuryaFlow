@@ -10,7 +10,7 @@
 | Documentation commits | Those after `8ccbe52`; they change only `docs/`, `handover/` and `scripts/build-handover-pdf.mjs` |
 | Desktop branch (secondary) | `claude/project-thread-412nd3`, `b0c7345`, unmerged |
 | Web address | https://suryaflow.onrender.com |
-| Hosted deployed commit | **Not independently confirmed at the time of documentation.** Last seen in Render: `8a8a413`, 10:48 IST 29 December, which predates the request limit in `8ccbe52` |
+| Hosted deployed commit | `8ccbe52`, deployed 11:05 IST 29 December (Render screenshot taken 29 December, 13:16 IST) |
 | Test environment | Linux container, Node 22, local Supabase |
 | Benchmark date | 26 December (AI alone, 19:16 UTC) and 27 December 2026 (timed cases) |
 | Database | Migrations through `20261228090000`; hosted files through `update-20261228.sql` |

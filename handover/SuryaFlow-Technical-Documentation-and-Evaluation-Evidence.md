@@ -20,7 +20,7 @@ The web application is the deliverable. All data is synthetic. Terms used in thi
 | Hosted Overview, AI Evaluation | Reported by the developer |
 | Hosted Monitoring and other signed-in pages | Not verified |
 | Hosted AI reading | Not verified |
-| Hosted deployed commit | Not independently confirmed at the time of documentation |
+| Hosted deployed commit | `8ccbe52`, deployed 11:05 IST (Render screenshot taken 29 December, 13:16 IST) |
 | Hosted database performance | Timeouts seen; fix not verified |
 
 ## Database timeouts
@@ -252,7 +252,7 @@ accounts; change the password after the review.
 
 ## Configured (in `render.yaml` and Supabase)
 
-The Render dashboard itself was not inspected; a developer screenshot showed a successful manual deploy of `8a8a413`.
+The Render dashboard itself was not inspected by the author; a developer screenshot taken 29 December at 13:16 IST showed `8ccbe52` live, deployed 11:05 IST.
 
 | | |
 | --- | --- |
@@ -361,7 +361,7 @@ Build and test: `npm run build && npm start`; `npm run check` (types, lint, test
 | Documentation commits | Those after `8ccbe52`; they change only `docs/`, `handover/` and `scripts/build-handover-pdf.mjs` |
 | Desktop branch (secondary) | `claude/project-thread-412nd3`, `b0c7345`, unmerged |
 | Web address | https://suryaflow.onrender.com |
-| Hosted deployed commit | **Not independently confirmed at the time of documentation.** Last seen in Render: `8a8a413`, 10:48 IST 29 December, which predates the request limit in `8ccbe52` |
+| Hosted deployed commit | `8ccbe52`, deployed 11:05 IST 29 December (Render screenshot taken 29 December, 13:16 IST) |
 | Test environment | Linux container, Node 22, local Supabase |
 | Benchmark date | 26 December (AI alone, 19:16 UTC) and 27 December 2026 (timed cases) |
 | Database | Migrations through `20261228090000`; hosted files through `update-20261228.sql` |

@@ -12,7 +12,7 @@ The web application is the deliverable. All data is synthetic. Terms used in thi
 | Hosted Overview, AI Evaluation | Reported by the developer |
 | Hosted Monitoring and other signed-in pages | Not verified |
 | Hosted AI reading | Not verified |
-| Hosted deployed commit | Not independently confirmed at the time of documentation |
+| Hosted deployed commit | `8ccbe52`, deployed 11:05 IST (Render screenshot taken 29 December, 13:16 IST) |
 | Hosted database performance | Timeouts seen; fix not verified |
 
 ## Database timeouts

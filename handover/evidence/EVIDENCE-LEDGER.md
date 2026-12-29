@@ -12,4 +12,4 @@
 | Sign-in page responds | direct request | hosted | 29 Dec | Verified | Signed-in pages not checked |
 | Overview, AI Evaluation load | developer's answer | hosted | 29 Dec | Reported | |
 | Database updates run | developer's answer | hosted | 29 Dec | Reported | |
-| Deployed commit `8a8a413` | Render screenshot | hosted | 29 Dec 10:48 | Seen then | Later state unknown |
+| Deployed commit `8ccbe52` | Render screenshot | hosted | 29 Dec 13:16 | Live, deployed 11:05 | A later deploy would change it |

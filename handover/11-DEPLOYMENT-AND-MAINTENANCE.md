@@ -2,7 +2,7 @@
 
 ## Configured (in `render.yaml` and Supabase)
 
-The Render dashboard itself was not inspected; a developer screenshot showed a successful manual deploy of `8a8a413`.
+The Render dashboard itself was not inspected by the author; a developer screenshot taken 29 December at 13:16 IST showed `8ccbe52` live, deployed 11:05 IST.
 
 | | |
 | --- | --- |
