@@ -1,0 +1,71 @@
+{
+  "name": "suryaflow-desktop",
+  "productName": "SuryaFlow",
+  "version": "0.1.0",
+  "description": "SuryaFlow solar operations platform, desktop edition",
+  "author": "SuryaFlow",
+  "private": true,
+  "type": "module",
+  "main": "main.mjs",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "stage": "node scripts/stage.mjs",
+    "test": "node --test",
+    "smoke": "electron . --smoke",
+    "dist": "node scripts/stage.mjs && electron-builder --win --x64 --publish never"
+  },
+  "build": {
+    "appId": "in.suryaflow.desktop",
+    "productName": "SuryaFlow",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.mjs",
+      "config.mjs",
+      "package.json",
+      "build/icon.png"
+    ],
+    "extraResources": [
+      {
+        "from": "app-server",
+        "to": "app-server",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "app-server/node_modules",
+        "to": "app-server/node_modules",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "npmRebuild": false,
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "artifactName": "SuryaFlow-Setup.exe",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "SuryaFlow"
+    },
+    "portable": {
+      "artifactName": "SuryaFlow-Portable.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}

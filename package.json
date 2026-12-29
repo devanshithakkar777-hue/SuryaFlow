@@ -19,7 +19,13 @@
     "eval:extraction": "tsx --env-file-if-exists=.env.local scripts/eval-extraction.ts",
     "eval:monitoring": "tsx --env-file=.env.local scripts/eval-monitoring.ts",
     "eval:copilot": "tsx --env-file-if-exists=.env.local scripts/eval-copilot.ts",
-    "seed:documents": "tsx --env-file=.env.local scripts/seed-documents.ts"
+    "seed:documents": "tsx --env-file=.env.local scripts/seed-documents.ts",
+    "desktop:install": "npm --prefix desktop install",
+    "desktop:dev": "npm --prefix desktop run dev",
+    "desktop:build": "npm --prefix desktop run stage",
+    "desktop:smoke": "npm --prefix desktop run smoke",
+    "desktop:test": "npm --prefix desktop test",
+    "desktop:dist": "npm --prefix desktop run dist"
   },
   "dependencies": {
     "@google/genai": "^3.12.0",

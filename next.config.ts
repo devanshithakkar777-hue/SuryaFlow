@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Only the desktop build (desktop/scripts/stage.mjs) sets this. The web build is unchanged.
+  output: process.env.SURYAFLOW_DESKTOP === "1" ? "standalone" : undefined,
   // Runs Tailwind. Without this rule the app builds but has no styles.
   turbopack: {
     rules: {
