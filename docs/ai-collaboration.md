@@ -53,7 +53,7 @@ chat. The others are threads, listed by title.
 | 21 Dec, 20:56 to 21:24 | Product discovery: vision, standards and ways of working | Main chat | |
 | 21 Dec, from 21:24 | Discovery: users, workflow and problems | Map the Gujarat installer business for SuryaFlow | |
 | 21 and 26 Dec | Regulatory research and source checks | Build verified Gujarat solar rules library | `scheme_stages` in migration 3 |
-| 21 Dec, 21:31, and 26 Dec, 19:15 | Assumptions: target user, no interviews | Main chat | `docs/engineering-note.md` |
+| 21 Dec, 21:31, and 26 Dec, 19:15 | Assumptions: target user, no interviews | Main chat | `docs/NOVIXA_ASSESSMENT_NOTE.md` |
 | 26 Dec, 19:19 to 19:30 | Scope, the brief and the decision log | Main chat | `docs/decisions.md` |
 | 26 Dec, 19:33 | Architecture: move to building | Build the SuryaFlow assessment MVP | `docs/architecture.md` |
 | 26 Dec, 19:44 to 19:51 | Database design and review | Main chat, and Build the SuryaFlow assessment MVP | `a7a929b` |

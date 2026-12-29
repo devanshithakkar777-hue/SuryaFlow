@@ -244,7 +244,7 @@ Defined in `src/modules/document-intelligence/extraction-contract.ts` and owned 
 | 3 | The overview explains why each application needs attention, and reasons clear | Tested |
 | 4 | Staff create a customer and application; a duplicate connection is refused | Tested |
 | 5 | An official stage needs a date, a source and evidence, and keeps its history | Tested |
-| 6 | A document is extracted, reviewed and verified by a person, and works manually if AI fails | Tested. The real model was measured on 12 synthetic cases: [engineering-note.md](engineering-note.md) |
+| 6 | A document is extracted, reviewed and verified by a person, and works manually if AI fails | Tested. The real model was measured on 12 synthetic cases: [NOVIXA_ASSESSMENT_NOTE.md](NOVIXA_ASSESSMENT_NOTE.md) |
 | 7 | A technician completes a task with a photo on a phone | Tested |
 | 8 | A customer message uses recorded facts only and is copied by staff | Tested |
 | 9 | A real benchmark run reports time and accuracy with its limits | Done: [benchmark.md](benchmark.md) |

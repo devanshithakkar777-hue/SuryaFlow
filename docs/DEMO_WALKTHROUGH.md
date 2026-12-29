@@ -1,4 +1,4 @@
-# Demo script, about 10 minutes
+# Demo walkthrough, about 11 minutes
 
 Rehearsed twice in a row, with the reset between, on 27 December 2026 on a local copy of the redesigned version after its
 quality pass (`a9b17f1`). A script did the clicking and a stand-in replaced Gemini, so the times are estimates and no AI
@@ -35,7 +35,8 @@ wording was seen. Before the call, do it once yourself on the practice app with 
 | Time | Do | Say |
 | --- | --- | --- |
 | 0:00 | **Overview** | "A small installer has dozens of files in Excel and WhatsApp. This page answers: which files need me today, why, and what do I do next? Fixed rules find these, not AI." |
-| 0:40 | Search **Varsha** and open the application that is not **Withdrawn** | "Stage, documents, tasks, messages and history on one page. Staff record the stage. We do not read the government portal." |
+| 0:30 | **Customers**, **Add customer**: show the form and the fields it checks, then leave without saving | "Onboarding is one short form. The customer can then be picked when an application is started." |
+| 0:50 | Search **Varsha** and open the application that is not **Withdrawn** | "Stage, documents, tasks, messages and history on one page. Staff record the stage. We do not read the government portal." |
 | 1:10 | **Review documents**, **Electricity bill**, **Read with AI**. Point at the problem and at **Mark as verified**, which is disabled | "Gemini only copies what is printed. It is not told what we expect. A fixed rule then found two swapped digits." |
 | 2:00 | Back to the application. Point at the new task "Resolve the problem on the Electricity bill". **Edit details**, change the consumer number to `20387169425`, save | "Nobody had to create that task. The person decides which side is wrong. Here it was our typing." |
 | 2:40 | Open the bill again. **Accept values**, then **Mark as verified** | "The check ran again by itself. A person verifies, never the AI." |

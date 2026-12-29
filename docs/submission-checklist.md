@@ -1,6 +1,7 @@
 # Submission checklist
 
 State on 27 December 2026 for the redesigned version, `claude/redesign-integration` at `a9b17f1`. It is not merged or deployed.
+See [execution status](EXECUTION_STATUS.md) for the checks run on 29 December.
 The submission date is **29 December**, agreed with Dev by email on 27 December. The fallback is `claude/project-thread-9zs1nq` at `82c3b8d`.
 "Done" means checked, with the evidence beside it. **Repeat every check on the commit that you submit.**
 

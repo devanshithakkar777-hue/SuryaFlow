@@ -115,7 +115,7 @@ Only document reading was measured this way. [What is not measured](docs/known-l
 ## Assumptions, exclusions and what comes next
 
 What was assumed without interviewing an installer, what was left out and why, and what to build next are in the
-[engineering note](docs/engineering-note.md).
+[engineering note](docs/NOVIXA_ASSESSMENT_NOTE.md).
 
 ## Documentation
 
@@ -131,8 +131,8 @@ What was assumed without interviewing an installer, what was left out and why, a
 | Checking each role by hand | [docs/smoke-test.md](docs/smoke-test.md) |
 | Whether this version is ready | [docs/release-report.md](docs/release-report.md), [docs/integration-report.md](docs/integration-report.md) |
 | What it cannot do | [docs/known-limitations.md](docs/known-limitations.md) |
-| Why it is built this way | [docs/engineering-note.md](docs/engineering-note.md), [docs/decisions.md](docs/decisions.md) |
-| Showing it, or changing it live | [docs/demo-script.md](docs/demo-script.md), [docs/live-change-guide.md](docs/live-change-guide.md) |
+| Why it is built this way | [docs/NOVIXA_ASSESSMENT_NOTE.md](docs/NOVIXA_ASSESSMENT_NOTE.md), [docs/decisions.md](docs/decisions.md) |
+| Showing it, or changing it live | [docs/DEMO_WALKTHROUGH.md](docs/DEMO_WALKTHROUGH.md), [docs/live-change-guide.md](docs/live-change-guide.md) |
 | How AI was used to build it | [docs/ai-collaboration.md](docs/ai-collaboration.md) |
 | What is left before submission | [docs/submission-checklist.md](docs/submission-checklist.md) |
 

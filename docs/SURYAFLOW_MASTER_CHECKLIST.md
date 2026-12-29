@@ -1300,13 +1300,13 @@ Where: Practice app, `docs/submission-checklist.md`. Evidence: Local checks pass
 
 #### 25.2 One-page assessment note
 
-Where: `docs/engineering-note.md`, 578 words. Evidence: Read for this check. Open: Devanshi reads it aloud once, and recheck after the redesign.
+Where: `docs/NOVIXA_ASSESSMENT_NOTE.md`, 578 words. Evidence: Read for this check. Open: Devanshi reads it aloud once, and recheck after the redesign.
 
 - **Implemented:** How the problem was broken down; Main operational pain points identified; Product architecture decisions; Key assumptions; Government portal integration assumption (Named as cut, with the reason); Synthetic data assumption; AI automation approach; Human verification approach; Measured benchmark results; What was deliberately cut; Why those features were cut; What would be built next; Important limitations; Clear distinction between implemented and future capabilities.
 
 #### 25.3 Demo script
 
-Where: `docs/demo-script.md`: 9 minutes, 13 steps. Evidence: Rehearsed locally with a stand-in for Gemini. Open: Rewrite after the redesign and rehearse on the submitted version.
+Where: `docs/DEMO_WALKTHROUGH.md`: 9 minutes, 13 steps. Evidence: Rehearsed locally with a stand-in for Gemini. Open: Rewrite after the redesign and rehearse on the submitted version.
 
 - **Implemented:** Exact navigation documented; Expected result documented; Required demo data identified; Backup route available if practical ("If something fails"); Unsupported features removed from the script.
 - **Partially implemented:** Business problem; Operations dashboard; Customer record; Application lifecycle; Document upload; AI document extraction; Human verification; Application monitoring; Task management; Field technician workflow; Customer communication; Ask SuryaFlow; AI evaluation; Limitations and next steps (Said beside the results, no step of its own); Feature verified on the submitted version.
@@ -1364,6 +1364,6 @@ Where: Sections above. Open: Marked against the screens before the redesign.
 
 #### Honesty gates
 
-Where: `docs/known-limitations.md`, `docs/engineering-note.md`. Evidence: Read for this check. Repeat on the final texts.
+Where: `docs/known-limitations.md`, `docs/NOVIXA_ASSESSMENT_NOTE.md`. Evidence: Read for this check. Repeat on the final texts.
 
 - **Fully verified:** No fabricated benchmark results; No fabricated AI accuracy; No fabricated time savings; No fabricated customer data represented as real; No unsupported government integration claims; No unsupported WhatsApp integration claims; No unsupported real-device testing claims; No unsupported production-readiness claims; No unsupported AI autonomy claims; No unsupported test-pass claims; Known limitations clearly documented.
