@@ -1,0 +1,14 @@
+> tsx --env-file=.env.local scripts/smoke-test.ts
+
+passed  A signed-out visitor only sees the sign-in page
+passed  Office admin adds a customer and an application
+passed  A stage is refused while its documents are not verified
+passed  Office admin uploads, types and verifies three documents
+passed  Office admin records the internal stage but is not offered the official one
+passed  Coordinator needs evidence for an official stage, then records it
+passed  Coordinator gives the technician a task
+passed  Technician does the task on a phone and cannot open office pages
+passed  Coordinator checks the finished work and accepts it
+passed  Owner sees who did what, and saves a customer message made from recorded facts
+passed  Signing out ends the session
+11 of 11 steps passed. Added the synthetic customer "Smoke Test hhgcaaba".

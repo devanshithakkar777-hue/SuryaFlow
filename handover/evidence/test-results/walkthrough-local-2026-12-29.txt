@@ -1,0 +1,39 @@
+Checking http://localhost:3000. This takes about 5 minutes.
+
+Passed      Access: The app answers, and a signed-out visitor only sees the sign-in page
+            First answer after 0 s.
+Passed      Access: All four roles sign in, and page scripts cannot read the session
+Passed      Access: A wrong password is refused
+Passed      Access: Pages carry the security settings, and a script that was added to a page does not run
+Passed      Office: Office admin adds a customer and an application
+Passed      Office: A stage is refused while its documents are not verified
+Passed      AI documents: A synthetic bill is uploaded, stored and shown again
+Failed      AI documents: Gemini reads the bill
+            Two readings failed. The app says: The last reading failed. AI reading is not set up on this server. Type the values by hand.
+Passed      AI documents: A fixed rule finds the wrong consumer number, and the bill cannot be verified
+            With values typed by hand, because the AI reading did not work.
+Passed      AI documents: A person corrects the application, the problem goes away, and the bill is verified
+Passed      AI documents: The measured evaluation opens and says what it does not show
+Passed      Office: Office admin verifies the identity and bank documents, then records the stage
+Passed      Office: Coordinator gives the technician a visit
+Passed      Field: Technician opens the visit on a phone and sees the site
+Passed      Field: Technician reports the visit as blocked, and the office is told without reloading
+            Notice after 8 s.
+Passed      Field: Technician continues, adds a photo and finishes
+Passed      Field: Coordinator sees the note and photo, and accepts the work
+Passed      Office: Coordinator reviews a customer message made from recorded facts
+Passed      Management: Owner opens every page
+            26 pages.
+Passed      Management: Owner sees what needs action, where cases wait and who did what
+Passed      Management: The history of the case names everyone who worked on it
+Passed      Management: Ask SuryaFlow answers from the records
+Passed      Permissions: Technician cannot open any office page or download, also not by direct link
+            29 pages and 2 downloads.
+Passed      Permissions: Office admin and coordinator cannot open the owner's or the technician's pages
+Passed      Permissions: Office admin, coordinator and technician can open all of their own pages
+Passed      Permissions: Direct links open the right record, and a link to nothing says so
+Passed      Tidy up: Coordinator withdraws the test application
+Passed      Access: Signing out ends the session
+Passed      Access: The browser reported no errors on any page
+
+28 passed, 1 failed, 0 not tested.

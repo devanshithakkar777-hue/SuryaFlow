@@ -1,0 +1,92 @@
+{
+  "measuredAt": "2026-12-26T19:16:10.619Z",
+  "datasetVersion": "v1",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "promptVersion": "2026-12-26.1",
+  "contractVersion": "2",
+  "documents": 32,
+  "failedDocuments": 0,
+  "failures": {},
+  "totals": {
+    "cases": 12,
+    "fieldsCorrect": 144,
+    "fieldsTotal": 144,
+    "findings": {
+      "found": 18,
+      "missed": 0,
+      "incorrect": 0,
+      "precision": 1,
+      "recall": 1
+    },
+    "missingDocuments": {
+      "found": 4,
+      "missed": 0,
+      "incorrect": 0,
+      "precision": 1,
+      "recall": 1
+    }
+  },
+  "fieldAccuracy": {
+    "electricity_bill.consumer_name": {
+      "correct": 12,
+      "total": 12
+    },
+    "electricity_bill.consumer_number": {
+      "correct": 12,
+      "total": 12
+    },
+    "electricity_bill.service_address": {
+      "correct": 12,
+      "total": 12
+    },
+    "electricity_bill.utility_name": {
+      "correct": 12,
+      "total": 12
+    },
+    "electricity_bill.sanctioned_load_kw": {
+      "correct": 12,
+      "total": 12
+    },
+    "electricity_bill.bill_date": {
+      "correct": 12,
+      "total": 12
+    },
+    "identity_proof.holder_name": {
+      "correct": 10,
+      "total": 10
+    },
+    "identity_proof.id_kind": {
+      "correct": 10,
+      "total": 10
+    },
+    "identity_proof.id_last4": {
+      "correct": 10,
+      "total": 10
+    },
+    "identity_proof.address": {
+      "correct": 10,
+      "total": 10
+    },
+    "bank_proof.account_holder_name": {
+      "correct": 8,
+      "total": 8
+    },
+    "bank_proof.account_last4": {
+      "correct": 8,
+      "total": 8
+    },
+    "bank_proof.ifsc": {
+      "correct": 8,
+      "total": 8
+    },
+    "bank_proof.bank_name": {
+      "correct": 8,
+      "total": 8
+    }
+  },
+  "averageCaseMs": 5754,
+  "inputTokens": 47204,
+  "outputTokens": 11350,
+  "costUsd": 0.0425362
+}
