@@ -38,6 +38,10 @@ for (const part of ["server.js", "package.json", ".next", "node_modules"]) {
   copy(path.join(standalone, part), path.join(out, part));
 }
 copy(path.join(repo, ".next/static"), path.join(out, ".next/static"));
+// AI Evaluation reads these from disk, relative to the server folder.
+for (const part of ["benchmark/v1", "benchmark/results"]) {
+  copy(path.join(repo, part), path.join(out, part));
+}
 
 // Stop if a secret from this computer ended up in the files that would be shipped.
 const secrets = ["SUPABASE_SECRET_KEY", "GEMINI_API_KEY", "SEED_PASSWORD"].flatMap((name) => {
