@@ -2,19 +2,21 @@
 
 Detail: [docs/known-limitations.md](../docs/known-limitations.md).
 
-## P0, before external production use
-- Page queries have timed out on the free hosted database; the fix is not confirmed.
-- No backups or monitoring.
-- Customer erasure and retention are missing; consent is a record, not a legal agreement.
-- Free Gemini may use submitted content; a paid plan and privacy review are needed.
-- The desktop app needs the database secret key on the user's computer.
+## Before external production use
+- Hosted database performance is not verified: queries timed out on the free plan, and the fix is unconfirmed.
+- Current hosted AI reading is not verified.
+- AI accuracy on real documents, Gujarati text and handwriting is unknown.
+- No production backup or monitoring.
+- Retention and erasure are incomplete; a consent record is not a legal agreement.
+- Free Gemini may use submitted content; a privacy and legal review and a paid plan are needed.
+- The desktop experiment needs the database secret key, so it cannot be distributed.
 
-## P1
-- Hosted check, real phone, other browsers and screen reader are untested.
-- AI accuracy on real documents is unknown; only reading was measured.
-- Expensive views: reduce query planning cost.
-- In-app notifications only; no password-reset email; no CI.
+## Before broad rollout
+- Real phone, other browsers, screen reader and accessibility checks.
+- No password-reset email; notifications appear inside the app only.
+- No CI/CD pipeline.
+- Page queries are expensive to plan and need optimisation.
 
-## P2
-- No Excel import, customer login, offline use, message sending, payments or forecasting.
-- No government connection; official status is typed by staff.
+## Future scope (none of this exists)
+Excel import, customer portal, sending messages, payment tracking, government or DISCOM integration, forecasting,
+offline use.

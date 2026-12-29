@@ -1,6 +1,7 @@
 # Security and privacy
 
-Full notes: [docs/security.md](../docs/security.md). Checked locally; no external audit and no compliance certification.
+Full notes: [docs/security.md](../docs/security.md). These are mechanisms in a prototype, checked by local tests. There was **no external security audit**, and no production or
+regulatory compliance is claimed. All data is synthetic.
 
 | Area | State |
 | --- | --- |
@@ -11,14 +12,14 @@ Full notes: [docs/security.md](../docs/security.md). Checked locally; no externa
 | Session and scripts | HTTP-only cookie, HTTPS in production, per-request script policy, no framing |
 | Logs | No file contents, keys or provider replies |
 | AI data | Whole document files go to Google for reading; typed questions may contain names. Summaries use placeholders |
-| Electron | Context isolation on, Node integration off, sandbox on, navigation held to the local app, only https/mailto/tel open outside, permissions denied except clipboard write, server bound to 127.0.0.1 |
-| Desktop key file | The secret key sits in plain text in the user profile |
 | Secret scan | Pattern search of the submission branches and git history for Google, Supabase and Groq keys: no match |
-| Dependencies | `npm audit --omit=dev`: 0. Electron build tooling not audited |
+| Dependencies | `npm audit --omit=dev`: 0. |
 | Demo data | Synthetic only; identity and account numbers kept as last four digits |
 
-**Before real customers:** paid AI plan and privacy review; consent wording and retention agreed with a lawyer;
-customer erasure; backups; do not distribute the desktop app with the secret key.
+**Missing:** retention and deletion procedures, backups, monitoring.
+
+**Before real customers:** a legal and privacy review; paid AI plan and privacy review; consent wording and retention agreed with a lawyer;
+customer erasure; backups.
 
 **Sharing demo credentials:** send the demo password privately, never in the repository; share only practice
 accounts; change the password after the review.

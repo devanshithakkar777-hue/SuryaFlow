@@ -31,18 +31,3 @@ A hosted database is set up with the SQL files in order: [migrations](../docs/mi
 Build and test: `npm run build && npm start`; `npm run check` (types, lint, tests, build; needs the local database);
 `npm run test:smoke` (app running without a Gemini key). More: [setup](../docs/setup.md), [troubleshooting](../docs/troubleshooting.md).
 
-## Windows desktop
-
-Built for Windows x64; the guide targets Windows 10 and 11. It was run on the developer's Windows laptop only.
-
-1. Run `SuryaFlow-Setup.exe`. It is **not code-signed**: SmartScreen may warn (More info → Run anyway).
-2. Verify the file first: `Get-FileHash .\SuryaFlow-Setup.exe -Algorithm SHA256` and compare with the
-   [manifest](release/RELEASE-MANIFEST.md).
-3. Once, create `%APPDATA%\SuryaFlow\suryaflow.env` with `SUPABASE_SECRET_KEY` (required) and `GEMINI_API_KEY`
-   (optional).
-4. Open SuryaFlow and sign in. Internet is required.
-5. Uninstall from Windows **Installed apps**. Delete `%APPDATA%\SuryaFlow` to remove the key file.
-
-**Not portable to other people as it is.** The installer is built for one Supabase project and needs that project's
-secret key, which grants access to the whole database. Do not send it to a reviewer. Building it, and
-troubleshooting: `docs/DESKTOP_WINDOWS.md` on branch `claude/project-thread-412nd3`.

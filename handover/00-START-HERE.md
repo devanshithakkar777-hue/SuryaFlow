@@ -9,14 +9,14 @@ connect to any government system.
 | Web application (practice copy, synthetic data) | https://suryaflow.onrender.com |
 | Repository | https://github.com/devanshithakkar777-hue/SuryaFlow (private; access must be granted) |
 | Web submission branch | `claude/project-thread-ycu371`, application code `8ccbe52` |
-| Desktop branch (unmerged) | `claude/project-thread-412nd3`, `b0c7345` |
-| Windows installer | `SuryaFlow-Setup.exe`, see [release manifest](release/RELEASE-MANIFEST.md) |
 | Demo accounts | Four roles; the password is sent separately |
 | Contact | `<name, email, phone>` |
 
+Short index for submission: [FINAL_SUBMISSION_INDEX.md](FINAL_SUBMISSION_INDEX.md).
+
 ## Review in this order
 
-1. [One-page note](submission/ONE-PAGE-NOTE.md)
+1. [One-page note](SuryaFlow-One-Page-Assignment-Note.md)
 2. [Demo script](14-DEMO-SCRIPT.md)
 3. [AI automation and evaluation](08-AI-AUTOMATION-AND-EVALUATION.md)
 4. [Testing and quality](09-TESTING-AND-QUALITY-REPORT.md) and [known limitations](12-KNOWN-LIMITATIONS.md)
@@ -26,7 +26,6 @@ connect to any government system.
 
 - The free hosted database has cancelled slow page queries ("This page could not be loaded"). Settings and a request
   limit were added; Monitoring has not been confirmed to load since. A free server also sleeps when idle.
-- The desktop app needs a server key that is **not** shipped. Reviewers should use the web address.
 - Use synthetic documents only. Free-tier Gemini may use content to improve Google's products.
 
 ## All documents

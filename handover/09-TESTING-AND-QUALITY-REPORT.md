@@ -2,14 +2,17 @@
 
 29 December 2026, Linux container, Node 22, local Supabase, application code `8ccbe52`. Logs: [evidence/test-results](evidence/test-results).
 
-| Command | Result |
-| --- | --- |
-| `npm run check` (type check, lint, `vitest`, `next build`) | Pass: 550 tests in 45 files |
-| `npm run test:smoke` | 11 / 11 browser steps |
-| `npx tsx scripts/hosted-check.ts --local` | 28 / 29. Failed: AI reading, no Gemini key here; the next step typed values and passed |
-| `node --test` in `desktop/` | 4 / 4 (settings and URL helpers only) |
-| `npm audit --omit=dev` | 0 known vulnerabilities |
-| Desktop packaging | Not run here (needs Windows). Built on the developer's laptop on 29 December |
+All runs: 29 December 2026 on application code `8ccbe52`, local, unless noted.
+
+| Test group | Result | What it does not show |
+| --- | --- | --- |
+| `npm run check`: types, lint, unit and database tests, build | 550 tests in 45 files pass | Not 550 verified features |
+| `npm run test:smoke`, scripted browser | 11 / 11 | Nothing about hosted speed |
+| `scripts/hosted-check.ts --local`, four roles | 28 / 29. AI reading failed: no Gemini key; typed values then passed | A phone-sized window is not a real phone |
+| `node --test` in `desktop/` (commit `b0c7345`) | 4 / 4 | Helper functions only |
+| `npm run eval:monitoring` | 47 / 47 synthetic rule cases | Rules match prepared answers, not an installer's real work |
+| `npm audit --omit=dev` | 0 known vulnerabilities | Not a security audit |
+| Desktop packaging | Built on the developer's Windows laptop | Not verified elsewhere |
 
 ## Verification matrix
 
@@ -27,10 +30,8 @@
 | Search | Implemented | Tests, browser | Pass locally | |
 | Reporting | Implemented | Tests, pages opened | Pass locally | |
 | Web build | – | `next build` | Pass | check |
-| Hosted web | Partly verified | Developer reported Overview loads after the fix | Monitoring unconfirmed; hosted check not run | |
-| Electron start-up | Implemented | Developer's laptop | Reaches sign-in; developer reported pages load | |
-| Installer | Built | Files present, checksummed | – | [manifest](release/RELEASE-MANIFEST.md) |
-| Clean-machine install | Not verified | – | – | |
+| Hosted web | Partly verified | Direct check: sign-in page and redirect. Developer reported Overview and AI Evaluation load | Monitoring never confirmed; signed-in pages not independently checked | deployment section |
+| Hosted AI reading | Not verified | No current reading observed | An earlier version read a document (developer practice run) | |
 | Real phone, Safari, Firefox, screen reader | Not verified | – | – | |
 
 The 550 tests are automated code checks, not 550 verified features. Feature status is in [the inventory](03-FEATURE-INVENTORY.md).

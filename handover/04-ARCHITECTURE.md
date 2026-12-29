@@ -1,7 +1,7 @@
 # Architecture
 
 One Next.js 16 application (React, TypeScript, Tailwind, shadcn/ui) with Supabase for PostgreSQL, sign-in and private
-files, and Gemini for AI. There is no separate AI service. Detail and the data model: [docs/architecture.md](../docs/architecture.md).
+files, and Gemini for AI. It runs as a web application on Render. There is no separate AI service. Detail and the data model: [docs/architecture.md](../docs/architecture.md).
 
 ## System
 
@@ -11,7 +11,7 @@ flowchart LR
   subgraph R["Render: Next.js server"]
     P --> S["Pages and server actions"]
     P --> API["Routes: upload, AI, notifications"]
-    S --> Q["At most 4 database requests at once"]
+    S --> Q["Signed-in queries: at most 4 at once"]
   end
   Q -- "as the signed-in person (row-level security)" --> DB[("Supabase PostgreSQL")]
   S --> A["Supabase Auth"]
@@ -21,6 +21,17 @@ flowchart LR
 
 **Request flow.** Sign-in cookie → member and role loaded → reads run as that person, so the database filters rows →
 writes are validated with Zod and go through database functions that check role, company and rules and write history.
+
+**Who decides what.**
+
+| Kind | Examples | Decides anything? |
+| --- | --- | --- |
+| AI output (Gemini) | Copied document values, suggested type, worded summaries and drafts | No. A person accepts or discards it |
+| Fixed rules (no AI) | Value comparison, stage checks, monitoring reasons, automatic tasks, message templates | Flags and blocks, within the database rules |
+| People | Accepting values, verifying documents, recording stages, sending messages | Yes |
+| Government status | Stage and portal number, typed by staff with a source | SuryaFlow only records it |
+
+There is **no integration** with the PM Surya Ghar portal, a DISCOM, a bank or any government database.
 
 **Boundaries.** The secret key is read only on the server. The model has no tools and no database access; it returns
 text that code validates.
@@ -42,29 +53,17 @@ needs a source and evidence. Status is separate from stage.
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Open: customer onboarded
+  [*] --> Open: application created
   Open --> Open: record next stage (documents verified)
   Open --> OnHold
   OnHold --> Open
   Open --> Completed
   Open --> Withdrawn
   Open --> ClosedByAuthority: with evidence
+  ClosedByAuthority --> Open: reversed, with evidence
   Completed --> Open: reopen
   Withdrawn --> Open: reopen
 ```
 
 The diagram is simplified; the database functions hold the exact rules.
 
-## Desktop (branch `claude/project-thread-412nd3`)
-
-```mermaid
-flowchart LR
-  subgraph PC["Windows computer"]
-    E["Electron window: sandboxed, no Node access"] --> N["Next.js server on 127.0.0.1, free port"]
-    K["%APPDATA%\\SuryaFlow\\suryaflow.env (server key)"] --> N
-  end
-  N --> S[("Supabase, cloud")]
-  N --> G["Gemini, cloud"]
-```
-
-Pages and server code run locally; data, sign-in, files and AI need the internet. **It is not offline capable.**

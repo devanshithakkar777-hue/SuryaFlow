@@ -16,9 +16,8 @@ the system you will present; do not include a page you have not seen load that d
 | 9 | **Add a task**, then the technician phone view | Task appears | "Field team without phone calls." | Accountability | Screenshot |
 | 10 | **Monitoring**, then **Analytics** as owner | Reasons and counts | "Stalled files with a next step." | Visibility | Overview list |
 | 11 | **Ask SuryaFlow**: "Which applications need attention today?" | Linked facts | "Facts from records; AI only words them." | Fast answers | Facts show without AI |
-| 12 | Desktop app window | Same product | "Optional desktop edition; data stays in the cloud." | Delivery option | Skip |
-| 13 | **AI Evaluation** or the report | Figures | "181 s by hand, 28 with AI; one person, synthetic." | Honest evidence | [AI report](08-AI-AUTOMATION-AND-EVALUATION.md) |
-| 14 | – | – | "Next: pilot, query cost, import." | Judgement | – |
+| 12 | **AI Evaluation** or the report | Figures | "181 s by hand, 28 with AI; one person, synthetic." | Honest evidence | [AI report](08-AI-AUTOMATION-AND-EVALUATION.md) |
+| 13 | – | – | "Next: pilot, query cost, import." | Judgement | – |
 
 ## 3-minute version
 

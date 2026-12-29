@@ -16,8 +16,6 @@ by staff; it connects to no government system.
   participant, so read it as a direction.
 - AI chat history: <link>
 
-I also packaged a Windows edition on a separate branch. It needs a private database key, so please use the web app.
-
 I would be glad to walk you through it and try some changes together. I am free <times>.
 
 Regards,
